@@ -596,12 +596,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <button class="secondary" id="viewReport" type="button">
       👁️ View Report | عرض التقرير
     </button>
-    <button class="secondary" id="saveReportPdf" type="button">
-      📄 Save as PDF | حفظ PDF
-    </button>
-    <button class="secondary" id="printReport" type="button">
-      🖨️ Print Report | طباعة التقرير
-    </button>
     <button class="secondary" id="reset" type="button">
       Start New Check | بدء فحص جديد
     </button>
@@ -767,19 +761,7 @@ function openVerificationReport() {
   previewWindow.focus();
 }
 
-// Print the YouTube report or let the user save it as a PDF from the browser dialog.
-function printVerificationReport() {
-  if ($("result").style.display === "none") return;
-  document.body.classList.add("print-report");
-  const cleanup = () => document.body.classList.remove("print-report");
-  window.addEventListener("afterprint", cleanup, {once:true});
-  window.print();
-  setTimeout(cleanup, 2000);
-}
-
 $("viewReport").addEventListener("click", openVerificationReport);
-$("saveReportPdf").addEventListener("click", printVerificationReport);
-$("printReport").addEventListener("click", printVerificationReport);
 
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
