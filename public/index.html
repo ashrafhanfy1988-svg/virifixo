@@ -632,6 +632,7 @@ const $ = id => document.getElementById(id);
 
 let currentFileURL = null;
 let youtubeReportCreatedAt = null;
+let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
 let selectedImageDimensions = null;
@@ -745,12 +746,16 @@ function openVerificationReport() {
   const reportSection = $("result");
   if (expireYoutubeReportIfNeeded() || reportSection.style.display === "none") return;
 
+  if (standaloneReportWindow && !standaloneReportWindow.closed) {
+    standaloneReportWindow.close();
+  }
   const previewWindow = window.open("", "_blank");
   if (!previewWindow) {
     status("Allow pop-ups to open the report in a new tab. | يرجى السماح بالنوافذ المنبثقة لفتح التقرير في علامة تبويب جديدة.", "error");
     return;
   }
 
+  standaloneReportWindow = previewWindow;
   previewWindow.document.open();
   previewWindow.document.write(`<!DOCTYPE html>
 <html lang="en">
@@ -1276,6 +1281,11 @@ $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
 // بدء فحص جديد
 $("reset").addEventListener("click", () => {
+  if (standaloneReportWindow && !standaloneReportWindow.closed) {
+    standaloneReportWindow.close();
+  }
+  standaloneReportWindow = null;
+  youtubeReportCreatedAt = null;
   $("channel").value = "";
   $("video").value = "";
   $("file").value = "";
@@ -1317,6 +1327,10 @@ $("reset").addEventListener("click", () => {
 
 window.addEventListener("pagehide", () => {
   if (currentFileURL) URL.revokeObjectURL(currentFileURL);
+  if (standaloneReportWindow && !standaloneReportWindow.closed) {
+    standaloneReportWindow.close();
+  }
+  standaloneReportWindow = null;
 });
 // عرض تاريخ اليوم حسب توقيت السعودية دون إعادة نشر الموقع أو إجراء طلبات شبكة.
 function updateSiteToday() {
