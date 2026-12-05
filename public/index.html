@@ -593,9 +593,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="muted" id="reportTime"></p>
 
   <div class="actions no-print">
-    <button class="secondary" id="printReport" type="button">
-      Print Verification Report | طباعة تقرير الفحص فقط
-    </button>
     <button class="secondary" id="reset" type="button">
       Start New Check | بدء فحص جديد
     </button>
@@ -1197,16 +1194,7 @@ function printImageVerificationReport() {
 $("printImageReport").addEventListener("click", printImageVerificationReport);
 $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
-// الطباعة
-$("printReport").addEventListener("click", () => {
-  document.body.classList.add("print-report");
-  window.addEventListener("afterprint", () => {
-    document.body.classList.remove("print-report");
-  }, {once:true});
-  window.print();
-  // Fallback for browsers that do not dispatch afterprint reliably.
-  setTimeout(() => document.body.classList.remove("print-report"), 1500);
-});
+
 
 // بدء فحص جديد
 $("reset").addEventListener("click", () => {
