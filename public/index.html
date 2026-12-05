@@ -296,11 +296,6 @@ footer {
 
 /* Print only the verification report when requested. */
 @media print {
-  body.print-report .container > :not(#result) { display:none!important; }
-  body.print-report #result { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
-  body.print-report #result .warning { break-inside:avoid; }
-  body.print-report #result .item { break-inside:avoid; }
-  body.print-report #result h2, body.print-report #result h3 { color:#111; }
   body.print-image-report .container > :not(#imageResult) { display:none!important; }
   body.print-image-report #imageResult { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
   body.print-image-report #imageResult .warning,
@@ -593,9 +588,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="muted" id="reportTime"></p>
 
   <div class="actions no-print">
-    <button class="secondary" id="printReport" type="button">
-      Print Verification Report | طباعة تقرير الفحص فقط
-    </button>
     <button class="secondary" id="reset" type="button">
       Start New Check | بدء فحص جديد
     </button>
@@ -616,6 +608,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   VIRIFIXO © 2026
   <br>
   <a href="privacy-policy.html">Privacy Policy | سياسة الخصوصية</a> · <a href="terms-of-service.html">Terms of Use | شروط الاستخدام</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms | شروط YouTube</a>
+  <br>
+  Contact | التواصل: <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a>
   <br>
   Advanced Media Verification · Version 6.0
   <br>
@@ -1196,17 +1190,6 @@ function printImageVerificationReport() {
 }
 $("printImageReport").addEventListener("click", printImageVerificationReport);
 $("saveImagePdf").addEventListener("click", printImageVerificationReport);
-
-// الطباعة
-$("printReport").addEventListener("click", () => {
-  document.body.classList.add("print-report");
-  window.addEventListener("afterprint", () => {
-    document.body.classList.remove("print-report");
-  }, {once:true});
-  window.print();
-  // Fallback for browsers that do not dispatch afterprint reliably.
-  setTimeout(() => document.body.classList.remove("print-report"), 1500);
-});
 
 // بدء فحص جديد
 $("reset").addEventListener("click", () => {
