@@ -7,19 +7,11 @@
   <title>VIRIFIXO – Terms of Service</title>
   <style>
     :root { color-scheme: dark; --bg:#0b1220; --panel:#141f31; --line:#293b54; --text:#f4f7fc; --muted:#b7c6da; --blue:#79b6ff; }
-    body {
-      margin: 0; padding: 32px 18px; background: var(--bg); color: var(--text);
-      font: 16px/1.7 Arial, Helvetica, sans-serif;
-    }
-    main {
-      max-width: 900px; margin: 0 auto; padding: 36px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    }
+    body { margin: 0; padding: 32px 18px; background: var(--bg); color: var(--text); font: 16px/1.7 Arial, Helvetica, sans-serif; }
+    main { max-width: 900px; margin: 0 auto; padding: 36px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
     h1, h2 { color: var(--blue); line-height: 1.25; }
-    h1 { margin-top: 0; }
-    h2 { margin-top: 30px; font-size: 1.2rem; }
-    .date, p, li { color: var(--muted); }
-    a { color: var(--blue); }
+    h1 { margin-top: 0; } h2 { margin-top: 30px; font-size: 1.2rem; }
+    .date, p, li { color: var(--muted); } a { color: var(--blue); }
     @media (max-width: 600px) { main { padding: 22px 18px; } }
   </style>
 </head>
@@ -27,10 +19,10 @@
 <main>
   <h1>VIRIFIXO – Terms of Service | شروط الاستخدام</h1>
   <p lang="ar" dir="rtl">توضح هذه الشروط ضوابط الوصول إلى منصة VIRIFIXO واستخدام أدواتها. يرجى قراءتها قبل استخدام المنصة.</p>
-  <p class="date"><strong>Effective Date:</strong> November 14, 2026</p>
+  <p class="date"><strong>Effective Date:</strong> December 5, 2026</p>
 
   <h2>1. Acceptance of These Terms | قبول الشروط</h2>
-  <p>Welcome to VIRIFIXO. These Terms of Service (“Terms”) govern your access to and use of the VIRIFIXO website, tools, and related services (collectively, the “Service”). By accessing or using the Service, you agree to these Terms. If you do not agree, do not use the Service.</p>
+  <p>These Terms govern access to and use of the VIRIFIXO website, tools, and related services. By using the Service, you agree to these Terms. If you do not agree, do not use the Service.</p>
 
   <h2>2. About VIRIFIXO | عن VIRIFIXO</h2>
   <p>VIRIFIXO is an independent media-information and verification-support platform. It may provide tools for examining publicly available video, channel, image, and file information, and may present technical metadata or other indicators that can assist a user's assessment.</p>
@@ -38,53 +30,47 @@
 
   <h2>3. Informational Purpose; No Guarantee of Authenticity | الغرض المعلوماتي وعدم ضمان الأصالة</h2>
   <p>Results, scores, indicators, metadata, and reports provided by VIRIFIXO are for informational and analytical support only. They are not definitive proof that content is authentic, false, manipulated, safe, or trustworthy.</p>
-  <p>Automated analysis can be incomplete or inaccurate. Metadata may be missing, altered, unavailable, or misleading. You are responsible for independently evaluating results and checking important claims against reliable sources.</p>
+  <p>Automated analysis can be incomplete or inaccurate. Metadata may be missing, altered, unavailable, or misleading. Users are responsible for independently evaluating results and checking important claims against reliable sources.</p>
 
   <h2>4. Acceptable Use | الاستخدام المقبول</h2>
-  <p>You agree to use the Service lawfully and responsibly. You must not:</p>
-  <ul>
-    <li>Use the Service to violate any applicable law, regulation, or third-party right.</li>
-    <li>Attempt to gain unauthorized access to the Service, its systems, or related accounts.</li>
-    <li>Interfere with, disrupt, overload, or impair the Service or its infrastructure.</li>
-    <li>Use automated means to access the Service in a way that violates these Terms or applicable usage restrictions.</li>
-    <li>Submit or use content that you do not have the right to access, analyze, or process.</li>
-    <li>Misrepresent VIRIFIXO results as official certifications or conclusive findings.</li>
-  </ul>
+  <p>Users agree to use the Service lawfully and responsibly. Users must not violate applicable law or third-party rights, attempt unauthorized access, disrupt the Service, bypass platform restrictions, or misrepresent VIRIFIXO results as official certifications or conclusive findings.</p>
 
-  <h2>5. User Content and Files | محتوى المستخدم والملفات</h2>
-  <p>You retain responsibility for any URL, text, image, video, or other material you choose to examine using the Service (“User Content”). You represent that you have the rights and permissions necessary to use that material with the Service.</p>
-  <p>Where the interface states that file analysis is performed locally in your browser, the selected file is processed in your browser for that feature and is not uploaded by that page to the VIRIFIXO server. This statement applies only to that local-analysis feature and does not describe other features that may retrieve information from a URL or communicate with a server.</p>
+  <h2>5. User Content and Local Files | محتوى المستخدم والملفات المحلية</h2>
+  <p>Users remain responsible for any URL, text, image, video, or other material they choose to examine and must have the rights and permissions necessary to use that material.</p>
+  <p>Where the interface states that image or video file analysis is performed locally in the browser, the selected file is processed in that browser and is not uploaded by that feature to the VIRIFIXO server. This does not apply to a YouTube URL check, which sends the submitted URL to the VIRIFIXO server to request public YouTube information.</p>
 
-  <h2>6. Third-Party Services and Data | خدمات وبيانات الأطراف الثالثة</h2>
-  <p>The Service may rely on or display information from third-party services, platforms, or public sources. Such services are governed by their own terms and privacy policies. VIRIFIXO does not control third-party services and is not responsible for their availability, accuracy, or practices.</p>
-  <p>Your use of YouTube or Google services remains subject to the applicable YouTube and Google terms and policies. You must not use VIRIFIXO to bypass platform restrictions or access controls.</p>
+  <h2>6. YouTube API Services and Data | خدمات YouTube API والبيانات</h2>
+  <p>VIRIFIXO requests publicly available YouTube channel or video information through YouTube API Services. The current version does not ask users to sign in with Google, does not request Authorized Data from Google accounts, and does not provide a Google OAuth connection flow.</p>
+  <p>YouTube API results are displayed for the requested check in the active page. VIRIFIXO does not persistently store YouTube API statistics in an application database or browser storage. Results are cleared when the page is reloaded or closed, and VIRIFIXO does not retain or display those statistics for more than 30 days.</p>
+  <p>Use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> and <a href="https://developers.google.com/youtube/terms/developer-policies">YouTube API Services Developer Policies</a>.</p>
 
-  <h2>7. Availability and Changes | التوافر والتغييرات</h2>
-  <p>We may modify, suspend, limit, or discontinue any part of the Service at any time, including to maintain security, improve functionality, or comply with legal requirements. We do not guarantee uninterrupted availability or that every feature will always be available.</p>
+  <h2>7. Third-Party Services | خدمات الأطراف الثالثة</h2>
+  <p>The Service relies on third-party infrastructure, including website and API hosting providers and a content-delivery service for a browser library. Those providers' own terms and privacy policies apply to their services. VIRIFIXO does not control their availability or independent data practices.</p>
 
-  <h2>8. Intellectual Property | الملكية الفكرية</h2>
-  <p>Unless otherwise stated, the VIRIFIXO name, branding, website design, and original Service materials are owned by or licensed to the VIRIFIXO project and are protected by applicable intellectual-property laws. You may not copy, modify, distribute, or commercially exploit those materials except as permitted by law or with prior written permission.</p>
+  <h2>8. Availability and Changes | التوافر والتغييرات</h2>
+  <p>We may modify, suspend, limit, or discontinue any part of the Service to maintain security, improve functionality, or comply with applicable requirements. We do not guarantee uninterrupted availability.</p>
 
-  <h2>9. Disclaimer of Warranties | إخلاء الضمانات</h2>
-  <p>To the maximum extent permitted by applicable law, the Service is provided “as is” and “as available,” without warranties of any kind, whether express, implied, or statutory. We do not warrant that the Service will be accurate, reliable, secure, uninterrupted, or error-free, or that its results will meet your requirements.</p>
+  <h2>9. Intellectual Property | الملكية الفكرية</h2>
+  <p>Unless otherwise stated, the VIRIFIXO name, branding, website design, and original Service materials are owned by or licensed to the VIRIFIXO project and are protected by applicable intellectual-property laws.</p>
 
-  <h2>10. Limitation of Liability | حدود المسؤولية</h2>
-  <p>To the maximum extent permitted by applicable law, VIRIFIXO and its operators will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of data, profits, goodwill, or business opportunities arising from or related to your use of, or inability to use, the Service.</p>
-  <p>Nothing in these Terms excludes or limits liability that cannot lawfully be excluded or limited under applicable law.</p>
+  <h2>10. Disclaimer of Warranties | إخلاء الضمانات</h2>
+  <p>To the maximum extent permitted by applicable law, the Service is provided “as is” and “as available,” without warranties of any kind. We do not warrant that the Service will be accurate, reliable, secure, uninterrupted, or error-free.</p>
 
-  <h2>11. Privacy | الخصوصية</h2>
-  <p>Your use of the Service is also subject to the VIRIFIXO Privacy Policy. Please review it to understand how information is handled. The Privacy Policy should be published at <a href="privacy-policy.html">Privacy Policy | سياسة الخصوصية</a>.</p>
+  <h2>11. Limitation of Liability | حدود المسؤولية</h2>
+  <p>To the maximum extent permitted by applicable law, VIRIFIXO and its operators will not be liable for indirect, incidental, special, consequential, or punitive damages arising from use of, or inability to use, the Service. Nothing in these Terms excludes liability that cannot lawfully be excluded.</p>
 
-  <h2>12. Changes to These Terms | تعديل الشروط</h2>
-  <p>We may update these Terms from time to time. The updated version will be published on this page with a revised effective date. Your continued use of the Service after an update takes effect constitutes acceptance of the updated Terms, to the extent permitted by applicable law.</p>
+  <h2>12. Privacy and Data Requests | الخصوصية وطلبات البيانات</h2>
+  <p>Your use of the Service is also subject to the <a href="privacy-policy.html">VIRIFIXO Privacy Policy</a>. To submit a privacy question or data deletion request, email <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a> with the subject “VIRIFIXO Privacy / Data Deletion Request”.</p>
+  <p>The current version does not create user accounts or persistently store YouTube API statistics. If a user has separately authorized an application and wishes to review or revoke that authorization, they can visit <a href="https://myaccount.google.com/connections?filters=3,4&amp;hl=en">Google Account third-party connections</a>.</p>
 
-  <h2>13. Governing Law | القانون الواجب التطبيق</h2>
-  <p>These Terms are subject to the laws applicable to the operator of VIRIFIXO, without regard to conflict-of-law principles, except where mandatory consumer-protection or other applicable laws provide otherwise. The appropriate courts will have jurisdiction as determined by applicable law.</p>
+  <h2>13. Changes to These Terms | تعديل الشروط</h2>
+  <p>We may update these Terms from time to time. The updated version and effective date will be published on this page.</p>
 
-  <h2>14. Contact | التواصل</h2>
-  <p>For questions about these Terms, contact the VIRIFIXO project through the contact method published on the official VIRIFIXO website or its official project repository.</p>
+  <h2>14. Governing Law | القانون الواجب التطبيق</h2>
+  <p>These Terms are subject to applicable laws. Mandatory consumer-protection and other applicable legal requirements remain unaffected.</p>
 
-  <p><em>These Terms are a general template and are not legal advice. Have them reviewed for the laws and business arrangements applicable to your project before launch.</em></p>
+  <h2>15. Contact | التواصل</h2>
+  <p>For questions about these Terms, contact the VIRIFIXO project owner at <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a>.</p>
 </main>
 </body>
 </html>
