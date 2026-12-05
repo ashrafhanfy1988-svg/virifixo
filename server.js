@@ -1,8 +1,10 @@
 "use strict";
 const express=require("express"),app=express();
-const PORT=Number(process.env.PORT)||10000,VERSION="5.5",API_KEY=process.env.YOUTUBE_API_KEY||"";
+const PORT=Number(process.env.PORT)||10000,API_VERSION="5.6",API_KEY=process.env.YOUTUBE_API_KEY||"";
 const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io"]);
 app.disable("x-powered-by");
+// Render terminates TLS at one trusted reverse proxy; use the client IP for per-user limits.
+app.set("trust proxy",1);
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options","DENY");res.setHeader("Cache-Control","no-store");
@@ -10,8 +12,36 @@ app.use((req,res,next)=>{
   if(req.method==="OPTIONS")return o&&ORIGINS.has(o)?res.sendStatus(204):res.sendStatus(403);next();
 });
 app.use(express.json({limit:"10kb",strict:true}));
-app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
-app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
+
+// Lightweight per-instance fixed-window protection for the public demo endpoint.
+// For multiple server instances, replace this in-memory store with a shared store.
+const RATE_WINDOW_MS=15*60*1000,RATE_LIMIT=30,MAX_RATE_BUCKETS=10000;
+const rateBuckets=new Map();let rateChecks=0;
+function youtubeRateLimit(req,res,next){
+ const now=Date.now(),key=req.ip||req.socket.remoteAddress||"unknown";
+ let bucket=rateBuckets.get(key);
+ if(!bucket||now-bucket.start>=RATE_WINDOW_MS){bucket={start:now,count:0};rateBuckets.set(key,bucket);}
+ bucket.count++;
+ if(++rateChecks%250===0){
+  for(const [ip,item] of rateBuckets)if(now-item.start>=RATE_WINDOW_MS)rateBuckets.delete(ip);
+ }
+ if(rateBuckets.size>MAX_RATE_BUCKETS){
+  for(const [ip,item] of rateBuckets)if(now-item.start>=RATE_WINDOW_MS)rateBuckets.delete(ip);
+  if(rateBuckets.size>MAX_RATE_BUCKETS){
+   let oldestIp=null,oldestStart=Infinity;
+   for(const [ip,item] of rateBuckets)if(ip!==key&&item.start<oldestStart){oldestIp=ip;oldestStart=item.start;}
+   if(oldestIp!==null)rateBuckets.delete(oldestIp);
+  }
+ }
+ if(bucket.count>RATE_LIMIT){
+  const retry=Math.max(1,Math.ceil((bucket.start+RATE_WINDOW_MS-now)/1000));
+  res.setHeader("Retry-After",String(retry));
+  return res.status(429).json({ok:false,error:"تم تجاوز الحد المؤقت لطلبات الفحص. يرجى المحاولة بعد قليل."});
+ }
+ next();
+}
+app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:API_VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
+app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:API_VERSION,provider:"YouTube Data API v3"}));
 function parse(type,value){
  if(typeof value!=="string"||value.length>2048)throw Error("أدخل رابط YouTube صحيحاً لا يتجاوز 2048 حرفاً.");
  let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
@@ -28,7 +58,15 @@ async function api(resource,params){
  if(!API_KEY){let e=Error("يلزم إعداد YOUTUBE_API_KEY في Render لتفعيل YouTube Data API v3.");e.status=503;throw e;}
  const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries({...params,key:API_KEY}))if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,String(v));
  const r=await fetch(u,{signal:AbortSignal.timeout(15000)}),d=await r.json().catch(()=>({}));
- if(!r.ok){const why=d?.error?.errors?.[0]?.reason||"",msg=why==="quotaExceeded"||why==="dailyLimitExceeded"?"تم استنفاد حصة YouTube API اليومية. حاول لاحقاً.":d?.error?.message||"تعذر الاتصال بواجهة YouTube Data API.";let e=Error(msg);e.status=r.status===403?502:r.status;throw e;}return d;
+ if(!r.ok){
+  const why=d?.error?.errors?.[0]?.reason||"";
+  let msg="تعذر إكمال الطلب من YouTube Data API. يرجى المحاولة لاحقاً.",status=502;
+  if(why==="quotaExceeded"||why==="dailyLimitExceeded"){msg="تم استنفاد حصة YouTube API اليومية. حاول لاحقاً.";status=503;}
+  else if(why==="rateLimitExceeded"||why==="userRateLimitExceeded"){msg="تم تجاوز معدل طلبات YouTube API المسموح. يرجى المحاولة لاحقاً.";status=429;}
+  else if(why==="keyInvalid"||why==="ipRefererBlocked"||why==="accessNotConfigured"){msg="خدمة YouTube API غير مهيأة حالياً. يرجى المحاولة لاحقاً.";status=503;}
+  const e=Error(msg);e.status=status;e.code=why||"youtube_api_error";throw e;
+ }
+ return d;
 }
 const thumb=t=>t?.maxres?.url||t?.high?.url||t?.medium?.url||t?.default?.url||"";
 const val=v=>v===undefined||v===null?null:v;
@@ -37,20 +75,24 @@ async function video(id){
  if(!x){let e=Error("لم يعثر YouTube Data API على فيديو متاح. قد يكون محذوفاً أو خاصاً.");e.status=404;throw e;}
  const s=x.snippet||{},st=x.statistics||{},m=(x.contentDetails?.duration||"").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
  const duration=m?Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]||0):null;
- return {ok:true,type:"video",version:VERSION,videoId:id,title:s.title||"",channelTitle:s.channelTitle||"",channelId:s.channelId||"",channelUrl:s.channelId?"https://www.youtube.com/channel/"+s.channelId:"",thumbnailUrl:thumb(s.thumbnails),description:s.description||"",statistics:{views:val(st.viewCount),likes:val(st.likeCount),comments:val(st.commentCount),durationSeconds:duration,publishDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3 وقت الفحص؛ عدم توفر بعض الحقول لا يعني وجود تلاعب، والبيانات لا تثبت أصالة المحتوى."};
+ return {ok:true,type:"video",version:API_VERSION,videoId:id,title:s.title||"",channelTitle:s.channelTitle||"",channelId:s.channelId||"",channelUrl:s.channelId?"https://www.youtube.com/channel/"+s.channelId:"",thumbnailUrl:thumb(s.thumbnails),description:s.description||"",statistics:{views:val(st.viewCount),likes:val(st.likeCount),comments:val(st.commentCount),durationSeconds:duration,publishDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3 وقت الفحص؛ عدم توفر بعض الحقول لا يعني وجود تلاعب، والبيانات لا تثبت أصالة المحتوى."};
 }
 async function channel(ref){
  const d=await api("channels",{part:"snippet,statistics",maxResults:1,...ref}),x=d.items?.[0];
  if(!x){let e=Error("لم يعثر YouTube Data API على قناة عامة مطابقة.");e.status=404;throw e;}
  const s=x.snippet||{},st=x.statistics||{};
- return {ok:true,type:"channel",version:VERSION,title:s.title||"",channelTitle:s.title||"",channelId:x.id||"",channelUrl:"https://www.youtube.com/channel/"+x.id,description:s.description||"",thumbnailUrl:thumb(s.thumbnails),statistics:{subscribers:val(st.subscriberCount),videoCount:val(st.videoCount),totalViews:val(st.viewCount),joinedDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3؛ قد تكون أعداد المشتركين مخفية. هذه البيانات لا تثبت هوية القناة أو أصالة محتواها."};
+ return {ok:true,type:"channel",version:API_VERSION,title:s.title||"",channelTitle:s.title||"",channelId:x.id||"",channelUrl:"https://www.youtube.com/channel/"+x.id,description:s.description||"",thumbnailUrl:thumb(s.thumbnails),statistics:{subscribers:val(st.subscriberCount),videoCount:val(st.videoCount),totalViews:val(st.viewCount),joinedDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3؛ قد تكون أعداد المشتركين مخفية. هذه البيانات لا تثبت هوية القناة أو أصالة محتواها."};
 }
-app.post("/api/verify",async(q,s)=>{
+app.post("/api/verify",youtubeRateLimit,async(q,s)=>{
  const b=q.body;if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
- catch(e){console.error("VIRIFIXO verification error:",e.message);return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
+ catch(e){
+  const timeout=e.name==="AbortError"||e.name==="TimeoutError"||/timeout|aborted/i.test(e.message);
+  console.warn("VIRIFIXO verification request failed:",e.status|| (timeout?504:400),e.code||e.name||"Error");
+  return s.status(e.status||(timeout?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});
+ }
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
-app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API error:",e.message);return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
-app.listen(PORT,"0.0.0.0",()=>console.log("VIRIFIXO API "+VERSION+" listening on port "+PORT));
+app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API internal error:",e.status||500,e.name||"Error");return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
+app.listen(PORT,"0.0.0.0",()=>console.log("VIRIFIXO API "+API_VERSION+" listening on port "+PORT));

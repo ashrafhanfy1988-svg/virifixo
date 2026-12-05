@@ -428,7 +428,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="roadmap">
     <article class="roadmap-card current">
       <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
-      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
+      <h3>VIRIFIXO 6.0 · Platform Interface | API Engine 5.6 · محرك الخدمة</h3>
       <ul>
         <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
         <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
@@ -619,7 +619,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <br>
   Contact | التواصل: <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a>
   <br>
-  Advanced Media Verification · Version 6.0
+  Advanced Media Verification · Platform Version 6.0 · API Engine 5.6
   <br>
   <span id="siteToday" class="muted" aria-live="off">Date | التاريخ: —</span>
 </footer>
@@ -832,8 +832,7 @@ $("verify").addEventListener("click", async () => {
       url.username ||
       url.password ||
       url.port ||
-      !["youtube.com", "m.youtube.com", "youtu.be",
-        "youtube-nocookie.com"].includes(host)
+      !["youtube.com", "m.youtube.com", "youtu.be"].includes(host)
     ) {
       throw new Error("This is not a valid YouTube URL. | الرابط ليس رابط YouTube صالحاً.");
     }
