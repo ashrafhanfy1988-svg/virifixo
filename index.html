@@ -553,9 +553,6 @@ footer{border-top:1px solid #293b54;margin-top:30px}
   <p class="muted" id="reportTime"></p>
 
   <div class="actions no-print">
-    <button class="secondary" id="printReport" type="button">
-      طباعة تقرير الفحص فقط
-    </button>
     <button class="secondary" id="reset" type="button">
       بدء فحص جديد
     </button>
@@ -1098,16 +1095,7 @@ $("captureFrames").addEventListener("click", async () => {
   }
 });
 
-// الطباعة
-$("printReport").addEventListener("click", () => {
-  document.body.classList.add("print-report");
-  window.addEventListener("afterprint", () => {
-    document.body.classList.remove("print-report");
-  }, {once:true});
-  window.print();
-  // Fallback for browsers that do not dispatch afterprint reliably.
-  setTimeout(() => document.body.classList.remove("print-report"), 1500);
-});
+
 
 // بدء فحص جديد
 $("reset").addEventListener("click", () => {
