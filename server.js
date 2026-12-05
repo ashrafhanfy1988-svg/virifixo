@@ -1,6 +1,6 @@
 "use strict";
 const express=require("express"),app=express();
-const PORT=Number(process.env.PORT)||10000,API_API_VERSION="5.6",API_KEY=process.env.YOUTUBE_API_KEY||"";
+const PORT=Number(process.env.PORT)||10000,API_VERSION="5.6",API_KEY=process.env.YOUTUBE_API_KEY||"";
 const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io"]);
 app.disable("x-powered-by");
 // Render terminates TLS at one trusted reverse proxy; use the client IP for per-user limits.
@@ -40,8 +40,8 @@ function youtubeRateLimit(req,res,next){
  }
  next();
 }
-app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:API_API_VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
-app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:API_API_VERSION,provider:"YouTube Data API v3"}));
+app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:API_VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
+app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:API_VERSION,provider:"YouTube Data API v3"}));
 function parse(type,value){
  if(typeof value!=="string"||value.length>2048)throw Error("أدخل رابط YouTube صحيحاً لا يتجاوز 2048 حرفاً.");
  let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
@@ -75,7 +75,7 @@ async function video(id){
  if(!x){let e=Error("لم يعثر YouTube Data API على فيديو متاح. قد يكون محذوفاً أو خاصاً.");e.status=404;throw e;}
  const s=x.snippet||{},st=x.statistics||{},m=(x.contentDetails?.duration||"").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
  const duration=m?Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]||0):null;
- return {ok:true,type:"video",version:API_API_VERSION,videoId:id,title:s.title||"",channelTitle:s.channelTitle||"",channelId:s.channelId||"",channelUrl:s.channelId?"https://www.youtube.com/channel/"+s.channelId:"",thumbnailUrl:thumb(s.thumbnails),description:s.description||"",statistics:{views:val(st.viewCount),likes:val(st.likeCount),comments:val(st.commentCount),durationSeconds:duration,publishDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3 وقت الفحص؛ عدم توفر بعض الحقول لا يعني وجود تلاعب، والبيانات لا تثبت أصالة المحتوى."};
+ return {ok:true,type:"video",version:API_VERSION,videoId:id,title:s.title||"",channelTitle:s.channelTitle||"",channelId:s.channelId||"",channelUrl:s.channelId?"https://www.youtube.com/channel/"+s.channelId:"",thumbnailUrl:thumb(s.thumbnails),description:s.description||"",statistics:{views:val(st.viewCount),likes:val(st.likeCount),comments:val(st.commentCount),durationSeconds:duration,publishDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3 وقت الفحص؛ عدم توفر بعض الحقول لا يعني وجود تلاعب، والبيانات لا تثبت أصالة المحتوى."};
 }
 async function channel(ref){
  const d=await api("channels",{part:"snippet,statistics",maxResults:1,...ref}),x=d.items?.[0];
