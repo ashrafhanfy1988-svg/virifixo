@@ -1,0 +1,86 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const {spawn}=require("node:child_process");
+const net=require("node:net");
+
+async function freePort(){
+ return await new Promise((resolve,reject)=>{
+  const server=net.createServer();
+  server.once("error",reject);
+  server.listen(0,"127.0.0.1",()=>{const port=server.address().port;server.close(err=>err?reject(err):resolve(port));});
+ });
+}
+
+test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
+ const port=await freePort();
+ const child=spawn(process.execPath,["server.js"],{
+  cwd:process.cwd(),
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:""},
+  stdio:["ignore","pipe","pipe"]
+ });
+ let logs="";
+ child.stdout.on("data",x=>logs+=x.toString());
+ child.stderr.on("data",x=>logs+=x.toString());
+ const base="http://127.0.0.1:"+port;
+ const request=async(path,options={})=>fetch(base+path,options);
+ try{
+  let ready=false,lastError;
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error("API process exited early: "+logs);
+   try{const r=await request("/");if(r.ok){ready=true;break;}}catch(e){lastError=e;}
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  assert.equal(ready,true,"server should start and answer HTTP requests"+(lastError?": "+lastError.message:""));
+
+  const root=await request("/");
+  assert.equal(root.status,200);
+  const rootJson=await root.json();
+  assert.equal(rootJson.service,"VIRIFIXO API");
+  assert.equal(rootJson.version,"5.6");
+  assert.equal(rootJson.configured,false);
+  assert.equal(root.headers.get("x-content-type-options"),"nosniff");
+  assert.equal(root.headers.get("cache-control"),"no-store");
+
+  const health=await request("/health");
+  assert.equal(health.status,503);
+  const healthJson=await health.json();
+  assert.equal(healthJson.ok,false);
+  assert.equal(healthJson.status,"configuration_required");
+
+  const allowedOptions=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"https://ashrafhanfy1988-svg.github.io"}});
+  assert.equal(allowedOptions.status,204);
+  assert.equal(allowedOptions.headers.get("access-control-allow-origin"),"https://ashrafhanfy1988-svg.github.io");
+
+  const blockedOptions=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"https://example.com"}});
+  assert.equal(blockedOptions.status,403);
+
+  const badType=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"playlist",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ"})});
+  assert.equal(badType.status,400);
+  assert.match((await badType.json()).error,/نوع الفحص/);
+
+  const badHost=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+  assert.equal(badHost.status,400);
+  assert.match((await badHost.json()).error,/روابط YouTube/);
+
+  const legacyHost=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"})});
+  assert.equal(legacyHost.status,400);
+
+  const validUrlWithoutKey=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ"})});
+  assert.equal(validUrlWithoutKey.status,503);
+  assert.match((await validUrlWithoutKey.json()).error,/YOUTUBE_API_KEY/);
+
+  let last;
+  for(let i=0;i<30;i++){
+   last=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+   assert.equal(last.status,400,"requests 1-30 should reach validation");
+  }
+  const limited=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+  assert.equal(limited.status,429);
+  assert.ok(Number(limited.headers.get("retry-after"))>0);
+  assert.equal((await limited.json()).ok,false);
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
