@@ -72,10 +72,10 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
 
   let last;
   for(let i=0;i<30;i++){
-   last=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+   last=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
    assert.equal(last.status,400,"requests 1-30 should reach validation");
   }
-  const limited=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+  const limited=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
   assert.equal(limited.status,429);
   assert.ok(Number(limited.headers.get("retry-after"))>0);
   assert.equal((await limited.json()).ok,false);
