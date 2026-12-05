@@ -617,6 +617,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <br>
   <a href="privacy-policy.html">Privacy Policy | سياسة الخصوصية</a> · <a href="terms-of-service.html">Terms of Use | شروط الاستخدام</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms | شروط YouTube</a>
   <br>
+  Contact | التواصل: <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a>
+  <br>
   Advanced Media Verification · Version 6.0
   <br>
   <span id="siteToday" class="muted" aria-live="off">Date | التاريخ: —</span>
@@ -629,6 +631,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 const $ = id => document.getElementById(id);
 
 let currentFileURL = null;
+let youtubeReportCreatedAt = null;
+const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
@@ -680,7 +684,22 @@ function displayValue(value) {
   return decodeHtmlEntities(value);
 }
 
+function expireYoutubeReportIfNeeded() {
+  if (!youtubeReportCreatedAt ||
+      Date.now() - youtubeReportCreatedAt < YOUTUBE_REPORT_MAX_AGE_MS) {
+    return false;
+  }
+
+  $("result").style.display = "none";
+  $("report").replaceChildren();
+  $("channelHeader").replaceChildren();
+  $("reportTime").textContent = "";
+  youtubeReportCreatedAt = null;
+  return true;
+}
+
 function report(title, data, thumbnailUrl) {
+  youtubeReportCreatedAt = Date.now();
   $("result").style.display = "block";
   $("report").replaceChildren();
 
@@ -724,7 +743,7 @@ function report(title, data, thumbnailUrl) {
 // Open a clean, standalone view of the completed YouTube report.
 function openVerificationReport() {
   const reportSection = $("result");
-  if (reportSection.style.display === "none") return;
+  if (expireYoutubeReportIfNeeded() || reportSection.style.display === "none") return;
 
   const previewWindow = window.open("", "_blank");
   if (!previewWindow) {
@@ -749,7 +768,6 @@ function openVerificationReport() {
   .muted{color:#586579}
   .channel-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
-  @media print{body{padding:0;background:#fff}main{border:0;border-radius:0;padding:0}.item,.warning{break-inside:avoid}}
 </style>
 </head>
 <body><main id="standaloneReport"></main></body>
@@ -757,7 +775,22 @@ function openVerificationReport() {
   previewWindow.document.close();
   const clone = previewWindow.document.importNode(reportSection, true);
   clone.querySelectorAll(".no-print").forEach(element => element.remove());
-  previewWindow.document.getElementById("standaloneReport").appendChild(clone);
+  const standaloneRoot = previewWindow.document.getElementById("standaloneReport");
+  standaloneRoot.appendChild(clone);
+
+  // The standalone view follows the same 30-day maximum display period.
+  const reportExpiresAt = youtubeReportCreatedAt + YOUTUBE_REPORT_MAX_AGE_MS;
+  const expireStandaloneReport = () => {
+    if (Date.now() < reportExpiresAt) return;
+    standaloneRoot.replaceChildren();
+    const expiredMessage = previewWindow.document.createElement("p");
+    expiredMessage.textContent = "This YouTube report has expired and is no longer displayed. | انتهت صلاحية تقرير YouTube ولم يعد معروضاً.";
+    standaloneRoot.appendChild(expiredMessage);
+    previewWindow.clearInterval(expirationTimer);
+  };
+  const expirationTimer = previewWindow.setInterval(expireStandaloneReport, 60 * 1000);
+  previewWindow.addEventListener("pagehide", () => previewWindow.clearInterval(expirationTimer), {once:true});
+  expireStandaloneReport();
   previewWindow.focus();
 }
 
@@ -1287,6 +1320,7 @@ window.addEventListener("pagehide", () => {
 });
 // عرض تاريخ اليوم حسب توقيت السعودية دون إعادة نشر الموقع أو إجراء طلبات شبكة.
 function updateSiteToday() {
+  expireYoutubeReportIfNeeded();
   const dateElement = document.getElementById("siteToday");
   if (!dateElement) return;
   const today = new Intl.DateTimeFormat("en-GB", {
