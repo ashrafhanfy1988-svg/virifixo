@@ -592,7 +592,16 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
   <p class="muted" id="reportTime"></p>
 
-  <div class="actions no-print">
+  <div class="actions no-print" aria-label="Verification report actions | إجراءات تقرير التحقق">
+    <button class="secondary" id="viewReport" type="button">
+      👁️ View Report | عرض التقرير
+    </button>
+    <button class="secondary" id="saveReportPdf" type="button">
+      📄 Save as PDF | حفظ PDF
+    </button>
+    <button class="secondary" id="printReport" type="button">
+      🖨️ Print Report | طباعة التقرير
+    </button>
     <button class="secondary" id="reset" type="button">
       Start New Check | بدء فحص جديد
     </button>
@@ -717,6 +726,60 @@ function report(title, data, thumbnailUrl) {
 
   $("result").scrollIntoView({behavior:"smooth"});
 }
+
+// Open a clean, standalone view of the completed YouTube report.
+function openVerificationReport() {
+  const reportSection = $("result");
+  if (reportSection.style.display === "none") return;
+
+  const previewWindow = window.open("", "_blank");
+  if (!previewWindow) {
+    status("Allow pop-ups to open the report in a new tab. | يرجى السماح بالنوافذ المنبثقة لفتح التقرير في علامة تبويب جديدة.", "error");
+    return;
+  }
+
+  previewWindow.document.open();
+  previewWindow.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIRIFIXO Verification Report</title>
+<style>
+  body{margin:0;padding:24px;background:#f4f7fb;color:#172033;font:15px/1.7 Arial,Tahoma,sans-serif}
+  main{max-width:900px;margin:0 auto;background:#fff;padding:28px;border:1px solid #d9e1ec;border-radius:12px}
+  h2,h3{color:#174b85}
+  .item{padding:10px 12px;margin:8px 0;background:#f5f7fa;border:1px solid #e0e6ef;border-left:3px solid #3185f5;border-radius:7px;overflow-wrap:anywhere;white-space:pre-wrap}
+  .item strong{color:#174b85}
+  .warning{margin-top:18px;padding:13px;background:#fff5d8;border:1px solid #e5d39c;border-radius:8px;color:#705400}
+  .muted{color:#586579}
+  .channel-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
+  @media print{body{padding:0;background:#fff}main{border:0;border-radius:0;padding:0}.item,.warning{break-inside:avoid}}
+</style>
+</head>
+<body><main id="standaloneReport"></main></body>
+</html>`);
+  previewWindow.document.close();
+  const clone = previewWindow.document.importNode(reportSection, true);
+  clone.querySelectorAll(".no-print").forEach(element => element.remove());
+  previewWindow.document.getElementById("standaloneReport").appendChild(clone);
+  previewWindow.focus();
+}
+
+// Print the YouTube report or let the user save it as a PDF from the browser dialog.
+function printVerificationReport() {
+  if ($("result").style.display === "none") return;
+  document.body.classList.add("print-report");
+  const cleanup = () => document.body.classList.remove("print-report");
+  window.addEventListener("afterprint", cleanup, {once:true});
+  window.print();
+  setTimeout(cleanup, 2000);
+}
+
+$("viewReport").addEventListener("click", openVerificationReport);
+$("saveReportPdf").addEventListener("click", printVerificationReport);
+$("printReport").addEventListener("click", printVerificationReport);
 
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
