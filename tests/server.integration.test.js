@@ -103,7 +103,9 @@ test("upstream connection and timeout failures return safe messages",async()=>{
  const preload=path.join(dir,"mock-fetch.cjs");
  await fs.writeFile(preload,`
 let call=0;
-global.fetch=async()=>{
+const upstreamCalls=[];
+global.fetch=async(url,options)=>{
+ upstreamCalls.push({url:String(url),headers:options?.headers||{}});
  call++;
  if(call===1)throw new TypeError("SENSITIVE_UPSTREAM_DETAIL");
  const error=new Error("SENSITIVE_TIMEOUT_DETAIL");
@@ -139,9 +141,24 @@ global.fetch=async()=>{
   const timeoutBody=await timeout.json();
   assert.match(timeoutBody.error,/انتهت مهلة الاتصال/);
   assert.doesNotMatch(timeoutBody.error,/SENSITIVE/);
+  assert.equal(upstreamCalls.length,2);
+  for (const upstream of upstreamCalls) {
+   const upstreamUrl = new URL(upstream.url);
+   assert.equal(upstreamUrl.searchParams.has("key"),false,"API key must not appear in the URL");
+   assert.equal(upstream.headers["X-Goog-Api-Key"],"test-key","API key must be sent in the Google API header");
+  }
  }finally{
   child.kill("SIGTERM");
   await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
   await fs.rm(dir,{recursive:true,force:true});
  }
+});
+
+
+test("frontend keeps the production API default configurable and schedules report expiry",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ assert.match(html,/window\\.VIRIFIXO_CONFIG\\?\\.API_BASE \\|\\| "https:\\/\\/virifixo-1\\.onrender\\.com"/);
+ assert.match(html,/youtubeReportExpiryTimer = setTimeout\\(/);
+ assert.match(html,/clearTimeout\\(youtubeReportExpiryTimer\\)/);
+ assert.doesNotMatch(html,/const API_BASE = "https:\\/\\/virifixo-1\\.onrender\\.com";/);
 });
