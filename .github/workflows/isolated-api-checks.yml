@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 20
       - name: Install production dependencies
-        run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run isolated API integration tests
         run: npm test
         env:
