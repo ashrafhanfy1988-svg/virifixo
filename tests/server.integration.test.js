@@ -19,7 +19,7 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
  const port=await freePort();
  const child=spawn(process.execPath,["server.js"],{
   cwd:process.cwd(),
-  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io,https://virifixo-staging.pages.dev",TRUST_PROXY_HOPS:"0"},
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io,https://virifixo-staging.pages.dev",TRUST_PROXY_HOPS:"1"},
   stdio:["ignore","pipe","pipe"]
  });
  let logs="";
@@ -167,7 +167,7 @@ global.fetch=async(url,options)=>{
 test("frontend keeps the production API default configurable and schedules report expiry",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
  assert.ok(html.includes('config.ENVIRONMENT === "staging"'));
- assert.ok(html.includes('stagingUrl.hostname.toLowerCase() === expectedHost'));
+ assert.ok(html.includes('stagingUrl.hostname.toLowerCase() !== expectedHost'));
  assert.ok(html.includes('stagingUrl.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
  assert.ok(html.includes("if (isStaging && !API_BASE)"));
  assert.ok(html.includes('configuredApiBase || "https://virifixo-1.onrender.com"'));
