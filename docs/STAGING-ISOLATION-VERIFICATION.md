@@ -40,7 +40,9 @@ A proposed configuration shape (documentation example only; not an active deploy
 ```html
 <script>
 window.VIRIFIXO_CONFIG = {
-  API_BASE: "https://<approved-staging-api-host>"
+  ENVIRONMENT: "staging",
+  API_BASE: "https://<approved-staging-api-host>",
+  API_HOST: "<approved-staging-api-host>"
 };
 </script>
 <script src="...main application script..."></script>
