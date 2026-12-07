@@ -136,7 +136,7 @@ The next safe engineering task is to prepare a review-branch-only change proposa
 - exact, environment-specific CORS origin configuration;
 - a testable proxy-trust configuration with tests that distinguish local test behavior from the hosting ingress.
 
-The source remediations are committed to the review branch and require passing CI plus code review. Live staging acceptance remains blocked until a separate staging service is explicitly approved and provisioned, the staging configuration is injected correctly, and the real proxy topology is validated. This report does not authorize merging, deploying, changing Production, or creating billable infrastructure.
+The source remediations are committed to the review branch. GitHub Actions isolated API checks run #70 passed on the remediation test commit (Node.js 20 / `npm test`). Code review is still required. Live staging acceptance remains blocked until a separate staging service is explicitly approved and provisioned, the staging configuration is injected correctly, and the real proxy topology is validated. This report does not authorize merging, deploying, changing Production, or creating billable infrastructure.
 
 ## 8. Change-control declaration
 
