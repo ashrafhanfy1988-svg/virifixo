@@ -19,7 +19,7 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
  const port=await freePort();
  const child=spawn(process.execPath,["server.js"],{
   cwd:process.cwd(),
-  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:""},
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io,https://virifixo-staging.pages.dev",TRUST_PROXY_HOPS:"0"},
   stdio:["ignore","pipe","pipe"]
  });
  let logs="";
@@ -55,8 +55,14 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(allowedOptions.status,204);
   assert.equal(allowedOptions.headers.get("access-control-allow-origin"),"https://ashrafhanfy1988-svg.github.io");
 
+  const stagingOptions=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"https://virifixo-staging.pages.dev"}});
+  assert.equal(stagingOptions.status,204);
+  assert.equal(stagingOptions.headers.get("access-control-allow-origin"),"https://virifixo-staging.pages.dev");
+
   const blockedOptions=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"https://example.com"}});
   assert.equal(blockedOptions.status,403);
+  const blockedSimpleRequest=await request("/",{headers:{Origin:"https://example.com"}});
+  assert.equal(blockedSimpleRequest.status,403);
 
   const malformed=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"type":'}); 
   assert.equal(malformed.status,400);
@@ -160,9 +166,39 @@ global.fetch=async(url,options)=>{
 
 test("frontend keeps the production API default configurable and schedules report expiry",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- assert.ok(html.includes('window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com"'));
+ assert.ok(html.includes('config.ENVIRONMENT === "staging"'));
+ assert.ok(html.includes('stagingUrl.hostname.toLowerCase() === expectedHost'));
+ assert.ok(html.includes('stagingUrl.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
+ assert.ok(html.includes("if (isStaging && !API_BASE)"));
+ assert.ok(html.includes('configuredApiBase || "https://virifixo-1.onrender.com"'));
  assert.ok(html.includes("youtubeReportExpiryTimer = setTimeout("));
  assert.ok(html.includes("clearTimeout(youtubeReportExpiryTimer)"));
  assert.ok(html.includes('API_BASE.replace(/\\/$/, "")'));
  assert.ok(!html.includes('const API_BASE = "https://virifixo-1.onrender.com";'));
+});
+
+
+test("invalid CORS and proxy configuration fail closed at startup",async()=>{
+ const cases=[
+  {CORS_ALLOWED_ORIGINS:"*",TRUST_PROXY_HOPS:"0"},
+  {CORS_ALLOWED_ORIGINS:"https://example.com/path",TRUST_PROXY_HOPS:"0"},
+  {CORS_ALLOWED_ORIGINS:"https://example.com",TRUST_PROXY_HOPS:"1.5"}
+ ];
+ for(const config of cases){
+  const child=spawn(process.execPath,["server.js"],{
+   cwd:process.cwd(),
+   env:{...process.env,PORT:"0",YOUTUBE_API_KEY:"",...config},
+   stdio:["ignore","pipe","pipe"]
+  });
+  let logs="";
+  child.stdout.on("data",x=>logs+=x.toString());
+  child.stderr.on("data",x=>logs+=x.toString());
+  const code=await new Promise(resolve=>{
+   const timer=setTimeout(()=>{child.kill("SIGKILL");resolve(null);},3000);
+   child.once("exit",value=>{clearTimeout(timer);resolve(value);});
+  });
+  assert.notEqual(code,null,"invalid configuration must not leave a server running");
+  assert.notEqual(code,0,"invalid configuration must exit unsuccessfully");
+  assert.match(logs,/CORS_ALLOWED_ORIGINS|TRUST_PROXY_HOPS/);
+ }
 });
