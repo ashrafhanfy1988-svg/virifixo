@@ -158,11 +158,23 @@ global.fetch=async(url,options)=>{
 });
 
 
-test("frontend keeps the production API default configurable and schedules report expiry",async()=>{
+test("staging frontend fails closed and cannot target the production API",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- assert.ok(html.includes('window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com"'));
+ assert.ok(html.includes('window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging"'));
+ assert.ok(html.includes('const API_BASE = IS_STAGING'));
+ assert.ok(html.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
+ assert.ok(html.includes('endpoint.protocol !== "https:"'));
+ assert.ok(html.includes("const verificationEndpoint = getVerificationEndpoint();"));
+ assert.ok(html.includes("if (!verificationEndpoint)"));
+ assert.ok(html.includes("No request was sent."));
+ assert.ok(html.includes("fetch(verificationEndpoint,"));
+ assert.ok(!html.includes('window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com"'));
+});
+
+test("production API default remains configurable and report expiry is preserved",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ assert.ok(html.includes('(CONFIGURED_API_BASE || "https://virifixo-1.onrender.com")'));
  assert.ok(html.includes("youtubeReportExpiryTimer = setTimeout("));
  assert.ok(html.includes("clearTimeout(youtubeReportExpiryTimer)"));
- assert.ok(html.includes('API_BASE.replace(/\\/$/, "")'));
- assert.ok(!html.includes('const API_BASE = "https://virifixo-1.onrender.com";'));
+ assert.ok(html.includes('return API_BASE.replace(/\\/$/, "") + "/api/verify";'));
 });
