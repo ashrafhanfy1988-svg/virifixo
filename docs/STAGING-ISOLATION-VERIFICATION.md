@@ -19,27 +19,21 @@ No staging environment was deployed or contacted during this review. No Render s
 
 | Evidence | Finding |
 |---|---|
-| `public/index.html` | Reads `window.VIRIFIXO_CONFIG?.API_BASE` before falling back to `https://virifixo-1.onrender.com`. |
-| `public/index.html` | Sends verification requests to `API_BASE + /api/verify`. |
-| `server.js` | CORS allowlist is a fixed set containing only `https://ashrafhanfy1988-svg.github.io`. |
-| `server.js` | Express trusts one proxy hop for client IP derivation. |
+| `public/index.html` | Staging mode requires explicit `ENVIRONMENT: "staging"`, `API_BASE`, and matching `API_HOST`; invalid or missing values disable YouTube requests rather than falling back to Production. |
+| `public/index.html` | Non-staging mode retains the existing configurable API base and Production fallback for compatibility. |
+| `server.js` | `CORS_ALLOWED_ORIGINS` accepts comma-separated exact HTTP(S) origins; malformed values fail startup and unapproved request origins receive HTTP 403. Default remains the existing Production GitHub Pages origin. |
+| `server.js` | `TRUST_PROXY_HOPS` is validated as an integer from 0 to 10; default remains 1 pending hosting topology validation. |
 | `server.js` | Rate limiter is in-memory and per process/instance. |
 | `tests/server.integration.test.js` | Isolated HTTP tests include CORS checks, API key handling, rate-limit checks and frontend source assertions. |
 | `.github/workflows/isolated-api-checks.yml` | CI runs Node.js 20 and `npm test` with an empty YouTube API key. |
 
 ## 3. Blocking items
 
-### B1 — Production API fallback in the frontend
+### B1 — Frontend staging API isolation
 
-The frontend expression is:
+**Source remediation added on the review branch:** when `VIRIFIXO_CONFIG.ENVIRONMENT === "staging"`, the frontend requires an HTTPS `API_BASE` and a matching `API_HOST`. It rejects the known Production Render hostname, URL paths, credentials, query strings and fragments. If configuration is absent or invalid, the YouTube verification handler displays an error and sends no request. Non-staging mode retains the existing Production default for compatibility.
 
-```js
-const API_BASE = window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com";
-```
-
-If the staging configuration is missing, misspelled, loaded too late, or empty, the staging interface silently falls back to the production API.
-
-**Required control:** staging must use an explicit staging-only configuration loaded before the main application script. The staging build must fail closed if the staging API URL is absent or does not match the approved staging host. It must never silently use the production fallback.
+**Still required:** the separately deployed staging page must load the staging configuration before the application script, and browser network evidence must prove no request reaches Production.
 
 A proposed configuration shape (documentation example only; not an active deployed file):
 
@@ -54,19 +48,17 @@ window.VIRIFIXO_CONFIG = {
 
 The actual staging host must be selected and verified before replacing the placeholder. Do not commit secrets into this configuration; the API key belongs only in the staging backend secret store.
 
-### B2 — CORS does not yet allow a distinct staging UI origin
+### B2 — Environment-specific CORS origin configuration
 
-The backend currently allows only the production GitHub Pages origin. A staging UI hosted on a separate hostname will not be able to complete the browser preflight request.
+**Source remediation added on the review branch:** `CORS_ALLOWED_ORIGINS` supports comma-separated exact HTTP(S) origins. Wildcards, paths, credentials, queries, fragments, malformed values and empty entries are rejected at startup. The default remains the existing Production GitHub Pages origin. Requests carrying an unapproved `Origin` receive HTTP 403; approved preflight requests receive the configured CORS headers.
 
-**Required control:** add a staging-only allowed origin through an explicit backend configuration mechanism, with exact origin matching (scheme, hostname and port), no wildcard, and a safe production default. The staging backend must allow only the chosen staging UI origin plus any other origin explicitly approved for that environment.
-
-Until this is implemented and reviewed on the review branch, a separate-origin staging UI is blocked.
+**Still required:** configure the exact staging UI origin only in the staging backend environment and verify allowed/blocked preflight behavior against the deployed service. No staging origin or service has been provisioned.
 
 ### B3 — Proxy trust assumption needs hosting-level validation
 
-The backend uses `app.set("trust proxy", 1)`. The source comment assumes one trusted reverse proxy. The repository test does not validate the actual Render proxy chain or demonstrate that client-supplied forwarding headers cannot influence the effective client IP.
+**Source remediation added on the review branch:** `TRUST_PROXY_HOPS` is validated as an integer from 0 to 10 and passed to Express. The default remains `1` to avoid silently changing the current deployment assumption.
 
-**Required control:** document the actual staging ingress/proxy topology and validate effective client IP behavior using controlled requests. Configure the narrowest correct trust policy for that topology. Do not treat the existing unit/integration test as proof of proxy security.
+**Still required:** document the actual staging ingress/proxy topology, select the narrowest correct hop count, and validate effective client IP behavior using controlled requests through the real ingress. Local tests do not prove proxy security.
 
 ### B4 — Per-instance rate limiting
 
@@ -142,7 +134,7 @@ The next safe engineering task is to prepare a review-branch-only change proposa
 - exact, environment-specific CORS origin configuration;
 - a testable proxy-trust configuration with tests that distinguish local test behavior from the hosting ingress.
 
-These changes must be reviewed before any staging deployment. The current report does not authorize merging, deploying, changing Production, or creating billable infrastructure.
+The source remediations are committed to the review branch and require passing CI plus code review. Live staging acceptance remains blocked until a separate staging service is explicitly approved and provisioned, the staging configuration is injected correctly, and the real proxy topology is validated. This report does not authorize merging, deploying, changing Production, or creating billable infrastructure.
 
 ## 8. Change-control declaration
 
