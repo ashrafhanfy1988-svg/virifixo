@@ -101,11 +101,13 @@ test("upstream connection and timeout failures return safe messages",async()=>{
  const port=await freePort();
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),"virifixo-fetch-"));
  const preload=path.join(dir,"mock-fetch.cjs");
+ const capturePath=path.join(dir,"upstream-calls.json");
  await fs.writeFile(preload,`
 let call=0;
 const upstreamCalls=[];
 global.fetch=async(url,options)=>{
  upstreamCalls.push({url:String(url),headers:options?.headers||{}});
+ require("node:fs").writeFileSync(process.env.VIRIFIXO_CAPTURE_PATH,JSON.stringify(upstreamCalls));
  call++;
  if(call===1)throw new TypeError("SENSITIVE_UPSTREAM_DETAIL");
  const error=new Error("SENSITIVE_TIMEOUT_DETAIL");
@@ -115,7 +117,7 @@ global.fetch=async(url,options)=>{
 `);
  const child=spawn(process.execPath,["server.js"],{
   cwd:process.cwd(),
-  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"test-key",NODE_OPTIONS:"--require "+preload},
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"test-key",NODE_OPTIONS:"--require "+preload,VIRIFIXO_CAPTURE_PATH:capturePath},
   stdio:["ignore","pipe","pipe"]
  });
  let logs="";
@@ -141,6 +143,7 @@ global.fetch=async(url,options)=>{
   const timeoutBody=await timeout.json();
   assert.match(timeoutBody.error,/انتهت مهلة الاتصال/);
   assert.doesNotMatch(timeoutBody.error,/SENSITIVE/);
+  const upstreamCalls=JSON.parse(await fs.readFile(capturePath,"utf8"));
   assert.equal(upstreamCalls.length,2);
   for (const upstream of upstreamCalls) {
    const upstreamUrl = new URL(upstream.url);
