@@ -86,7 +86,7 @@ async function channel(ref){
 app.post("/api/verify",youtubeRateLimit,async(q,s)=>{
  const b=q.body;if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
- try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
+ try{let r;try{r=parse(b.type,b.url)}catch(error){error.status=400;throw error;}return s.json(b.type==="video"?await video(r.id):await channel(r));}
  catch(e){
   const timeout=e.name==="AbortError"||e.name==="TimeoutError"||/timeout|aborted/i.test(e.message);
   const status=e.status||(timeout?504:502);
