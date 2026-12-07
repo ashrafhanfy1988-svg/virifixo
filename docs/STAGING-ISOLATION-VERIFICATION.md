@@ -19,7 +19,7 @@ No staging environment was deployed or contacted during this review. No Render s
 
 | Evidence | Finding |
 |---|---|
-| `public/index.html` | Staging mode requires explicit `ENVIRONMENT: "staging"`, `API_BASE`, and matching `API_HOST`; invalid or missing values disable YouTube requests rather than falling back to Production. |
+| `public/index.html` | Staging mode is selected by an explicit `ENVIRONMENT: "staging"` marker or, by default, any UI hostname other than the current Production GitHub Pages hostname (unless explicitly marked `ENVIRONMENT: "production"`). It then requires `API_BASE` and matching `API_HOST`; invalid or missing values disable YouTube requests rather than falling back to Production. |
 | `public/index.html` | Non-staging mode retains the existing configurable API base and Production fallback for compatibility. |
 | `server.js` | `CORS_ALLOWED_ORIGINS` accepts comma-separated exact HTTP(S) origins; malformed values fail startup and unapproved request origins receive HTTP 403. Default remains the existing Production GitHub Pages origin. |
 | `server.js` | `TRUST_PROXY_HOPS` is validated as an integer from 0 to 10; default remains 1 pending hosting topology validation. |
