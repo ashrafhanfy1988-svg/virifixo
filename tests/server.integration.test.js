@@ -167,6 +167,7 @@ global.fetch=async(url,options)=>{
 test("frontend keeps the production API default configurable and schedules report expiry",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
  assert.ok(html.includes('config.ENVIRONMENT === "staging"'));
+ assert.ok(html.includes('window.location.hostname.toLowerCase() !== "ashrafhanfy1988-svg.github.io"'));
  assert.ok(html.includes('stagingUrl.hostname.toLowerCase() !== expectedHost'));
  assert.ok(html.includes('stagingUrl.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
  assert.ok(html.includes("if (isStaging && !API_BASE)"));
