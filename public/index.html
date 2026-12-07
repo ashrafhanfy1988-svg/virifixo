@@ -629,8 +629,28 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 "use strict";
 
 const $ = id => document.getElementById(id);
-// A staging build can inject VIRIFIXO_CONFIG.API_BASE before this script runs.
-const API_BASE = window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com";
+// Staging must fail closed: it never inherits the production API endpoint.
+const IS_STAGING = window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging";
+const CONFIGURED_API_BASE = window.VIRIFIXO_CONFIG?.API_BASE;
+const API_BASE = IS_STAGING
+  ? (typeof CONFIGURED_API_BASE === "string" ? CONFIGURED_API_BASE.trim() : "")
+  : (CONFIGURED_API_BASE || "https://virifixo-1.onrender.com");
+
+function getVerificationEndpoint() {
+  if (!API_BASE) return null;
+  try {
+    const endpoint = new URL(API_BASE);
+    if (IS_STAGING && (
+      endpoint.protocol !== "https:" ||
+      endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com" ||
+      endpoint.username ||
+      endpoint.password
+    )) return null;
+    return API_BASE.replace(/\/$/, "") + "/api/verify";
+  } catch {
+    return null;
+  }
+}
 
 let currentFileURL = null;
 let youtubeReportCreatedAt = null;
@@ -855,13 +875,24 @@ $("verify").addEventListener("click", async () => {
     return;
   }
 
+  const verificationEndpoint = getVerificationEndpoint();
+  if (!verificationEndpoint) {
+    status(
+      IS_STAGING
+        ? "Staging API is not configured with a separate HTTPS endpoint. No request was sent. | لم يتم إعداد عنوان HTTPS مستقل لواجهة Staging، ولم يُرسل أي طلب."
+        : "The verification API endpoint is invalid. No request was sent. | عنوان واجهة الفحص غير صالح، ولم يُرسل أي طلب.",
+      "error"
+    );
+    return;
+  }
+
   const button = $("verify");
   button.disabled = true;
 
   status("Connecting to VIRIFIXO server... | جارٍ الاتصال بخادم VIRIFIXO...", "loading");
 
   try {
-    const response = await fetch(API_BASE.replace(/\/$/, "") + "/api/verify", {
+    const response = await fetch(verificationEndpoint, {
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({
