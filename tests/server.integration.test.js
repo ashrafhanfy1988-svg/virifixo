@@ -97,6 +97,65 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
 });
 
 
+
+test("Staging CORS allows only its explicitly configured origin",async()=>{
+ const port=await freePort();
+ const child=spawn(process.execPath,["server.js"],{
+  cwd:process.cwd(),
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",VIRIFIXO_ENVIRONMENT:"staging",STAGING_ALLOWED_ORIGIN:"https://staging.example.test"},
+  stdio:["ignore","pipe","pipe"]
+ });
+ let logs="";
+ child.stdout.on("data",x=>logs+=x.toString());
+ child.stderr.on("data",x=>logs+=x.toString());
+ const base="http://127.0.0.1:"+port;
+ try{
+  let ready=false,lastError;
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error("Staging API process exited early: "+logs);
+   try{const r=await fetch(base+"/");if(r.ok){ready=true;break;}}catch(e){lastError=e;}
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  assert.equal(ready,true,"Staging server should start"+(lastError?": "+lastError.message:""));
+  const allowed=await fetch(base+"/api/verify",{method:"OPTIONS",headers:{Origin:"https://staging.example.test"}});
+  assert.equal(allowed.status,204);
+  assert.equal(allowed.headers.get("access-control-allow-origin"),"https://staging.example.test");
+  const production=await fetch(base+"/api/verify",{method:"OPTIONS",headers:{Origin:"https://ashrafhanfy1988-svg.github.io"}});
+  assert.equal(production.status,403);
+  assert.equal(production.headers.get("access-control-allow-origin"),null);
+  const unlisted=await fetch(base+"/api/verify",{method:"OPTIONS",headers:{Origin:"https://attacker.example"}});
+  assert.equal(unlisted.status,403);
+  assert.equal(unlisted.headers.get("access-control-allow-origin"),null);
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
+
+test("Staging CORS fails closed when no Staging origin is configured",async()=>{
+ const port=await freePort();
+ const child=spawn(process.execPath,["server.js"],{
+  cwd:process.cwd(),
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",VIRIFIXO_ENVIRONMENT:"staging",STAGING_ALLOWED_ORIGIN:""},
+  stdio:["ignore","pipe","pipe"]
+ });
+ try{
+  let ready=false;
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error("Staging API process exited before readiness");
+   try{const r=await fetch("http://127.0.0.1:"+port+"/");if(r.ok){ready=true;break;}}catch{}
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  assert.equal(ready,true);
+  const blocked=await fetch("http://127.0.0.1:"+port+"/api/verify",{method:"OPTIONS",headers:{Origin:"https://staging.example.test"}});
+  assert.equal(blocked.status,403);
+  assert.equal(blocked.headers.get("access-control-allow-origin"),null);
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
+
 test("upstream connection and timeout failures return safe messages",async()=>{
  const port=await freePort();
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),"virifixo-fetch-"));
