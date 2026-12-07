@@ -45,13 +45,13 @@ app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"V
 function parse(type,value){
  if(typeof value!=="string"||value.length>2048)throw Error("أدخل رابط YouTube صحيحاً لا يتجاوز 2048 حرفاً.");
  let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
- const h=u.hostname.toLowerCase().replace(/^www\\./,"");
+ const h=u.hostname.toLowerCase().replace(/^www\./,"");
  if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com","youtu.be"].includes(h))throw Error("يسمح فقط بروابط YouTube الآمنة.");
- if(type==="video"){let id=h==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]||"":u.pathname==="/watch"?u.searchParams.get("v")||"":(u.pathname.match(/^\\/(?:shorts|embed|live)\\/([^/]+)/)||[])[1]||"";if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error("أدخل رابط فيديو YouTube صالحاً.");return {id};}
+ if(type==="video"){let id=h==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]||"":u.pathname==="/watch"?u.searchParams.get("v")||"":(u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)||[])[1]||"";if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error("أدخل رابط فيديو YouTube صالحاً.");return {id};}
  if(h==="youtu.be")throw Error("أدخل رابط قناة وليس رابط فيديو.");
- let m=u.pathname.match(/^\\/channel\\/(UC[A-Za-z0-9_-]{22})\\/?$/);if(m)return {id:m[1]};
- m=u.pathname.match(/^\\/@([A-Za-z0-9._-]{3,})\\/?$/);if(m)return {forHandle:m[1]};
- m=u.pathname.match(/^\\/user\\/([A-Za-z0-9._-]+)\\/?$/);if(m)return {forUsername:m[1]};
+ let m=u.pathname.match(/^\/channel\/(UC[A-Za-z0-9_-]{22})\/?$/);if(m)return {id:m[1]};
+ m=u.pathname.match(/^\/@([A-Za-z0-9._-]{3,})\/?$/);if(m)return {forHandle:m[1]};
+ m=u.pathname.match(/^\/user\/([A-Za-z0-9._-]+)\/?$/);if(m)return {forUsername:m[1]};
  throw Error("يدعم فحص القنوات روابط /@handle أو /channel/UC… أو /user/username.");
 }
 async function api(resource,params){
@@ -73,7 +73,7 @@ const val=v=>v===undefined||v===null?null:v;
 async function video(id){
  const d=await api("videos",{part:"snippet,statistics,contentDetails",id,maxResults:1}),x=d.items?.[0];
  if(!x){let e=Error("لم يعثر YouTube Data API على فيديو متاح. قد يكون محذوفاً أو خاصاً.");e.status=404;throw e;}
- const s=x.snippet||{},st=x.statistics||{},m=(x.contentDetails?.duration||"").match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/);
+ const s=x.snippet||{},st=x.statistics||{},m=(x.contentDetails?.duration||"").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
  const duration=m?Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]||0):null;
  return {ok:true,type:"video",version:API_VERSION,videoId:id,title:s.title||"",channelTitle:s.channelTitle||"",channelId:s.channelId||"",channelUrl:s.channelId?"https://www.youtube.com/channel/"+s.channelId:"",thumbnailUrl:thumb(s.thumbnails),description:s.description||"",statistics:{views:val(st.viewCount),likes:val(st.likeCount),comments:val(st.commentCount),durationSeconds:duration,publishDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3 وقت الفحص؛ عدم توفر بعض الحقول لا يعني وجود تلاعب، والبيانات لا تثبت أصالة المحتوى."};
 }
