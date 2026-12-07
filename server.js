@@ -1,7 +1,12 @@
 "use strict";
 const express=require("express"),app=express();
 const PORT=Number(process.env.PORT)||10000,API_VERSION="5.6",API_KEY=process.env.YOUTUBE_API_KEY||"";
-const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io"]);
+const IS_STAGING=process.env.VIRIFIXO_ENVIRONMENT==="staging";
+const PRODUCTION_ORIGIN="https://ashrafhanfy1988-svg.github.io";
+const STAGING_ALLOWED_ORIGIN=(process.env.STAGING_ALLOWED_ORIGIN||"").trim();
+const ORIGINS=new Set(IS_STAGING
+ ? (STAGING_ALLOWED_ORIGIN?[STAGING_ALLOWED_ORIGIN]:[])
+ : [PRODUCTION_ORIGIN]);
 app.disable("x-powered-by");
 // Render terminates TLS at one trusted reverse proxy; use the client IP for per-user limits.
 app.set("trust proxy",1);
