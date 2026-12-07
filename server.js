@@ -1,15 +1,33 @@
 "use strict";
 const express=require("express"),app=express();
 const PORT=Number(process.env.PORT)||10000,API_VERSION="5.6",API_KEY=process.env.YOUTUBE_API_KEY||"";
-const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io"]);
+function parseAllowedOrigins(raw){
+ const values=(raw===undefined?"https://ashrafhanfy1988-svg.github.io":raw).split(",").map(x=>x.trim());
+ if(!values.length||values.some(x=>!x))throw Error("CORS_ALLOWED_ORIGINS must contain one or more exact origins.");
+ const origins=new Set();
+ for(const value of values){
+  let u;try{u=new URL(value)}catch{throw Error("CORS_ALLOWED_ORIGINS contains an invalid origin.")}
+  if(!["https:","http:"].includes(u.protocol)||u.origin!==value||u.username||u.password||u.pathname!=="/"||u.search||u.hash)
+   throw Error("CORS_ALLOWED_ORIGINS entries must be exact HTTP(S) origins without paths, wildcards, credentials, queries or fragments.");
+  origins.add(u.origin);
+ }
+ return origins;
+}
+const ORIGINS=parseAllowedOrigins(process.env.CORS_ALLOWED_ORIGINS);
+const trustProxyRaw=process.env.TRUST_PROXY_HOPS===undefined?"1":process.env.TRUST_PROXY_HOPS;
+if(!/^(0|[1-9][0-9]*)$/.test(trustProxyRaw)||Number(trustProxyRaw)>10)throw Error("TRUST_PROXY_HOPS must be an integer between 0 and 10.");
+const TRUST_PROXY_HOPS=Number(trustProxyRaw);
 app.disable("x-powered-by");
-// Render terminates TLS at one trusted reverse proxy; use the client IP for per-user limits.
-app.set("trust proxy",1);
+// Set TRUST_PROXY_HOPS to match the verified ingress topology; default preserves the current one-hop assumption.
+app.set("trust proxy",TRUST_PROXY_HOPS);
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options","DENY");res.setHeader("Cache-Control","no-store");
-  const o=req.headers.origin;if(o&&ORIGINS.has(o)){res.setHeader("Access-Control-Allow-Origin",o);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");}
-  if(req.method==="OPTIONS")return o&&ORIGINS.has(o)?res.sendStatus(204):res.sendStatus(403);next();
+  const o=req.headers.origin;
+  if(o&&!ORIGINS.has(o))return res.sendStatus(403);
+  if(o){res.setHeader("Access-Control-Allow-Origin",o);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");}
+  if(req.method==="OPTIONS")return o?res.sendStatus(204):res.sendStatus(403);
+  next();
 });
 app.use(express.json({limit:"10kb",strict:true}));
 
