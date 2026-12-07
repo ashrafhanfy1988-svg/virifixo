@@ -54,3 +54,13 @@ If a later, separately approved production release fails, redeploy the last know
 ## Known limitation
 
 The current rate limiter is in-memory and per application instance. It is suitable only as a lightweight single-instance demo safeguard. A multi-instance deployment needs a shared store (for example Redis) and a separately reviewed implementation.
+
+
+## Additional security review notes (2026-12-07)
+
+- CORS is environment-scoped: Production retains its existing GitHub Pages origin; Staging allows only the exact `STAGING_ALLOWED_ORIGIN` value when `VIRIFIXO_ENVIRONMENT=staging`. An unset Staging origin fails closed. This behavior is covered by CI tests, not yet by a live browser test.
+- The API currently sets Express `trust proxy` to `1`. This assumes the hosting path always places exactly one trusted proxy in front of the app. Verify the actual Render ingress path and whether direct-origin access is possible before relying on client-IP rate limiting. The local test environment cannot prove Render's proxy topology.
+- The public page currently loads ExifReader 4.25.0 from jsDelivr without Subresource Integrity (SRI), and contains a large inline script. No Content Security Policy (CSP) header/meta policy is currently present. A strict CSP cannot safely be added as a blanket header until the inline script is migrated or protected with a reviewed nonce/hash strategy and all required resources are inventoried.
+- No SRI digest was guessed or inserted. Add it only after calculating and independently verifying the digest against the exact pinned CDN asset.
+- CI now runs `npm audit --omit=dev` as a separate step. Review any findings before changing package versions or the lockfile; no dependency upgrades are included in this review.
+- This CI audit checks the lockfile's production dependency tree at run time. It is not a substitute for continuous Dependabot alerts or a periodic dependency review.
