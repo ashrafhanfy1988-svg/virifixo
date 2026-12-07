@@ -157,8 +157,9 @@ global.fetch=async(url,options)=>{
 
 test("frontend keeps the production API default configurable and schedules report expiry",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- assert.match(html,/window\\.VIRIFIXO_CONFIG\\?\\.API_BASE \\|\\| "https:\\/\\/virifixo-1\\.onrender\\.com"/);
- assert.match(html,/youtubeReportExpiryTimer = setTimeout\\(/);
- assert.match(html,/clearTimeout\\(youtubeReportExpiryTimer\\)/);
- assert.doesNotMatch(html,/const API_BASE = "https:\\/\\/virifixo-1\\.onrender\\.com";/);
+ assert.ok(html.includes('window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com"'));
+ assert.ok(html.includes("youtubeReportExpiryTimer = setTimeout("));
+ assert.ok(html.includes("clearTimeout(youtubeReportExpiryTimer)"));
+ assert.ok(html.includes('API_BASE.replace(/\\/$/, "")'));
+ assert.ok(!html.includes('const API_BASE = "https://virifixo-1.onrender.com";'));
 });
