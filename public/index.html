@@ -629,8 +629,30 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 "use strict";
 
 const $ = id => document.getElementById(id);
-// A staging build can inject VIRIFIXO_CONFIG.API_BASE before this script runs.
-const API_BASE = window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com";
+// Staging must provide an explicit API URL and matching host before this script runs.
+const config = window.VIRIFIXO_CONFIG || {};
+const isStaging = config.ENVIRONMENT === "staging";
+const configuredApiBase = typeof config.API_BASE === "string" ? config.API_BASE.trim() : "";
+let API_BASE = configuredApiBase;
+if (isStaging) {
+  try {
+    const stagingUrl = new URL(configuredApiBase);
+    const expectedHost = typeof config.API_HOST === "string" ? config.API_HOST.trim().toLowerCase() : "";
+    if (!expectedHost || stagingUrl.protocol !== "https:" ||
+        stagingUrl.hostname.toLowerCase() !== expectedHost ||
+        stagingUrl.hostname.toLowerCase() === "virifixo-1.onrender.com" ||
+        stagingUrl.origin !== configuredApiBase.replace(/\/$/, "") ||
+        stagingUrl.username || stagingUrl.password || stagingUrl.search || stagingUrl.hash) {
+      API_BASE = "";
+    } else {
+      API_BASE = stagingUrl.origin;
+    }
+  } catch {
+    API_BASE = "";
+  }
+} else {
+  API_BASE = configuredApiBase || "https://virifixo-1.onrender.com";
+}
 
 let currentFileURL = null;
 let youtubeReportCreatedAt = null;
@@ -815,6 +837,11 @@ $("viewReport").addEventListener("click", openVerificationReport);
 
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
+  if (isStaging && !API_BASE) {
+    status("Staging API configuration is missing or invalid. No request was sent. | إعداد خادم Staging مفقود أو غير صالح. لم يتم إرسال أي طلب.", "error");
+    return;
+  }
+
   const channel = $("channel").value.trim();
   const video = $("video").value.trim();
 
