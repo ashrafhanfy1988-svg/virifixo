@@ -629,9 +629,12 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 "use strict";
 
 const $ = id => document.getElementById(id);
+// A staging build can inject VIRIFIXO_CONFIG.API_BASE before this script runs.
+const API_BASE = window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com";
 
 let currentFileURL = null;
 let youtubeReportCreatedAt = null;
+let youtubeReportExpiryTimer = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
@@ -696,11 +699,20 @@ function expireYoutubeReportIfNeeded() {
   $("channelHeader").replaceChildren();
   $("reportTime").textContent = "";
   youtubeReportCreatedAt = null;
+  if (youtubeReportExpiryTimer !== null) {
+    clearTimeout(youtubeReportExpiryTimer);
+    youtubeReportExpiryTimer = null;
+  }
   return true;
 }
 
 function report(title, data, thumbnailUrl) {
+  if (youtubeReportExpiryTimer !== null) clearTimeout(youtubeReportExpiryTimer);
   youtubeReportCreatedAt = Date.now();
+  youtubeReportExpiryTimer = setTimeout(() => {
+    expireYoutubeReportIfNeeded();
+    youtubeReportExpiryTimer = null;
+  }, YOUTUBE_REPORT_MAX_AGE_MS);
   $("result").style.display = "block";
   $("report").replaceChildren();
 
@@ -849,9 +861,7 @@ $("verify").addEventListener("click", async () => {
   status("Connecting to VIRIFIXO server... | جارٍ الاتصال بخادم VIRIFIXO...", "loading");
 
   try {
-    const API_BASE = "https://virifixo-1.onrender.com";
-
-    const response = await fetch(API_BASE + "/api/verify", {
+    const response = await fetch(API_BASE.replace(/\\/$/, "") + "/api/verify", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({
@@ -1285,6 +1295,10 @@ $("reset").addEventListener("click", () => {
   }
   standaloneReportWindow = null;
   youtubeReportCreatedAt = null;
+  if (youtubeReportExpiryTimer !== null) {
+    clearTimeout(youtubeReportExpiryTimer);
+    youtubeReportExpiryTimer = null;
+  }
   $("channel").value = "";
   $("video").value = "";
   $("file").value = "";
