@@ -3,6 +3,9 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const {spawn}=require("node:child_process");
 const net=require("node:net");
+const fs=require("node:fs/promises");
+const os=require("node:os");
+const path=require("node:path");
 
 async function freePort(){
  return await new Promise((resolve,reject)=>{
@@ -55,6 +58,14 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   const blockedOptions=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"https://example.com"}});
   assert.equal(blockedOptions.status,403);
 
+  const malformed=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"type":'}); 
+  assert.equal(malformed.status,400);
+  assert.match((await malformed.json()).error,/JSON/);
+
+  const oversized=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/watch?v=dQw4w9gXcQ",padding:"x".repeat(12000)})});
+  assert.equal(oversized.status,413);
+  assert.match((await oversized.json()).error,/10KB/);
+
   const badType=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"playlist",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ"})});
   assert.equal(badType.status,400);
   assert.match((await badType.json()).error,/نوع الفحص/);
@@ -82,5 +93,55 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
  }finally{
   child.kill("SIGTERM");
   await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
+
+
+test("upstream connection and timeout failures return safe messages",async()=>{
+ const port=await freePort();
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),"virifixo-fetch-"));
+ const preload=path.join(dir,"mock-fetch.cjs");
+ await fs.writeFile(preload,`
+let call=0;
+global.fetch=async()=>{
+ call++;
+ if(call===1)throw new TypeError("SENSITIVE_UPSTREAM_DETAIL");
+ const error=new Error("SENSITIVE_TIMEOUT_DETAIL");
+ error.name="TimeoutError";
+ throw error;
+};
+`);
+ const child=spawn(process.execPath,["server.js"],{
+  cwd:process.cwd(),
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"test-key",NODE_OPTIONS:"--require "+preload},
+  stdio:["ignore","pipe","pipe"]
+ });
+ let logs="";
+ child.stdout.on("data",x=>logs+=x.toString());
+ child.stderr.on("data",x=>logs+=x.toString());
+ const base="http://127.0.0.1:"+port;
+ const request=async()=>fetch(base+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ"})});
+ try{
+  let ready=false,lastError;
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error("API process exited early: "+logs);
+   try{const r=await fetch(base+"/");if(r.ok){ready=true;break;}}catch(e){lastError=e;}
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  assert.equal(ready,true,"mocked server should start"+(lastError?": "+lastError.message:""));
+  const networkFailure=await request();
+  assert.equal(networkFailure.status,502);
+  const networkBody=await networkFailure.json();
+  assert.match(networkBody.error,/تعذر الاتصال/);
+  assert.doesNotMatch(networkBody.error,/SENSITIVE/);
+  const timeout=await request();
+  assert.equal(timeout.status,504);
+  const timeoutBody=await timeout.json();
+  assert.match(timeoutBody.error,/انتهت مهلة الاتصال/);
+  assert.doesNotMatch(timeoutBody.error,/SENSITIVE/);
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+  await fs.rm(dir,{recursive:true,force:true});
  }
 });
