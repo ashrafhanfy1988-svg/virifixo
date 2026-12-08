@@ -525,3 +525,14 @@ test("local video reports require five current frames and render report data as 
  assert.ok(html.includes('id="printVideoReport"') && html.includes('id="saveVideoPdf"'));
  assert.ok(html.includes("body.print-video-report .container > :not(#videoResult)"));
 });
+
+test("GitHub Actions are pinned to immutable verified commit SHAs with read-only permissions",async()=>{
+ const workflow=await fs.readFile(path.join(process.cwd(),".github","workflows","isolated-api-checks.yml"),"utf8");
+ assert.match(workflow,/^permissions:\n  contents: read$/m);
+ assert.match(workflow,/^    permissions:\n      contents: read$/m);
+ assert.match(workflow,/uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1/);
+ assert.match(workflow,/uses: actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7\.1\.0/);
+ assert.match(workflow,/uses: actions\/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7\.0\.0/);
+ assert.match(workflow,/persist-credentials: false/);
+ assert.doesNotMatch(workflow,/uses: actions\/[a-z-]+@v\d+(?:\.\d+)?(?:\s|$)/);
+});
