@@ -338,6 +338,37 @@ test("self-hosted ExifReader bundle loads and exposes its expected browser API",
 });
 
 
+test("ExifReader safely accepts a valid PNG without EXIF metadata",async()=>{
+ const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
+ const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=","base64");
+ const file=new File([png],"virifixo-no-exif.png",{type:"image/png"});
+ const tags=await reader.load(file,{expanded:true,length:"auto"});
+ assert.ok(tags && typeof tags==="object");
+ assert.equal(tags.exif?.ImageDescription,undefined);
+ assert.equal(tags.exif?.Make,undefined);
+});
+
+test("ExifReader rejects an unsupported corrupt image payload without hanging",async()=>{
+ const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
+ const file=new File([Buffer.from("this is not an image")],"virifixo-corrupt.bin",{type:"application/octet-stream"});
+ await assert.rejects(()=>reader.load(file,{expanded:true,length:"auto"}));
+});
+
+test("local media selection clears stale state and ignores late events from prior files",async()=>{
+ const app=(await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8"));
+ const start=app.indexOf('$("#file").addEventListener("change"');
+ const end=app.indexOf("// تحليل EXIF",start);
+ assert.ok(start>=0 && end>start);
+ const handler=app.slice(start,end);
+ assert.ok(handler.includes("URL.revokeObjectURL(currentFileURL)"));
+ assert.ok(handler.includes("currentFileURL = null"));
+ assert.ok(handler.includes('imagePreview.onload = null'));
+ assert.ok(handler.includes('videoPreview.onloadedmetadata = null'));
+ assert.ok(handler.includes("if (currentFileURL !== fileURL) return"));
+ assert.ok(handler.includes("video.onerror = () =>"));
+ assert.ok(handler.includes('imagePreview.onerror = () =>'));
+});
+
 test("ExifReader extracts known EXIF fields from a real JPEG fixture",async()=>{
  const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
  const fixture=Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/4QDoRXhpZgAATU0AKgAAAAgABgEOAAIAAAAdAAAAVgEPAAIAAAAVAAAAdAEQAAIAAAAMAAAAigExAAIAAAAhAAAAlgEyAAIAAAAUAAAAuJADAAIAAAAUAAAAzAAAAAA8aW1nIHNyYz14IG9uZXJyb3I9YWxlcnQoMSk+AABWSVJJRklYTyBUZXN0IENhbWVyYQAAVkZYLVRFU1QtMDEAVklSSUZJWE8gRVhJRiBSZWdyZXNzaW9uIEZpeHR1cmUAADIwMjY6MTI6MDggMTI6MDA6MDAAMjAyNjoxMjowOCAxMTo1OTo1OAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAYACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWVVhZWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5eb6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHooor6s+aCiiigAooooAKKKKAP//Z","base64");
