@@ -8,11 +8,11 @@
 
 ## 1. Executive summary
 
-The reviewed repository contains a web frontend, a Node.js/Express API, GitHub Actions workflow configuration, project documentation, and privacy/terms pages. The API retrieves public YouTube metadata through YouTube Data API v3. The frontend loads ExifReader 4.25.0 from jsDelivr for local metadata inspection.
+The reviewed repository contains a web frontend, a Node.js/Express API, GitHub Actions workflow configuration, project documentation, and privacy/terms pages. The API retrieves public YouTube metadata through YouTube Data API v3. The frontend self-hosts the ExifReader 4.54.0 browser bundle under `public/vendor/` for local metadata inspection; the upstream MPL-2.0 licence text is retained alongside it.
 
 At the reviewed branch:
 - A root `LICENSE` file was not found at the inspected repository path, and no root `NOTICE` file was found. No blanket open-source licence for the VIRIFIXO project should therefore be assumed from this inspection.
-- The package manifest declares Express as the direct production dependency; the lockfile records the resolved dependency tree and package licence metadata. The frontend separately loads ExifReader 4.25.0 from jsDelivr; its exact upstream licence and integrity should be independently verified.
+- The package manifest declares Express as the direct production dependency; the lockfile records the resolved dependency tree and package licence metadata. The frontend includes a version-pinned ExifReader 4.54.0 bundle sourced from the upstream project; its MPL-2.0 licence text is retained in `public/vendor/EXIFREADER-LICENSE-MPL-2.0.txt`.
 - The public site and API rely on third-party platforms and infrastructure. Their accounts, billing ownership, contractual rights, and transferability have not been independently verified here.
 - The custom domain `virifixo.com` is not included as a confirmed owned asset in this register. Domain ownership and paid hosting must be verified separately before being represented to a buyer.
 - No claim is made that every image, icon, font, sample, document, or design element has a fully documented chain of title.
@@ -45,7 +45,7 @@ At the reviewed branch:
 | Render | Hosts current API service (Production service previously identified as `virifixo-1`) | Render service terms, plan, billing and deployment controls | Verify account owner, service IDs, environment variables, deployment history, region, instance count and transfer options |
 | GitHub | Source repository, branches, pull requests and Actions CI | GitHub terms, plan, access controls and third-party Actions terms | Confirm repository owner, collaborators, branch protections, Actions permissions and transfer path |
 | GitHub Pages | Public frontend hosting | GitHub Pages terms and repository configuration | Confirm publishing source, custom-domain configuration (if any), DNS control and account transfer |
-| jsDelivr | CDN delivery of ExifReader 4.25.0 | CDN terms, asset provenance and upstream package licence | Verify exact upstream package licence and version; add independently verified SRI or adopt a controlled self-hosting process |
+| ExifReader upstream project | Self-hosted browser bundle `public/vendor/exif-reader-4.54.0.js` | MPL-2.0 licence and upstream provenance | Licence text retained beside bundle; review licence obligations and preserve source/version provenance |
 | npm ecosystem | Express and transitive Node packages installed from npm registry | Each package's licence, notices, security advisories and dependency terms | Preserve lockfile; generate an SBOM and review all direct/transitive package licences before commercial transfer |
 
 The use of these services does not establish that VIRIFIXO is affiliated with or endorsed by YouTube, Google, GitHub, Render, jsDelivr, or npm.
@@ -59,7 +59,7 @@ The use of these services does not establish that VIRIFIXO is affiliated with or
 - Node.js engine requirement in `package.json`: `>=20`.
 
 ### Frontend library observed in `public/index.html`
-- ExifReader `4.25.0`, loaded from jsDelivr.
+- ExifReader `4.54.0`, self-hosted from `public/vendor/`; MPL-2.0 licence text retained.
 
 The lockfile records 68 package entries with resolved versions, integrity hashes, and licence metadata (65 MIT, 2 ISC, 1 BSD-3-Clause according to the lockfile fields). The latest inspected PR #7 review-branch CI run [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258) passed all 7 integration tests and reported zero vulnerabilities in the production dependency tree on 2026-12-08, on code-bearing review commit `b22b38d963d4f7c0f7051cab3436ce8c687a0859`; subsequent commits update documentation only and have no separately confirmed CI run. The run used an empty `YOUTUBE_API_KEY`; it did not test live YouTube API behavior or a deployed environment. Lockfile licence metadata is a preliminary inventory, not independent licence verification or a legal compatibility opinion; advisory results can change.
 
