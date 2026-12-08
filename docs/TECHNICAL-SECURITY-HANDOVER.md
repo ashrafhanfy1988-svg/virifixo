@@ -253,3 +253,10 @@ The following changes were committed to the review branch after the earlier secu
 - Regression assertions cover current-selection checks, five-frame/timestamp completeness, metadata rendering, report reset, and print-only report layout.
 - The report summarizes local browser analysis only. Sample frames are review aids and do not establish source, authorship, date, or authenticity. The local source video is not uploaded by this report workflow.
 - Real-browser acceptance remains required for video codec behavior, frame image loading, print pagination, print cancellation, and Save as PDF output. Static tests cannot validate those browser/OS interactions.
+
+## 21. Verification after local video report implementation (2026-12-08)
+
+- Review branch commit `f00e1e30f37d382ca9eea89976459891c3d9e05d) passed GitHub Actions run [#48058335960](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48058335960): 18/18 tests passed, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities.
+- The added video-report regression test passed, covering five-frame completeness, current selection identity, metadata text rendering, reset cleanup, and print layout wiring.
+- This is automated Node/static regression evidence, not a live browser acceptance test. Browser print/PDF, video codecs/seeking, frame rendering, and mobile layout remain pending.
+- PR #7 remains open and draft; no merge, production deployment, or production-site modification was performed.
