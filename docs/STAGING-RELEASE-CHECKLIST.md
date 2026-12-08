@@ -92,3 +92,5 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - `public/index.html` now applies a limited meta CSP: `script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`.
 - No inline event-handler attributes were found in the reviewed page. Automated assertions cover the extracted script and policy.
 - This is not a complete CSP: image/style/font/media/connect sources are not yet restricted, and `frame-ancestors` cannot be enforced from a meta element. Verify in supported browsers before any release.
+
+**Latest review-branch CI:** Run [#48051818833](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051818833) passed with 10/10 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities. Browser-level CSP behavior and local ExifReader parsing remain acceptance items.
