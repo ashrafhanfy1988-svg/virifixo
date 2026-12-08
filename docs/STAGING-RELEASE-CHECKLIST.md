@@ -268,3 +268,11 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [x] Add regression coverage for the official asset URL, placement/link, CSP allowlist, and privacy disclosure.
 - [x] Push CI [#48066519010](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066519010) and PR CI [#48066530930](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066530930) passed: 27 tests, 0 failures; dependency audit and SBOM generation/upload succeeded.
 - [ ] Perform hosted browser visual checks for logo dimensions, contrast, correct placement, and actual image loading before describing branding review as complete.
+
+
+## YouTube API user-consent and Terms alignment (2026-12-08)
+
+- [x] VIRIFIXO Terms now explicitly state that use of the YouTube API-powered feature constitutes agreement to the linked YouTube Terms of Service, in English and Arabic.
+- [x] The verification UI requires the user to check the consent box before sending a YouTube API request; the box links to the Privacy Policy, VIRIFIXO Terms, and YouTube Terms.
+- [x] Added regression tests for the explicit contractual statement and active consent gate.
+- [ ] Confirm the updated Terms page and consent wording in a hosted browser review before final submission to YouTube.
