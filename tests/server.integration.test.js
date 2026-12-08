@@ -586,3 +586,14 @@ test("YouTube API fields are displayed as returned without derived duration or c
  assert.doesNotMatch(app,/durationSeconds|extractedCoreCount|coreFields\.filter/);
  assert.match(app,/Verification request completed\. Review the values returned by YouTube/);
 });
+
+
+test("YouTube API component uses linked official branding with a disclosed exact image origin",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ const privacy=await fs.readFile(path.join(process.cwd(),"public","privacy-policy.html"),"utf8");
+ assert.match(html,/img-src[^"]*https:\/\/developers\.google\.com/);
+ assert.match(html,/<a class="youtube-brand-link" href="https:\/\/www\.youtube\.com\/"[^>]*><img src="https:\/\/developers\.google\.com\/youtube\/images\/YouTube_logo_standard_white\.png" alt="YouTube"/);
+ assert.match(html,/id="workspace"/);
+ assert.match(privacy,/YouTube attribution logo displayed beside the YouTube verification feature is loaded from Google Developers/);
+ assert.match(privacy,/شعار الإسناد الخاص بـ YouTube/);
+});
