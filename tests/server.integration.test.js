@@ -519,7 +519,7 @@ test("local video reports require five current frames and render report data as 
  assert.ok(report.includes("video.duration") && report.includes("video.videoWidth") && report.includes("video.videoHeight"));
  assert.ok(report.includes("span.textContent = String(value);"),"metadata must be inserted as text, not parsed HTML");
  assert.ok(report.includes("image.src = source;") && report.includes("extractedFrameTimes[index].toFixed(2)"));
- assert.ok(reset.includes('$("videoResult").style.display = "none";'));
+ assert.ok(reset.includes('setVisible($("videoResult"), false);'));
  assert.ok(reset.includes("extractedFrames = [];") && reset.includes("extractedFrameTimes = [];"));
  assert.ok(html.includes('id="videoResult"') && html.includes('id="videoReportFrames"'));
  assert.ok(html.includes('id="printVideoReport"') && html.includes('id="saveVideoPdf"'));
@@ -535,4 +535,21 @@ test("GitHub Actions are pinned to immutable verified commit SHAs with read-only
  assert.match(workflow,/uses: actions\/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7\.0\.0/);
  assert.match(workflow,/persist-credentials: false/);
  assert.doesNotMatch(workflow,/uses: actions\/[a-z-]+@v\d+(?:\.\d+)?(?:\s|$)/);
+});
+
+
+test("frontend uses a same-origin stylesheet and class-based visibility under strict CSP",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ const css=await fs.readFile(path.join(process.cwd(),"public","styles.css"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.match(html,/style-src 'self';/);
+ assert.doesNotMatch(html,/style-src[^"]*unsafe-inline/);
+ assert.match(html,/<link rel="stylesheet" href="styles\.css">/);
+ assert.doesNotMatch(html,/<style\b/i);
+ assert.doesNotMatch(html,/\sstyle\s*=/i);
+ assert.match(css,/\.result\.is-visible\s*\{\s*display:\s*block;/);
+ assert.match(css,/\.preview\.is-visible\s*\{\s*display:\s*block;\s*\}/);
+ assert.match(app,/function setVisible\(element, visible\)/);
+ assert.match(app,/function isVisible\(element\)/);
+ assert.doesNotMatch(app,/\.style\.display/);
 });
