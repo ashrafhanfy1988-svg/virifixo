@@ -240,3 +240,11 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [x] Extend the HTTP integration test to assert the exact CSP response header.
 - [x] Push CI [#48065084416](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065084416) and PR CI [#48065093386](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065093386) passed; 24 tests passed, 0 failed; production audit and SBOM generation/upload succeeded.
 - [ ] Verify actual response headers on the hosted Staging endpoint once an independently isolated Staging environment is provisioned.
+
+
+## Secondary public-page CSP hardening (2026-12-08)
+
+- [x] Move inline styles from Privacy Policy, Terms of Service, and Technical Review Guide pages into same-origin external CSS files.
+- [x] Add strict page-level CSP to all three pages, including `style-src 'self'`; remove all inline style attributes and embedded style blocks.
+- [x] Add regression coverage across all public information pages. Push CI [#48065556916](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065556916) and PR CI [#48065569250](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065569250) passed: 25 tests, 0 failures; dependency audit and SBOM generation/upload succeeded.
+- [ ] Browser-level checks of all page styles and CSP behavior remain required on the hosted review/staging site.
