@@ -272,3 +272,17 @@ The following changes were committed to the review branch after the earlier secu
 - GitHub Actions run [#48059685667](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48059685667) completed successfully on 2026-12-08. Node.js 24 / npm 11.19.1; 18 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 vulnerabilities in the production npm dependency tree at run time.
 - The run used an empty `YOUTUBE_API_KEY` and made no live YouTube or Render requests. It validates the isolated code path only.
 - PR #7 remains Draft and open. No merge, Production deployment, Render service change, or live staging validation was performed.
+
+
+## 22. URL validation, thumbnail allowlisting, SBOM and latest CI (2026-12-08)
+
+- Tightened YouTube video URL parsing to require canonical supported paths and exact 11-character video IDs; shortened links must contain exactly one path segment, and Shorts/embed/live paths must match the supported structure.
+- Added fail-closed startup validation for `TRUST_PROXY_HOPS` (integer 0–10) and `VIRIFIXO_RATE_MAX_BUCKETS` (integer 1–10,000). The proxy-hop default remains 1 pending verification of the actual hosting ingress topology.
+- Restricted remote YouTube thumbnail assignment to HTTPS URLs on the exact hosts `i.ytimg.com`, `yt3.ggpht.com`, and `yt3.googleusercontent.com`; credentials, non-HTTPS schemes, ports and other hosts are rejected.
+- Narrowed the document's image CSP source list to those exact YouTube thumbnail hosts plus local, data and blob sources.
+- Added a CI-generated production-only CycloneDX SBOM and uploaded it as a 30-day GitHub Actions artifact. This is generated from the lockfile after production dependency installation and is evidence for the tested dependency graph, not a guarantee of zero future vulnerabilities.
+- Final CI run [#48061892120](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48061892120) passed on review commit `f1ece5a26e110bcd7875d10aea354da17ecd9d46`: Node.js 24.22.3 / npm 11.19.1; 20 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 vulnerabilities at run time; CycloneDX SBOM generation and upload succeeded.
+- [Production CycloneDX SBOM artifact](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48061892120/artifacts/16167298037) is retained for 30 days under the repository's Actions artifact policy.
+- The CI run used an empty `YOUTUBE_API_KEY` and made no live YouTube or Render calls. It does not establish live API acceptance, hosted Staging isolation, browser CSP behavior, or actual proxy/client-IP topology.
+- Remaining CSP hardening: `connect-src` still permits the Render wildcard to accommodate a future Staging endpoint because no approved Staging hostname is currently evidenced. Replace it with exact Production and Staging API origins once the Staging service is provisioned. `style-src 'unsafe-inline'` remains due to current inline styles and should be removed only after a safe CSS refactor.
+- PR #7 now targets `main`, remains open and Draft, and has no merge conflict reported by GitHub. No merge, production deployment, Render configuration change, or public-site modification was performed.
