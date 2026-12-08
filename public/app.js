@@ -137,9 +137,10 @@ function report(title, data, thumbnailUrl) {
   const header = $("channelHeader");
   header.replaceChildren();
 
-  if (thumbnailUrl) {
+  const safeThumbnail = safeThumbnailUrl(thumbnailUrl);
+  if (safeThumbnail) {
     const image = document.createElement("img");
-    image.src = thumbnailUrl;
+    image.src = safeThumbnail;
     image.alt = "Channel or video thumbnail | صورة القناة أو الفيديو";
     image.referrerPolicy = "no-referrer";
     image.onerror = () => image.remove();
