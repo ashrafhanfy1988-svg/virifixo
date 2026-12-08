@@ -281,3 +281,14 @@ test("rate limiter preserves active buckets when its bounded store is full",asyn
   await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
  }
 });
+
+
+test("ExifReader is self-hosted at a patched, versioned release with its license retained",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ const asset=path.join(process.cwd(),"public","vendor","exif-reader-4.54.0.js");
+ const license=path.join(process.cwd(),"public","vendor","EXIFREADER-LICENSE-MPL-2.0.txt");
+ assert.ok(html.includes('src="vendor/exif-reader-4.54.0.js"'));
+ assert.ok(!html.includes("cdn.jsdelivr.net/npm/exifreader@4.25.0"));
+ assert.ok((await fs.stat(asset)).size>100000);
+ assert.match(await fs.readFile(license,"utf8"),/Mozilla Public License Version 2\.0/);
+});
