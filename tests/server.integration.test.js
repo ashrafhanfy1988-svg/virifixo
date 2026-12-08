@@ -185,6 +185,14 @@ test("frontend keeps the production API default configurable and schedules repor
 });
 
 
+test("rate limiter refuses new buckets instead of evicting active client limits",async()=>{
+ const source=await fs.readFile(path.join(process.cwd(),"server.js"),"utf8");
+ assert.ok(source.includes('if(rateBuckets.size>=MAX_RATE_BUCKETS)'));
+ assert.ok(source.includes('if(rateBuckets.size>=MAX_RATE_BUCKETS){'));
+ assert.ok(source.includes('return res.status(503).json({ok:false,error:"خدمة الفحص مشغولة مؤقتاً. يرجى المحاولة بعد قليل."})'));
+ assert.ok(!source.includes('let oldestIp=null,oldestStart=Infinity'));
+});
+
 test("invalid CORS and proxy configuration fail closed at startup",async()=>{
  const cases=[
   {CORS_ALLOWED_ORIGINS:"*",TRUST_PROXY_HOPS:"0"},
