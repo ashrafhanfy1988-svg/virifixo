@@ -406,3 +406,22 @@ test("ExifReader extracts known EXIF fields from a real JPEG fixture",async()=>{
  assert.equal(tags.exif.DateTimeOriginal.description,"2026:12:08 11:59:58");
  assert.equal(tags.exif.Software.description,"VIRIFIXO EXIF Regression Fixture");
 });
+
+
+test("image EXIF analysis and report generation reject stale file selections",async()=>{
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const exif=app.slice(app.indexOf("async function analyzeExif"),app.indexOf("// إنشاء تقرير مستقل"));
+ const report=app.slice(app.indexOf("function buildImageVerificationReport"),app.indexOf("// زر بدء تحليل الصورة يدوياً"));
+ const handler=app.slice(app.indexOf('$("analyzeImage").addEventListener'),app.indexOf("// استخراج إطارات الفيديو"));
+ assert.ok(app.includes("let imageAnalysisToken = 0;"));
+ assert.ok(app.includes("imageAnalysisToken++;"),"selecting/resetting a file invalidates pending image analysis");
+ assert.ok(exif.includes("analysisToken === imageAnalysisToken"));
+ assert.ok(exif.includes("selectedImageFile === file && currentFileURL === fileURL"));
+ assert.ok(exif.includes("if (!selectionIsCurrent()) return false;"),"late EXIF results must not populate a different selection");
+ assert.ok(report.includes("selectedImageFile !== file || currentFileURL !== fileURL"));
+ assert.ok(report.includes("image.src = fileURL;"),"report preview must use the exact selected file URL");
+ assert.ok(handler.includes("const file = selectedImageFile;"));
+ assert.ok(handler.includes("const analysisToken = ++imageAnalysisToken;"));
+ assert.ok(handler.includes("if (analysisToken !== imageAnalysisToken || selectedImageFile !== file || currentFileURL !== fileURL) return;"));
+ assert.ok(handler.includes("if (analysisToken === imageAnalysisToken && selectedImageFile === file && currentFileURL === fileURL)"));
+});
