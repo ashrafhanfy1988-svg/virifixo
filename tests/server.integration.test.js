@@ -158,6 +158,7 @@ global.fetch=async(url,options)=>{
   const timeoutBody=await timeout.json();
   assert.match(timeoutBody.error,/انتهت مهلة الاتصال/);
   assert.doesNotMatch(timeoutBody.error,/SENSITIVE/);
+  assert.doesNotMatch(logs,/test-key|SENSITIVE_UPSTREAM_DETAIL|SENSITIVE_TIMEOUT_DETAIL/,"logs must not expose API keys or raw upstream errors");
   const upstreamCalls=JSON.parse(await fs.readFile(capturePath,"utf8"));
   assert.equal(upstreamCalls.length,2);
   for (const upstream of upstreamCalls) {
