@@ -172,3 +172,18 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - YouTube API calls explicitly reject unexpected redirects; the regression test verifies redirect rejection and the API-key header.
 - The workflow ran with an empty `YOUTUBE_API_KEY`; no live YouTube API or Render call was made.
 - This is isolated CI evidence only. Hosted Staging, live browser/CORS behavior, actual Render proxy topology, and live YouTube acceptance remain pending.
+
+
+## Latest hardening and supply-chain verification (2026-12-08)
+
+- [x] Validate proxy-hop and rate-limit bucket configuration at server startup; invalid values fail closed.
+- [x] Enforce canonical YouTube URL path shapes and video ID length.
+- [x] Restrict YouTube thumbnail loading to exact trusted HTTPS hosts.
+- [x] Narrow image CSP to the exact supported thumbnail hosts.
+- [x] Generate a production-only CycloneDX SBOM in CI and upload the artifact.
+- [x] Final isolated CI run [#48061892120](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48061892120): 20 tests passed, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities; SBOM artifact upload succeeded.
+- [ ] Provision a separate Staging service and exact Staging origin; configure `STAGING_ALLOWED_ORIGIN` and frontend Staging settings without Production secrets.
+- [ ] Replace the Render wildcard in `connect-src` with exact API origins after the Staging hostname is known.
+- [ ] Verify actual Render ingress topology and set the narrowest correct `TRUST_PROXY_HOPS`.
+- [ ] Run live browser CORS/CSP, YouTube API, and Staging-vs-Production network acceptance tests.
+- [ ] Complete independent penetration testing and recovery exercises before production release.
