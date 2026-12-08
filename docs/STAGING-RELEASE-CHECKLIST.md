@@ -151,3 +151,13 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [x] Add regression assertions for the selection-generation guard and report source identity.
 - [ ] Manually test rapid image switching while EXIF parsing is in progress in supported desktop/mobile browsers.
 - [ ] Confirm print layout, print-preview image loading, browser/OS Save as PDF, cancellation, and popup behavior. The current “Save as PDF” button opens the browser print dialog; it does not download a generated PDF directly.
+
+### Local video report (2026-12-08)
+
+- [x] Generate a separate report only after all five sample frames are extracted successfully.
+- [x] Include selected file properties, browser-readable duration/dimensions, sample frames, sample timestamps, and report timestamp.
+- [x] Guard report generation against changed file selections and incomplete frame/timestamp arrays.
+- [x] Render report metadata and labels using text nodes; keep image, video, and YouTube reports separate.
+- [x] Add print-only video report layout and print / browser Save as PDF actions.
+- [ ] Manually verify frame images and print pagination in supported desktop/mobile browsers.
+- [ ] Verify browser/OS Save as PDF, cancellation, and print-dialog behavior. The button opens the browser print dialog; no direct PDF download is generated.
