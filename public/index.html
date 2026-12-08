@@ -637,16 +637,19 @@ const API_BASE = IS_STAGING
   : (CONFIGURED_API_BASE || "https://virifixo-1.onrender.com");
 
 function getVerificationEndpoint() {
-  if (!API_BASE) return null;
+  if (typeof API_BASE !== "string" || !API_BASE.trim()) return null;
   try {
-    const endpoint = new URL(API_BASE);
-    if (IS_STAGING && (
+    const endpoint = new URL(API_BASE.trim());
+    if (
       endpoint.protocol !== "https:" ||
-      endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com" ||
+      !endpoint.hostname ||
       endpoint.username ||
-      endpoint.password
-    )) return null;
-    return API_BASE.replace(/\/$/, "") + "/api/verify";
+      endpoint.password ||
+      endpoint.search ||
+      endpoint.hash ||
+      (IS_STAGING && endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com")
+    ) return null;
+    return endpoint.href.replace(/\/$/, "") + "/api/verify";
   } catch {
     return null;
   }
@@ -674,19 +677,22 @@ function bytes(size) {
   return (size / 1048576).toFixed(2) + " MB";
 }
 
-// Decode HTML entities before displaying untrusted API text.
-// Values are still inserted with textContent, never as executable HTML.
+// Decode only common/numeric entities without parsing untrusted HTML.
 function decodeHtmlEntities(value) {
   let text = value == null ? "" : String(value);
-  const decoder = document.createElement("textarea");
-
+  const named = {amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "};
   for (let i = 0; i < 3; i++) {
-    decoder.innerHTML = text;
-    const decoded = decoder.value;
+    const decoded = text.replace(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi, (entity, code) => {
+      if (code[0] !== "#") return named[code.toLowerCase()] ?? entity;
+      const hex = code[1]?.toLowerCase() === "x";
+      const number = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+      if (!Number.isInteger(number) || number < 0 || number > 0x10ffff ||
+          (number >= 0xd800 && number <= 0xdfff)) return "\\uFFFD";
+      return String.fromCodePoint(number);
+    });
     if (decoded === text) break;
     text = decoded;
   }
-
   return text;
 }
 
