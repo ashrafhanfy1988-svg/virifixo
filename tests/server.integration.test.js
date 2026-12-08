@@ -258,6 +258,17 @@ test("invalid proxy-hop and rate-bucket configuration fails closed at startup",a
  }
 });
 
+test("YouTube thumbnails are restricted to trusted HTTPS image hosts",async()=>{
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ assert.ok(app.includes("function safeThumbnailUrl(value)"));
+ assert.ok(app.includes('["ytimg.com", "ggpht.com", "googleusercontent.com"]'));
+ assert.ok(app.includes('url.protocol !== "https:" || !trustedHost || url.username || url.password || url.port'));
+ assert.ok(app.includes("const safeThumbnail = safeThumbnailUrl(thumbnailUrl);"));
+ assert.ok(html.includes("img-src 'self' data: blob: https://i.ytimg.com https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com;"));
+ assert.ok(!html.includes("img-src 'self' data: blob: https:;"));
+});
+
 test("staging frontend fails closed and cannot target the production API",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
  assert.ok(app.includes('window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging"'));
