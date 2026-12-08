@@ -20,23 +20,26 @@ app.use(express.json({limit:"10kb",strict:true}));
 
 // Lightweight per-instance fixed-window protection for the public demo endpoint.
 // For multiple server instances, replace this in-memory store with a shared store.
-const RATE_WINDOW_MS=15*60*1000,RATE_LIMIT=30,MAX_RATE_BUCKETS=10000;
+const RATE_WINDOW_MS=15*60*1000,RATE_LIMIT=30;
+const MAX_RATE_BUCKETS=Math.max(1,Math.min(10000,Number(process.env.VIRIFIXO_RATE_MAX_BUCKETS)||10000));
 const rateBuckets=new Map();let rateChecks=0;
 function youtubeRateLimit(req,res,next){
  const now=Date.now(),key=req.ip||req.socket.remoteAddress||"unknown";
  let bucket=rateBuckets.get(key);
- if(!bucket||now-bucket.start>=RATE_WINDOW_MS){bucket={start:now,count:0};rateBuckets.set(key,bucket);}
+ if(!bucket||now-bucket.start>=RATE_WINDOW_MS){
+  if(!bucket){
+   for(const [ip,item] of rateBuckets)if(now-item.start>=RATE_WINDOW_MS)rateBuckets.delete(ip);
+   // Never evict an active client's bucket: doing so would reset its rate-limit window.
+   if(rateBuckets.size>=MAX_RATE_BUCKETS){
+    res.setHeader("Retry-After","60");
+    return res.status(429).json({ok:false,error:"خدمة الفحص مشغولة مؤقتاً. يرجى المحاولة بعد قليل."});
+   }
+  }
+  bucket={start:now,count:0};rateBuckets.set(key,bucket);
+ }
  bucket.count++;
  if(++rateChecks%250===0){
   for(const [ip,item] of rateBuckets)if(now-item.start>=RATE_WINDOW_MS)rateBuckets.delete(ip);
- }
- if(rateBuckets.size>MAX_RATE_BUCKETS){
-  for(const [ip,item] of rateBuckets)if(now-item.start>=RATE_WINDOW_MS)rateBuckets.delete(ip);
-  if(rateBuckets.size>MAX_RATE_BUCKETS){
-   let oldestIp=null,oldestStart=Infinity;
-   for(const [ip,item] of rateBuckets)if(ip!==key&&item.start<oldestStart){oldestIp=ip;oldestStart=item.start;}
-   if(oldestIp!==null)rateBuckets.delete(oldestIp);
-  }
  }
  if(bucket.count>RATE_LIMIT){
   const retry=Math.max(1,Math.ceil((bucket.start+RATE_WINDOW_MS-now)/1000));
