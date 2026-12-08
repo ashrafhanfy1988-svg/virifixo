@@ -10,7 +10,7 @@
 
 The review branch contains defensive changes intended to prevent a Staging frontend from silently sending verification requests to the Production API, environment-scoped CORS controls, automated integration tests, and a production dependency audit in CI.
 
-The observed GitHub Actions run for the latest reviewed commit completed successfully:
+The previously observed GitHub Actions run completed successfully for its then-reviewed commit. The additional rate-limit change and test committed on 2026-12-08 require a fresh CI run; do not treat the earlier result as validation of these new changes:
 - Production dependency audit: `npm audit --omit=dev` — 0 vulnerabilities reported.
 - Integration tests: 6 passed, 0 failed.
 - Test execution used Node.js 20 and did not require a YouTube API key or make live YouTube API calls.
@@ -26,7 +26,7 @@ The observed GitHub Actions run for the latest reviewed commit completed success
 | Draft review | [PR #7](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7) |
 | Parent review | [PR #6](https://github.com/ashrafhanfy1988-svg/virifixo/pull/6) |
 | PR #7 base | `review/youtube-api-hardening` |
-| Latest documented head at preparation | `5aae5ceb686601345d1da810beb9e61b8111256b` |
+| Latest documented head at preparation | `633335b3bae7a8a892c1edb0ed198b5a7c1782f7` |
 | CI evidence | [GitHub Actions run #47750316876](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47750316876) |
 | Merge/deploy status | Neither PR #7 nor PR #6 was merged as part of this work; no Production deployment was performed. |
 
@@ -63,7 +63,7 @@ The audit result is time-specific and applies to the production dependency tree 
 | Production dependency audit | CI reported 0 vulnerabilities | Ongoing monitoring and periodic re-audit |
 | YouTube Data API integration | Existing application code and prior review material | Live staging test using a separately controlled key |
 | Render proxy trust | `app.set("trust proxy", 1)` in code | Confirm actual Render ingress topology and direct-origin exposure |
-| Rate limiting | In-memory per-instance limiter in code | Verify behind Render; multi-instance deployment requires shared storage |
+| Rate limiting | Bounded in-memory per-instance limiter; full store rejects new client buckets rather than evicting active buckets; integration test added | Verify behind Render; multi-instance deployment requires shared storage |
 | CDN asset integrity | ExifReader 4.25.0 pinned in script URL | Calculate and verify SRI against the exact downloaded asset |
 | Content Security Policy | No CSP currently present | Inventory all sources and migrate/protect inline script before enforcement |
 | Secrets handling | API key is read server-side from environment | Verify staging secret configuration and ensure logs/browser never expose it |
@@ -86,7 +86,7 @@ The audit result is time-specific and applies to the production dependency tree 
 5. Perform independent security testing and document findings and remediation.
 
 ### Operational limitations
-- The current in-memory rate limiter is per process and does not coordinate across multiple instances.
+- The rate limiter is bounded per process. When the bucket store is full, new client buckets are rejected temporarily rather than evicting active clients' buckets. It remains per process and does not coordinate across multiple instances.
 - The CI environment did not use a real YouTube API key and did not test YouTube quota, credentials, or live upstream behavior.
 - Passing automated tests is not equivalent to penetration testing or a production security certification.
 
