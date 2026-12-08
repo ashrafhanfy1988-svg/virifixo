@@ -248,3 +248,12 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [x] Add strict page-level CSP to all three pages, including `style-src 'self'`; remove all inline style attributes and embedded style blocks.
 - [x] Add regression coverage across all public information pages. Push CI [#48065556916](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065556916) and PR CI [#48065569250](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065569250) passed: 25 tests, 0 failures; dependency audit and SBOM generation/upload succeeded.
 - [ ] Browser-level checks of all page styles and CSP behavior remain required on the hosted review/staging site.
+
+
+## YouTube API data presentation and branding review (2026-12-08)
+
+- [x] Preserve YouTube's returned ISO 8601 video duration string; do not convert it into a locally derived seconds value.
+- [x] Remove app-generated completeness counts/status logic based on returned API fields; use a neutral completion message and display available values.
+- [x] Add regression coverage. Push CI [#48066036820](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066036820) and PR CI [#48066051709](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066051709) passed: 26 tests, 0 failures.
+- [ ] Review and add the appropriate official YouTube logo beside the API component using an approved official asset; ensure it links to YouTube content and is not combined with the VIRIFIXO product name.
+- [ ] Complete a full UI attribution check against the current YouTube Branding Guidelines.
