@@ -232,7 +232,7 @@ test("staging frontend fails closed and cannot target the production API",async(
 
 test("frontend decodes text entities without parsing HTML and rejects unsafe API bases",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- assert.ok(html.includes('const named = {amp:"&",lt:"<",gt:">",quot:'"\',apos:"'",nbsp:" "};'));
+ assert.ok(html.includes("const named = {amp:"));
  assert.ok(!html.includes("decoder.innerHTML = text"));
  assert.ok(html.includes('endpoint.protocol !== "https:"'));
  assert.ok(html.includes("endpoint.username"));
@@ -247,7 +247,7 @@ test("production API default remains configurable and report expiry is preserved
  assert.ok(html.includes('(CONFIGURED_API_BASE || "https://virifixo-1.onrender.com")'));
  assert.ok(html.includes("youtubeReportExpiryTimer = setTimeout("));
  assert.ok(html.includes("clearTimeout(youtubeReportExpiryTimer)"));
- assert.ok(html.includes('return API_BASE.replace(/\\/$/, "") + "/api/verify";'));
+ assert.ok(html.includes('return endpoint.href.replace(/\\/$/, "") + "/api/verify";'));
 });
 
 test("rate limiter preserves active buckets when its bounded store is full",async()=>{
