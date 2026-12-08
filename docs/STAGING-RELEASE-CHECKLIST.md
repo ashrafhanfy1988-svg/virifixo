@@ -61,8 +61,7 @@ The current rate limiter is in-memory and per application instance. It is suitab
 
 - CORS is environment-scoped: Production retains its existing GitHub Pages origin; Staging allows only the exact `STAGING_ALLOWED_ORIGIN` value when `VIRIFIXO_ENVIRONMENT=staging`. An unset Staging origin fails closed. This behavior is covered by CI tests, not yet by a live browser test.
 - The API currently sets Express `trust proxy` to `1`. This assumes the hosting path always places exactly one trusted proxy in front of the app. Verify the actual Render ingress path and whether direct-origin access is possible before relying on client-IP rate limiting. The local test environment cannot prove Render's proxy topology.
-- The public page currently loads ExifReader 4.25.0 from jsDelivr without Subresource Integrity (SRI), and contains a large inline script. No Content Security Policy (CSP) header/meta policy is currently present. A strict CSP cannot safely be added as a blanket header until the inline script is migrated or protected with a reviewed nonce/hash strategy and all required resources are inventoried.
-- No SRI digest was guessed or inserted. Add it only after calculating and independently verifying the digest against the exact pinned CDN asset.
+- The public page now self-hosts ExifReader 4.54.0 under `public/vendor/`, with the upstream MPL-2.0 licence text retained. The prior 4.25.0 CDN include was removed. The page still contains a large inline script; no Content Security Policy (CSP) header/meta policy is currently present. A strict CSP cannot safely be added as a blanket header until the inline script is migrated or protected with a reviewed nonce/hash strategy and all required resources are inventoried.
 - CI now runs `npm audit --omit=dev` as a separate step. PR #7 run #47989466768 reported 0 production dependency vulnerabilities and 7 passing integration tests on the review branch head at that time. This is a time-specific CI result, not a live deployment test. Review any future findings before changing package versions or the lockfile; no dependency upgrades are included in this review.
 - The bounded in-memory rate limiter no longer evicts active client buckets when the store is full; new client buckets are temporarily rejected instead. A dedicated integration test for this behavior passed in PR #7 CI. The limiter remains per-process and is not a shared multi-instance control.
 - This CI audit checks the lockfile's production dependency tree at run time. It is not a substitute for continuous Dependabot alerts or a periodic dependency review.
@@ -73,5 +72,13 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - Untrusted API text entity decoding no longer uses `innerHTML`; a bounded named/numeric entity decoder is used instead.
 - Regression tests cover these code paths.
 - CI run [#48050982862](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48050982862) passed on code commit `c4e2e350460d772e741b6f8d64b8ecb886cfa53a`: 8 tests passed, 0 failed, 0 skipped; production dependency audit reported 0 vulnerabilities.
-- This does not close the CDN SRI or CSP items. Do not invent an SRI digest; calculate it from the exact pinned asset and verify independently. Do not enable an untested strict CSP while the inline script remains.
+- This does not close CSP or broader browser security testing. ExifReader is now self-hosted and version-pinned; verify the vendor bundle against upstream v4.54.0 during release preparation. Do not enable an untested strict CSP while the inline script remains.
 - The above CI evidence is not a live Staging test, browser security assessment, or penetration test.
+
+
+### ExifReader replacement (2026-12-08)
+
+- Replaced ExifReader 4.25.0 CDN script with locally hosted `public/vendor/exif-reader-4.54.0.js`.
+- Added the upstream MPL-2.0 licence text beside the asset.
+- Added CI assertions for the versioned local script and licence file. Confirm the next CI run passes before treating this item as verified.
+- The change is confined to the review branch; it has not been deployed to GitHub Pages.
