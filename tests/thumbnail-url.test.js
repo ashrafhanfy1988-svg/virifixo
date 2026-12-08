@@ -31,3 +31,19 @@ test("report rendering keeps API text inert and guards thumbnail assignment",asy
   assert.match(html,/image\.src = thumbnailUrl/);
   assert.doesNotMatch(html,/\$\("report"\)\.innerHTML\s*=/);
 });
+
+test("local file changes clear prior state before validating a replacement",async()=>{
+  const fs=require("node:fs/promises");
+  const path=require("node:path");
+  const html=await fs.readFile(path.join(__dirname,"../public/index.html"),"utf8");
+  assert.match(html,/function clearSelectedFileState\(\)/);
+  assert.match(html,/URL\.revokeObjectURL\(currentFileURL\)/);
+  assert.match(html,/selectedImageFile = null/);
+  assert.match(html,/imageExifData = null/);
+  assert.match(html,/video\.removeAttribute\("src"\)/);
+  assert.match(html,/const file = event\.target\.files\[0\];\s*clearSelectedFileState\(\);\s*if \(!file\)/);
+  assert.match(html,/let fileSelectionGeneration = 0/);
+  assert.match(html,/selectionGeneration !== fileSelectionGeneration \|\| selectedImageFile !== analyzedFile/);
+  assert.match(html,/if \(selectionGeneration !== fileSelectionGeneration\) throw new Error/);
+  assert.match(html,/\$\("captureFrames"\)\.disabled = !isVideo/);
+});
