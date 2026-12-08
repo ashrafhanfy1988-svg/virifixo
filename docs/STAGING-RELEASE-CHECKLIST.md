@@ -94,3 +94,5 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - This is not a complete CSP: image/style/font/media/connect sources are not yet restricted, and `frame-ancestors` cannot be enforced from a meta element. Verify in supported browsers before any release.
 
 **Latest review-branch CI:** Run [#48051818833](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051818833) passed with 10/10 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities. Browser-level CSP behavior and local ExifReader parsing remain acceptance items.
+
+**Vendor provenance / runtime:** ExifReader 4.54.0 local bundle matches upstream tag `v4.54.0` by identical Git blob SHA `4325de3e297d6ad7a13e355d53f802f1b6addebc`. A Node smoke test verifies the `load` and `loadView` exports. CI run [#48052017035](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052017035) completed successfully. CI action runtime is now Node 24 using checkout/setup-node v7; no Node 20 deprecation warning was observed.
