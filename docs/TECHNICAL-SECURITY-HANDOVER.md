@@ -199,3 +199,5 @@ The following changes were committed to the review branch after the earlier secu
 - Added `Permissions-Policy: camera=(), microphone=(), geolocation=()` to API responses because the API does not require these browser capabilities.
 - Added HSTS (`max-age=31536000`) only when Express considers the request secure, and added tests that it is absent for plain HTTP and present when the trusted proxy reports HTTPS. The deployment's real proxy trust chain must still be confirmed before relying on client-IP security controls or HSTS behavior in production.
 - CI run [#48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677) passed 12/12 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities.
+
+**Audit scope note:** `npm audit --omit=dev` covers the production npm dependency tree in the lockfile; ExifReader is a manually vendored browser asset and is not represented as an npm dependency in that tree. Its provenance, release version and upstream advisory status must therefore be monitored separately. Do not describe the npm audit result as an audit of the vendored ExifReader file.
