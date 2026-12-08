@@ -301,7 +301,7 @@ test("frontend application script is external and constrained by a baseline CSP"
  assert.ok(html.includes("script-src 'self'"));
  assert.ok(html.includes("object-src 'none'"));
  assert.ok(html.includes('src="app.js"'));
- assert.ok(!/<script\s*>[\s\S]*?<\\/script>/i.test(html));
+ assert.ok(!html.includes("<script>"),"no inline script element should remain");
  assert.ok(!/\son(?:click|load|error|mouseover|submit)\s*=/i.test(html));
  assert.ok(app.includes('const $ = id => document.getElementById(id);'));
  assert.ok(app.length>20000);
