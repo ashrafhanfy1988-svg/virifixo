@@ -574,3 +574,15 @@ test("all secondary public pages use same-origin CSS and strict CSP without inli
   assert.ok(css.length>100,"external page stylesheet should contain the page styles");
  }
 });
+
+
+test("YouTube API fields are displayed as returned without derived duration or completeness metrics",async()=>{
+ const server=await fs.readFile(path.join(process.cwd(),"server.js"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.match(server,/duration:val\(x\.contentDetails\?\.duration\)/);
+ assert.doesNotMatch(server,/durationSeconds|const duration=m\?/);
+ assert.match(app,/Video Duration \(YouTube ISO 8601\)/);
+ assert.match(app,/firstAvailable\(stats\.duration, data\.duration\)/);
+ assert.doesNotMatch(app,/durationSeconds|extractedCoreCount|coreFields\.filter/);
+ assert.match(app,/Verification request completed\. Review the values returned by YouTube/);
+});
