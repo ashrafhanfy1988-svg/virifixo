@@ -224,3 +224,13 @@ The following changes were committed to the review branch after the earlier secu
 - Added CI parser fixtures for a valid PNG with no EXIF metadata and a corrupt unsupported payload, in addition to the existing JPEG EXIF fixture containing a markup-like description.
 - Latest code CI run [#48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146) on commit `2870104383d15d961c6504bf71e53926f13fc31c` passed 15/15 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities. This run includes assertions that invalid selections clear stale EXIF and frame state.
 - These are Node-based parser tests and static regression checks. They do not replace real-browser testing of image/video decoding, large-file behavior, popup printing, or CSP enforcement.
+
+## 18. Video frame extraction lifecycle hardening (2026-12-08)
+
+- Frame extraction now requires a loaded video with valid duration and dimensions and available current frame data before starting.
+- Each extraction receives a generation token tied to the currently selected local file. Selecting another file invalidates pending extraction work; stale asynchronous completion cannot overwrite the new file's status or re-enable controls incorrectly.
+- Seeking registers event listeners before changing `currentTime`, has a bounded timeout, and checks media readiness again before drawing. Very short videos use a bounded seek point. A failed extraction clears partial frames rather than presenting an incomplete set as a successful five-frame result.
+- Canvas availability and frame encoding are checked. The original playback position is restored when the same file remains selected.
+- Added a regression test for stale-selection guards, readiness/dimension checks, seek timeout, frame rendering, partial-frame cleanup, and playback-position restoration.
+- CI run [#48056315511](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48056315511) on commit `40908161b0f31fe795d8931b19ed2122a357c63f` passed 16/16 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities.
+- These tests inspect parser behavior and application control-flow safeguards. Real-browser testing is still required for actual video decoding/seeking across formats, playback-position UX, large-file memory behavior, and print-to-PDF output.
