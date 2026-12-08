@@ -388,6 +388,32 @@ $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
 
+  // Clear the previous selection first so an invalid/new file cannot leave stale
+  // previews, metadata, or an active object URL behind.
+  if (currentFileURL) URL.revokeObjectURL(currentFileURL);
+  currentFileURL = null;
+  const imagePreview = $("imagePreview");
+  const videoPreview = $("videoPreview");
+  imagePreview.onload = null;
+  imagePreview.onerror = null;
+  imagePreview.removeAttribute("src");
+  imagePreview.style.display = "none";
+  videoPreview.onloadedmetadata = null;
+  videoPreview.onerror = null;
+  videoPreview.pause();
+  videoPreview.removeAttribute("src");
+  videoPreview.load();
+  videoPreview.style.display = "none";
+  selectedImageFile = null;
+  selectedImageDimensions = null;
+  imageExifData = null;
+  extractedFrames = [];
+  $("frames").replaceChildren();
+  $("imageResult").style.display = "none";
+  $("imageReportPreview").replaceChildren();
+  $("imageReportFields").replaceChildren();
+  $("analyzeImage").disabled = true;
+
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
 
@@ -398,23 +424,21 @@ $("file").addEventListener("change", async event => {
 
   if (file.size > 500 * 1024 * 1024) {
     $("fileInfo").textContent = "File size exceeds 500 MB. | حجم الملف يتجاوز 500 MB.";
+    $("exifInfo").textContent = "No file selected for analysis. | لا يوجد ملف صالح للتحليل.";
+    $("frameSection").classList.add("hidden");
     return;
   }
 
-  if (currentFileURL) URL.revokeObjectURL(currentFileURL);
-
-  currentFileURL = URL.createObjectURL(file);
+  const fileURL = URL.createObjectURL(file);
+  currentFileURL = fileURL;
   extractedFrames = [];
   selectedImageFile = isImage ? file : null;
-  selectedImageDimensions = null;
-  imageExifData = null;
   $("imageResult").style.display = "none";
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
-  $("frames").replaceChildren();
   $("frameSection").classList.toggle("hidden", !isVideo);
 
   $("fileInfo").textContent =
@@ -427,30 +451,50 @@ $("file").addEventListener("change", async event => {
   $("videoPreview").style.display = "none";
 
   if (isImage) {
-    $("imagePreview").src = currentFileURL;
-    $("imagePreview").style.display = "block";
     $("fileInfo").textContent += "\nImage dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...";
     $("imagePreview").onload = () => {
-      selectedImageDimensions = { width: $("imagePreview").naturalWidth, height: $("imagePreview").naturalHeight };
+      if (currentFileURL !== fileURL) return;
+      const width = $("imagePreview").naturalWidth;
+      const height = $("imagePreview").naturalHeight;
+      if (!width || !height) {
+        $("fileInfo").textContent += "\nImage dimensions unavailable | تعذر قراءة أبعاد الصورة.";
+        return;
+      }
+      selectedImageDimensions = { width, height };
       $("fileInfo").textContent = $("fileInfo").textContent.replace(
         "Image dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...",
         "Image dimensions | أبعاد الصورة: " + $("imagePreview").naturalWidth + " × " + $("imagePreview").naturalHeight + " px | بكسل"
       );
     };
+    $("imagePreview").onerror = () => {
+      if (currentFileURL !== fileURL) return;
+      $("fileInfo").textContent += "\nImage preview failed. The file may be damaged or unsupported. | تعذرت معاينة الصورة؛ قد يكون الملف تالفاً أو غير مدعوم.";
+      $("analyzeImage").disabled = true;
+    };
+    $("imagePreview").src = fileURL;
+    $("imagePreview").style.display = "block";
     $("exifInfo").textContent = "Click Analyze Image to inspect metadata. | اضغط «تحليل الصورة» لبدء فحص البيانات الوصفية.";
   }
 
   if (isVideo) {
     const video = $("videoPreview");
-    video.src = currentFileURL;
-    video.style.display = "block";
-
     video.onloadedmetadata = () => {
+      if (currentFileURL !== fileURL) return;
+      if (!Number.isFinite(video.duration) || video.duration <= 0 || !video.videoWidth || !video.videoHeight) {
+        $("fileInfo").textContent += "\nVideo metadata is invalid or unavailable. | بيانات الفيديو غير صالحة أو غير متاحة.";
+        return;
+      }
       $("fileInfo").textContent +=
         "\nDuration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
         "\nWidth | العرض: " + video.videoWidth +
         "\nHeight | الارتفاع: " + video.videoHeight;
     };
+    video.onerror = () => {
+      if (currentFileURL !== fileURL) return;
+      $("fileInfo").textContent += "\nVideo preview failed. The file may be damaged or unsupported. | تعذرت معاينة الفيديو؛ قد يكون الملف تالفاً أو غير مدعوم.";
+    };
+    video.src = fileURL;
+    video.style.display = "block";
 
     $("exifInfo").textContent =
       "Video selected. Image EXIF metadata does not apply to this file. | تم اختيار فيديو. بيانات EXIF الخاصة بالصور غير متاحة لهذا الملف.";
