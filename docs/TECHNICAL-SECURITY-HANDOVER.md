@@ -10,7 +10,7 @@
 
 The review branch contains defensive changes intended to prevent a Staging frontend from silently sending verification requests to the Production API, environment-scoped CORS controls, automated integration tests, and a production dependency audit in CI.
 
-The latest inspected CI run is [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258), completed successfully on the exact current review-branch head `b22b38d963d4f7c0f7051cab3436ce8c687a0859` on 2026-12-08.
+The latest inspected CI run is [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258), completed successfully on code-bearing review commit `b22b38d963d4f7c0f7051cab3436ce8c687a0859` on 2026-12-08. Subsequent commits through the current documentation head are documentation-only; no new CI run has been confirmed for those later documentation commits.
 - Node.js 20.20.2 / npm 10.8.2; dependency installation completed (68 packages).
 - Production dependency audit: `npm audit --omit=dev` — 0 vulnerabilities reported at run time.
 - Integration tests: 7 passed, 0 failed, 0 skipped.
@@ -28,7 +28,8 @@ The latest inspected CI run is [#47990365258](https://github.com/ashrafhanfy1988
 | Draft review | [PR #7](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7) |
 | Parent review | [PR #6](https://github.com/ashrafhanfy1988-svg/virifixo/pull/6) |
 | PR #7 base | `review/youtube-api-hardening` |
-| Latest review-branch head at this dossier update | `b22b38d963d4f7c0f7051cab3436ce8c687a0859` |
+| Last CI-tested code-bearing review commit | `b22b38d963d4f7c0f7051cab3436ce8c687a0859` |
+| Current documentation-only branch head at last check | `fdbf229bea233c953409e6f86731e3afe1996091` |
 | CI evidence | [GitHub Actions run #47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258) |
 | Merge/deploy status | Neither PR #7 nor PR #6 was merged as part of this work; no Production deployment was performed. |
 
