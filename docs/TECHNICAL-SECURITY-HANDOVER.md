@@ -167,3 +167,5 @@ The following changes were committed to the review branch after the earlier secu
 - `public/index.html` now loads the local, versioned asset rather than the jsDelivr 4.25.0 URL. This removes the runtime CDN dependency for this library and reduces third-party script supply-chain exposure.
 - CI regression coverage checks the local asset and licence presence. A passing CI run is still required after these commits.
 - No SRI hash was added: the script is same-origin and self-hosted, and no digest has been independently computed for the exact deployed bytes. CSP remains pending; do not claim full browser hardening or penetration-test coverage.
+
+**CI verification for this update:** Run [#48051469864](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051469864) completed successfully on 2026-12-08: 9 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 production dependency vulnerabilities. The tests verify the versioned local ExifReader file and its retained MPL-2.0 licence, but do not constitute a browser-based metadata parsing test or penetration test.
