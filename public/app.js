@@ -465,7 +465,7 @@ async function analyzeExif(file) {
       throw new Error("مكتبة EXIF غير متاحة.");
     }
 
-    const tags = await ExifReader.load(file, {expanded:true});
+    const tags = await ExifReader.load(file, {expanded:true, length:"auto"});
     const data = tags.exif || {};
     const gps = tags.gps || {};
 
