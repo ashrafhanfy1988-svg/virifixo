@@ -10,14 +10,14 @@
 
 The review branch contains defensive changes intended to prevent a Staging frontend from silently sending verification requests to the Production API, environment-scoped CORS controls, automated integration tests, and a production dependency audit in CI.
 
-The latest GitHub Actions run associated with PR #7 completed successfully on 2026-12-08:
-- PR head commit: `904f84a3e194cbd6e4e42d90bac4818085222931`.
-- Workflow run: [#47988163432](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47988163432).
-- The pull-request workflow executed GitHub's synthetic merge commit `3a8b9f7e68bff6ab1270ed700ecb8aa94894e5b7` for the tested merge of PR #7 into its review base; this is not a deployment commit.
+The application-code change set was tested successfully on 2026-12-08, and the subsequent documentation refresh was also rechecked successfully:
+- Application-code commit: `904f84a3e194cbd6e4e42d90bac4818085222931`; PR CI run [#47988163432](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47988163432).
+- Latest review-branch head at this dossier update: `21086c2b028750e0ab9b713a011d95c1079849a2`; CI run [#47989466768](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47989466768) completed successfully.
 - Node.js 20.20.2 / npm 10.8.2; dependency installation completed.
 - Production dependency audit: `npm audit --omit=dev` — 0 vulnerabilities reported at run time.
 - Integration tests: 7 passed, 0 failed, 0 skipped.
 - The test environment set `YOUTUBE_API_KEY` to empty; tests did not use a real YouTube key or make live YouTube API calls.
+- These are automated CI results only. No live Staging or Production deployment was tested.
 
 **Not established by these results:** a deployed Staging service, live Render ingress/proxy behavior, live YouTube API behavior, browser-origin CORS behavior against a hosted Staging domain, penetration-test coverage, or production deployment readiness.
 
@@ -30,8 +30,8 @@ The latest GitHub Actions run associated with PR #7 completed successfully on 20
 | Draft review | [PR #7](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7) |
 | Parent review | [PR #6](https://github.com/ashrafhanfy1988-svg/virifixo/pull/6) |
 | PR #7 base | `review/youtube-api-hardening` |
-| Latest documented head at preparation | `904f84a3e194cbd6e4e42d90bac4818085222931` |
-| CI evidence | [GitHub Actions run #47988163432](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47988163432) |
+| Latest review-branch head at this dossier update | `21086c2b028750e0ab9b713a011d95c1079849a2` |
+| CI evidence | [GitHub Actions run #47989466768](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47989466768) |
 | Merge/deploy status | Neither PR #7 nor PR #6 was merged as part of this work; no Production deployment was performed. |
 
 PR #7 is intentionally a Draft and must be reviewed as a change set before any merge decision.
