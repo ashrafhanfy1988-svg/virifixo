@@ -25,6 +25,15 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Audit production dependencies
         run: npm audit --omit=dev
+      - name: Generate production CycloneDX SBOM
+        run: npm sbom --omit=dev --sbom-format=cyclonedx > virifixo-production-sbom.cdx.json
+      - name: Upload production SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: virifixo-production-sbom
+          path: virifixo-production-sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Run isolated API integration tests
         run: npm test
         env:
