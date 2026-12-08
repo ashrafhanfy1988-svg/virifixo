@@ -257,3 +257,14 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [x] Add regression coverage. Push CI [#48066036820](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066036820) and PR CI [#48066051709](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066051709) passed: 26 tests, 0 failures.
 - [ ] Review and add the appropriate official YouTube logo beside the API component using an approved official asset; ensure it links to YouTube content and is not combined with the VIRIFIXO product name.
 - [ ] Complete a full UI attribution check against the current YouTube Branding Guidelines.
+
+
+## Official YouTube attribution implementation (2026-12-08)
+
+- [x] Add the official YouTube standard logo asset from Google Developers beside the YouTube API verification component, not beside the VIRIFIXO product identity.
+- [x] Make the logo clickable and link it to YouTube; keep the logo on a solid white background without altering the asset.
+- [x] Restrict CSP image loading to the exact `https://developers.google.com` origin for the official logo, retaining the exact YouTube thumbnail host allowlist.
+- [x] Disclose the external logo image request in the English and Arabic Privacy Policy.
+- [x] Add regression coverage for the official asset URL, placement/link, CSP allowlist, and privacy disclosure.
+- [x] Push CI [#48066519010](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066519010) and PR CI [#48066530930](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066530930) passed: 27 tests, 0 failures; dependency audit and SBOM generation/upload succeeded.
+- [ ] Perform hosted browser visual checks for logo dimensions, contrast, correct placement, and actual image loading before describing branding review as complete.
