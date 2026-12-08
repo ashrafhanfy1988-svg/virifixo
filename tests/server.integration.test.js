@@ -81,6 +81,15 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   const legacyHost=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"})});
   assert.equal(legacyHost.status,400);
 
+  for(const url of [
+   "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ",
+   "https://youtu.be/dQw4w9WgXcQ/extra",
+   "https://www.youtube.com/shorts/dQw4w9WgXcQ/extra"
+  ]){
+   const rejected=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url})});
+   assert.equal(rejected.status,400,"non-canonical or deceptive YouTube URL must be rejected: "+url);
+  }
+
   const validUrlWithoutKey=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ"})});
   assert.equal(validUrlWithoutKey.status,503);
   assert.match((await validUrlWithoutKey.json()).error,/YOUTUBE_API_KEY/);
@@ -221,6 +230,33 @@ global.fetch=async(url,options)=>{
  }
 });
 
+
+test("invalid proxy-hop and rate-bucket configuration fails closed at startup",async()=>{
+ for(const config of [
+  {TRUST_PROXY_HOPS:"1.5"},
+  {TRUST_PROXY_HOPS:"11"},
+  {VIRIFIXO_RATE_MAX_BUCKETS:"0"},
+  {VIRIFIXO_RATE_MAX_BUCKETS:"10001"},
+  {VIRIFIXO_RATE_MAX_BUCKETS:"not-a-number"}
+ ]){
+  const port=await freePort();
+  const child=spawn(process.execPath,["server.js"],{
+   cwd:process.cwd(),
+   env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",...config},
+   stdio:["ignore","pipe","pipe"]
+  });
+  let logs="";
+  child.stdout.on("data",x=>logs+=x.toString());
+  child.stderr.on("data",x=>logs+=x.toString());
+  await new Promise(resolve=>{
+   if(child.exitCode!==null)return resolve();
+   child.once("exit",resolve);
+   setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);
+  });
+  assert.notEqual(child.exitCode,0,"invalid security configuration must stop startup");
+  assert.match(logs,/TRUST_PROXY_HOPS|VIRIFIXO_RATE_MAX_BUCKETS/);
+ }
+});
 
 test("staging frontend fails closed and cannot target the production API",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
