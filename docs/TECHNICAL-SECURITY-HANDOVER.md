@@ -67,7 +67,7 @@ The audit result is time-specific and applies to the production dependency tree 
 | YouTube Data API integration | Existing application code and prior review material | Live staging test using a separately controlled key |
 | Render proxy trust | `app.set("trust proxy", 1)` in code | Confirm actual Render ingress topology and direct-origin exposure |
 | Rate limiting | Bounded in-memory per-instance limiter; full store rejects new client buckets rather than evicting active buckets; new saturation integration test passed in CI | Verify behind Render; multi-instance deployment requires shared storage |
-| Third-party browser library | ExifReader 4.54.0 self-hosted under `public/vendor/` with MPL-2.0 licence text | Confirm bundle matches upstream v4.54.0 and retain update/provenance records |
+| Third-party browser library | ExifReader 4.57.0 self-hosted under `public/vendor/` with MPL-2.0 licence text | Confirm bundle matches upstream v4.57.0 and retain update/provenance records |
 | Content Security Policy | No CSP currently present | Inventory all sources and migrate/protect inline script before enforcement |
 | Secrets handling | API key is read server-side from environment | Verify staging secret configuration and ensure logs/browser never expose it |
 | Backup and recovery | Checklist describes rollback approach | Confirm current provider backup/redeploy procedures and perform a controlled recovery exercise |
@@ -157,7 +157,7 @@ The following changes were committed to the review branch after the earlier secu
 
 **Verification evidence:** GitHub Actions run [#48050982862](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48050982862) completed successfully on review-branch commit `c4e2e350460d772e741b6f8d64b8ecb886cfa53a` on 2026-12-08. The run reported 8 tests passed, 0 failed, 0 skipped, and `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
 
-**Limitations remain:** This is code-level hardening and automated CI evidence, not browser-based adversarial testing or a penetration test. The ExifReader CDN asset still has no verified SRI attribute; no digest was guessed or added. CSP remains pending because the page uses a large inline script and its complete source inventory and migration strategy have not yet been validated. The live Render proxy chain, hosted Staging CORS, and browser behavior remain untested.
+**Limitations remain:** This is code-level hardening and automated CI evidence, not browser-based adversarial testing or a penetration test. ExifReader is self-hosted and version-pinned. The application script has been extracted to a same-origin asset and a baseline meta CSP is active; broader source restrictions and browser acceptance remain pending. The live Render proxy chain, hosted Staging CORS, and browser behavior remain untested.
 
 
 ## 11. ExifReader security update (2026-12-08)
@@ -181,3 +181,13 @@ The following changes were committed to the review branch after the earlier secu
 **CSP and extracted-script CI evidence:** Run [#48051818833](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051818833) completed successfully on 2026-12-08: 10 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 production dependency vulnerabilities. This run includes static checks for the external app script, baseline CSP directives, and self-hosted ExifReader file/licence presence. It does not prove browser enforcement or compatibility.
 
 **Vendor provenance and Node 24 CI update:** The self-hosted ExifReader 4.54.0 file was compared with upstream `mattiasw/ExifReader` tag `v4.54.0`; both Git blob SHA values are identical: `4325de3e297d6ad7a13e355d53f802f1b6addebc` (156,179 bytes). A Node smoke test now loads the bundle and verifies the `load` and `loadView` API exports. CI run [#48052017035](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052017035) passed, including dependency audit (0 production dependency vulnerabilities) and the integration test step. The workflow now uses `actions/checkout@v7`, `actions/setup-node@v7`, and Node.js 24; the prior Node 20 deprecation warning no longer appears.
+
+
+## 13. Current ExifReader release and real-file regression (2026-12-08)
+
+- Updated the locally hosted browser bundle from 4.54.0 to upstream ExifReader 4.57.0 after confirming npm lists 4.57.0 as the latest published version at review time. The 4.57.0 bundle and MPL-2.0 licence file match the upstream `v4.57.0` tag byte-for-byte by identical Git blob SHA values: bundle `24780393508fa5004c818d76b59292c117e05fbe` (163,253 bytes); licence file also matches its upstream blob.
+- The browser parser now calls `ExifReader.load(file, {expanded:true, includeOffsets:true, length:"auto"})`. ExifReader requires `includeOffsets:true` together with `expanded:true` when using `length:"auto"`; this option lets the browser read metadata ranges from the local File object instead of eagerly loading the entire image file.
+- Added a generated 837-byte JPEG fixture with known EXIF Make, Model, DateTimeOriginal and Software tags. The regression test loads it as a Node `File` using `length:"auto"` and verifies all four expected metadata values. The test also asserts that the EXIF display path uses `textContent` and not `innerHTML`.
+- CI run [#48052697574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052697574) completed successfully on 2026-12-08: 12 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
+- Advisory database caveat: npm lists 4.57.0 as the current package version, while the Snyk package page available during this review still lists 4.54.0 as its latest indexed version and reports no known direct issues for that indexed release. Therefore do not describe 4.57.0 as independently Snyk-cleared; continue monitoring advisories and upstream releases.
+- This confirms parser operation against one controlled JPEG fixture and static text-rendering safeguards. It is not a browser UI acceptance test, a representative corpus test across formats, or a penetration test.
