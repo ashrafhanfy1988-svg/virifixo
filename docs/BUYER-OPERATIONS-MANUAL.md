@@ -245,7 +245,7 @@ These are recommended operating controls, not existing automated schedules.
 
 ## 14. Known limitations and release restrictions
 
-**Latest automated review evidence (2026-12-08):** PR #7 current review-branch head `b22b38d963d4f7c0f7051cab3436ce8c687a0859` passed isolated CI run [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258): 7 integration tests passed, 0 failed, 0 skipped, and the production dependency audit reported 0 vulnerabilities at run time. The run used Node.js 20.20.2 / npm 10.8.2 with an empty `YOUTUBE_API_KEY`; it does not demonstrate live Staging, Production, or YouTube API operation.
+**Latest automated review evidence (2026-12-08):** PR #7 code-bearing review commit `b22b38d963d4f7c0f7051cab3436ce8c687a0859` passed isolated CI run [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258): 7 integration tests passed, 0 failed, 0 skipped, and the production dependency audit reported 0 vulnerabilities at run time. The run used Node.js 20.20.2 / npm 10.8.2 with an empty `YOUTUBE_API_KEY`; it does not demonstrate live Staging, Production, or YouTube API operation.
 
 At the time of preparation:
 - No separately deployed Staging service has been verified.
