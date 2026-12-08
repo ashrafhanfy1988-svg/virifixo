@@ -30,7 +30,7 @@ test("rejects insecure, deceptive, credentialed, and unsupported URLs", () => {
     "http://youtube.com/watch?v=abcdefghijk",
     "https://youtube.com.evil.test/watch?v=abcdefghijk",
     "https://user:pass@youtube.com/watch?v=abcdefghijk",
-    "https://youtube.com:443/watch?v=abcdefghijk",
+    "https://youtube.com:8443/watch?v=abcdefghijk",
     "https://youtu.be/not-a-video-id",
     "https://youtube.com/c/custom-channel"
   ]) {
