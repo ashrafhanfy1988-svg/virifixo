@@ -12,18 +12,7 @@ app.use((req,res,next)=>{
 app.use(express.json({limit:"10kb",strict:true}));
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
-function parse(type,value){
- if(typeof value!=="string"||value.length>2048)throw Error("أدخل رابط YouTube صحيحاً لا يتجاوز 2048 حرفاً.");
- let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
- const h=u.hostname.toLowerCase().replace(/^www\./,"");
- if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com","youtu.be"].includes(h))throw Error("يسمح فقط بروابط YouTube الآمنة.");
- if(type==="video"){let id=h==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]||"":u.pathname==="/watch"?u.searchParams.get("v")||"":(u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)||[])[1]||"";if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error("أدخل رابط فيديو YouTube صالحاً.");return {id};}
- if(h==="youtu.be")throw Error("أدخل رابط قناة وليس رابط فيديو.");
- let m=u.pathname.match(/^\/channel\/(UC[A-Za-z0-9_-]{22})\/?$/);if(m)return {id:m[1]};
- m=u.pathname.match(/^\/@([A-Za-z0-9._-]{3,})\/?$/);if(m)return {forHandle:m[1]};
- m=u.pathname.match(/^\/user\/([A-Za-z0-9._-]+)\/?$/);if(m)return {forUsername:m[1]};
- throw Error("يدعم فحص القنوات روابط /@handle أو /channel/UC… أو /user/username.");
-}
+const { parseYouTubeUrl: parse } = require("./lib/youtube-url");
 async function api(resource,params){
  if(!API_KEY){let e=Error("يلزم إعداد YOUTUBE_API_KEY في Render لتفعيل YouTube Data API v3.");e.status=503;throw e;}
  const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries({...params,key:API_KEY}))if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,String(v));
