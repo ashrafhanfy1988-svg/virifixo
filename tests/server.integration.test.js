@@ -374,7 +374,7 @@ test("local media selection clears stale state and ignores late events from prio
 
 test("video frame extraction guards stale selections, invalid media and partial failures",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
- const start=app.indexOf('  $("captureFrames").addEventListener("click"');
+ const start=app.indexOf('$("captureFrames").addEventListener("click"');
  const end=app.indexOf("// طباعة تقرير الصورة",start);
  assert.ok(start>=0 && end>start);
  const capture=app.slice(start,end);
@@ -389,7 +389,7 @@ test("video frame extraction guards stale selections, invalid media and partial 
  assert.ok(capture.includes('$("frames").replaceChildren()'));
  assert.ok(capture.includes("video.currentTime = originalTime"));
  assert.ok(capture.includes("if (selectionIsCurrent())"));
- const changeStart=app.indexOf('  $("file").addEventListener("change"');
+ const changeStart=app.indexOf('$("file").addEventListener("change"');
  const changeEnd=app.indexOf("// تحليل EXIF",changeStart);
  const change=app.slice(changeStart,changeEnd);
  assert.ok(change.includes("frameExtractionToken++"),"changing files invalidates any pending extraction");
