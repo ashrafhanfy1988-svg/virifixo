@@ -314,6 +314,9 @@ test("frontend application script is external and constrained by a baseline CSP"
  assert.ok(!/\son(?:click|load|error|mouseover|submit)\s*=/i.test(html));
  assert.ok(app.includes('const $ = id => document.getElementById(id);'));
  assert.ok(app.length>20000);
+ const popup=app.slice(app.indexOf("function openVerificationReport"),app.indexOf(' $("viewReport").addEventListener'));
+ assert.ok(popup.includes("previewWindow.opener = null"));
+ assert.ok(popup.includes("script-src 'none'"));
 });
 
 
