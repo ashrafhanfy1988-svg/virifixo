@@ -216,3 +216,11 @@ The following changes were committed to the review branch after the earlier secu
 - `connect-src` currently allows Render-hosted API endpoints. If a future staging API uses a different host, it must be deliberately added to the policy and tested; do not weaken the policy to unrestricted connections.
 - This is still a meta CSP. It cannot enforce `frame-ancestors`; GitHub Pages does not provide configurable response headers for this static site. A host with response-header control is needed for complete framing policy and HSTS on the frontend domain.
 - No real-browser CSP report-only/enforcement test has been run in this environment. CI checks policy text and application structure only; manual browser acceptance remains required.
+
+## 17. Local media-selection lifecycle and parser regression tests (2026-12-08)
+
+- Updated the local file selection handler to revoke the previous object URL and clear previous image/video sources, metadata, selected-image state, report fields and extracted frames before processing a new selection. Invalid or oversized selections no longer leave the prior file's preview or analysis state active.
+- Added guards to ignore late image/video load events belonging to an earlier file selection. Image/video decode errors now produce visible failure messages; invalid video metadata is not presented as valid dimensions/duration.
+- Added CI parser fixtures for a valid PNG with no EXIF metadata and a corrupt unsupported payload, in addition to the existing JPEG EXIF fixture containing a markup-like description.
+- Latest fully verified code run at this point is [#48054864574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48054864574): 15/15 tests passed, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities. A subsequent code/test commit added assertions that invalid selections clear stale EXIF and frame state; its CI result must be checked before considering this latest head validated.
+- These are Node-based parser tests and static regression checks. They do not replace real-browser testing of image/video decoding, large-file behavior, popup printing, or CSP enforcement.
