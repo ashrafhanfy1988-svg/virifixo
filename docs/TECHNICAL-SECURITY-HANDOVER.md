@@ -146,3 +146,15 @@ Each action requires separate owner approval.
 ## 9. Evidence maintenance
 
 For each subsequent review, update this dossier only when a new test or inspection has actually been completed. Record the exact commit, run URL, date, test environment, result, and limitations. Never replace a pending/live-test item with a "passed" status based only on CI.
+
+## 10. Frontend hardening follow-up (2026-12-08)
+
+The following changes were committed to the review branch after the earlier security review:
+
+- Frontend API endpoint validation now requires HTTPS, a hostname, no embedded username/password, no query string, and no fragment. Staging continues to reject the known Production Render hostname.
+- HTML entity decoding for untrusted API text no longer assigns that text to `innerHTML`; it decodes a limited set of named and numeric entities without parsing HTML.
+- Regression coverage was added for the decoder implementation and unsafe API-base rejection.
+
+**Verification evidence:** GitHub Actions run [#48050982862](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48050982862) completed successfully on review-branch commit `c4e2e350460d772e741b6f8d64b8ecb886cfa53a` on 2026-12-08. The run reported 8 tests passed, 0 failed, 0 skipped, and `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
+
+**Limitations remain:** This is code-level hardening and automated CI evidence, not browser-based adversarial testing or a penetration test. The ExifReader CDN asset still has no verified SRI attribute; no digest was guessed or added. CSP remains pending because the page uses a large inline script and its complete source inventory and migration strategy have not yet been validated. The live Render proxy chain, hosted Staging CORS, and browser behavior remain untested.
