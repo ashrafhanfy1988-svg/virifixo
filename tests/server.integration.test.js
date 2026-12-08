@@ -372,6 +372,29 @@ test("local media selection clears stale state and ignores late events from prio
  assert.ok(handler.includes('$("imagePreview").onerror = () =>'));
 });
 
+test("video frame extraction guards stale selections, invalid media and partial failures",async()=>{
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const start=app.indexOf('  $("captureFrames").addEventListener("click"');
+ const end=app.indexOf("// طباعة تقرير الصورة",start);
+ assert.ok(start>=0 && end>start);
+ const capture=app.slice(start,end);
+ assert.ok(capture.includes("const extractionToken = ++frameExtractionToken"));
+ assert.ok(capture.includes("currentFileURL === fileURL"));
+ assert.ok(capture.includes("video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA"));
+ assert.ok(capture.includes("!video.videoWidth || !video.videoHeight"));
+ assert.ok(capture.includes("video.addEventListener(\"seeked\", done)"));
+ assert.ok(capture.includes("Frame extraction timed out"));
+ assert.ok(capture.includes("context.drawImage(video"));
+ assert.ok(capture.includes("canvas.toDataURL(\"image/jpeg\", 0.85)"));
+ assert.ok(capture.includes('$("frames").replaceChildren()'));
+ assert.ok(capture.includes("video.currentTime = originalTime"));
+ assert.ok(capture.includes("if (selectionIsCurrent())"));
+ const changeStart=app.indexOf('  $("file").addEventListener("change"');
+ const changeEnd=app.indexOf("// تحليل EXIF",changeStart);
+ const change=app.slice(changeStart,changeEnd);
+ assert.ok(change.includes("frameExtractionToken++"),"changing files invalidates any pending extraction");
+});
+
 test("ExifReader extracts known EXIF fields from a real JPEG fixture",async()=>{
  const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
  const fixture=Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/4QDoRXhpZgAATU0AKgAAAAgABgEOAAIAAAAdAAAAVgEPAAIAAAAVAAAAdAEQAAIAAAAMAAAAigExAAIAAAAhAAAAlgEyAAIAAAAUAAAAuJADAAIAAAAUAAAAzAAAAAA8aW1nIHNyYz14IG9uZXJyb3I9YWxlcnQoMSk+AABWSVJJRklYTyBUZXN0IENhbWVyYQAAVkZYLVRFU1QtMDEAVklSSUZJWE8gRVhJRiBSZWdyZXNzaW9uIEZpeHR1cmUAADIwMjY6MTI6MDggMTI6MDA6MDAAMjAyNjoxMjowOCAxMTo1OTo1OAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAYACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWVVhZWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5eb6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHooor6s+aCiiigAooooAKKKKAP//Z","base64");
