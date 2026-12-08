@@ -187,3 +187,14 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [ ] Verify actual Render ingress topology and set the narrowest correct `TRUST_PROXY_HOPS`.
 - [ ] Run live browser CORS/CSP, YouTube API, and Staging-vs-Production network acceptance tests.
 - [ ] Complete independent penetration testing and recovery exercises before production release.
+
+
+## Local video resource guard and latest CI (2026-12-08)
+
+- [x] Bound both width and height of local video frame canvases to 480 px maximum.
+- [x] Add regression coverage for portrait and landscape frame sizing.
+- [x] Latest CI [#48062469744](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062469744): 21 tests passed, 0 failed; production audit reported 0 vulnerabilities at run time; production CycloneDX SBOM generated and uploaded.
+- [ ] Provision separate Staging service and exact hostname; prove network-level isolation from Production.
+- [ ] Verify actual Render ingress topology and configure the narrowest correct proxy-hop count.
+- [ ] Perform live browser CORS/CSP and YouTube API acceptance tests.
+- [ ] Complete independent penetration testing, load/availability testing, and disaster-recovery exercises.
