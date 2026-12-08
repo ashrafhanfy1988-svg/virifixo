@@ -13,6 +13,8 @@ app.set("trust proxy",1);
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options","DENY");res.setHeader("Cache-Control","no-store");
+  res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
+  if(req.secure)res.setHeader("Strict-Transport-Security","max-age=31536000");
   const o=req.headers.origin;if(o&&ORIGINS.has(o)){res.setHeader("Access-Control-Allow-Origin",o);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");}
   if(req.method==="OPTIONS")return o&&ORIGINS.has(o)?res.sendStatus(204):res.sendStatus(403);next();
 });
