@@ -43,6 +43,7 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(rootJson.version,"5.6");
   assert.equal(rootJson.configured,false);
   assert.equal(root.headers.get("x-content-type-options"),"nosniff");
+ assert.equal(root.headers.get("content-security-policy"),"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
   assert.equal(root.headers.get("cache-control"),"no-store");
   assert.equal(root.headers.get("permissions-policy"),"camera=(), microphone=(), geolocation=()");
   assert.equal(root.headers.get("strict-transport-security"),null,"HSTS must not be sent over plain HTTP");
