@@ -233,6 +233,10 @@ test("staging frontend fails closed and cannot target the production API",async(
 test("frontend decodes text entities without parsing HTML and rejects unsafe API bases",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
  assert.ok(app.includes("const named = {amp:"));
+ assert.ok(app.includes("ExifReader.load(file, {expanded:true, length:\"auto\"})"));
+ const exifSection=app.slice(app.indexOf("async function analyzeExif"),app.indexOf("// إنشاء تقرير مستقل"));
+ assert.ok(exifSection.includes("span.textContent ="));
+ assert.ok(!exifSection.includes(".innerHTML"));
  assert.ok(!app.includes("decoder.innerHTML = text"));
  assert.ok(app.includes('endpoint.protocol !== "https:"'));
  assert.ok(app.includes("endpoint.username"));
@@ -320,7 +324,8 @@ test("self-hosted ExifReader bundle loads and exposes its expected browser API",
 test("ExifReader extracts known EXIF fields from a real JPEG fixture",async()=>{
  const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
  const fixture=Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/4QC+RXhpZgAATU0AKgAAAAgABQEPAAIAAAAVAAAASgEQAAIAAAAMAAAAYAExAAIAAAAhAAAAbAEyAAIAAAAUAAAAjpADAAIAAAAUAAAAogAAAABWSVJJRklYTyBUZXN0IENhbWVyYQAAVkZYLVRFU1QtMDEAVklSSUZJWE8gRVhJRiBSZWdyZXNzaW9uIEZpeHR1cmUAADIwMjY6MTI6MDggMTI6MDA6MDAAMjAyNjoxMjowOCAxMTo1OTo1OAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAYACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHooor6s+aCiiigAooooAKKKKAP//Z","base64");
- const tags=await reader.load(fixture,{expanded:true});
+ const file=new File([fixture],"virifixo-exif-fixture.jpg",{type:"image/jpeg"});
+ const tags=await reader.load(file,{expanded:true,length:"auto"});
  assert.equal(tags.exif.Make.description,"VIRIFIXO Test Camera");
  assert.equal(tags.exif.Model.description,"VFX-TEST-01");
  assert.equal(tags.exif.DateTimeOriginal.description,"2026:12:08 11:59:58");
