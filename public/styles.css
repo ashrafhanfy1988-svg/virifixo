@@ -392,3 +392,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   border: 2px solid #79b6ff;
   border-radius: 10px;
 }
+.youtube-brand-attribution { margin: 8px 0 16px; }
+.youtube-brand-link { display: inline-flex; align-items: center; padding: 6px 10px; background: #fff; border-radius: 6px; }
+.youtube-brand-link img { display: block; width: 128px; height: auto; }
