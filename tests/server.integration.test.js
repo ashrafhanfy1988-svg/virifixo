@@ -425,3 +425,26 @@ test("image EXIF analysis and report generation reject stale file selections",as
  assert.ok(handler.includes("if (analysisToken !== imageAnalysisToken || selectedImageFile !== file || currentFileURL !== fileURL) return;"));
  assert.ok(handler.includes("if (analysisToken === imageAnalysisToken && selectedImageFile === file && currentFileURL === fileURL)"));
 });
+
+
+test("local video reports require five current frames and render report data as text",async()=>{
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ const report=app.slice(app.indexOf("function buildVideoVerificationReport"),app.indexOf("// Print only the completed local video report"));
+ const extraction=app.slice(app.indexOf('$("captureFrames").addEventListener'),app.indexOf("// Build a local video report"));
+ const reset=app.slice(app.indexOf('$("reset").addEventListener'),app.indexOf('window.addEventListener("pagehide"'));
+ assert.ok(app.includes("let extractedFrameTimes = [];"));
+ assert.ok(extraction.includes("extractedFrameTimes.push(time);"));
+ assert.ok(extraction.includes("buildVideoVerificationReport(fileURL);"));
+ assert.ok(report.includes("currentFileURL !== fileURL"));
+ assert.ok(report.includes('extractedFrames.length !== 5 || extractedFrameTimes.length !== 5'));
+ assert.ok(report.includes('file.type.startsWith("video/")'));
+ assert.ok(report.includes("video.duration") && report.includes("video.videoWidth") && report.includes("video.videoHeight"));
+ assert.ok(report.includes("span.textContent = String(value);"),"metadata must be inserted as text, not parsed HTML");
+ assert.ok(report.includes("image.src = source;") && report.includes("extractedFrameTimes[index].toFixed(2)"));
+ assert.ok(reset.includes('$("videoResult").style.display = "none";'));
+ assert.ok(reset.includes("extractedFrames = [];") && reset.includes("extractedFrameTimes = [];"));
+ assert.ok(html.includes('id="videoResult"') && html.includes('id="videoReportFrames"'));
+ assert.ok(html.includes('id="printVideoReport"') && html.includes('id="saveVideoPdf"'));
+ assert.ok(html.includes("body.print-video-report .container > :not(#videoResult)"));
+});
