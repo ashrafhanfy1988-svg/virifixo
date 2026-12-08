@@ -342,7 +342,7 @@ test("ExifReader safely accepts a valid PNG without EXIF metadata",async()=>{
  const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=","base64");
  const file=new File([png],"virifixo-no-exif.png",{type:"image/png"});
- const tags=await reader.load(file,{expanded:true,length:"auto"});
+ const tags=await reader.load(file,{expanded:true,includeOffsets:true,length:"auto"});
  assert.ok(tags && typeof tags==="object");
  assert.equal(tags.exif?.ImageDescription,undefined);
  assert.equal(tags.exif?.Make,undefined);
@@ -356,7 +356,7 @@ test("ExifReader rejects an unsupported corrupt image payload without hanging",a
 
 test("local media selection clears stale state and ignores late events from prior files",async()=>{
  const app=(await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8"));
- const start=app.indexOf('$("#file").addEventListener("change"');
+ const start=app.indexOf('$("file").addEventListener("change"');
  const end=app.indexOf("// تحليل EXIF",start);
  assert.ok(start>=0 && end>start);
  const handler=app.slice(start,end);
