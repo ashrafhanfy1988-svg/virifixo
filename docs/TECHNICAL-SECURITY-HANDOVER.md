@@ -332,3 +332,11 @@ The following changes were committed to the review branch after the earlier secu
 - The API middleware now adds `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` to API responses. The API returns JSON and does not host the user-facing page, so the policy denies resource loading and framing if a response is ever interpreted as a document.
 - The HTTP integration suite asserts the exact response header. Push CI [#48065084416](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065084416) and PR CI [#48065093386](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065093386) passed: 24 tests, 0 failures; production dependency audit reported 0 vulnerabilities at run time and SBOM generation/upload succeeded.
 - Hosted Staging header verification remains pending; CI validates the local API process and does not prove deployed Render response headers.
+
+
+## 28. Secondary public pages CSP hardening (2026-12-08)
+
+- Privacy Policy, Terms of Service, and Technical Review Guide pages now load styles from same-origin external CSS files; their embedded style blocks and inline style attributes have been removed.
+- Each page now declares a restrictive CSP with `default-src 'self'`, `style-src 'self'`, local/data images only, no objects, same-origin base/form restrictions, and no frames.
+- Automated regression test covers all three pages and their external stylesheet references. Push CI [#48065556916](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065556916) and PR CI [#48065569250](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065569250) passed: 25 tests, 0 failures; dependency audit reported 0 vulnerabilities at run time and SBOM generation/upload succeeded.
+- This remains static and CI evidence. Actual hosted browser rendering and CSP enforcement have not yet been verified; no Production publication was changed.
