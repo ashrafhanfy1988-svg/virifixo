@@ -82,3 +82,5 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - Added the upstream MPL-2.0 licence text beside the asset.
 - Added CI assertions for the versioned local script and licence file. Confirm the next CI run passes before treating this item as verified.
 - The change is confined to the review branch; it has not been deployed to GitHub Pages.
+
+**CI verification:** Run [#48051469864](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051469864) passed on 2026-12-08 with 9/9 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities. This confirms repository checks only, not live deployment or browser acceptance.
