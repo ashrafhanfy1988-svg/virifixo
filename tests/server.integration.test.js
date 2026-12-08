@@ -83,6 +83,15 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   const legacyHost=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"})});
   assert.equal(legacyHost.status,400);
 
+  const extraShortsPath=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/shorts/dQw4w9WgXcQ/extra"})});
+  assert.equal(extraShortsPath.status,400);
+
+  const extraShortLinkPath=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://youtu.be/dQw4w9WgXcQ/extra"})});
+  assert.equal(extraShortLinkPath.status,400);
+
+  const canonicalShortsPath=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/shorts/dQw4w9WgXcQ"})});
+  assert.equal(canonicalShortsPath.status,503,"canonical YouTube video paths should pass validation");
+
   const validUrlWithoutKey=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ"})});
   assert.equal(validUrlWithoutKey.status,503);
   assert.match((await validUrlWithoutKey.json()).error,/YOUTUBE_API_KEY/);
