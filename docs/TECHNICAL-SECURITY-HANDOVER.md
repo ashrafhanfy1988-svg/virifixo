@@ -67,7 +67,7 @@ The audit result is time-specific and applies to the production dependency tree 
 | YouTube Data API integration | Existing application code and prior review material | Live staging test using a separately controlled key |
 | Render proxy trust | `app.set("trust proxy", 1)` in code | Confirm actual Render ingress topology and direct-origin exposure |
 | Rate limiting | Bounded in-memory per-instance limiter; full store rejects new client buckets rather than evicting active buckets; new saturation integration test passed in CI | Verify behind Render; multi-instance deployment requires shared storage |
-| CDN asset integrity | ExifReader 4.25.0 pinned in script URL | Calculate and verify SRI against the exact downloaded asset |
+| Third-party browser library | ExifReader 4.54.0 self-hosted under `public/vendor/` with MPL-2.0 licence text | Confirm bundle matches upstream v4.54.0 and retain update/provenance records |
 | Content Security Policy | No CSP currently present | Inventory all sources and migrate/protect inline script before enforcement |
 | Secrets handling | API key is read server-side from environment | Verify staging secret configuration and ensure logs/browser never expose it |
 | Backup and recovery | Checklist describes rollback approach | Confirm current provider backup/redeploy procedures and perform a controlled recovery exercise |
@@ -82,7 +82,7 @@ The audit result is time-specific and applies to the production dependency tree 
 4. **Proxy and rate-limit trust:** Confirm Render's actual proxy chain before treating `trust proxy=1` and client-IP rate limits as validated.
 
 ### Medium priority before public or acquisition-grade security claims
-1. Add verified SRI to the pinned ExifReader CDN asset, or self-host the reviewed asset with a controlled update process.
+1. Maintain the self-hosted, version-pinned ExifReader bundle; verify upstream releases and licence changes before updating.
 2. Design and test a CSP compatible with the current page. The large inline script means a strict policy should not be added blindly; prefer migration to an external versioned script or a carefully reviewed nonce/hash strategy.
 3. Enable continuous dependency alerts and define a recurring audit cadence.
 4. Evaluate a shared rate-limit store if the service will run multiple instances.
@@ -158,3 +158,12 @@ The following changes were committed to the review branch after the earlier secu
 **Verification evidence:** GitHub Actions run [#48050982862](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48050982862) completed successfully on review-branch commit `c4e2e350460d772e741b6f8d64b8ecb886cfa53a` on 2026-12-08. The run reported 8 tests passed, 0 failed, 0 skipped, and `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
 
 **Limitations remain:** This is code-level hardening and automated CI evidence, not browser-based adversarial testing or a penetration test. The ExifReader CDN asset still has no verified SRI attribute; no digest was guessed or added. CSP remains pending because the page uses a large inline script and its complete source inventory and migration strategy have not yet been validated. The live Render proxy chain, hosted Staging CORS, and browser behavior remain untested.
+
+
+## 11. ExifReader security update (2026-12-08)
+
+- The former browser dependency was ExifReader 4.25.0, a release within published affected ranges for denial-of-service issues in compressed metadata and crafted HEIC/AVIF parsing. Published fixes include 4.39.0 and 4.41.1 respectively; the repository now uses upstream ExifReader 4.54.0, for which the current Snyk package view lists zero direct vulnerabilities at review time.
+- The 4.54.0 upstream browser bundle is committed as `public/vendor/exif-reader-4.54.0.js`; its MPL-2.0 licence text is retained as `public/vendor/EXIFREADER-LICENSE-MPL-2.0.txt`.
+- `public/index.html` now loads the local, versioned asset rather than the jsDelivr 4.25.0 URL. This removes the runtime CDN dependency for this library and reduces third-party script supply-chain exposure.
+- CI regression coverage checks the local asset and licence presence. A passing CI run is still required after these commits.
+- No SRI hash was added: the script is same-origin and self-hosted, and no digest has been independently computed for the exact deployed bytes. CSP remains pending; do not claim full browser hardening or penetration-test coverage.
