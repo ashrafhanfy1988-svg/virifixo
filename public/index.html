@@ -9,6 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>VIRIFIXO 6.0 | Bilingual Media Verification</title>
 
+<script src="thumbnail-url.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
 
 <style>
@@ -752,7 +753,8 @@ function report(title, data, thumbnailUrl) {
   const header = $("channelHeader");
   header.replaceChildren();
 
-  if (thumbnailUrl) {
+  if (window.VIRIFIXO &&
+      window.VIRIFIXO.isTrustedYoutubeThumbnailUrl(thumbnailUrl)) {
     const image = document.createElement("img");
     image.src = thumbnailUrl;
     image.alt = "Channel or video thumbnail | صورة القناة أو الفيديو";
