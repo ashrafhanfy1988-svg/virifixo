@@ -34,9 +34,9 @@ Evidence should include redacted screenshots, sanitized request/response excerpt
 
 ### Current automated evidence snapshot — 2026-12-08
 
-The repository's isolated CI workflow passed on the application-code baseline commit `d8d763f2aeb98b7ba250545e017552f94a7b440f` (run [#47989594059](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47989594059)): 7 integration tests passed, 0 failed, and `npm audit --omit=dev` reported 0 production dependency vulnerabilities at run time. The run used Node.js 20.20.2 with `YOUTUBE_API_KEY` empty and did not call YouTube or a live hosting environment.
+The repository's isolated CI workflow passed on the exact current review-branch head `b22b38d963d4f7c0f7051cab3436ce8c687a0859` (run [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258)): 7 integration tests passed, 0 failed, 0 skipped, and `npm audit --omit=dev` reported 0 production dependency vulnerabilities at run time. The run used Node.js 20.20.2 / npm 10.8.2 with `YOUTUBE_API_KEY` empty and did not call YouTube or a live hosting environment.
 
-This evidence supports the automated CI portion for that application-code baseline. Later commits on this review branch update documentation only; they have not yet been covered by a subsequent CI run. It does not convert the buyer acceptance gates below to PASS: the buyer must still execute and retain evidence for the exact target build/environment, including any live Staging, YouTube, browser, security, recovery, legal, and transfer tests. Keep the final acceptance summary PENDING until the authorized buyer review is completed.
+This confirms the current review-branch head passed the repository's automated CI workflow. It does not convert buyer acceptance gates below to PASS: the buyer must still execute and retain evidence for the exact target build/environment, including any live Staging, YouTube, browser, security, recovery, legal, and transfer tests. Keep the final acceptance summary PENDING until the authorized buyer review is completed.
 
 ## 3. Test case register
 
