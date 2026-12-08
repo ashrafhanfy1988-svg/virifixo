@@ -218,37 +218,38 @@ global.fetch=async(url,options)=>{
 
 
 test("staging frontend fails closed and cannot target the production API",async()=>{
- const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- assert.ok(html.includes('window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging"'));
- assert.ok(html.includes('const API_BASE = IS_STAGING'));
- assert.ok(html.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
- assert.ok(html.includes('endpoint.protocol !== "https:"'));
- assert.ok(html.includes("const verificationEndpoint = getVerificationEndpoint();"));
- assert.ok(html.includes("if (!verificationEndpoint)"));
- assert.ok(html.includes("No request was sent."));
- assert.ok(html.includes("fetch(verificationEndpoint,"));
- assert.ok(!html.includes('window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com"'));
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.ok(app.includes('window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging"'));
+ assert.ok(app.includes('const API_BASE = IS_STAGING'));
+ assert.ok(app.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
+ assert.ok(app.includes('endpoint.protocol !== "https:"'));
+ assert.ok(app.includes("const verificationEndpoint = getVerificationEndpoint();"));
+ assert.ok(app.includes("if (!verificationEndpoint)"));
+ assert.ok(app.includes("No request was sent."));
+ assert.ok(app.includes("fetch(verificationEndpoint,"));
+ assert.ok(!app.includes('window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com"'));
 });
 
 test("frontend decodes text entities without parsing HTML and rejects unsafe API bases",async()=>{
- const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- assert.ok(html.includes("const named = {amp:"));
- assert.ok(!html.includes("decoder.innerHTML = text"));
- assert.ok(html.includes('endpoint.protocol !== "https:"'));
- assert.ok(html.includes("endpoint.username"));
- assert.ok(html.includes("endpoint.password"));
- assert.ok(html.includes("endpoint.search"));
- assert.ok(html.includes("endpoint.hash"));
- assert.ok(html.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.ok(app.includes("const named = {amp:"));
+ assert.ok(!app.includes("decoder.innerHTML = text"));
+ assert.ok(app.includes('endpoint.protocol !== "https:"'));
+ assert.ok(app.includes("endpoint.username"));
+ assert.ok(app.includes("endpoint.password"));
+ assert.ok(app.includes("endpoint.search"));
+ assert.ok(app.includes("endpoint.hash"));
+ assert.ok(app.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
 });
 
 test("production API default remains configurable and report expiry is preserved",async()=>{
- const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- assert.ok(html.includes('(CONFIGURED_API_BASE || "https://virifixo-1.onrender.com")'));
- assert.ok(html.includes("youtubeReportExpiryTimer = setTimeout("));
- assert.ok(html.includes("clearTimeout(youtubeReportExpiryTimer)"));
- assert.ok(html.includes('return endpoint.href.replace(/\\/$/, "") + "/api/verify";'));
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.ok(app.includes('(CONFIGURED_API_BASE || "https://virifixo-1.onrender.com")'));
+ assert.ok(app.includes("youtubeReportExpiryTimer = setTimeout("));
+ assert.ok(app.includes("clearTimeout(youtubeReportExpiryTimer)"));
+ assert.ok(app.includes('return endpoint.href.replace(/\\/$/, "") + "/api/verify";'));
 });
+
 
 test("rate limiter preserves active buckets when its bounded store is full",async()=>{
  const port=await freePort();
