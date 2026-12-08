@@ -13,7 +13,7 @@ const trustProxyRaw=process.env.TRUST_PROXY_HOPS===undefined?"1":process.env.TRU
 if(!/^(0|[1-9][0-9]*)$/.test(trustProxyRaw)||Number(trustProxyRaw)>10)throw Error("TRUST_PROXY_HOPS must be an integer between 0 and 10.");
 app.set("trust proxy",Number(trustProxyRaw));
 app.use((req,res,next)=>{
-  res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
+  res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");res.setHeader("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
   res.setHeader("X-Frame-Options","DENY");res.setHeader("Cache-Control","no-store");
   res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
   if(req.secure)res.setHeader("Strict-Transport-Security","max-age=31536000");
