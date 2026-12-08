@@ -191,3 +191,11 @@ The following changes were committed to the review branch after the earlier secu
 - CI run [#48052697574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052697574) completed successfully on 2026-12-08: 12 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
 - Advisory database caveat: npm lists 4.57.0 as the current package version, while the Snyk package page available during this review still lists 4.54.0 as its latest indexed version and reports no known direct issues for that indexed release. Therefore do not describe 4.57.0 as independently Snyk-cleared; continue monitoring advisories and upstream releases.
 - This confirms parser operation against one controlled JPEG fixture and static text-rendering safeguards. It is not a browser UI acceptance test, a representative corpus test across formats, or a penetration test.
+
+## 14. EXIF metadata text-injection fixture and API response headers (2026-12-08)
+
+- Added the JPEG fixture's EXIF ImageDescription value as the adversarial string `<img src=x onerror=alert(1)>` and exposed Image Description in the EXIF report fields.
+- The regression test confirms ExifReader extracts the exact markup-like value, and the reviewed EXIF rendering path inserts values through `textContent`, not `innerHTML`. This is a code-path regression check, not an automated real-browser proof that script execution is impossible.
+- Added `Permissions-Policy: camera=(), microphone=(), geolocation=()` to API responses because the API does not require these browser capabilities.
+- Added HSTS (`max-age=31536000`) only when Express considers the request secure, and added tests that it is absent for plain HTTP and present when the trusted proxy reports HTTPS. The deployment's real proxy trust chain must still be confirmed before relying on client-IP security controls or HSTS behavior in production.
+- CI run [#48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677) passed 12/12 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities.
