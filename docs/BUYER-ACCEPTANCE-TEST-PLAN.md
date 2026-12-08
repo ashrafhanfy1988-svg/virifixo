@@ -32,6 +32,12 @@ Evidence should include redacted screenshots, sanitized request/response excerpt
 
 **Environment rule:** Staging tests must use a separately deployed staging frontend and API with a dedicated staging origin and configuration. No staging test may silently fall back to the Production API. Do not create or deploy staging infrastructure as part of this document.
 
+### Current automated evidence snapshot — 2026-12-08
+
+The repository's isolated CI workflow passed on the current review-branch commit `d8d763f2aeb98b7ba250545e017552f94a7b440f` (run [#47989594059](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47989594059)): 7 integration tests passed, 0 failed, and `npm audit --omit=dev` reported 0 production dependency vulnerabilities at run time. The run used Node.js 20.20.2 with `YOUTUBE_API_KEY` empty and did not call YouTube or a live hosting environment.
+
+This evidence supports the automated CI portion only. It does not convert the buyer acceptance gates below to PASS: the buyer must still execute and retain evidence for the exact target build/environment, including any live Staging, YouTube, browser, security, recovery, legal, and transfer tests. Keep the final acceptance summary PENDING until the authorized buyer review is completed.
+
 ## 3. Test case register
 
 All statuses start as **PENDING**. Update status only after execution: PASS, FAIL, BLOCKED, or NOT APPLICABLE. Include a linked evidence reference for every completed case.
