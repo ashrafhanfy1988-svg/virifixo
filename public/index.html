@@ -631,8 +631,9 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 const $ = id => document.getElementById(id);
 // Staging must provide an explicit API URL and matching host before this script runs.
 const config = window.VIRIFIXO_CONFIG || {};
+const PRODUCTION_HOST = "ashrafhanfy1988-svg.github.io";
 const isStaging = config.ENVIRONMENT === "staging" ||
-  (config.ENVIRONMENT !== "production" && window.location.hostname.toLowerCase() !== "ashrafhanfy1988-svg.github.io");
+  window.location.hostname.toLowerCase() !== PRODUCTION_HOST;
 const configuredApiBase = typeof config.API_BASE === "string" ? config.API_BASE.trim() : "";
 let API_BASE = configuredApiBase;
 if (isStaging) {
