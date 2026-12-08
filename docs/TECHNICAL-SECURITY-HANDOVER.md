@@ -1,6 +1,6 @@
 # VIRIFIXO — Technical and Security Handover Dossier
 
-**Prepared:** 2026-12-07  
+**Prepared:** 2026-12-08  
 **Scope:** Review branch `review/staging-api-isolation`, Draft PR #7  
 **Purpose:** Evidence-led technical handover preparation for a prospective acquirer or independent technical reviewer.
 
@@ -10,10 +10,14 @@
 
 The review branch contains defensive changes intended to prevent a Staging frontend from silently sending verification requests to the Production API, environment-scoped CORS controls, automated integration tests, and a production dependency audit in CI.
 
-The previously observed GitHub Actions run completed successfully for its then-reviewed commit. The additional rate-limit change and test committed on 2026-12-08 require a fresh CI run; do not treat the earlier result as validation of these new changes:
-- Production dependency audit: `npm audit --omit=dev` — 0 vulnerabilities reported.
-- Integration tests: 6 passed, 0 failed.
-- Test execution used Node.js 20 and did not require a YouTube API key or make live YouTube API calls.
+The latest GitHub Actions run associated with PR #7 completed successfully on 2026-12-08:
+- PR head commit: `904f84a3e194cbd6e4e42d90bac4818085222931`.
+- Workflow run: [#47988163432](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47988163432).
+- The pull-request workflow executed GitHub's synthetic merge commit `3a8b9f7e68bff6ab1270ed700ecb8aa94894e5b7` for the tested merge of PR #7 into its review base; this is not a deployment commit.
+- Node.js 20.20.2 / npm 10.8.2; dependency installation completed.
+- Production dependency audit: `npm audit --omit=dev` — 0 vulnerabilities reported at run time.
+- Integration tests: 7 passed, 0 failed, 0 skipped.
+- The test environment set `YOUTUBE_API_KEY` to empty; tests did not use a real YouTube key or make live YouTube API calls.
 
 **Not established by these results:** a deployed Staging service, live Render ingress/proxy behavior, live YouTube API behavior, browser-origin CORS behavior against a hosted Staging domain, penetration-test coverage, or production deployment readiness.
 
@@ -26,8 +30,8 @@ The previously observed GitHub Actions run completed successfully for its then-r
 | Draft review | [PR #7](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7) |
 | Parent review | [PR #6](https://github.com/ashrafhanfy1988-svg/virifixo/pull/6) |
 | PR #7 base | `review/youtube-api-hardening` |
-| Latest documented head at preparation | `633335b3bae7a8a892c1edb0ed198b5a7c1782f7` |
-| CI evidence | [GitHub Actions run #47750316876](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47750316876) |
+| Latest documented head at preparation | `904f84a3e194cbd6e4e42d90bac4818085222931` |
+| CI evidence | [GitHub Actions run #47988163432](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47988163432) |
 | Merge/deploy status | Neither PR #7 nor PR #6 was merged as part of this work; no Production deployment was performed. |
 
 PR #7 is intentionally a Draft and must be reviewed as a change set before any merge decision.
@@ -58,12 +62,12 @@ The audit result is time-specific and applies to the production dependency tree 
 
 | Control or capability | Evidence available | Remaining validation |
 |---|---|---|
-| Frontend Staging API isolation | Automated integration assertions passed | Browser test from a real, separate Staging origin |
+| Frontend Staging API isolation | 7 automated tests passed on the PR merge test commit | Browser test from a real, separate Staging origin |
 | API CORS allowlist | Automated HTTP tests passed | Hosted Staging CORS/preflight test |
-| Production dependency audit | CI reported 0 vulnerabilities | Ongoing monitoring and periodic re-audit |
+| Production dependency audit | Latest PR CI reported 0 production dependency vulnerabilities | Ongoing monitoring and periodic re-audit |
 | YouTube Data API integration | Existing application code and prior review material | Live staging test using a separately controlled key |
 | Render proxy trust | `app.set("trust proxy", 1)` in code | Confirm actual Render ingress topology and direct-origin exposure |
-| Rate limiting | Bounded in-memory per-instance limiter; full store rejects new client buckets rather than evicting active buckets; integration test added | Verify behind Render; multi-instance deployment requires shared storage |
+| Rate limiting | Bounded in-memory per-instance limiter; full store rejects new client buckets rather than evicting active buckets; new saturation integration test passed in CI | Verify behind Render; multi-instance deployment requires shared storage |
 | CDN asset integrity | ExifReader 4.25.0 pinned in script URL | Calculate and verify SRI against the exact downloaded asset |
 | Content Security Policy | No CSP currently present | Inventory all sources and migrate/protect inline script before enforcement |
 | Secrets handling | API key is read server-side from environment | Verify staging secret configuration and ensure logs/browser never expose it |
