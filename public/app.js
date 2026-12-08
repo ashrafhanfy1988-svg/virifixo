@@ -165,6 +165,7 @@ function openVerificationReport() {
     return;
   }
 
+  previewWindow.opener = null;
   standaloneReportWindow = previewWindow;
   previewWindow.document.open();
   previewWindow.document.write(`<!DOCTYPE html>
@@ -172,6 +173,7 @@ function openVerificationReport() {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>VIRIFIXO Verification Report</title>
 <style>
   body{margin:0;padding:24px;background:#f4f7fb;color:#172033;font:15px/1.7 Arial,Tahoma,sans-serif}
