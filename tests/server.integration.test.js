@@ -176,7 +176,7 @@ test("frontend keeps the production API default configurable and schedules repor
  assert.ok(html.includes('Unknown or contradictory environment settings intentionally leave API_BASE empty.'));
  assert.ok(html.includes('stagingUrl.hostname.toLowerCase() !== expectedHost'));
  assert.ok(html.includes('stagingUrl.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
- assert.ok(html.includes("if (isStaging && !API_BASE)"));
+ assert.ok(html.includes("if (!isEnvironmentValid || (isStaging && !API_BASE))"));
  assert.ok(html.includes('configuredApiBase || "https://virifixo-1.onrender.com"'));
  assert.ok(html.includes("youtubeReportExpiryTimer = setTimeout("));
  assert.ok(html.includes("clearTimeout(youtubeReportExpiryTimer)"));
