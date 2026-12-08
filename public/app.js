@@ -112,8 +112,11 @@ function safeThumbnailUrl(value) {
   try {
     const url = new URL(value);
     const host = url.hostname.toLowerCase();
-    const trustedHost = ["ytimg.com", "ggpht.com", "googleusercontent.com"]
-      .some(domain => host === domain || host.endsWith("." + domain));
+    const trustedHost = new Set([
+      "i.ytimg.com",
+      "yt3.ggpht.com",
+      "yt3.googleusercontent.com"
+    ]).has(host);
     if (url.protocol !== "https:" || !trustedHost || url.username || url.password || url.port) return null;
     return url.href;
   } catch {
