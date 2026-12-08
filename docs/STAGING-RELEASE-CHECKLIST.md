@@ -232,3 +232,11 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [x] Add regression tests for the strict CSP, external stylesheet, absence of inline style attributes, and class-based visibility.
 - [x] Push CI [#48064736439](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064736439) and PR CI [#48064745056](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064745056) passed; 24 tests passed, 0 failed. Production dependency audit and SBOM generation/upload succeeded.
 - [ ] Verify CSP behavior in a real browser against the hosted review/staging environment; static regression tests do not replace runtime browser validation.
+
+
+## API response security policy (2026-12-08)
+
+- [x] Add an HTTP Content-Security-Policy header to API responses: `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`.
+- [x] Extend the HTTP integration test to assert the exact CSP response header.
+- [x] Push CI [#48065084416](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065084416) and PR CI [#48065093386](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065093386) passed; 24 tests passed, 0 failed; production audit and SBOM generation/upload succeeded.
+- [ ] Verify actual response headers on the hosted Staging endpoint once an independently isolated Staging environment is provisioned.
