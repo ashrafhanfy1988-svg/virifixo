@@ -420,6 +420,20 @@ test("local media selection clears stale state and ignores late events from prio
  assert.ok(handler.includes('$("imagePreview").onerror = () =>'));
 });
 
+test("video frame canvas dimensions are bounded in both orientations",async()=>{
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const start=app.indexOf('const canvas = document.createElement("canvas");',app.indexOf('$("captureFrames").addEventListener'));
+ const end=app.indexOf("const context = canvas.getContext",start);
+ assert.ok(start>=0 && end>start);
+ const sizing=app.slice(start,end);
+ assert.ok(sizing.includes("const maxDimension = 480;"));
+ assert.ok(sizing.includes("maxDimension / video.videoWidth"));
+ assert.ok(sizing.includes("maxDimension / video.videoHeight"));
+ assert.ok(sizing.includes("Math.min("));
+ assert.ok(sizing.includes("canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));"));
+ assert.ok(sizing.includes("canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));"));
+});
+
 test("video frame extraction guards stale selections, invalid media and partial failures",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
  const start=app.indexOf('$("captureFrames").addEventListener("click"');
