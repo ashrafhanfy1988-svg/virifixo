@@ -11,8 +11,8 @@
 The reviewed repository contains a web frontend, a Node.js/Express API, GitHub Actions workflow configuration, project documentation, and privacy/terms pages. The API retrieves public YouTube metadata through YouTube Data API v3. The frontend loads ExifReader 4.25.0 from jsDelivr for local metadata inspection.
 
 At the reviewed branch:
-- A root `LICENSE` file was not found at the expected repository path. No blanket open-source licence for the VIRIFIXO project should therefore be assumed from this inspection.
-- The package manifest declares Express as the direct production dependency; the lockfile records the resolved dependency tree and package licence metadata.
+- A root `LICENSE` file was not found at the inspected repository path, and no root `NOTICE` file was found. No blanket open-source licence for the VIRIFIXO project should therefore be assumed from this inspection.
+- The package manifest declares Express as the direct production dependency; the lockfile records the resolved dependency tree and package licence metadata. The frontend separately loads ExifReader 4.25.0 from jsDelivr; its exact upstream licence and integrity should be independently verified.
 - The public site and API rely on third-party platforms and infrastructure. Their accounts, billing ownership, contractual rights, and transferability have not been independently verified here.
 - The custom domain `virifixo.com` is not included as a confirmed owned asset in this register. Domain ownership and paid hosting must be verified separately before being represented to a buyer.
 - No claim is made that every image, icon, font, sample, document, or design element has a fully documented chain of title.
@@ -34,7 +34,7 @@ At the reviewed branch:
 | Brand name and logo treatment | Visible in frontend and legal pages | Claimed project branding; ownership not certified | Trademark clearance, source artwork, designer assignment and registration search |
 | Architecture diagrams, pitch decks, demo recordings and mockups | Maintained outside or alongside repository as applicable | Potential project assets | Inventory originals, authors, versions, source files, permissions and storage locations |
 
-**Important:** Paths listed above are an initial inventory, not a representation that the list exhausts every repository file or every asset used by the live website. The buyer should run a complete repository tree and asset review against the exact acquisition commit.
+**Repository inventory note (review branch):** The inspected root contains `README.md`, `index.html`, `package.json`, `package-lock.json`, `privacy.html`, `terms.html`, `server.js`, and the `.github/`, `docs/`, `public/`, and `tests/` directories. The inspected `public/` directory contains `index.html`, `privacy-policy.html`, `review-guide.html`, and `terms-of-service.html`; `docs/` contains the five listed handover/acceptance documents; `tests/` contains `server.integration.test.js`; `.github/workflows/` contains `isolated-api-checks.yml`. No root `LICENSE`, `NOTICE`, or `.gitignore` was found at the inspected branch paths. This is a repository path inventory, not a chain-of-title finding or proof that no external/live-site assets exist. The buyer should re-check the exact acquisition commit and any later additions.
 
 ## 3. Third-party software and services
 
@@ -61,7 +61,7 @@ The use of these services does not establish that VIRIFIXO is affiliated with or
 ### Frontend library observed in `public/index.html`
 - ExifReader `4.25.0`, loaded from jsDelivr.
 
-The lockfile includes resolved versions, integrity hashes, and licence fields for packages. The latest PR #7 review-branch CI run #47989594059 on commit `d8d763f2aeb98b7ba250545e017552f94a7b440f` passed all 7 integration tests and reported zero vulnerabilities in the production dependency tree on 2026-12-08. The run used an empty `YOUTUBE_API_KEY`; it did not test live YouTube API behavior or a deployed environment. That result is not a licence audit, does not prove every dependency's licence compatibility, and can change as advisories are updated.
+The lockfile records 68 package entries with resolved versions, integrity hashes, and licence metadata (65 MIT, 2 ISC, 1 BSD-3-Clause according to the lockfile fields). The latest inspected PR #7 review-branch CI run [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258) passed all 7 integration tests and reported zero vulnerabilities in the production dependency tree on 2026-12-08, on exact head `b22b38d963d4f7c0f7051cab3436ce8c687a0859`. The run used an empty `YOUTUBE_API_KEY`; it did not test live YouTube API behavior or a deployed environment. Lockfile licence metadata is a preliminary inventory, not independent licence verification or a legal compatibility opinion; advisory results can change.
 
 **Required buyer diligence:** generate a formal CycloneDX or SPDX SBOM from the exact release commit; enumerate every direct and transitive dependency; verify package licences and notices; scan the frontend/CDN dependencies; retain the generated SBOM with the release evidence.
 
