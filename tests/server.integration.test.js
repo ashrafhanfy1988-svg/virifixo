@@ -169,7 +169,7 @@ test("upstream connection and timeout failures return safe messages",async()=>{
 let call=0;
 const upstreamCalls=[];
 global.fetch=async(url,options)=>{
- upstreamCalls.push({url:String(url),headers:options?.headers||{}});
+ upstreamCalls.push({url:String(url),headers:options?.headers||{},redirect:options?.redirect||"follow"});
  require("node:fs").writeFileSync(process.env.VIRIFIXO_CAPTURE_PATH,JSON.stringify(upstreamCalls));
  call++;
  if(call===1)throw new TypeError("SENSITIVE_UPSTREAM_DETAIL");
@@ -212,6 +212,7 @@ global.fetch=async(url,options)=>{
    const upstreamUrl = new URL(upstream.url);
    assert.equal(upstreamUrl.searchParams.has("key"),false,"API key must not appear in the URL");
    assert.equal(upstream.headers["X-Goog-Api-Key"],"test-key","API key must be sent in the Google API header");
+   assert.equal(upstream.redirect,"error","API requests must reject unexpected upstream redirects");
   }
  }finally{
   child.kill("SIGTERM");
