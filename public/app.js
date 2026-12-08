@@ -470,6 +470,7 @@ async function analyzeExif(file) {
     const gps = tags.gps || {};
 
     const fields = {
+      "Image Description | وصف الصورة": data.ImageDescription,
       "Camera Manufacturer | الشركة المصنعة": data.Make,
       "Camera Model | طراز الكاميرا": data.Model,
       "Capture Date (DateTimeOriginal) | تاريخ الالتقاط الأصلي": data.DateTimeOriginal,
