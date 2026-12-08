@@ -1,4 +1,7 @@
-# VIRIFIXO 5.5
+# VIRIFIXO 6.0
+
+Frontend release label: 6.0  
+API engine version: 5.6 (as reported by `server.js`)
 
 Public site: https://ashrafhanfy1988-svg.github.io/virifixo/
 Privacy: https://ashrafhanfy1988-svg.github.io/virifixo/privacy.html
