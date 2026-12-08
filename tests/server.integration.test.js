@@ -292,3 +292,17 @@ test("ExifReader is self-hosted at a patched, versioned release with its license
  assert.ok((await fs.stat(asset)).size>100000);
  assert.match(await fs.readFile(license,"utf8"),/Mozilla Public License Version 2\.0/);
 });
+
+
+test("frontend application script is external and constrained by a baseline CSP",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.ok(html.includes('http-equiv="Content-Security-Policy"'));
+ assert.ok(html.includes("script-src 'self'"));
+ assert.ok(html.includes("object-src 'none'"));
+ assert.ok(html.includes('src="app.js"'));
+ assert.ok(!/<script\\s*>[\\s\\S]*?<\\/script>/i.test(html));
+ assert.ok(!/\\son(?:click|load|error|mouseover|submit)\\s*=/i.test(html));
+ assert.ok(app.includes('const $ = id => document.getElementById(id);'));
+ assert.ok(app.length>20000);
+});
