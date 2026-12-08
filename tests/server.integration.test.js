@@ -307,7 +307,13 @@ test("frontend application script is external and constrained by a baseline CSP"
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
  assert.ok(html.includes('http-equiv="Content-Security-Policy"'));
+ assert.ok(html.includes("default-src 'self'"));
  assert.ok(html.includes("script-src 'self'"));
+ assert.ok(html.includes("style-src 'self' 'unsafe-inline'"));
+ assert.ok(html.includes("img-src 'self' data: blob: https:"));
+ assert.ok(html.includes("media-src 'self' blob:"));
+ assert.ok(html.includes("font-src 'self' data:"));
+ assert.ok(html.includes("frame-src 'none'"));
  assert.ok(html.includes("object-src 'none'"));
  assert.ok(html.includes('src="app.js"'));
  assert.ok(!html.includes("<script>"),"no inline script element should remain");
