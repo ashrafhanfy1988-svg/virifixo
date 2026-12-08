@@ -134,3 +134,5 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - Added PNG-without-EXIF and corrupt-image parser fixtures alongside the existing EXIF-bearing JPEG regression fixture.
 - CI run [#48054864574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48054864574) passed 15/15 tests; production npm audit reported 0 vulnerabilities. A later code/test commit extends assertions for invalid-selection cleanup and requires a fresh CI result.
 - Browser-level acceptance remains pending; CI does not prove browser decoding or large-file memory behavior.
+
+**Latest verified media-selection code:** CI run [#48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146) on commit `2870104383d15d961c6504bf71e53926f13fc31c` passed 15/15 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities. The run includes the PNG-without-EXIF fixture, corrupt-file rejection, and stale media-selection cleanup assertions.
