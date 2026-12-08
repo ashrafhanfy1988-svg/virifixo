@@ -672,6 +672,7 @@ let selectedImageFile = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
 let extractedFrames = [];
+let fileSelectionGeneration = 0;
 
 function status(message, type = "") {
   const el = $("status");
@@ -1010,9 +1011,43 @@ $("verify").addEventListener("click", async () => {
 });
 
 // تحليل الملفات المحلية
+function clearSelectedFileState() {
+  fileSelectionGeneration++;
+  if (currentFileURL) {
+    URL.revokeObjectURL(currentFileURL);
+    currentFileURL = null;
+  }
+  selectedImageFile = null;
+  selectedImageDimensions = null;
+  imageExifData = null;
+  extractedFrames = [];
+  $("imageResult").style.display = "none";
+  $("imageReportPreview").replaceChildren();
+  $("imageReportFields").replaceChildren();
+  $("imagePreview").onload = null;
+  $("imagePreview").removeAttribute("src");
+  $("imagePreview").style.display = "none";
+  const video = $("videoPreview");
+  video.pause();
+  video.onloadedmetadata = null;
+  video.removeAttribute("src");
+  video.load();
+  video.style.display = "none";
+  $("frames").replaceChildren();
+  $("frameSection").classList.add("hidden");
+  $("analyzeImage").disabled = true;
+  $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+  $("captureFrames").disabled = true;
+  $("exifInfo").textContent = "Waiting for an image selection. | بانتظار اختيار صورة.";
+}
+
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
-  if (!file) return;
+  clearSelectedFileState();
+  if (!file) {
+    $("fileInfo").textContent = "No file selected. | لم يتم اختيار ملف.";
+    return;
+  }
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -1027,21 +1062,14 @@ $("file").addEventListener("change", async event => {
     return;
   }
 
-  if (currentFileURL) URL.revokeObjectURL(currentFileURL);
-
   currentFileURL = URL.createObjectURL(file);
-  extractedFrames = [];
   selectedImageFile = isImage ? file : null;
-  selectedImageDimensions = null;
-  imageExifData = null;
-  $("imageResult").style.display = "none";
-  $("imageReportPreview").replaceChildren();
-  $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
   $("frames").replaceChildren();
   $("frameSection").classList.toggle("hidden", !isVideo);
+  $("captureFrames").disabled = !isVideo;
 
   $("fileInfo").textContent =
     "File name | اسم الملف: " + file.name +
@@ -1192,13 +1220,16 @@ $("analyzeImage").addEventListener("click", async () => {
   }
 
   const button = $("analyzeImage");
+  const analyzedFile = selectedImageFile;
+  const selectionGeneration = fileSelectionGeneration;
   button.disabled = true;
   button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
 
   try {
-    const ok = await analyzeExif(selectedImageFile);
+    const ok = await analyzeExif(analyzedFile);
+    if (selectionGeneration !== fileSelectionGeneration || selectedImageFile !== analyzedFile) return;
     if (ok) {
-      buildImageVerificationReport(selectedImageFile);
+      buildImageVerificationReport(analyzedFile);
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
@@ -1220,6 +1251,7 @@ $("captureFrames").addEventListener("click", async () => {
   }
 
   const button = $("captureFrames");
+  const selectionGeneration = fileSelectionGeneration;
   button.disabled = true;
   button.textContent = "Extracting frames... | جارٍ استخراج الإطارات...";
 
@@ -1278,6 +1310,7 @@ $("captureFrames").addEventListener("click", async () => {
         }
       });
 
+      if (selectionGeneration !== fileSelectionGeneration) throw new Error("File selection changed. | تم تغيير الملف المحدد.");
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       const image = canvas.toDataURL("image/jpeg", 0.85);
@@ -1303,12 +1336,14 @@ $("captureFrames").addEventListener("click", async () => {
     $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
   } finally {
     try {
-      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
+      if (selectionGeneration === fileSelectionGeneration && Number.isFinite(originalTime)) video.currentTime = originalTime;
     } catch (_) {
       // Keep the extraction result even if restoring playback position fails.
     }
-    button.disabled = false;
-    button.textContent = "Extract Frames | استخراج الإطارات";
+    if (selectionGeneration === fileSelectionGeneration) {
+      button.disabled = false;
+      button.textContent = "Extract Frames | استخراج الإطارات";
+    }
   }
 });
 
@@ -1339,38 +1374,13 @@ $("reset").addEventListener("click", () => {
   $("channel").value = "";
   $("video").value = "";
   $("file").value = "";
-  selectedImageFile = null;
-  selectedImageDimensions = null;
-  imageExifData = null;
-  $("imageResult").style.display = "none";
-  $("imageReportPreview").replaceChildren();
-  $("imageReportFields").replaceChildren();
-  $("analyzeImage").disabled = true;
-  $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+  clearSelectedFileState();
 
   $("result").style.display = "none";
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
 
-  $("imagePreview").removeAttribute("src");
-  $("imagePreview").style.display = "none";
-
-  $("videoPreview").pause();
-  $("videoPreview").removeAttribute("src");
-  $("videoPreview").load();
-  $("videoPreview").style.display = "none";
-
-  $("frameSection").classList.add("hidden");
-  $("frames").replaceChildren();
-  $("exifInfo").textContent = "Waiting for an image selection. | بانتظار اختيار صورة.";
   $("fileInfo").textContent = "No file selected. | لم يتم اختيار ملف.";
-
-  if (currentFileURL) {
-    URL.revokeObjectURL(currentFileURL);
-    currentFileURL = null;
-  }
-
-  extractedFrames = [];
   status("VIRIFIXO is ready for a new check. | VIRIFIXO جاهز لفحص جديد.");
   window.scrollTo({top:0,behavior:"smooth"});
 });
