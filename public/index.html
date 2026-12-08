@@ -632,10 +632,14 @@ const $ = id => document.getElementById(id);
 // Staging must provide an explicit API URL and matching host before this script runs.
 const config = window.VIRIFIXO_CONFIG || {};
 const PRODUCTION_HOST = "ashrafhanfy1988-svg.github.io";
+const currentHost = window.location.hostname.toLowerCase();
+const hasExplicitEnvironment = Object.prototype.hasOwnProperty.call(config, "ENVIRONMENT");
 const isStaging = config.ENVIRONMENT === "staging" ||
-  window.location.hostname.toLowerCase() !== PRODUCTION_HOST;
+  (!hasExplicitEnvironment && currentHost !== PRODUCTION_HOST);
+const isProduction = currentHost === PRODUCTION_HOST &&
+  (!hasExplicitEnvironment || config.ENVIRONMENT === "production");
 const configuredApiBase = typeof config.API_BASE === "string" ? config.API_BASE.trim() : "";
-let API_BASE = configuredApiBase;
+let API_BASE = "";
 if (isStaging) {
   try {
     const stagingUrl = new URL(configuredApiBase);
@@ -652,9 +656,10 @@ if (isStaging) {
   } catch {
     API_BASE = "";
   }
-} else {
+} else if (isProduction) {
   API_BASE = configuredApiBase || "https://virifixo-1.onrender.com";
 }
+// Unknown or contradictory environment settings intentionally leave API_BASE empty.
 
 let currentFileURL = null;
 let youtubeReportCreatedAt = null;
