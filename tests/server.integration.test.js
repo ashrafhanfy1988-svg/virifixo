@@ -362,6 +362,9 @@ test("local media selection clears stale state and ignores late events from prio
  const handler=app.slice(start,end);
  assert.ok(handler.includes("URL.revokeObjectURL(currentFileURL)"));
  assert.ok(handler.includes("currentFileURL = null"));
+ assert.ok(handler.includes('$("frameSection").classList.add("hidden")'));
+ assert.ok(handler.includes('$("exifInfo").textContent = "No file selected for analysis.'));
+
  assert.ok(handler.includes('imagePreview.onload = null'));
  assert.ok(handler.includes('videoPreview.onloadedmetadata = null'));
  assert.ok(handler.includes("if (currentFileURL !== fileURL) return"));
