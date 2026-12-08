@@ -359,3 +359,11 @@ The following changes were committed to the review branch after the earlier secu
 - The main page CSP image allowlist now includes the exact `https://developers.google.com` origin for this official asset while retaining the existing exact YouTube thumbnail host allowlist. The Privacy Policy now discloses the browser request to developers.google.com in English and Arabic.
 - Automated regression coverage checks the logo source, link, placement context, CSP allowlist, and privacy disclosure. Push run [#48066519010](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066519010) and PR run [#48066530930](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48066530930) passed: 27 tests, 0 failures; production dependency audit reported 0 vulnerabilities at run time and SBOM generation/upload succeeded.
 - Official reference: https://developers.google.com/youtube/terms/branding-guidelines. The source implementation follows the placement/link principles, but final visual confirmation of minimum size, contrast, rendering, and actual image loading still requires a hosted browser check. Do not claim YouTube approval or endorsement.
+
+
+## 31. YouTube Terms acceptance and user-consent requirement (2026-12-08)
+
+- VIRIFIXO Terms now explicitly state that by using the YouTube API-powered verification feature, users agree to be bound by the linked YouTube Terms of Service. The statement and link are provided in English and Arabic.
+- The YouTube verification handler already blocks requests unless the user checks the consent box. The consent area links to the Privacy Policy, VIRIFIXO Terms, and YouTube Terms of Service.
+- Regression tests now protect both the explicit contractual statement and the UI consent gate. Hosted browser confirmation of the displayed wording and checkbox flow remains outstanding.
+- Official policy basis: YouTube Developer Policies, Section III.A.1 (API Client Terms of Use and Privacy Policies): https://developers.google.com/youtube/terms/developer-policies
