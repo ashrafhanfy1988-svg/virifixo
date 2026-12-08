@@ -142,3 +142,12 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - Frame extraction now validates loaded media, dimensions and readiness; bounds seek waits; invalidates work when the selected file changes; clears partial frames on failure; and restores playback position when the same file remains selected.
 - Regression coverage passed in CI run [#48056315511](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48056315511): 16/16 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities.
 - Browser acceptance remains required for real codecs, seeking behavior, memory use and PDF printing.
+
+### Image report isolation (2026-12-08)
+
+- [x] Bind asynchronous EXIF analysis to the exact selected file/object URL and invalidate stale work when selection/reset changes.
+- [x] Prevent stale EXIF completion from generating a report or changing controls for a newer selection.
+- [x] Verify image report preview uses the exact file URL that was analyzed.
+- [x] Add regression assertions for the selection-generation guard and report source identity.
+- [ ] Manually test rapid image switching while EXIF parsing is in progress in supported desktop/mobile browsers.
+- [ ] Confirm print layout, print-preview image loading, browser/OS Save as PDF, cancellation, and popup behavior. The current “Save as PDF” button opens the browser print dialog; it does not download a generated PDF directly.
