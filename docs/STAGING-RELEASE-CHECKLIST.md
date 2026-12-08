@@ -136,3 +136,9 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - Browser-level acceptance remains pending; CI does not prove browser decoding or large-file memory behavior.
 
 **Latest verified media-selection code:** CI run [#48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146) on commit `2870104383d15d961c6504bf71e53926f13fc31c` passed 15/15 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities. The run includes the PNG-without-EXIF fixture, corrupt-file rejection, and stale media-selection cleanup assertions.
+
+### Video frame extraction lifecycle (2026-12-08)
+
+- Frame extraction now validates loaded media, dimensions and readiness; bounds seek waits; invalidates work when the selected file changes; clears partial frames on failure; and restores playback position when the same file remains selected.
+- Regression coverage passed in CI run [#48056315511](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48056315511): 16/16 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities.
+- Browser acceptance remains required for real codecs, seeking behavior, memory use and PDF printing.
