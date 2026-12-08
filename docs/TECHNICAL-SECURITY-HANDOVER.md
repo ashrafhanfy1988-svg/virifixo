@@ -243,3 +243,13 @@ The following changes were committed to the review branch after the earlier secu
 - Added regression assertions for token invalidation, post-await selection checks, report-source identity, and guarded UI cleanup.
 - The image PDF control invokes the browser print dialog; saving as PDF depends on the user's browser/OS print destination. This is not a server-generated PDF download.
 - Browser acceptance is still required for EXIF parsing races under real user interaction, popup/print behavior, print layout, image loading in print preview, and PDF output. Static tests do not prove these browser behaviors.
+
+## 20. Local video verification report (2026-12-08)
+
+- After a complete five-frame extraction, the frontend creates a separate local video report containing file name/type/size/last-modified time, browser-readable duration and dimensions, the five sample frames, their sample timestamps, and report-generation time.
+- Report construction requires the same currently selected object URL, a video MIME type, valid duration, and exactly five frame images with five matching timestamps. A failed or partial extraction clears the report and partial frame state.
+- Frame images are rendered as DOM image elements; file metadata and frame labels are inserted with textContent, not HTML parsing. The report is separate from both the image EXIF report and the YouTube report.
+- Added a dedicated print-only CSS mode and browser print actions. “Save as PDF” opens the browser/OS print dialog; VIRIFIXO does not generate or download a PDF file directly.
+- Regression assertions cover current-selection checks, five-frame/timestamp completeness, metadata rendering, report reset, and print-only report layout.
+- The report summarizes local browser analysis only. Sample frames are review aids and do not establish source, authorship, date, or authenticity. The local source video is not uploaded by this report workflow.
+- Real-browser acceptance remains required for video codec behavior, frame image loading, print pagination, print cancellation, and Save as PDF output. Static tests cannot validate those browser/OS interactions.
