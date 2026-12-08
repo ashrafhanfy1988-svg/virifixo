@@ -44,6 +44,10 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(rootJson.configured,false);
   assert.equal(root.headers.get("x-content-type-options"),"nosniff");
   assert.equal(root.headers.get("cache-control"),"no-store");
+  assert.equal(root.headers.get("permissions-policy"),"camera=(), microphone=(), geolocation=()");
+  assert.equal(root.headers.get("strict-transport-security"),null,"HSTS must not be sent over plain HTTP");
+  const secureRoot=await request("/",{headers:{"X-Forwarded-Proto":"https"}});
+  assert.equal(secureRoot.headers.get("strict-transport-security"),"max-age=31536000");
 
   const health=await request("/health");
   assert.equal(health.status,503);
