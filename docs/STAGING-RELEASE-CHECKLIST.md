@@ -120,3 +120,10 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - The report popup clears `window.opener` and applies a no-script CSP in its static document.
 - CI checks these controls in the report-generation code. Manual browser popup/report acceptance remains pending.
 - Latest code CI run [#48053431591](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053431591) passed 12/12 tests; production npm audit reported 0 vulnerabilities.
+
+### Expanded frontend CSP resource allowlist (2026-12-08)
+
+- The page now sets `default-src 'self'`, same-origin scripts, inline styles required by the existing page, image sources for same-origin/local previews and HTTPS thumbnails, local blob media previews, same-origin/data fonts, and a Render-only API connection allowlist. It blocks objects and frames.
+- CI run [#48054098468](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48054098468) passed 12/12 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities.
+- The HTTPS image allowance is broader than ideal because YouTube thumbnail hosts may vary. Narrow it after confirming actual thumbnail hostnames. Add a future staging API origin explicitly if it is not hosted on Render.
+- Meta CSP cannot enforce `frame-ancestors`; browser-level acceptance and response-header controls on a future hosting platform remain outstanding.
