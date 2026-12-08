@@ -51,6 +51,13 @@ The current application processes YouTube API response data to display the reque
 
 Each VIRIFIXO API client must use credentials belonging to the single Google Cloud API Project associated with that API client. Before changing production credentials, verify the API Client's project association in Google Cloud Console and confirm that the API key used by the deployed backend belongs to that same project. Keep credentials server-side and do not publish or email API keys.
 
+## YouTube policy safeguards for future development
+
+- Keep exactly one Google Cloud API Project associated with this API Client and use only credentials issued for that project. The currently disclosed project-number discrepancy is not considered resolved until verified in Google Cloud Console.
+- Do not sell, sublicense, or otherwise provide YouTube API Services or access to API components as a standalone service without YouTube's prior written approval. Any proposed sale of VIRIFIXO concerns the independent API Client, source code, and transferable intellectual property, subject to applicable rights and agreements.
+- Do not use YouTube API Data to create independent or derived scores, rankings, or metrics unless the relevant written policy approval expressly permits that use. Clearly label independent VIRIFIXO observations as VIRIFIXO-generated and not as YouTube data.
+- Do not place YouTube branding imagery beside the VIRIFIXO product name or use it in a way that implies endorsement, partnership, or sponsorship. Keep required source attribution beside the specific YouTube API feature and link the official mark back to YouTube.
+
 ## Important status and limitations
 
 - VIRIFIXO is an independent project and is not affiliated with, endorsed by, or an official partner of YouTube or Google.
