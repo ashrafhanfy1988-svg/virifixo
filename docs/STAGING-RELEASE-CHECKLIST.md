@@ -5,9 +5,8 @@ It is a preparation document only. It does not authorize merging, changing the p
 
 ## Current verified state
 
-- Latest fully inspected PR #7 CI run: 7 integration tests passed, 0 failed; `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
-- Latest documented application-code test commit: `904f84a3e194cbd6e4e42d90bac4818085222931`; subsequent documentation refresh also passed CI on branch head `21086c2b028750e0ab9b713a011d95c1079849a2`.
-- Test environment: Node.js 20.20.2, no YouTube API key, no outbound YouTube API call.
+- Latest fully inspected PR #7 CI run: [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258) passed on exact branch head `b22b38d963d4f7c0f7051cab3436ce8c687a0859`; 7 integration tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
+- Test environment: Node.js 20.20.2 / npm 10.8.2, no YouTube API key, no outbound YouTube API call.
 - Production `main` branch: unchanged by this review branch.
 - Production Render service: not changed.
 - Public GitHub Pages site: not changed.
