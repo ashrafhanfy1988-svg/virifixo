@@ -307,3 +307,11 @@ test("frontend application script is external and constrained by a baseline CSP"
  assert.ok(app.includes('const $ = id => document.getElementById(id);'));
  assert.ok(app.length>20000);
 });
+
+
+test("self-hosted ExifReader bundle loads and exposes its expected browser API",async()=>{
+ const asset=path.join(process.cwd(),"public","vendor","exif-reader-4.54.0.js");
+ const reader=require(asset);
+ assert.equal(typeof reader.load,"function");
+ assert.equal(typeof reader.loadView,"function");
+});
