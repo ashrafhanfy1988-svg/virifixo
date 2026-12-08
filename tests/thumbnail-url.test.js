@@ -21,3 +21,13 @@ test("rejects unsafe schemes, untrusted hosts, and URL authority tricks",()=>{
     "https://i.ytimg.com/image.jpg#fragment","//i.ytimg.com/image.jpg","",null,42
   ]) assert.equal(isTrustedYoutubeThumbnailUrl(url),false,String(url));
 });
+
+test("report rendering keeps API text inert and guards thumbnail assignment",async()=>{
+  const fs=require("node:fs/promises");
+  const html=await fs.readFile(require("node:path").join(__dirname,"../public/index.html"),"utf8");
+  assert.match(html,/window\.VIRIFIXO\.isTrustedYoutubeThumbnailUrl\(thumbnailUrl\)/);
+  assert.match(html,/span\.textContent = displayValue\(value\)/);
+  assert.match(html,/strong\.textContent = key \+ ": "/);
+  assert.match(html,/image\.src = thumbnailUrl/);
+  assert.doesNotMatch(html,/\$\("report"\)\.innerHTML\s*=/);
+});
