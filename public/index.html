@@ -638,6 +638,7 @@ const isStaging = config.ENVIRONMENT === "staging" ||
   (!hasExplicitEnvironment && currentHost !== PRODUCTION_HOST);
 const isProduction = currentHost === PRODUCTION_HOST &&
   (!hasExplicitEnvironment || config.ENVIRONMENT === "production");
+const isEnvironmentValid = isStaging || isProduction;
 const configuredApiBase = typeof config.API_BASE === "string" ? config.API_BASE.trim() : "";
 let API_BASE = "";
 if (isStaging) {
@@ -844,8 +845,8 @@ $("viewReport").addEventListener("click", openVerificationReport);
 
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
-  if (isStaging && !API_BASE) {
-    status("Staging API configuration is missing or invalid. No request was sent. | إعداد خادم Staging مفقود أو غير صالح. لم يتم إرسال أي طلب.", "error");
+  if (!isEnvironmentValid || (isStaging && !API_BASE)) {
+    status("Environment or API configuration is missing or invalid. No request was sent. | إعداد البيئة أو خادم API مفقود أو غير صالح. لم يتم إرسال أي طلب.", "error");
     return;
   }
 
