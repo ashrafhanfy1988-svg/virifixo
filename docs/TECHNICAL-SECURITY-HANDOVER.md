@@ -10,10 +10,10 @@
 
 The review branch contains defensive changes intended to prevent a Staging frontend from silently sending verification requests to the Production API, environment-scoped CORS controls, automated integration tests, and a production dependency audit in CI.
 
-The latest inspected code CI run is [#48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146), completed successfully on code-bearing review commit `2870104383d15d961c6504bf71e53926f13fc31c` on 2026-12-08.
+The latest inspected code CI run is [#48059685667](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48059685667), completed successfully on review commit `d859d2b60ccb4dbb966dd328273c31fd84c20805` on 2026-12-08.
 - CI runtime: Node.js 24.
 - Production dependency audit: `npm audit --omit=dev` — 0 vulnerabilities reported at run time.
-- Integration tests: 15 passed, 0 failed, 0 skipped.
+- Integration tests: 18 passed, 0 failed, 0 skipped.
 - The test environment set `YOUTUBE_API_KEY` to empty; tests did not use a real YouTube key or make live YouTube API calls.
 - These are automated CI results only. No live Staging or Production deployment was tested.
 
@@ -28,9 +28,9 @@ The latest inspected code CI run is [#48055044146](https://github.com/ashrafhanf
 | Draft review | [PR #7](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7) |
 | Parent review | [PR #6](https://github.com/ashrafhanfy1988-svg/virifixo/pull/6) |
 | PR #7 base | `review/youtube-api-hardening` |
-| Last CI-tested code-bearing review commit | `2870104383d15d961c6504bf71e53926f13fc31c` |
+| Last CI-tested code-bearing review commit | `d859d2b60ccb4dbb966dd328273c31fd84c20805` |
 | Current review branch | `review/staging-api-isolation` (follow PR #7 for the current head) |
-| CI evidence | [GitHub Actions run #48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146) |
+| CI evidence | [GitHub Actions run #48059685667](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48059685667) |
 | Merge/deploy status | Neither PR #7 nor PR #6 was merged as part of this work; no Production deployment was performed. |
 
 PR #7 is intentionally a Draft and must be reviewed as a change set before any merge decision.
@@ -61,7 +61,7 @@ The audit result is time-specific and applies to the production dependency tree 
 
 | Control or capability | Evidence available | Remaining validation |
 |---|---|---|
-| Frontend Staging API isolation | 15 automated tests passed on code-bearing review commit `287010438...` | Browser test from a real, separate Staging origin |
+| Frontend Staging API isolation | 18 automated tests passed on review commit `d859d2b...` | Browser test from a real, separate Staging origin |
 | API CORS allowlist | Automated HTTP tests passed | Hosted Staging CORS/preflight test |
 | Production dependency audit | Latest PR CI reported 0 production dependency vulnerabilities | Ongoing monitoring and periodic re-audit |
 | YouTube Data API integration | Existing application code and prior review material | Live staging test using a separately controlled key |
@@ -260,3 +260,15 @@ The following changes were committed to the review branch after the earlier secu
 - The added video-report regression test passed, covering five-frame completeness, current selection identity, metadata text rendering, reset cleanup, and print layout wiring.
 - This is automated Node/static regression evidence, not a live browser acceptance test. Browser print/PDF, video codecs/seeking, frame rendering, and mobile layout remain pending.
 - PR #7 remains open and draft; no merge, production deployment, or production-site modification was performed.
+
+
+## 16. Upstream redirect rejection regression (2026-12-08)
+
+- Review identified that the Staging-isolation branch's Google API fetch call did not explicitly reject HTTP redirects, although the parent YouTube API hardening branch used `redirect: "error"`.
+- Restored explicit redirect rejection for YouTube Data API requests. The upstream request now sends the API key only in the `X-Goog-Api-Key` header and uses `redirect: "error"` so an unexpected redirect is not automatically followed.
+- Extended the mocked upstream integration test to assert both the API-key header and redirect-rejection mode.
+- Server change commit: `32e519ff506842d2dfb3e8ff1dc700ad48b1379b`.
+- Test change / reviewed branch head: `d859d2b60ccb4dbb966dd328273c31fd84c20805`.
+- GitHub Actions run [#48059685667](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48059685667) completed successfully on 2026-12-08. Node.js 24 / npm 11.19.1; 18 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 vulnerabilities in the production npm dependency tree at run time.
+- The run used an empty `YOUTUBE_API_KEY` and made no live YouTube or Render requests. It validates the isolated code path only.
+- PR #7 remains Draft and open. No merge, Production deployment, Render service change, or live staging validation was performed.
