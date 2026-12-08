@@ -66,3 +66,12 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - CI now runs `npm audit --omit=dev` as a separate step. PR #7 run #47989466768 reported 0 production dependency vulnerabilities and 7 passing integration tests on the review branch head at that time. This is a time-specific CI result, not a live deployment test. Review any future findings before changing package versions or the lockfile; no dependency upgrades are included in this review.
 - The bounded in-memory rate limiter no longer evicts active client buckets when the store is full; new client buckets are temporarily rejected instead. A dedicated integration test for this behavior passed in PR #7 CI. The limiter remains per-process and is not a shared multi-instance control.
 - This CI audit checks the lockfile's production dependency tree at run time. It is not a substitute for continuous Dependabot alerts or a periodic dependency review.
+
+## Frontend hardening follow-up (2026-12-08)
+
+- API endpoint construction now rejects non-HTTPS URLs, embedded credentials, query strings, fragments, and empty hostnames; Staging still rejects the known Production Render host.
+- Untrusted API text entity decoding no longer uses `innerHTML`; a bounded named/numeric entity decoder is used instead.
+- Regression tests cover these code paths.
+- CI run [#48050982862](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48050982862) passed on code commit `c4e2e350460d772e741b6f8d64b8ecb886cfa53a`: 8 tests passed, 0 failed, 0 skipped; production dependency audit reported 0 vulnerabilities.
+- This does not close the CDN SRI or CSP items. Do not invent an SRI digest; calculate it from the exact pinned asset and verify independently. Do not enable an untested strict CSP while the inline script remains.
+- The above CI evidence is not a live Staging test, browser security assessment, or penetration test.
