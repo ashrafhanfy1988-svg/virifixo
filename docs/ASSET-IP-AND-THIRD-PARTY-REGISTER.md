@@ -61,7 +61,7 @@ The use of these services does not establish that VIRIFIXO is affiliated with or
 ### Frontend library observed in `public/index.html`
 - ExifReader `4.25.0`, loaded from jsDelivr.
 
-The lockfile includes resolved versions, integrity hashes, and licence fields for packages. The PR #7 CI run #47988163432 reported zero vulnerabilities in the production dependency tree and passed all 7 integration tests for its tested merge commit on 2026-12-08. That result is not a licence audit, does not prove every dependency's licence compatibility, and can change as advisories are updated.
+The lockfile includes resolved versions, integrity hashes, and licence fields for packages. The latest PR #7 review-branch CI run #47989594059 on commit `d8d763f2aeb98b7ba250545e017552f94a7b440f` passed all 7 integration tests and reported zero vulnerabilities in the production dependency tree on 2026-12-08. The run used an empty `YOUTUBE_API_KEY`; it did not test live YouTube API behavior or a deployed environment. That result is not a licence audit, does not prove every dependency's licence compatibility, and can change as advisories are updated.
 
 **Required buyer diligence:** generate a formal CycloneDX or SPDX SBOM from the exact release commit; enumerate every direct and transitive dependency; verify package licences and notices; scan the frontend/CDN dependencies; retain the generated SBOM with the release evidence.
 
