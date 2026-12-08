@@ -35,6 +35,7 @@ const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
+let imageAnalysisToken = 0;
 let extractedFrames = [];
 let frameExtractionToken = 0;
 
@@ -392,6 +393,7 @@ $("file").addEventListener("change", async event => {
   // Clear the previous selection first so an invalid/new file cannot leave stale
   // previews, metadata, or an active object URL behind.
   frameExtractionToken++;
+  imageAnalysisToken++;
   const captureButton = $("captureFrames");
   captureButton.disabled = false;
   captureButton.textContent = "Extract Frames | استخراج الإطارات";
@@ -509,8 +511,10 @@ $("file").addEventListener("change", async event => {
 });
 
 // تحليل EXIF
-async function analyzeExif(file) {
+async function analyzeExif(file, analysisToken, fileURL) {
   const output = $("exifInfo");
+  const selectionIsCurrent = () =>
+    analysisToken === imageAnalysisToken && selectedImageFile === file && currentFileURL === fileURL;
   output.textContent = "Analyzing metadata... | جارٍ تحليل البيانات الوصفية...";
 
   try {
@@ -519,6 +523,7 @@ async function analyzeExif(file) {
     }
 
     const tags = await ExifReader.load(file, {expanded:true, includeOffsets:true, length:"auto"});
+    if (!selectionIsCurrent()) return false;
     const data = tags.exif || {};
     const gps = tags.gps || {};
 
@@ -573,19 +578,22 @@ async function analyzeExif(file) {
     return true;
 
   } catch (error) {
-    output.textContent = "EXIF analysis failed | تعذر تحليل EXIF: " + error.message;
+    if (selectionIsCurrent()) {
+      output.textContent = "EXIF analysis failed | تعذر تحليل EXIF: " + error.message;
+    }
     return false;
   }
 }
 
 // إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file) {
+function buildImageVerificationReport(file, fileURL) {
+  if (!file || selectedImageFile !== file || currentFileURL !== fileURL || !fileURL) return false;
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
   const image = document.createElement("img");
   image.className = "image-report-preview";
-  image.src = currentFileURL || $("imagePreview").src;
+  image.src = fileURL;
   image.alt = "Selected image | الصورة المحددة";
   preview.appendChild(image);
 
@@ -608,6 +616,7 @@ function buildImageVerificationReport(file) {
   });
   $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
+  return true;
 }
 
 // زر بدء تحليل الصورة يدوياً
@@ -618,20 +627,26 @@ $("analyzeImage").addEventListener("click", async () => {
   }
 
   const button = $("analyzeImage");
+  const file = selectedImageFile;
+  const fileURL = currentFileURL;
+  const analysisToken = ++imageAnalysisToken;
   button.disabled = true;
   button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
 
   try {
-    const ok = await analyzeExif(selectedImageFile);
+    const ok = await analyzeExif(file, analysisToken, fileURL);
+    if (analysisToken !== imageAnalysisToken || selectedImageFile !== file || currentFileURL !== fileURL) return;
     if (ok) {
-      buildImageVerificationReport(selectedImageFile);
+      buildImageVerificationReport(file, fileURL);
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
       button.textContent = "Try Again | إعادة المحاولة";
     }
   } finally {
-    button.disabled = false;
+    if (analysisToken === imageAnalysisToken && selectedImageFile === file && currentFileURL === fileURL) {
+      button.disabled = false;
+    }
   }
 });
 
@@ -779,6 +794,7 @@ $("reset").addEventListener("click", () => {
   $("channel").value = "";
   $("video").value = "";
   $("file").value = "";
+  imageAnalysisToken++;
   selectedImageFile = null;
   selectedImageDimensions = null;
   imageExifData = null;
