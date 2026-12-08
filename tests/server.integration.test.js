@@ -351,7 +351,7 @@ test("ExifReader safely accepts a valid PNG without EXIF metadata",async()=>{
 test("ExifReader rejects an unsupported corrupt image payload without hanging",async()=>{
  const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
  const file=new File([Buffer.from("this is not an image")],"virifixo-corrupt.bin",{type:"application/octet-stream"});
- await assert.rejects(()=>reader.load(file,{expanded:true,length:"auto"}));
+ await assert.rejects(()=>reader.load(file,{expanded:true,includeOffsets:true,length:"auto"}));
 });
 
 test("local media selection clears stale state and ignores late events from prior files",async()=>{
@@ -366,7 +366,7 @@ test("local media selection clears stale state and ignores late events from prio
  assert.ok(handler.includes('videoPreview.onloadedmetadata = null'));
  assert.ok(handler.includes("if (currentFileURL !== fileURL) return"));
  assert.ok(handler.includes("video.onerror = () =>"));
- assert.ok(handler.includes('imagePreview.onerror = () =>'));
+ assert.ok(handler.includes('$("imagePreview").onerror = () =>'));
 });
 
 test("ExifReader extracts known EXIF fields from a real JPEG fixture",async()=>{
