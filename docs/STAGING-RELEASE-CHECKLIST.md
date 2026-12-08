@@ -114,3 +114,9 @@ The current rate limiter is in-memory and per application instance. It is suitab
 
 
 **Latest code validation:** CI run [#48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677) includes the EXIF ImageDescription markup-like fixture and API response-header tests; 12/12 tests passed and `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
+
+### Standalone report window protection (2026-12-08)
+
+- The report popup clears `window.opener` and applies a no-script CSP in its static document.
+- CI checks these controls in the report-generation code. Manual browser popup/report acceptance remains pending.
+- Latest code CI run [#48053431591](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053431591) passed 12/12 tests; production npm audit reported 0 vulnerabilities.
