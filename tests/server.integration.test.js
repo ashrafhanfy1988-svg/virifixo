@@ -402,6 +402,21 @@ test("ExifReader rejects an unsupported corrupt image payload without hanging",a
  await assert.rejects(()=>reader.load(file,{expanded:true,includeOffsets:true,length:"auto"}));
 });
 
+test("local image and video processing do not transmit media files to a server",async()=>{
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const start=app.indexOf("// تحليل الملفات المحلية");
+ const end=app.indexOf("// بدء فحص جديد",start);
+ assert.ok(start>=0 && end>start);
+ const localMedia=app.slice(start,end);
+ for(const forbidden of ["fetch(","XMLHttpRequest","sendBeacon(","new FormData(","FormData("]){
+  assert.ok(!localMedia.includes(forbidden),"local media processing must not call "+forbidden);
+ }
+ assert.ok(localMedia.includes("URL.createObjectURL(file)"));
+ assert.ok(localMedia.includes("ExifReader.load(file"));
+ assert.ok(localMedia.includes("videoPreview"));
+ assert.ok(localMedia.includes("canvas.toDataURL"));
+});
+
 test("local media selection clears stale state and ignores late events from prior files",async()=>{
  const app=(await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8"));
  const start=app.indexOf('$("file").addEventListener("change"');
