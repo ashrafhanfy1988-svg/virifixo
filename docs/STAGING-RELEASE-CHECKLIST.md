@@ -84,3 +84,11 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - The change is confined to the review branch; it has not been deployed to GitHub Pages.
 
 **CI verification:** Run [#48051469864](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051469864) passed on 2026-12-08 with 9/9 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities. This confirms repository checks only, not live deployment or browser acceptance.
+
+
+### Baseline CSP and application script extraction (2026-12-08)
+
+- The inline application script was moved to same-origin `public/app.js`.
+- `public/index.html` now applies a limited meta CSP: `script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`.
+- No inline event-handler attributes were found in the reviewed page. Automated assertions cover the extracted script and policy.
+- This is not a complete CSP: image/style/font/media/connect sources are not yet restricted, and `frame-ancestors` cannot be enforced from a meta element. Verify in supported browsers before any release.
