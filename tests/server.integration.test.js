@@ -230,6 +230,18 @@ test("staging frontend fails closed and cannot target the production API",async(
  assert.ok(!html.includes('window.VIRIFIXO_CONFIG?.API_BASE || "https://virifixo-1.onrender.com"'));
 });
 
+test("frontend decodes text entities without parsing HTML and rejects unsafe API bases",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ assert.ok(html.includes('const named = {amp:"&",lt:"<",gt:">",quot:'"\',apos:"'",nbsp:" "};'));
+ assert.ok(!html.includes("decoder.innerHTML = text"));
+ assert.ok(html.includes('endpoint.protocol !== "https:"'));
+ assert.ok(html.includes("endpoint.username"));
+ assert.ok(html.includes("endpoint.password"));
+ assert.ok(html.includes("endpoint.search"));
+ assert.ok(html.includes("endpoint.hash"));
+ assert.ok(html.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
+});
+
 test("production API default remains configurable and report expiry is preserved",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
  assert.ok(html.includes('(CONFIGURED_API_BASE || "https://virifixo-1.onrender.com")'));
