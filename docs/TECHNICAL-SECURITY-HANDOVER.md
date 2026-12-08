@@ -325,3 +325,10 @@ The following changes were committed to the review branch after the earlier secu
 - Added regression coverage that checks the CSP directive, external same-origin stylesheet, absence of inline style attributes/style blocks, and class-based visibility behavior.
 - Push CI [#48064736439](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064736439) and PR CI [#48064745056](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064745056) passed. Test summary: 24 passed, 0 failed. `npm audit --omit=dev` reported 0 production dependency vulnerabilities at run time, and the production CycloneDX SBOM was generated and uploaded.
 - This is source-level and CI evidence only. Browser runtime behavior under CSP, including actual stylesheet loading and UI visibility flows, still requires a real browser acceptance test on a hosted review/staging environment. The published Production site has not been changed.
+
+
+## 27. API response Content Security Policy (2026-12-08)
+
+- The API middleware now adds `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` to API responses. The API returns JSON and does not host the user-facing page, so the policy denies resource loading and framing if a response is ever interpreted as a document.
+- The HTTP integration suite asserts the exact response header. Push CI [#48065084416](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065084416) and PR CI [#48065093386](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48065093386) passed: 24 tests, 0 failures; production dependency audit reported 0 vulnerabilities at run time and SBOM generation/upload succeeded.
+- Hosted Staging header verification remains pending; CI validates the local API process and does not prove deployed Render response headers.
