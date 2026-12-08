@@ -163,3 +163,5 @@ The former 4.25.0 version fell within the published affected ranges for CVE-2026
 
 
 **Latest CI and EXIF text handling:** Run [#48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677) passed 12/12 tests with 0 failures/skips and 0 production dependency vulnerabilities. The fixture includes the markup-like EXIF value `<img src=x onerror=alert(1)>`; the EXIF report code uses `textContent` for values. Browser-level execution verification remains pending.
+
+**Audit scope:** The CI `npm audit --omit=dev` result does not scan the manually vendored ExifReader browser file because it is not an npm dependency in the lockfile. Track ExifReader separately against upstream releases and vulnerability advisories.
