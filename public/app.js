@@ -37,6 +37,7 @@ let selectedImageDimensions = null;
 let imageExifData = null;
 let imageAnalysisToken = 0;
 let extractedFrames = [];
+let extractedFrameTimes = [];
 let frameExtractionToken = 0;
 
 function status(message, type = "") {
@@ -415,6 +416,10 @@ $("file").addEventListener("change", async event => {
   selectedImageDimensions = null;
   imageExifData = null;
   extractedFrames = [];
+  extractedFrameTimes = [];
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
   $("frames").replaceChildren();
   $("frameSection").classList.add("hidden");
   $("imageResult").style.display = "none";
@@ -441,6 +446,10 @@ $("file").addEventListener("change", async event => {
   const fileURL = URL.createObjectURL(file);
   currentFileURL = fileURL;
   extractedFrames = [];
+  extractedFrameTimes = [];
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
   selectedImageFile = isImage ? file : null;
   $("imageResult").style.display = "none";
   $("imageReportPreview").replaceChildren();
@@ -677,6 +686,10 @@ $("captureFrames").addEventListener("click", async () => {
 
   $("frames").replaceChildren();
   extractedFrames = [];
+  extractedFrameTimes = [];
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
 
   const selectionIsCurrent = () =>
     extractionToken === frameExtractionToken && currentFileURL === fileURL;
@@ -731,6 +744,7 @@ $("captureFrames").addEventListener("click", async () => {
         throw new Error("Could not encode video frame. | تعذر ترميز إطار الفيديو.");
       }
       extractedFrames.push(image);
+      extractedFrameTimes.push(time);
 
       const card = document.createElement("div");
       card.className = "frame-card";
@@ -745,10 +759,15 @@ $("captureFrames").addEventListener("click", async () => {
 
     if (selectionIsCurrent()) {
       $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.";
+      buildVideoVerificationReport(fileURL);
     }
   } catch (error) {
     if (selectionIsCurrent()) {
       extractedFrames = [];
+      extractedFrameTimes = [];
+      $("videoResult").style.display = "none";
+      $("videoReportFields").replaceChildren();
+      $("videoReportFrames").replaceChildren();
       $("frames").replaceChildren();
       $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
     }
@@ -766,6 +785,59 @@ $("captureFrames").addEventListener("click", async () => {
     }
   }
 });
+
+// Build a local video report only from the currently selected video and its completed frame set.
+function buildVideoVerificationReport(fileURL) {
+  const file = $("file").files?.[0];
+  const video = $("videoPreview");
+  if (!file || currentFileURL !== fileURL || !file.type.startsWith("video/") ||
+      extractedFrames.length !== 5 || extractedFrameTimes.length !== 5 ||
+      !Number.isFinite(video.duration) || video.duration <= 0) return false;
+
+  const fields = $("videoReportFields");
+  const frameContainer = $("videoReportFrames");
+  fields.replaceChildren();
+  frameContainer.replaceChildren();
+  const reportData = {
+    "File Name | اسم الملف": file.name,
+    "File Type | نوع الملف": file.type || "Not available | غير متوفر",
+    "File Size | حجم الملف": bytes(file.size),
+    "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
+    "Video Duration | مدة الفيديو": video.duration.toFixed(2) + " sec | ثانية",
+    "Video Dimensions | أبعاد الفيديو": video.videoWidth + " × " + video.videoHeight + " px",
+    "Sample Frames | الإطارات المستخرجة": String(extractedFrames.length)
+  };
+  Object.entries(reportData).forEach(([key, value]) => {
+    const item = document.createElement("div"); item.className = "item";
+    const strong = document.createElement("strong"); strong.textContent = key + ": ";
+    const span = document.createElement("span"); span.textContent = String(value);
+    item.append(strong, span); fields.appendChild(item);
+  });
+  extractedFrames.forEach((source, index) => {
+    const card = document.createElement("div"); card.className = "frame-card";
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = "Video report frame " + (index + 1);
+    const label = document.createElement("small");
+    label.textContent = "Frame " + (index + 1) + " | الإطار " + (index + 1) + " · " + extractedFrameTimes[index].toFixed(2) + " sec | ثانية";
+    card.append(image, label);
+    frameContainer.appendChild(card);
+  });
+  $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
+  $("videoResult").style.display = "block";
+  return true;
+}
+
+// Print only the completed local video report. Save as PDF is provided by the browser print dialog.
+function printVideoVerificationReport() {
+  if ($("videoResult").style.display === "none") return;
+  document.body.classList.add("print-video-report");
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-video-report"), {once:true});
+  window.print();
+  setTimeout(() => document.body.classList.remove("print-video-report"), 1500);
+}
+$("printVideoReport").addEventListener("click", printVideoVerificationReport);
+$("saveVideoPdf").addEventListener("click", printVideoVerificationReport);
 
 // طباعة تقرير الصورة أو فتح نافذة الطباعة لحفظه بصيغة PDF.
 function printImageVerificationReport() {
