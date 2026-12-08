@@ -221,3 +221,14 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [ ] Continue monitoring upstream action security advisories and deliberately update pinned SHAs after release verification.
 - [ ] Hosted Staging, live YouTube API acceptance, browser network capture, CORS/CSP runtime checks, proxy-topology verification, independent penetration testing, and recovery/load exercises remain outstanding.
 - [ ] No merge or deployment is authorized by these CI results.
+
+
+## Strict Content Security Policy frontend hardening (2026-12-08)
+
+- [x] Move the main page stylesheet from the HTML document into same-origin `public/styles.css`.
+- [x] Remove all inline `style` attributes from `public/index.html` and remove the embedded style block.
+- [x] Tighten the page CSP from `style-src 'self' 'unsafe-inline'` to `style-src 'self'`.
+- [x] Replace JavaScript inline display-style mutations with class-based visibility toggles to remain compatible with the stricter policy.
+- [x] Add regression tests for the strict CSP, external stylesheet, absence of inline style attributes, and class-based visibility.
+- [x] Push CI [#48064736439](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064736439) and PR CI [#48064745056](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064745056) passed; 24 tests passed, 0 failed. Production dependency audit and SBOM generation/upload succeeded.
+- [ ] Verify CSP behavior in a real browser against the hosted review/staging environment; static regression tests do not replace runtime browser validation.
