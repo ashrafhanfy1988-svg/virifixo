@@ -1,6 +1,6 @@
 # VIRIFIXO — Asset, Intellectual Property and Third-Party Services Register
 
-**Prepared:** 2026-12-07  
+**Prepared:** 2026-12-08  
 **Repository review point:** `review/staging-api-isolation`  
 **Status:** Preliminary evidence-based inventory; owner/legal verification remains required.
 
@@ -25,7 +25,7 @@ At the reviewed branch:
 | API server | `server.js` | Project source in repository | Author/contractor assignment records; deployment history |
 | Dependency manifest | `package.json` | Project source in repository | Confirm package ownership is not confused with third-party code |
 | Dependency lockfile | `package-lock.json` | Project source/configuration | Preserve with release; generate formal SBOM |
-| Automated tests | `test/` and workflow references (confirm exact current paths during buyer audit) | Project test assets | Verify complete test-file inventory and contributor provenance |
+| Automated tests | `tests/server.integration.test.js` | Project test assets | Verify complete test-file inventory and contributor provenance |
 | CI workflow | `.github/workflows/isolated-api-checks.yml` | Project automation configuration | Confirm GitHub account/org ownership and secrets administration |
 | Staging/release checklist | `docs/STAGING-RELEASE-CHECKLIST.md` | Project documentation | Keep aligned with actual deployment topology |
 | Technical/security handover | `docs/TECHNICAL-SECURITY-HANDOVER.md` | Project documentation | Update as evidence changes |
@@ -61,7 +61,7 @@ The use of these services does not establish that VIRIFIXO is affiliated with or
 ### Frontend library observed in `public/index.html`
 - ExifReader `4.25.0`, loaded from jsDelivr.
 
-The lockfile includes resolved versions, integrity hashes, and licence fields for packages. The CI audit reported zero vulnerabilities in the production dependency tree on the recorded run. That result is not a licence audit, does not prove every dependency's licence compatibility, and can change as advisories are updated.
+The lockfile includes resolved versions, integrity hashes, and licence fields for packages. The PR #7 CI run #47988163432 reported zero vulnerabilities in the production dependency tree and passed all 7 integration tests for its tested merge commit on 2026-12-08. That result is not a licence audit, does not prove every dependency's licence compatibility, and can change as advisories are updated.
 
 **Required buyer diligence:** generate a formal CycloneDX or SPDX SBOM from the exact release commit; enumerate every direct and transitive dependency; verify package licences and notices; scan the frontend/CDN dependencies; retain the generated SBOM with the release evidence.
 
