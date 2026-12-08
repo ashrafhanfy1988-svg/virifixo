@@ -151,3 +151,7 @@ This register does not:
 - Authorize any production deployment, merge, external communication, or commercial commitment.
 
 Update this register only when supporting evidence is obtained. Mark each item as **Verified**, **Partially verified**, **Pending**, or **Not applicable**, and attach the supporting document or record in the controlled acquisition data room.
+
+## ExifReader version and security note (2026-12-08)
+
+The former 4.25.0 version fell within the published affected ranges for CVE-2026-8814 (fixed in 4.39.0) and CVE-2026-85715 (fixed in 4.41.1). The review branch now carries upstream 4.54.0, which the current Snyk package listing identifies with zero direct vulnerabilities at the time checked. References: [CVE-2026-8814 advisory](https://advisories.gitlab.com/npm/exifreader/CVE-2026-8814/), [CVE-2026-85715 advisory](https://advisories.gitlab.com/npm/exifreader/CVE-2026-85715/), [ExifReader version security listing](https://security.snyk.io/package/npm/exifreader). This is a point-in-time external advisory check, not a guarantee against undisclosed or future issues. CI run [#48051469864](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051469864) passed 9 tests and the production dependency audit on 2026-12-08.
