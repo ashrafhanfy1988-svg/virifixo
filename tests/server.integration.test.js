@@ -266,7 +266,7 @@ test("YouTube thumbnails are restricted to trusted HTTPS image hosts",async()=>{
  assert.ok(app.includes('"i.ytimg.com"') && app.includes('"yt3.ggpht.com"') && app.includes('"yt3.googleusercontent.com"'));
  assert.ok(app.includes('url.protocol !== "https:" || !trustedHost || url.username || url.password || url.port'));
  assert.ok(app.includes("const safeThumbnail = safeThumbnailUrl(thumbnailUrl);"));
- assert.ok(html.includes("img-src 'self' data: blob: https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com;"));
+ assert.ok(html.includes("img-src 'self' data: blob: https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com https://developers.google.com;"));
  assert.ok(!html.includes("img-src 'self' data: blob: https:;"));
 });
 
