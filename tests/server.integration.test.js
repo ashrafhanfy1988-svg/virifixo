@@ -559,3 +559,18 @@ test("frontend uses a same-origin stylesheet and class-based visibility under st
  assert.match(app,/function isVisible\(element\)/);
  assert.doesNotMatch(app,/\.style\.display/);
 });
+
+
+test("all secondary public pages use same-origin CSS and strict CSP without inline styles",async()=>{
+ const pages=["privacy-policy","terms-of-service","review-guide"];
+ for(const page of pages){
+  const html=await fs.readFile(path.join(process.cwd(),"public",page+".html"),"utf8");
+  const css=await fs.readFile(path.join(process.cwd(),"public",page+".css"),"utf8");
+  assert.match(html,/Content-Security-Policy/);
+  assert.match(html,/style-src 'self'/);
+  assert.match(html,new RegExp('<link rel="stylesheet" href="'+page+'\\.css">'));
+  assert.doesNotMatch(html,/<style\\b/i);
+  assert.doesNotMatch(html,/\\sstyle\\s*=/i);
+  assert.ok(css.length>100,"external page stylesheet should contain the page styles");
+ }
+});
