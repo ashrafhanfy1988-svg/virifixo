@@ -597,3 +597,11 @@ test("YouTube API component uses linked official branding with a disclosed exact
  assert.match(privacy,/YouTube attribution logo displayed beside the YouTube verification feature is loaded from Google Developers/);
  assert.match(privacy,/شعار الإسناد الخاص بـ YouTube/);
 });
+
+
+test("VIRIFIXO Terms explicitly bind YouTube API feature use to YouTube Terms of Service",async()=>{
+ const terms=await fs.readFile(path.join(process.cwd(),"public","terms-of-service.html"),"utf8");
+ assert.match(terms,/By using the YouTube API-powered verification feature in VIRIFIXO, you agree to be bound by the <a href="https:\/\/www\.youtube\.com\/t\/terms"/);
+ assert.match(terms,/باستخدام ميزة الفحص المعتمدة على YouTube API في VIRIFIXO/);
+ assert.match(terms,/https:\/\/www\.youtube\.com\/t\/terms/);
+});
