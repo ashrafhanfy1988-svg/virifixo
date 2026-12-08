@@ -234,3 +234,12 @@ The following changes were committed to the review branch after the earlier secu
 - Added a regression test for stale-selection guards, readiness/dimension checks, seek timeout, frame rendering, partial-frame cleanup, and playback-position restoration.
 - CI run [#48056315511](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48056315511) on commit `40908161b0f31fe795d8931b19ed2122a357c63f` passed 16/16 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities.
 - These tests inspect parser behavior and application control-flow safeguards. Real-browser testing is still required for actual video decoding/seeking across formats, playback-position UX, large-file memory behavior, and print-to-PDF output.
+
+## 19. Image analysis and report selection isolation (2026-12-08)
+
+- Image EXIF analysis now captures the exact selected File, object URL, and an analysis-generation token before starting asynchronous parsing.
+- Selecting or resetting a file invalidates pending analysis. A late EXIF result or parser error is ignored unless the same file and URL are still selected; stale completion cannot build a report or alter the new selection's button state.
+- Image report construction independently checks the selected File and object URL and uses that exact URL for the report preview, preventing a report from silently borrowing a later selection's preview.
+- Added regression assertions for token invalidation, post-await selection checks, report-source identity, and guarded UI cleanup.
+- The image PDF control invokes the browser print dialog; saving as PDF depends on the user's browser/OS print destination. This is not a server-generated PDF download.
+- Browser acceptance is still required for EXIF parsing races under real user interaction, popup/print behavior, print layout, image loading in print preview, and PDF output. Static tests do not prove these browser behaviors.
