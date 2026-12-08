@@ -209,3 +209,15 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [ ] Provision separate Staging service and exact hostname; prove network-level isolation from Production.
 - [ ] Verify Render ingress topology, run live YouTube API acceptance, and test browser CORS/CSP.
 - [ ] Complete independent penetration testing, load/availability testing, and disaster-recovery exercises.
+
+
+## CI supply-chain hardening (2026-12-08)
+
+- [x] Pin actions/checkout, actions/setup-node, and actions/upload-artifact to full commit SHAs verified against the upstream GitHub tag references.
+- [x] Keep persist-credentials: false on checkout.
+- [x] Enforce contents: read at workflow and job level.
+- [x] Add regression coverage that fails if the workflow reverts to floating version tags or broadens the reviewed permissions.
+- [x] Push CI run [#48063813018](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48063813018) and PR CI run [#48063822325](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48063822325) completed successfully; production dependency audit and CycloneDX SBOM generation/upload succeeded.
+- [ ] Continue monitoring upstream action security advisories and deliberately update pinned SHAs after release verification.
+- [ ] Hosted Staging, live YouTube API acceptance, browser network capture, CORS/CSP runtime checks, proxy-topology verification, independent penetration testing, and recovery/load exercises remain outstanding.
+- [ ] No merge or deployment is authorized by these CI results.
