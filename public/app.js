@@ -1,6 +1,14 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
+
+function setVisible(element, visible) {
+  element.classList.toggle("is-visible", Boolean(visible));
+}
+
+function isVisible(element) {
+  return element.classList.contains("is-visible");
+}
 // Staging must fail closed: it never inherits the production API endpoint.
 const IS_STAGING = window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging";
 const CONFIGURED_API_BASE = window.VIRIFIXO_CONFIG?.API_BASE;
@@ -95,7 +103,7 @@ function expireYoutubeReportIfNeeded() {
     return false;
   }
 
-  $("result").style.display = "none";
+  setVisible($("result"), false);
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
   $("reportTime").textContent = "";
@@ -131,7 +139,7 @@ function report(title, data, thumbnailUrl) {
     expireYoutubeReportIfNeeded();
     youtubeReportExpiryTimer = null;
   }, YOUTUBE_REPORT_MAX_AGE_MS);
-  $("result").style.display = "block";
+  setVisible($("result"), true);
   $("report").replaceChildren();
 
   const heading = document.createElement("h3");
@@ -175,7 +183,7 @@ function report(title, data, thumbnailUrl) {
 // Open a clean, standalone view of the completed YouTube report.
 function openVerificationReport() {
   const reportSection = $("result");
-  if (expireYoutubeReportIfNeeded() || reportSection.style.display === "none") return;
+  if (expireYoutubeReportIfNeeded() || !isVisible(reportSection)) return;
 
   if (standaloneReportWindow && !standaloneReportWindow.closed) {
     standaloneReportWindow.close();
@@ -423,24 +431,24 @@ $("file").addEventListener("change", async event => {
   imagePreview.onload = null;
   imagePreview.onerror = null;
   imagePreview.removeAttribute("src");
-  imagePreview.style.display = "none";
+  setVisible(imagePreview, false);
   videoPreview.onloadedmetadata = null;
   videoPreview.onerror = null;
   videoPreview.pause();
   videoPreview.removeAttribute("src");
   videoPreview.load();
-  videoPreview.style.display = "none";
+  setVisible(videoPreview, false);
   selectedImageFile = null;
   selectedImageDimensions = null;
   imageExifData = null;
   extractedFrames = [];
   extractedFrameTimes = [];
-  $("videoResult").style.display = "none";
+  setVisible($("videoResult"), false);
   $("videoReportFields").replaceChildren();
   $("videoReportFrames").replaceChildren();
   $("frames").replaceChildren();
   $("frameSection").classList.add("hidden");
-  $("imageResult").style.display = "none";
+  setVisible($("imageResult"), false);
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
@@ -465,11 +473,11 @@ $("file").addEventListener("change", async event => {
   currentFileURL = fileURL;
   extractedFrames = [];
   extractedFrameTimes = [];
-  $("videoResult").style.display = "none";
+  setVisible($("videoResult"), false);
   $("videoReportFields").replaceChildren();
   $("videoReportFrames").replaceChildren();
   selectedImageFile = isImage ? file : null;
-  $("imageResult").style.display = "none";
+  setVisible($("imageResult"), false);
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = !isImage;
@@ -483,8 +491,8 @@ $("file").addEventListener("change", async event => {
     "\nSize | الحجم: " + bytes(file.size) +
     "\nLast modified | تاريخ التعديل: " + new Date(file.lastModified).toLocaleString("en-GB");
 
-  $("imagePreview").style.display = "none";
-  $("videoPreview").style.display = "none";
+  setVisible($("imagePreview"), false);
+  setVisible($("videoPreview"), false);
 
   if (isImage) {
     $("fileInfo").textContent += "\nImage dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...";
@@ -508,7 +516,7 @@ $("file").addEventListener("change", async event => {
       $("analyzeImage").disabled = true;
     };
     $("imagePreview").src = fileURL;
-    $("imagePreview").style.display = "block";
+    setVisible($("imagePreview"), true);
     $("exifInfo").textContent = "Click Analyze Image to inspect metadata. | اضغط «تحليل الصورة» لبدء فحص البيانات الوصفية.";
   }
 
@@ -530,7 +538,7 @@ $("file").addEventListener("change", async event => {
       $("fileInfo").textContent += "\nVideo preview failed. The file may be damaged or unsupported. | تعذرت معاينة الفيديو؛ قد يكون الملف تالفاً أو غير مدعوم.";
     };
     video.src = fileURL;
-    video.style.display = "block";
+    setVisible(video, true);
 
     $("exifInfo").textContent =
       "Video selected. Image EXIF metadata does not apply to this file. | تم اختيار فيديو. بيانات EXIF الخاصة بالصور غير متاحة لهذا الملف.";
@@ -642,7 +650,7 @@ function buildImageVerificationReport(file, fileURL) {
     item.append(strong, span); fields.appendChild(item);
   });
   $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
-  result.style.display = "block";
+  setVisible(result, true);
   return true;
 }
 
@@ -710,7 +718,7 @@ $("captureFrames").addEventListener("click", async () => {
   $("frames").replaceChildren();
   extractedFrames = [];
   extractedFrameTimes = [];
-  $("videoResult").style.display = "none";
+  setVisible($("videoResult"), false);
   $("videoReportFields").replaceChildren();
   $("videoReportFrames").replaceChildren();
 
@@ -788,7 +796,7 @@ $("captureFrames").addEventListener("click", async () => {
     if (selectionIsCurrent()) {
       extractedFrames = [];
       extractedFrameTimes = [];
-      $("videoResult").style.display = "none";
+      setVisible($("videoResult"), false);
       $("videoReportFields").replaceChildren();
       $("videoReportFrames").replaceChildren();
       $("frames").replaceChildren();
@@ -847,13 +855,13 @@ function buildVideoVerificationReport(fileURL) {
     frameContainer.appendChild(card);
   });
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
-  $("videoResult").style.display = "block";
+  setVisible($("videoResult"), true);
   return true;
 }
 
 // Print only the completed local video report. Save as PDF is provided by the browser print dialog.
 function printVideoVerificationReport() {
-  if ($("videoResult").style.display === "none") return;
+  if (!isVisible($("videoResult"))) return;
   document.body.classList.add("print-video-report");
   window.addEventListener("afterprint", () => document.body.classList.remove("print-video-report"), {once:true});
   window.print();
@@ -864,7 +872,7 @@ $("saveVideoPdf").addEventListener("click", printVideoVerificationReport);
 
 // طباعة تقرير الصورة أو فتح نافذة الطباعة لحفظه بصيغة PDF.
 function printImageVerificationReport() {
-  if ($("imageResult").style.display === "none") return;
+  if (!isVisible($("imageResult"))) return;
   document.body.classList.add("print-image-report");
   window.addEventListener("afterprint", () => document.body.classList.remove("print-image-report"), {once:true});
   window.print();
@@ -893,27 +901,27 @@ $("reset").addEventListener("click", () => {
   selectedImageFile = null;
   selectedImageDimensions = null;
   imageExifData = null;
-  $("imageResult").style.display = "none";
+  setVisible($("imageResult"), false);
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
   $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
-  $("result").style.display = "none";
+  setVisible($("result"), false);
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
 
   $("imagePreview").removeAttribute("src");
-  $("imagePreview").style.display = "none";
+  setVisible($("imagePreview"), false);
 
   $("videoPreview").pause();
   $("videoPreview").removeAttribute("src");
   $("videoPreview").load();
-  $("videoPreview").style.display = "none";
+  setVisible($("videoPreview"), false);
 
   $("frameSection").classList.add("hidden");
   $("frames").replaceChildren();
-  $("videoResult").style.display = "none";
+  setVisible($("videoResult"), false);
   $("videoReportFields").replaceChildren();
   $("videoReportFrames").replaceChildren();
   extractedFrames = [];
