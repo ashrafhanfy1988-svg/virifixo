@@ -354,11 +354,15 @@ test("ExifReader is self-hosted at a patched, versioned release with its license
 test("frontend application script is external and constrained by a baseline CSP",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const css=await fs.readFile(path.join(process.cwd(),"public","styles.css"),"utf8");
  assert.ok(html.includes('http-equiv="Content-Security-Policy"'));
  assert.ok(html.includes("default-src 'self'"));
  assert.ok(html.includes("script-src 'self'"));
- assert.ok(html.includes("style-src 'self' 'unsafe-inline'"));
- assert.ok(html.includes("img-src 'self' data: blob: https:"));
+ assert.ok(html.includes("style-src 'self';"));
+ assert.ok(html.includes('rel="stylesheet" href="styles.css"'));
+ assert.ok(!html.includes("<style"),"styles must be external under the strict CSP");
+ assert.ok(!/\sstyle\s*=/.test(html),"style attributes must not bypass the CSP");
+ assert.ok(html.includes("img-src 'self' data: blob: https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com"));
  assert.ok(html.includes("media-src 'self' blob:"));
  assert.ok(html.includes("font-src 'self' data:"));
  assert.ok(html.includes("connect-src 'self' https://virifixo-1.onrender.com https://*.onrender.com"));
@@ -523,7 +527,8 @@ test("local video reports require five current frames and render report data as 
  assert.ok(reset.includes("extractedFrames = [];") && reset.includes("extractedFrameTimes = [];"));
  assert.ok(html.includes('id="videoResult"') && html.includes('id="videoReportFrames"'));
  assert.ok(html.includes('id="printVideoReport"') && html.includes('id="saveVideoPdf"'));
- assert.ok(html.includes("body.print-video-report .container > :not(#videoResult)"));
+ const css=await fs.readFile(path.join(process.cwd(),"public","styles.css"),"utf8");
+ assert.ok(css.includes("body.print-video-report .container > :not(#videoResult)"));
 });
 
 test("GitHub Actions are pinned to immutable verified commit SHAs with read-only permissions",async()=>{
