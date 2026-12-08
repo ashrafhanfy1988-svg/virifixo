@@ -127,3 +127,10 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - CI run [#48054098468](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48054098468) passed 12/12 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities.
 - The HTTPS image allowance is broader than ideal because YouTube thumbnail hosts may vary. Narrow it after confirming actual thumbnail hostnames. Add a future staging API origin explicitly if it is not hosted on Render.
 - Meta CSP cannot enforce `frame-ancestors`; browser-level acceptance and response-header controls on a future hosting platform remain outstanding.
+
+### Local media lifecycle and file parser fixtures (2026-12-08)
+
+- New file selection now clears/revokes previous media resources and report state before validating the new file. Late load events from older selections are ignored; media decode failures and invalid video metadata are surfaced.
+- Added PNG-without-EXIF and corrupt-image parser fixtures alongside the existing EXIF-bearing JPEG regression fixture.
+- CI run [#48054864574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48054864574) passed 15/15 tests; production npm audit reported 0 vulnerabilities. A later code/test commit extends assertions for invalid-selection cleanup and requires a fresh CI result.
+- Browser-level acceptance remains pending; CI does not prove browser decoding or large-file memory behavior.
