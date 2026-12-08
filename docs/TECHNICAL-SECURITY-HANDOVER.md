@@ -295,3 +295,13 @@ The following changes were committed to the review branch after the earlier secu
 - Final review-branch CI run [#48062469744](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062469744) passed on commit `2aebae4eea7cbba1a169af84d083519e3212a882`: Node.js 24.22.3 / npm 11.19.1; 21 tests passed, 0 failed; production dependency audit reported 0 vulnerabilities at run time; production CycloneDX SBOM generated and uploaded.
 - [Production CycloneDX SBOM artifact](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062469744/artifacts/16169135061) is retained according to the repository's 30-day artifact policy.
 - No live YouTube or Render API call was made by this CI run. No hosted Staging acceptance, real proxy topology verification, independent penetration test, or recovery exercise is implied by these results.
+
+
+## 24. Local media privacy regression test and latest CI (2026-12-08)
+
+- Added a regression test that inspects the local image/video processing path and fails if it introduces `fetch()`, `XMLHttpRequest`, `sendBeacon()`, or `FormData` usage. The test confirms local object-URL, EXIF, video preview, and canvas processing paths.
+- Static review of the current frontend found one application network request: the YouTube verification request, whose JSON body contains only the selected verification type and YouTube URL. The local media-processing path does not send the selected image or video file to the server.
+- This is a code-level finding for the reviewed branch, not a network-capture test of a deployed browser session. Revalidate if new upload, cloud analysis, or third-party processing features are introduced.
+- Latest CI [#48062730269](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062730269) passed on commit `9fee60e59380d581d4cd4d44c69ffc289b6f92b5`: Node.js 24.22.3 / npm 11.19.1; 22 tests passed, 0 failed; production dependency audit reported 0 vulnerabilities at run time; production CycloneDX SBOM generated and uploaded.
+- [Production CycloneDX SBOM artifact](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062730269/artifacts/16168571874) is retained according to the repository's 30-day artifact policy.
+- CI uses an empty YouTube API key and does not make live YouTube or Render requests. Hosted Staging isolation, browser network-capture acceptance, actual ingress topology, independent penetration testing, and recovery exercises remain pending.
