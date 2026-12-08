@@ -671,7 +671,7 @@ $("captureFrames").addEventListener("click", async () => {
 
     for (let i = 1; i <= 5; i++) {
       if (!selectionIsCurrent()) throw new Error("Video selection changed. | تم تغيير الفيديو المحدد.");
-      const time = Math.min(video.duration - 0.05, Math.max(0, video.duration * i / 6));
+      const time = Math.min(video.duration * 0.99, Math.max(0, video.duration * i / 6));
 
       await new Promise((resolve, reject) => {
         let settled = false;
