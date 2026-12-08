@@ -61,7 +61,7 @@ The current rate limiter is in-memory and per application instance. It is suitab
 
 - CORS is environment-scoped: Production retains its existing GitHub Pages origin; Staging allows only the exact `STAGING_ALLOWED_ORIGIN` value when `VIRIFIXO_ENVIRONMENT=staging`. An unset Staging origin fails closed. This behavior is covered by CI tests, not yet by a live browser test.
 - The API currently sets Express `trust proxy` to `1`. This assumes the hosting path always places exactly one trusted proxy in front of the app. Verify the actual Render ingress path and whether direct-origin access is possible before relying on client-IP rate limiting. The local test environment cannot prove Render's proxy topology.
-- The public page now self-hosts ExifReader 4.54.0 under `public/vendor/`, with the upstream MPL-2.0 licence text retained. The prior 4.25.0 CDN include was removed. The page still contains a large inline script; no Content Security Policy (CSP) header/meta policy is currently present. A strict CSP cannot safely be added as a blanket header until the inline script is migrated or protected with a reviewed nonce/hash strategy and all required resources are inventoried.
+- The public page now self-hosts ExifReader 4.57.0 under `public/vendor/`, with the upstream MPL-2.0 licence text retained. The prior 4.25.0 CDN include was removed. The page still contains a large inline script; no Content Security Policy (CSP) header/meta policy is currently present. A strict CSP cannot safely be added as a blanket header until the inline script is migrated or protected with a reviewed nonce/hash strategy and all required resources are inventoried.
 - CI now runs `npm audit --omit=dev` as a separate step. PR #7 run #47989466768 reported 0 production dependency vulnerabilities and 7 passing integration tests on the review branch head at that time. This is a time-specific CI result, not a live deployment test. Review any future findings before changing package versions or the lockfile; no dependency upgrades are included in this review.
 - The bounded in-memory rate limiter no longer evicts active client buckets when the store is full; new client buckets are temporarily rejected instead. A dedicated integration test for this behavior passed in PR #7 CI. The limiter remains per-process and is not a shared multi-instance control.
 - This CI audit checks the lockfile's production dependency tree at run time. It is not a substitute for continuous Dependabot alerts or a periodic dependency review.
@@ -72,13 +72,13 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - Untrusted API text entity decoding no longer uses `innerHTML`; a bounded named/numeric entity decoder is used instead.
 - Regression tests cover these code paths.
 - CI run [#48050982862](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48050982862) passed on code commit `c4e2e350460d772e741b6f8d64b8ecb886cfa53a`: 8 tests passed, 0 failed, 0 skipped; production dependency audit reported 0 vulnerabilities.
-- This does not close CSP or broader browser security testing. ExifReader is now self-hosted and version-pinned; verify the vendor bundle against upstream v4.54.0 during release preparation. Do not enable an untested strict CSP while the inline script remains.
+- This does not close CSP or broader browser security testing. ExifReader is now self-hosted and version-pinned; verify the vendor bundle against upstream v4.57.0 during release preparation. Do not enable an untested strict CSP while the inline script remains.
 - The above CI evidence is not a live Staging test, browser security assessment, or penetration test.
 
 
 ### ExifReader replacement (2026-12-08)
 
-- Replaced ExifReader 4.25.0 CDN script with locally hosted `public/vendor/exif-reader-4.54.0.js`.
+- Replaced ExifReader 4.25.0 CDN script with locally hosted `public/vendor/exif-reader-4.57.0.js`.
 - Added the upstream MPL-2.0 licence text beside the asset.
 - Added CI assertions for the versioned local script and licence file. Confirm the next CI run passes before treating this item as verified.
 - The change is confined to the review branch; it has not been deployed to GitHub Pages.
@@ -93,6 +93,15 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - No inline event-handler attributes were found in the reviewed page. Automated assertions cover the extracted script and policy.
 - This is not a complete CSP: image/style/font/media/connect sources are not yet restricted, and `frame-ancestors` cannot be enforced from a meta element. Verify in supported browsers before any release.
 
-**Latest review-branch CI:** Run [#48051818833](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051818833) passed with 10/10 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities. Browser-level CSP behavior and local ExifReader parsing remain acceptance items.
+**Latest review-branch CI:** Run [#48051818833](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051818833) passed with 10/10 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities. Browser-level CSP behavior and representative cross-format ExifReader acceptance remain items; a controlled JPEG metadata fixture now passes in CI.
 
-**Vendor provenance / runtime:** ExifReader 4.54.0 local bundle matches upstream tag `v4.54.0` by identical Git blob SHA `4325de3e297d6ad7a13e355d53f802f1b6addebc`. A Node smoke test verifies the `load` and `loadView` exports. CI run [#48052017035](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052017035) completed successfully. CI action runtime is now Node 24 using checkout/setup-node v7; no Node 20 deprecation warning was observed.
+**Vendor provenance / runtime:** ExifReader 4.57.0 local bundle matches upstream tag `v4.57.0` by identical Git blob SHA `4325de3e297d6ad7a13e355d53f802f1b6addebc`. A Node smoke test verifies the `load` and `loadView` exports. CI run [#48052017035](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052017035) completed successfully. CI action runtime is now Node 24 using checkout/setup-node v7; no Node 20 deprecation warning was observed.
+
+
+### ExifReader 4.57.0 and metadata-range regression (2026-12-08)
+
+- Updated the self-hosted bundle to upstream 4.57.0; local bundle and MPL-2.0 licence match the upstream tag by identical Git blob SHA values.
+- The browser parser uses `expanded:true`, `includeOffsets:true`, and `length:"auto"` together, as required by ExifReader.
+- A generated JPEG File fixture verifies Make, Model, DateTimeOriginal, and Software extraction through `length:"auto"`.
+- CI run [#48052697574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052697574) passed 12/12 tests, with 0 failures/skips and 0 production dependency vulnerabilities.
+- Continue browser testing and cross-format validation before release; this CI test does not prove all camera formats or browsers.
