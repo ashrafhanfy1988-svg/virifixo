@@ -309,6 +309,12 @@ footer {
   body.print-image-report #imageResult img { break-inside:avoid; }
   body.print-image-report #imageResult h2,
   body.print-image-report #imageResult h3 { color:#111; }
+  body.print-video-report .container > :not(#videoResult) { display:none!important; }
+  body.print-video-report #videoResult { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
+  body.print-video-report #videoResult .item,
+  body.print-video-report #videoResult .frame-card,
+  body.print-video-report #videoResult img { break-inside:avoid; }
+  body.print-video-report #videoResult h2 { color:#111; }
 }
 .image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
@@ -552,6 +558,22 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <button id="captureFrames" class="secondary" type="button">
       Extract Frames | استخراج الإطارات
     </button>
+  </div>
+</section>
+
+<section class="panel result" id="videoResult" style="display:none" aria-labelledby="videoReportTitle">
+  <h2 id="videoReportTitle">🎞️ Video Verification Report | تقرير التحقق من الفيديو</h2>
+  <p class="muted">This report summarizes the selected local video and five sample frames extracted in this browser. The source video is not uploaded by this local analysis. | يلخص هذا التقرير الفيديو المحلي المحدد وخمس عينات إطارات استخرجها هذا المتصفح. لا يتم رفع ملف الفيديو الأصلي بواسطة هذا التحليل المحلي.</p>
+  <div id="videoReportFields"></div>
+  <h3>Extracted Sample Frames | الإطارات المستخرجة</h3>
+  <div id="videoReportFrames" class="frame-grid"></div>
+  <div class="warning">
+    Sample frames are visual review aids, not proof of source, authorship, date, or authenticity. | الإطارات عينات للمراجعة البصرية وليست دليلاً قاطعاً على المصدر أو المؤلف أو التاريخ أو الأصالة.
+  </div>
+  <p class="muted" id="videoReportTime"></p>
+  <div class="actions no-print">
+    <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
+    <button class="secondary" id="saveVideoPdf" type="button">📄 Save as PDF | حفظ PDF</button>
   </div>
 </section>
 
