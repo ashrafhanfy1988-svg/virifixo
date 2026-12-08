@@ -169,3 +169,11 @@ The following changes were committed to the review branch after the earlier secu
 - No SRI hash was added: the script is same-origin and self-hosted, and no digest has been independently computed for the exact deployed bytes. CSP remains pending; do not claim full browser hardening or penetration-test coverage.
 
 **CI verification for this update:** Run [#48051469864](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051469864) completed successfully on 2026-12-08: 9 tests passed, 0 failed, 0 skipped; `npm audit --omit=dev` reported 0 production dependency vulnerabilities. The tests verify the versioned local ExifReader file and its retained MPL-2.0 licence, but do not constitute a browser-based metadata parsing test or penetration test.
+
+
+## 12. Baseline script CSP (2026-12-08)
+
+- Moved the 28.8 KB inline application script from `public/index.html` to same-origin `public/app.js`.
+- Added a meta CSP with `script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`. The page no longer contains an inline script element or inline event-handler attributes.
+- This is a deliberately narrow baseline policy. It does not yet restrict image, style, font, media, or connection sources, and meta CSP cannot enforce `frame-ancestors` or response-header-only directives. It is not a complete CSP or a substitute for security headers at the hosting layer.
+- Automated checks were added for external-script loading and the baseline policy. Browser acceptance remains pending.
