@@ -10,10 +10,10 @@
 
 The review branch contains defensive changes intended to prevent a Staging frontend from silently sending verification requests to the Production API, environment-scoped CORS controls, automated integration tests, and a production dependency audit in CI.
 
-The latest inspected CI run is [#48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677), completed successfully on code-bearing review commit `c7fdf939f57da7b5496828e5fb2bca2f70ed6a3d` on 2026-12-08.
+The latest inspected code CI run is [#48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146), completed successfully on code-bearing review commit `2870104383d15d961c6504bf71e53926f13fc31c` on 2026-12-08.
 - CI runtime: Node.js 24.
 - Production dependency audit: `npm audit --omit=dev` — 0 vulnerabilities reported at run time.
-- Integration tests: 12 passed, 0 failed, 0 skipped.
+- Integration tests: 15 passed, 0 failed, 0 skipped.
 - The test environment set `YOUTUBE_API_KEY` to empty; tests did not use a real YouTube key or make live YouTube API calls.
 - These are automated CI results only. No live Staging or Production deployment was tested.
 
@@ -28,9 +28,9 @@ The latest inspected CI run is [#48053022677](https://github.com/ashrafhanfy1988
 | Draft review | [PR #7](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7) |
 | Parent review | [PR #6](https://github.com/ashrafhanfy1988-svg/virifixo/pull/6) |
 | PR #7 base | `review/youtube-api-hardening` |
-| Last CI-tested code-bearing review commit | `c7fdf939f57da7b5496828e5fb2bca2f70ed6a3d` |
+| Last CI-tested code-bearing review commit | `2870104383d15d961c6504bf71e53926f13fc31c` |
 | Current review branch | `review/staging-api-isolation` (follow PR #7 for the current head) |
-| CI evidence | [GitHub Actions run #48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677) |
+| CI evidence | [GitHub Actions run #48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146) |
 | Merge/deploy status | Neither PR #7 nor PR #6 was merged as part of this work; no Production deployment was performed. |
 
 PR #7 is intentionally a Draft and must be reviewed as a change set before any merge decision.
@@ -61,14 +61,14 @@ The audit result is time-specific and applies to the production dependency tree 
 
 | Control or capability | Evidence available | Remaining validation |
 |---|---|---|
-| Frontend Staging API isolation | 12 automated tests passed on code-bearing review commit `c7fdf939...` | Browser test from a real, separate Staging origin |
+| Frontend Staging API isolation | 15 automated tests passed on code-bearing review commit `287010438...` | Browser test from a real, separate Staging origin |
 | API CORS allowlist | Automated HTTP tests passed | Hosted Staging CORS/preflight test |
 | Production dependency audit | Latest PR CI reported 0 production dependency vulnerabilities | Ongoing monitoring and periodic re-audit |
 | YouTube Data API integration | Existing application code and prior review material | Live staging test using a separately controlled key |
 | Render proxy trust | `app.set("trust proxy", 1)` in code | Confirm actual Render ingress topology and direct-origin exposure |
 | Rate limiting | Bounded in-memory per-instance limiter; full store rejects new client buckets rather than evicting active buckets; new saturation integration test passed in CI | Verify behind Render; multi-instance deployment requires shared storage |
 | Third-party browser library | ExifReader 4.57.0 self-hosted under `public/vendor/` with MPL-2.0 licence text | Confirm bundle matches upstream v4.57.0 and retain update/provenance records |
-| Content Security Policy | Baseline meta CSP: `script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`; inline app script extracted | Broaden source restrictions and verify enforcement in supported browsers; meta CSP cannot set `frame-ancestors` |
+| Content Security Policy | Expanded meta CSP with explicit script, style, image, media, font, connection, object, base, form and frame directives | Verify in supported browsers; meta CSP cannot set `frame-ancestors` |
 | Secrets handling | API key is read server-side from environment | Verify staging secret configuration and ensure logs/browser never expose it |
 | Backup and recovery | Checklist describes rollback approach | Confirm current provider backup/redeploy procedures and perform a controlled recovery exercise |
 | Security penetration testing | No evidence in this review | Independent scoped security assessment before high-assurance claims |
@@ -222,5 +222,5 @@ The following changes were committed to the review branch after the earlier secu
 - Updated the local file selection handler to revoke the previous object URL and clear previous image/video sources, metadata, selected-image state, report fields and extracted frames before processing a new selection. Invalid or oversized selections no longer leave the prior file's preview or analysis state active.
 - Added guards to ignore late image/video load events belonging to an earlier file selection. Image/video decode errors now produce visible failure messages; invalid video metadata is not presented as valid dimensions/duration.
 - Added CI parser fixtures for a valid PNG with no EXIF metadata and a corrupt unsupported payload, in addition to the existing JPEG EXIF fixture containing a markup-like description.
-- Latest fully verified code run at this point is [#48054864574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48054864574): 15/15 tests passed, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities. A subsequent code/test commit added assertions that invalid selections clear stale EXIF and frame state; its CI result must be checked before considering this latest head validated.
+- Latest code CI run [#48055044146](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48055044146) on commit `2870104383d15d961c6504bf71e53926f13fc31c` passed 15/15 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities. This run includes assertions that invalid selections clear stale EXIF and frame state.
 - These are Node-based parser tests and static regression checks. They do not replace real-browser testing of image/video decoding, large-file behavior, popup printing, or CSP enforcement.
