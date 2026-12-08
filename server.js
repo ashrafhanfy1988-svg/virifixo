@@ -67,7 +67,7 @@ function parse(type,value){
 async function api(resource,params){
  if(!API_KEY){let e=Error("يلزم إعداد YOUTUBE_API_KEY في Render لتفعيل YouTube Data API v3.");e.status=503;throw e;}
  const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries(params))if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,String(v));
- const r=await fetch(u,{headers:{"X-Goog-Api-Key":API_KEY},signal:AbortSignal.timeout(15000)}),d=await r.json().catch(()=>({}));
+ const r=await fetch(u,{headers:{"X-Goog-Api-Key":API_KEY},redirect:"error",signal:AbortSignal.timeout(15000)}),d=await r.json().catch(()=>({}));
  if(!r.ok){
   const why=d?.error?.errors?.[0]?.reason||"";
   let msg="تعذر إكمال الطلب من YouTube Data API. يرجى المحاولة لاحقاً.",status=502;
