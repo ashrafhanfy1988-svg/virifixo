@@ -36,6 +36,7 @@ let selectedImageFile = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
 let extractedFrames = [];
+let frameExtractionToken = 0;
 
 function status(message, type = "") {
   const el = $("status");
@@ -390,6 +391,10 @@ $("file").addEventListener("change", async event => {
 
   // Clear the previous selection first so an invalid/new file cannot leave stale
   // previews, metadata, or an active object URL behind.
+  frameExtractionToken++;
+  const captureButton = $("captureFrames");
+  captureButton.disabled = false;
+  captureButton.textContent = "Extract Frames | استخراج الإطارات";
   if (currentFileURL) URL.revokeObjectURL(currentFileURL);
   currentFileURL = null;
   const imagePreview = $("imagePreview");
@@ -633,51 +638,55 @@ $("analyzeImage").addEventListener("click", async () => {
 // استخراج إطارات الفيديو
 $("captureFrames").addEventListener("click", async () => {
   const video = $("videoPreview");
+  const fileURL = currentFileURL;
 
-  if (!video.src || !Number.isFinite(video.duration) ||
-      video.duration <= 0) {
-    $("fileInfo").textContent = "Select a valid video first. | اختر فيديو صالحاً أولاً.";
+  if (!fileURL || !video.src || !Number.isFinite(video.duration) ||
+      video.duration <= 0 || !video.videoWidth || !video.videoHeight ||
+      video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+    $("fileInfo").textContent = "Select a valid, loaded video first. | اختر فيديو صالحاً واكتمل تحميله أولاً.";
     return;
   }
 
   const button = $("captureFrames");
+  const extractionToken = ++frameExtractionToken;
   button.disabled = true;
   button.textContent = "Extracting frames... | جارٍ استخراج الإطارات...";
 
   const canvas = document.createElement("canvas");
   const maxWidth = 480;
   const ratio = Math.min(1, maxWidth / video.videoWidth);
-
   canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
   canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
-
   const context = canvas.getContext("2d");
   const originalTime = video.currentTime;
 
   $("frames").replaceChildren();
   extractedFrames = [];
 
+  const selectionIsCurrent = () =>
+    extractionToken === frameExtractionToken && currentFileURL === fileURL;
+
   try {
+    if (!context) throw new Error("Canvas is unavailable. | لوحة الرسم غير متاحة.");
+
     for (let i = 1; i <= 5; i++) {
-      const time = video.duration * i / 6;
+      if (!selectionIsCurrent()) throw new Error("Video selection changed. | تم تغيير الفيديو المحدد.");
+      const time = Math.min(video.duration - 0.05, Math.max(0, video.duration * i / 6));
 
       await new Promise((resolve, reject) => {
         let settled = false;
-
         const cleanup = () => {
           clearTimeout(timeout);
           video.removeEventListener("seeked", done);
           video.removeEventListener("error", failed);
         };
-
-        const finish = (error) => {
+        const finish = error => {
           if (settled) return;
           settled = true;
           cleanup();
           if (error) reject(error);
           else resolve();
         };
-
         const done = () => finish();
         const failed = () => finish(new Error("Could not read a video frame. | تعذر قراءة إطار الفيديو."));
         const timeout = setTimeout(
@@ -685,51 +694,61 @@ $("captureFrames").addEventListener("click", async () => {
           10000
         );
 
-        // Register listeners before seeking so a fast seek cannot be missed.
-        video.addEventListener("seeked", done, {once:true});
-        video.addEventListener("error", failed, {once:true});
-
+        video.addEventListener("seeked", done);
+        video.addEventListener("error", failed);
         try {
           video.currentTime = time;
-          if (Math.abs(video.currentTime - time) < 0.01 && !video.seeking) {
-            finish();
-          }
+          if (Math.abs(video.currentTime - time) < 0.01 && !video.seeking) finish();
         } catch (error) {
           finish(error);
         }
       });
 
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      if (!selectionIsCurrent()) throw new Error("Video selection changed. | تم تغيير الفيديو المحدد.");
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+          video.videoWidth <= 0 || video.videoHeight <= 0) {
+        throw new Error("Video frame is unavailable. | إطار الفيديو غير متاح.");
+      }
 
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
       const image = canvas.toDataURL("image/jpeg", 0.85);
+      if (!image.startsWith("data:image/jpeg")) {
+        throw new Error("Could not encode video frame. | تعذر ترميز إطار الفيديو.");
+      }
       extractedFrames.push(image);
 
       const card = document.createElement("div");
       card.className = "frame-card";
-
       const img = document.createElement("img");
       img.src = image;
       img.alt = "Video frame | إطار فيديو " + i;
-
       const label = document.createElement("small");
       label.textContent = "Frame " + i + " | الإطار " + i + " · " + time.toFixed(2) + " sec | ثانية";
-
       card.append(img, label);
       $("frames").appendChild(card);
     }
 
-    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.";
-
-  } catch (error) {
-    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
-  } finally {
-    try {
-      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
-    } catch (_) {
-      // Keep the extraction result even if restoring playback position fails.
+    if (selectionIsCurrent()) {
+      $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.";
     }
-    button.disabled = false;
-    button.textContent = "Extract Frames | استخراج الإطارات";
+  } catch (error) {
+    if (selectionIsCurrent()) {
+      extractedFrames = [];
+      $("frames").replaceChildren();
+      $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
+    }
+  } finally {
+    if (selectionIsCurrent()) {
+      try {
+        if (Number.isFinite(originalTime) && Math.abs(video.currentTime - originalTime) > 0.01) {
+          video.currentTime = originalTime;
+        }
+      } catch (_) {
+        // The extraction result is independent of restoring playback position.
+      }
+      button.disabled = false;
+      button.textContent = "Extract Frames | استخراج الإطارات";
+    }
   }
 });
 
