@@ -201,3 +201,10 @@ The following changes were committed to the review branch after the earlier secu
 - CI run [#48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677) passed 12/12 tests, 0 failures, 0 skipped; production dependency audit reported 0 vulnerabilities.
 
 **Audit scope note:** `npm audit --omit=dev` covers the production npm dependency tree in the lockfile; ExifReader is a manually vendored browser asset and is not represented as an npm dependency in that tree. Its provenance, release version and upstream advisory status must therefore be monitored separately. Do not describe the npm audit result as an audit of the vendored ExifReader file.
+
+## 15. Standalone report window isolation (2026-12-08)
+
+- The separate YouTube report window now has its `opener` property cleared to reduce reverse-tabnabbing risk.
+- Its generated static document carries a no-script meta CSP: `script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`. Report content is cloned from the existing DOM after rendering and the report window contains no application script.
+- CI regression coverage checks the popup's opener isolation and no-script CSP in the actual report-generation function. This remains a static/code-path test; browser popup behavior still needs manual acceptance.
+- Latest code CI run [#48053431591](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053431591) passed 12/12 tests, 0 failed, 0 skipped; production npm audit reported 0 vulnerabilities (the vendored ExifReader remains outside npm audit scope).
