@@ -161,3 +161,14 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [x] Add print-only video report layout and print / browser Save as PDF actions.
 - [ ] Manually verify frame images and print pagination in supported desktop/mobile browsers.
 - [ ] Verify browser/OS Save as PDF, cancellation, and print-dialog behavior. The button opens the browser print dialog; no direct PDF download is generated.
+
+
+## Latest verification superseding earlier CI snapshots (2026-12-08)
+
+- Review branch head: `d859d2b60ccb4dbb966dd328273c31fd84c20805`.
+- GitHub Actions run [#48059685667](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48059685667) completed successfully.
+- Node.js 24 / npm 11.19.1; 18 integration tests passed, 0 failed, 0 skipped.
+- `npm audit --omit=dev` reported 0 vulnerabilities in the production npm dependency tree at run time.
+- YouTube API calls explicitly reject unexpected redirects; the regression test verifies redirect rejection and the API-key header.
+- The workflow ran with an empty `YOUTUBE_API_KEY`; no live YouTube API or Render call was made.
+- This is isolated CI evidence only. Hosted Staging, live browser/CORS behavior, actual Render proxy topology, and live YouTube acceptance remain pending.
