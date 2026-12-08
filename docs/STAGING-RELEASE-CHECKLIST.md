@@ -198,3 +198,14 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - [ ] Verify actual Render ingress topology and configure the narrowest correct proxy-hop count.
 - [ ] Perform live browser CORS/CSP and YouTube API acceptance tests.
 - [ ] Complete independent penetration testing, load/availability testing, and disaster-recovery exercises.
+
+
+## Local media data-flow review (2026-12-08)
+
+- [x] Add regression coverage preventing network upload APIs from appearing in the local media-processing path.
+- [x] Confirm the current YouTube verification request sends only verification type and YouTube URL; image/video file bytes are not included in that request.
+- [x] Latest CI [#48062730269](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062730269): 22 tests passed, 0 failed; production dependency audit reported 0 vulnerabilities at run time; production CycloneDX SBOM generated and uploaded.
+- [ ] Perform deployed-browser network capture to verify local file bytes never leave the browser under the hosted build.
+- [ ] Provision separate Staging service and exact hostname; prove network-level isolation from Production.
+- [ ] Verify Render ingress topology, run live YouTube API acceptance, and test browser CORS/CSP.
+- [ ] Complete independent penetration testing, load/availability testing, and disaster-recovery exercises.
