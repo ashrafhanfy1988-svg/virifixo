@@ -286,9 +286,9 @@ test("rate limiter preserves active buckets when its bounded store is full",asyn
 
 test("ExifReader is self-hosted at a patched, versioned release with its license retained",async()=>{
  const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
- const asset=path.join(process.cwd(),"public","vendor","exif-reader-4.54.0.js");
+ const asset=path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js");
  const license=path.join(process.cwd(),"public","vendor","EXIFREADER-LICENSE-MPL-2.0.txt");
- assert.ok(html.includes('src="vendor/exif-reader-4.54.0.js"'));
+ assert.ok(html.includes('src="vendor/exif-reader-4.57.0.js"'));
  assert.ok(!html.includes("cdn.jsdelivr.net/npm/exifreader@4.25.0"));
  assert.ok((await fs.stat(asset)).size>100000);
  assert.match(await fs.readFile(license,"utf8"),/Mozilla Public License Version 2\.0/);
@@ -310,8 +310,19 @@ test("frontend application script is external and constrained by a baseline CSP"
 
 
 test("self-hosted ExifReader bundle loads and exposes its expected browser API",async()=>{
- const asset=path.join(process.cwd(),"public","vendor","exif-reader-4.54.0.js");
+ const asset=path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js");
  const reader=require(asset);
  assert.equal(typeof reader.load,"function");
  assert.equal(typeof reader.loadView,"function");
+});
+
+
+test("ExifReader extracts known EXIF fields from a real JPEG fixture",async()=>{
+ const reader=require(path.join(process.cwd(),"public","vendor","exif-reader-4.57.0.js"));
+ const fixture=Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/4QC+RXhpZgAATU0AKgAAAAgABQEPAAIAAAAVAAAASgEQAAIAAAAMAAAAYAExAAIAAAAhAAAAbAEyAAIAAAAUAAAAjpADAAIAAAAUAAAAogAAAABWSVJJRklYTyBUZXN0IENhbWVyYQAAVkZYLVRFU1QtMDEAVklSSUZJWE8gRVhJRiBSZWdyZXNzaW9uIEZpeHR1cmUAADIwMjY6MTI6MDggMTI6MDA6MDAAMjAyNjoxMjowOCAxMTo1OTo1OAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAYACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHooor6s+aCiiigAooooAKKKKAP//Z","base64");
+ const tags=await reader.load(fixture,{expanded:true});
+ assert.equal(tags.exif.Make.description,"VIRIFIXO Test Camera");
+ assert.equal(tags.exif.Model.description,"VFX-TEST-01");
+ assert.equal(tags.exif.DateTimeOriginal.description,"2026:12:08 11:59:58");
+ assert.equal(tags.exif.Software.description,"VIRIFIXO EXIF Regression Fixture");
 });
