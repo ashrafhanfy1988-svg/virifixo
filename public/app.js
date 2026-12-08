@@ -368,8 +368,8 @@ $("verify").addEventListener("click", async () => {
         : null,
       "Video Views | مشاهدات الفيديو": channel ? null
         : firstAvailable(stats.views, stats.viewCount, data.viewCount),
-      "Video Duration (seconds) | مدة الفيديو بالثواني": channel ? null
-        : firstAvailable(stats.durationSeconds, stats.duration, data.durationSeconds),
+      "Video Duration (YouTube ISO 8601) | مدة الفيديو (تنسيق YouTube)": channel ? null
+        : firstAvailable(stats.duration, data.duration),
       "Likes | الإعجابات": channel ? null
         : firstAvailable(stats.likes, stats.likeCount, data.likeCount),
       "Comments | التعليقات": channel ? null
@@ -379,27 +379,7 @@ $("verify").addEventListener("click", async () => {
       "Note | ملاحظة": data.note
     }, data.thumbnailUrl);
 
-    const hasValue = value => {
-      if (value === undefined || value === null || value === "") return false;
-      if (typeof value === "object" && !Array.isArray(value) &&
-          Object.prototype.hasOwnProperty.call(value, "value")) {
-        return value.value !== undefined && value.value !== null && value.value !== "";
-      }
-      return true;
-    };
-    const coreFields = channel
-      ? [data.title, data.channelTitle, data.channelId, data.description]
-      : [data.title, data.channelTitle, data.channelId, data.description,
-         stats.views, stats.durationSeconds, stats.publishDate];
-    const extractedCoreCount = coreFields.filter(hasValue).length;
-
-    if (extractedCoreCount === 0) {
-      status("The server responded, but core verification data could not be extracted. Check the service and data source, then try again. | وصل رد من الخادم، لكن تعذر استخراج البيانات الأساسية للفحص. راجع حالة الخدمة ومصدر البيانات ثم أعد المحاولة.", "error");
-    } else if (extractedCoreCount < coreFields.length) {
-      status("Partial verification completed. Some data was extracted; other fields were unavailable. | اكتمل الفحص جزئياً. تم استخراج بعض البيانات، بينما بقيت حقول أخرى غير متاحة أو تعذر جلبها.", "loading");
-    } else {
-      status("Verification completed; core data extracted. | اكتمل الفحص واستخراج البيانات الأساسية.", "success");
-    }
+    status("Verification request completed. Review the values returned by YouTube; some fields may be unavailable. | اكتمل طلب الفحص. راجع القيم التي أعادها YouTube، فقد لا تتوفر بعض الحقول.", "success");
 
   } catch (error) {
     const message =
