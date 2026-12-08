@@ -70,7 +70,19 @@ function parse(type,value){
  let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
  const h=u.hostname.toLowerCase().replace(/^www\./,"");
  if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com","youtu.be"].includes(h))throw Error("يسمح فقط بروابط YouTube الآمنة.");
- if(type==="video"){let id=h==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]||"":u.pathname==="/watch"?u.searchParams.get("v")||"":(u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)||[])[1]||"";if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error("أدخل رابط فيديو YouTube صالحاً.");return {id};}
+ if(type==="video"){
+  let id="";
+  if(h==="youtu.be"){
+   const segments=u.pathname.split("/").filter(Boolean);
+   id=segments.length===1?segments[0]:"";
+  }else if(u.pathname==="/watch"){
+   id=u.searchParams.get("v")||"";
+  }else{
+   id=(u.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})\/?$/)||[])[1]||"";
+  }
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error("أدخل رابط فيديو YouTube صالحاً.");
+  return {id};
+ }
  if(h==="youtu.be")throw Error("أدخل رابط قناة وليس رابط فيديو.");
  let m=u.pathname.match(/^\/channel\/(UC[A-Za-z0-9_-]{22})\/?$/);if(m)return {id:m[1]};
  m=u.pathname.match(/^\/@([A-Za-z0-9._-]{3,})\/?$/);if(m)return {forHandle:m[1]};
