@@ -1,12 +1,13 @@
 # VIRIFIXO 5.6 — Staging and release checklist
 
-This checklist applies to the `review/youtube-api-hardening` branch and PR #6.
+This checklist covers the Staging-isolation extension on branch `review/staging-api-isolation` and Draft PR #7, based on `review/youtube-api-hardening` (PR #6).
 It is a preparation document only. It does not authorize merging, changing the production Render service, or publishing the GitHub Pages site.
 
 ## Current verified state
 
-- Isolated GitHub Actions integration test: passed.
-- Test environment: Node.js 20, no YouTube API key, no outbound YouTube API call.
+- Latest fully inspected PR #7 CI run: 7 integration tests passed, 0 failed; `npm audit --omit=dev` reported 0 production dependency vulnerabilities.
+- Latest documented application-code test commit: `904f84a3e194cbd6e4e42d90bac4818085222931`; subsequent documentation refresh also passed CI on branch head `21086c2b028750e0ab9b713a011d95c1079849a2`.
+- Test environment: Node.js 20.20.2, no YouTube API key, no outbound YouTube API call.
 - Production `main` branch: unchanged by this review branch.
 - Production Render service: not changed.
 - Public GitHub Pages site: not changed.
@@ -16,7 +17,7 @@ It is a preparation document only. It does not authorize merging, changing the p
 
 1. Confirm the owner approves a separate staging service or another isolated test environment.
 2. Confirm the environment will not replace or redeploy the production Render service.
-3. Configure the staging service from branch `review/youtube-api-hardening`, with the repository's normal Node start command.
+3. Configure the separate staging service from branch `review/staging-api-isolation`, with the repository's normal Node start command.
 4. Add `YOUTUBE_API_KEY` only through the hosting provider's secret/environment-variable interface. Never paste it into a ticket, commit, URL, browser console, or log.
 5. Keep staging access limited and use only public test video/channel URLs.
 6. Confirm the service is configured for one instance during the in-memory rate-limit test. Multiple instances require a shared rate-limit store.
@@ -36,7 +37,7 @@ It is a preparation document only. It does not authorize merging, changing the p
 
 ## Release gate
 
-Do not merge PR #6 or deploy production until all of the following are explicitly reviewed:
+Do not merge PR #7 (or its prerequisite PR #6) or deploy Production until all of the following are explicitly reviewed:
 
 - Isolated CI checks pass.
 - Staging root and health checks pass.
@@ -56,12 +57,12 @@ If a later, separately approved production release fails, redeploy the last know
 The current rate limiter is in-memory and per application instance. It is suitable only as a lightweight single-instance demo safeguard. A multi-instance deployment needs a shared store (for example Redis) and a separately reviewed implementation.
 
 
-## Additional security review notes (2026-12-07)
+## Additional security review notes (updated 2026-12-08)
 
 - CORS is environment-scoped: Production retains its existing GitHub Pages origin; Staging allows only the exact `STAGING_ALLOWED_ORIGIN` value when `VIRIFIXO_ENVIRONMENT=staging`. An unset Staging origin fails closed. This behavior is covered by CI tests, not yet by a live browser test.
 - The API currently sets Express `trust proxy` to `1`. This assumes the hosting path always places exactly one trusted proxy in front of the app. Verify the actual Render ingress path and whether direct-origin access is possible before relying on client-IP rate limiting. The local test environment cannot prove Render's proxy topology.
 - The public page currently loads ExifReader 4.25.0 from jsDelivr without Subresource Integrity (SRI), and contains a large inline script. No Content Security Policy (CSP) header/meta policy is currently present. A strict CSP cannot safely be added as a blanket header until the inline script is migrated or protected with a reviewed nonce/hash strategy and all required resources are inventoried.
 - No SRI digest was guessed or inserted. Add it only after calculating and independently verifying the digest against the exact pinned CDN asset.
-- CI now runs `npm audit --omit=dev` as a separate step. PR #7 run #47988163432 reported 0 production dependency vulnerabilities and 7 passing integration tests for its tested PR merge commit. This is a time-specific CI result, not a live deployment test. Review any future findings before changing package versions or the lockfile; no dependency upgrades are included in this review.
+- CI now runs `npm audit --omit=dev` as a separate step. PR #7 run #47989466768 reported 0 production dependency vulnerabilities and 7 passing integration tests on the review branch head at that time. This is a time-specific CI result, not a live deployment test. Review any future findings before changing package versions or the lockfile; no dependency upgrades are included in this review.
 - The bounded in-memory rate limiter no longer evicts active client buckets when the store is full; new client buckets are temporarily rejected instead. A dedicated integration test for this behavior passed in PR #7 CI. The limiter remains per-process and is not a shared multi-instance control.
 - This CI audit checks the lockfile's production dependency tree at run time. It is not a substitute for continuous Dependabot alerts or a periodic dependency review.
