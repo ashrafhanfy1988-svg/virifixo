@@ -890,6 +890,11 @@ $("reset").addEventListener("click", () => {
 
   $("frameSection").classList.add("hidden");
   $("frames").replaceChildren();
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
+  extractedFrames = [];
+  extractedFrameTimes = [];
   $("exifInfo").textContent = "Waiting for an image selection. | بانتظار اختيار صورة.";
   $("fileInfo").textContent = "No file selected. | لم يتم اختيار ملف.";
 
