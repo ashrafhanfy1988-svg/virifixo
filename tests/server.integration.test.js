@@ -171,7 +171,8 @@ test("frontend keeps the production API default configurable and schedules repor
  assert.ok(html.includes('const hasExplicitEnvironment = Object.prototype.hasOwnProperty.call(config, "ENVIRONMENT")'));
  assert.ok(html.includes('config.ENVIRONMENT === "staging" ||'));
  assert.ok(html.includes('const isProduction = currentHost === PRODUCTION_HOST'));
- assert.ok(html.includes('} else if (isProduction) {'));
+ assert.ok(html.includes('const isEnvironmentValid = isStaging || isProduction'));
+ assert.ok(html.includes('if (!isEnvironmentValid || (isStaging && !API_BASE))'));
  assert.ok(html.includes('Unknown or contradictory environment settings intentionally leave API_BASE empty.'));
  assert.ok(html.includes('stagingUrl.hostname.toLowerCase() !== expectedHost'));
  assert.ok(html.includes('stagingUrl.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
