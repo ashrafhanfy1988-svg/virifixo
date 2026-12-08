@@ -695,8 +695,13 @@ $("captureFrames").addEventListener("click", async () => {
   button.textContent = "Extracting frames... | جارٍ استخراج الإطارات...";
 
   const canvas = document.createElement("canvas");
-  const maxWidth = 480;
-  const ratio = Math.min(1, maxWidth / video.videoWidth);
+  // Bound both dimensions: portrait videos must not create very tall canvases.
+  const maxDimension = 480;
+  const ratio = Math.min(
+    1,
+    maxDimension / video.videoWidth,
+    maxDimension / video.videoHeight
+  );
   canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
   canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
   const context = canvas.getContext("2d");
