@@ -8,8 +8,10 @@ const ORIGINS=new Set(IS_STAGING
  ? (STAGING_ALLOWED_ORIGIN?[STAGING_ALLOWED_ORIGIN]:[])
  : [PRODUCTION_ORIGIN]);
 app.disable("x-powered-by");
-// Render terminates TLS at one trusted reverse proxy; use the client IP for per-user limits.
-app.set("trust proxy",1);
+// Configure this to match the verified Render ingress topology.
+const trustProxyRaw=process.env.TRUST_PROXY_HOPS===undefined?"1":process.env.TRUST_PROXY_HOPS;
+if(!/^(0|[1-9][0-9]*)$/.test(trustProxyRaw)||Number(trustProxyRaw)>10)throw Error("TRUST_PROXY_HOPS must be an integer between 0 and 10.");
+app.set("trust proxy",Number(trustProxyRaw));
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options","DENY");res.setHeader("Cache-Control","no-store");
@@ -23,7 +25,9 @@ app.use(express.json({limit:"10kb",strict:true}));
 // Lightweight per-instance fixed-window protection for the public demo endpoint.
 // For multiple server instances, replace this in-memory store with a shared store.
 const RATE_WINDOW_MS=15*60*1000,RATE_LIMIT=30;
-const MAX_RATE_BUCKETS=Math.max(1,Math.min(10000,Number(process.env.VIRIFIXO_RATE_MAX_BUCKETS)||10000));
+const maxRateBucketsRaw=process.env.VIRIFIXO_RATE_MAX_BUCKETS===undefined?"10000":process.env.VIRIFIXO_RATE_MAX_BUCKETS;
+if(!/^[1-9][0-9]*$/.test(maxRateBucketsRaw)||Number(maxRateBucketsRaw)>10000)throw Error("VIRIFIXO_RATE_MAX_BUCKETS must be an integer between 1 and 10000.");
+const MAX_RATE_BUCKETS=Number(maxRateBucketsRaw);
 const rateBuckets=new Map();let rateChecks=0;
 function youtubeRateLimit(req,res,next){
  const now=Date.now(),key=req.ip||req.socket.remoteAddress||"unknown";
@@ -57,7 +61,19 @@ function parse(type,value){
  let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
  const h=u.hostname.toLowerCase().replace(/^www\./,"");
  if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com","youtu.be"].includes(h))throw Error("يسمح فقط بروابط YouTube الآمنة.");
- if(type==="video"){let id=h==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]||"":u.pathname==="/watch"?u.searchParams.get("v")||"":(u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)||[])[1]||"";if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error("أدخل رابط فيديو YouTube صالحاً.");return {id};}
+ if(type==="video"){
+  let id="";
+  if(h==="youtu.be"){
+   const segments=u.pathname.split("/").filter(Boolean);
+   id=segments.length===1?segments[0]:"";
+  }else if(u.pathname==="/watch"){
+   id=u.searchParams.get("v")||"";
+  }else{
+   id=(u.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})\/?$/)||[])[1]||"";
+  }
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error("أدخل رابط فيديو YouTube صالحاً.");
+  return {id};
+ }
  if(h==="youtu.be")throw Error("أدخل رابط قناة وليس رابط فيديو.");
  let m=u.pathname.match(/^\/channel\/(UC[A-Za-z0-9_-]{22})\/?$/);if(m)return {id:m[1]};
  m=u.pathname.match(/^\/@([A-Za-z0-9._-]{3,})\/?$/);if(m)return {forHandle:m[1]};
