@@ -28,7 +28,7 @@ jobs:
       - name: Generate production CycloneDX SBOM
         run: npm sbom --omit=dev --sbom-format=cyclonedx > virifixo-production-sbom.cdx.json
       - name: Upload production SBOM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: virifixo-production-sbom
           path: virifixo-production-sbom.cdx.json
