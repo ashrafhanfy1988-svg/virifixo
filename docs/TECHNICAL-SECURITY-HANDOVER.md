@@ -315,3 +315,13 @@ The following changes were committed to the review branch after the earlier secu
 - Push CI run [#48063813018](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48063813018) and PR CI run [#48063822325](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48063822325) completed successfully. Production dependency audit and CycloneDX SBOM generation/upload succeeded; the test step completed successfully.
 - These checks do not prove the absence of vulnerabilities in GitHub-hosted runners or upstream action code, nor do they replace continuous advisory monitoring and deliberate pin updates.
 - No live YouTube or Render request was made. Hosted Staging, browser network capture, live CORS/CSP, proxy topology, independent penetration testing, load/availability testing, and disaster-recovery validation remain outstanding. PR #7 remains Draft; no merge or deployment occurred.
+
+
+## 26. Strict frontend Content Security Policy hardening (2026-12-08)
+
+- Moved the main page's embedded stylesheet into the same-origin asset `public/styles.css`; removed the embedded `<style>` block and all inline `style` attributes from `public/index.html`.
+- Tightened the page's CSP to `style-src 'self'`, removing the prior `unsafe-inline` allowance for styles.
+- Replaced JavaScript `element.style.display` writes and reads with `classList`-based visibility helpers so UI visibility changes do not depend on inline style attributes.
+- Added regression coverage that checks the CSP directive, external same-origin stylesheet, absence of inline style attributes/style blocks, and class-based visibility behavior.
+- Push CI [#48064736439](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064736439) and PR CI [#48064745056](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48064745056) passed. Test summary: 24 passed, 0 failed. `npm audit --omit=dev` reported 0 production dependency vulnerabilities at run time, and the production CycloneDX SBOM was generated and uploaded.
+- This is source-level and CI evidence only. Browser runtime behavior under CSP, including actual stylesheet loading and UI visibility flows, still requires a real browser acceptance test on a hosted review/staging environment. The published Production site has not been changed.
