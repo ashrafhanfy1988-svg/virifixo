@@ -105,3 +105,9 @@ The current rate limiter is in-memory and per application instance. It is suitab
 - A generated JPEG File fixture verifies Make, Model, DateTimeOriginal, and Software extraction through `length:"auto"`.
 - CI run [#48052697574](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48052697574) passed 12/12 tests, with 0 failures/skips and 0 production dependency vulnerabilities.
 - Continue browser testing and cross-format validation before release; this CI test does not prove all camera formats or browsers.
+
+### EXIF injection regression and API security headers (2026-12-08)
+
+- Added a JPEG fixture with an HTML-like EXIF ImageDescription payload. The parser returns it as data, and the report rendering path uses `textContent`; browser execution testing remains outstanding.
+- API responses now include a restrictive Permissions-Policy. HSTS is emitted only when the request is secure; tests cover plain HTTP and trusted-proxy HTTPS signaling.
+- CI run [#48053022677](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48053022677) passed 12/12 tests with 0 failures/skips and 0 production dependency vulnerabilities.
