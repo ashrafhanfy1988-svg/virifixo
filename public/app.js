@@ -107,6 +107,20 @@ function expireYoutubeReportIfNeeded() {
   return true;
 }
 
+function safeThumbnailUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const trustedHost = ["ytimg.com", "ggpht.com", "googleusercontent.com"]
+      .some(domain => host === domain || host.endsWith("." + domain));
+    if (url.protocol !== "https:" || !trustedHost || url.username || url.password || url.port) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 function report(title, data, thumbnailUrl) {
   if (youtubeReportExpiryTimer !== null) clearTimeout(youtubeReportExpiryTimer);
   youtubeReportCreatedAt = Date.now();
