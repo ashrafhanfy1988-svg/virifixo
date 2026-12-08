@@ -605,3 +605,15 @@ test("VIRIFIXO Terms explicitly bind YouTube API feature use to YouTube Terms of
  assert.match(terms,/باستخدام ميزة الفحص المعتمدة على YouTube API في VIRIFIXO/);
  assert.match(terms,/https:\/\/www\.youtube\.com\/t\/terms/);
 });
+
+
+test("YouTube API requests require active privacy and terms consent in the UI",async()=>{
+ const html=await fs.readFile(path.join(process.cwd(),"public","index.html"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ const handler=app.slice(app.indexOf('$("verify").addEventListener'),app.indexOf("const verificationEndpoint",app.indexOf('$("verify").addEventListener')));
+ assert.match(html,/<input id="policyConsent" type="checkbox"/);
+ assert.match(html,/href="privacy-policy\.html"/);
+ assert.match(html,/href="terms-of-service\.html"/);
+ assert.match(html,/href="https:\/\/www\.youtube\.com\/t\/terms"/);
+ assert.match(handler,/if \(!\$\("policyConsent"\)\.checked\)/);
+});
