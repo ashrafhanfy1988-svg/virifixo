@@ -286,3 +286,12 @@ The following changes were committed to the review branch after the earlier secu
 - The CI run used an empty `YOUTUBE_API_KEY` and made no live YouTube or Render calls. It does not establish live API acceptance, hosted Staging isolation, browser CSP behavior, or actual proxy/client-IP topology.
 - Remaining CSP hardening: `connect-src` still permits the Render wildcard to accommodate a future Staging endpoint because no approved Staging hostname is currently evidenced. Replace it with exact Production and Staging API origins once the Staging service is provisioned. `style-src 'unsafe-inline'` remains due to current inline styles and should be removed only after a safe CSS refactor.
 - PR #7 now targets `main`, remains open and Draft, and has no merge conflict reported by GitHub. No merge, production deployment, Render configuration change, or public-site modification was performed.
+
+
+## 23. Local video frame memory bound and final CI (2026-12-08)
+
+- Local video frame extraction now caps both canvas dimensions at 480 pixels. This prevents portrait videos from retaining a full-resolution vertical dimension while the width-based limit alone is applied, reducing per-frame canvas and report memory use.
+- Added a regression test asserting the width and height are both included in the scale calculation.
+- Final review-branch CI run [#48062469744](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062469744) passed on commit `2aebae4eea7cbba1a169af84d083519e3212a882`: Node.js 24.22.3 / npm 11.19.1; 21 tests passed, 0 failed; production dependency audit reported 0 vulnerabilities at run time; production CycloneDX SBOM generated and uploaded.
+- [Production CycloneDX SBOM artifact](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062469744/artifacts/16169135061) is retained according to the repository's 30-day artifact policy.
+- No live YouTube or Render API call was made by this CI run. No hosted Staging acceptance, real proxy topology verification, independent penetration test, or recovery exercise is implied by these results.
