@@ -409,10 +409,12 @@ $("file").addEventListener("change", async event => {
   imageExifData = null;
   extractedFrames = [];
   $("frames").replaceChildren();
+  $("frameSection").classList.add("hidden");
   $("imageResult").style.display = "none";
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
+  $("exifInfo").textContent = "No file selected for analysis. | لا يوجد ملف صالح للتحليل.";
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
