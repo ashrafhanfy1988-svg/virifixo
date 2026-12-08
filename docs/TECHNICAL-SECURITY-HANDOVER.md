@@ -305,3 +305,13 @@ The following changes were committed to the review branch after the earlier secu
 - Latest CI [#48062730269](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062730269) passed on commit `9fee60e59380d581d4cd4d44c69ffc289b6f92b5`: Node.js 24.22.3 / npm 11.19.1; 22 tests passed, 0 failed; production dependency audit reported 0 vulnerabilities at run time; production CycloneDX SBOM generated and uploaded.
 - [Production CycloneDX SBOM artifact](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48062730269/artifacts/16168571874) is retained according to the repository's 30-day artifact policy.
 - CI uses an empty YouTube API key and does not make live YouTube or Render requests. Hosted Staging isolation, browser network-capture acceptance, actual ingress topology, independent penetration testing, and recovery exercises remain pending.
+
+
+## 25. GitHub Actions immutable pinning and least privilege (2026-12-08)
+
+- The isolated API workflow pins actions/checkout v7.0.1 to commit 3d3c42e5aac5ba805825da76410c181273ba90b1, actions/setup-node v7.1.0 to commit 949feb2413d6458794dcd2491c4babbbce0c15c1, and actions/upload-artifact v7.0.0 to commit bbbca2ddaa5d8feaa63e36b76fdaad77386f024f. These full SHAs were retrieved from the respective upstream GitHub tag refs; release pages identify the corresponding releases as verified/immutable.
+- Checkout uses persist-credentials: false. Workflow-level and job-level GITHUB_TOKEN permissions are restricted to contents: read. No write or deployment permission is granted to this job.
+- A regression test asserts the exact pins, read-only permissions, and credential persistence setting, and rejects floating version tags for actions in this workflow.
+- Push CI run [#48063813018](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48063813018) and PR CI run [#48063822325](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48063822325) completed successfully. Production dependency audit and CycloneDX SBOM generation/upload succeeded; the test step completed successfully.
+- These checks do not prove the absence of vulnerabilities in GitHub-hosted runners or upstream action code, nor do they replace continuous advisory monitoring and deliberate pin updates.
+- No live YouTube or Render request was made. Hosted Staging, browser network capture, live CORS/CSP, proxy topology, independent penetration testing, load/availability testing, and disaster-recovery validation remain outstanding. PR #7 remains Draft; no merge or deployment occurred.
