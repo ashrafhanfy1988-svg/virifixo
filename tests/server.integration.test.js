@@ -233,7 +233,7 @@ test("staging frontend fails closed and cannot target the production API",async(
 test("frontend decodes text entities without parsing HTML and rejects unsafe API bases",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
  assert.ok(app.includes("const named = {amp:"));
- assert.ok(app.includes("ExifReader.load(file, {expanded:true, length:\"auto\"})"));
+ assert.ok(app.includes("ExifReader.load(file, {expanded:true, includeOffsets:true, length:\"auto\"})"));
  const exifSection=app.slice(app.indexOf("async function analyzeExif"),app.indexOf("// إنشاء تقرير مستقل"));
  assert.ok(exifSection.includes("span.textContent ="));
  assert.ok(!exifSection.includes(".innerHTML"));
