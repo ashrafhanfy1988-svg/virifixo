@@ -237,3 +237,35 @@ test("production API default remains configurable and report expiry is preserved
  assert.ok(html.includes("clearTimeout(youtubeReportExpiryTimer)"));
  assert.ok(html.includes('return API_BASE.replace(/\\/$/, "") + "/api/verify";'));
 });
+
+test("rate limiter preserves active buckets when its bounded store is full",async()=>{
+ const port=await freePort();
+ const child=spawn(process.execPath,["server.js"],{
+  cwd:process.cwd(),
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",VIRIFIXO_RATE_MAX_BUCKETS:"2"},
+  stdio:["ignore","pipe","pipe"]
+ });
+ let logs="";
+ child.stdout.on("data",x=>logs+=x.toString());
+ child.stderr.on("data",x=>logs+=x.toString());
+ const base="http://127.0.0.1:"+port;
+ const post=ip=>fetch(base+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":ip},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+ try{
+  let ready=false,lastError;
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error("API process exited early: "+logs);
+   try{const r=await fetch(base+"/");if(r.ok){ready=true;break;}}catch(e){lastError=e;}
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  assert.equal(ready,true,"server should start"+(lastError?": "+lastError.message:""));
+  assert.equal((await post("198.51.100.1")).status,400);
+  assert.equal((await post("198.51.100.2")).status,400);
+  const saturated=await post("198.51.100.3");
+  assert.equal(saturated.status,429,"a new IP must be rejected when all active buckets are occupied");
+  assert.ok(Number(saturated.headers.get("retry-after"))>0);
+  assert.equal((await post("198.51.100.1")).status,400,"an existing active bucket must not be evicted to admit a new IP");
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
