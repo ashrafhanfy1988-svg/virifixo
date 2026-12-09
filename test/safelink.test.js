@@ -39,6 +39,21 @@ test("does not claim a clean URL is safe", () => {
   assert.equal(result.reputationStatus, "NOT_CONNECTED");
 });
 
+test("flags video lure combined with player update wording", () => {
+  const result = analyzeUrl("https://example.com/confidential-video/player-update");
+  assert.ok(result.flags.some(flag => flag.code === "VIDEO_PLAYER_UPDATE_LURE"));
+});
+
+test("flags executable download paths", () => {
+  const result = analyzeUrl("https://example.com/download/setup.exe");
+  assert.ok(result.flags.some(flag => flag.code === "EXECUTABLE_DOWNLOAD_PATH"));
+});
+
+test("flags possible brand impersonation", () => {
+  const result = analyzeUrl("https://getadobeplayer-download.example/file");
+  assert.ok(result.flags.some(flag => flag.code === "POSSIBLE_BRAND_IMPERSONATION"));
+});
+
 test("rejects overlong URLs", () => {
   assert.equal(analyzeUrl("https://example.com/" + "a".repeat(2050)).ok, false);
 });
