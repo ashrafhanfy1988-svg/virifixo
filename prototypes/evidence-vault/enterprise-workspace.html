@@ -48,7 +48,7 @@ const td2=document.createElement("td");const st=document.createElement("span");s
 const td3=document.createElement("td");td3.textContent=c.assignee;
 const td4=document.createElement("td");td4.textContent=c.updated;
 const td5=document.createElement("td");const btn=document.createElement("button");btn.className="open";btn.textContent="Open";btn.addEventListener("click",()=>{selected=c.id;renderDetails();});td5.append(btn);
-tr.append(td0,td2,td1,td3,td4,td5);$("rows").append(tr);
+tr.append(td0,td1,td2,td3,td4,td5);$("rows").append(tr);
 });
 }
 function renderDetails(){
