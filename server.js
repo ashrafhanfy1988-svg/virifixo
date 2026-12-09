@@ -105,7 +105,7 @@ async function video(id){
 }
 async function channel(ref){
  const d=await api("channels",{part:"snippet,statistics",maxResults:1,...ref}),x=d.items?.[0];
- if(!x){let e=Error("لم يعثر YouTube Data API على قناة عامة مطابقة.");e.status=404;throw e;}
+ if(!x){let e=Error("لم يُرجع YouTube Data API سجلاً عاماً مطابقاً للقناة. قد تكون القناة غير متاحة أو لا تطابق معايير البحث؛ ولا يمكن تحديد السبب من هذه النتيجة وحدها.");e.status=404;e.code="channel_unavailable";throw e;}
  const s=x.snippet||{},st=x.statistics||{};
  return {ok:true,type:"channel",version:API_VERSION,title:s.title||"",channelTitle:s.title||"",channelId:x.id||"",channelUrl:"https://www.youtube.com/channel/"+x.id,description:s.description||"",thumbnailUrl:thumb(s.thumbnails),statistics:{subscribers:val(st.subscriberCount),videoCount:val(st.videoCount),totalViews:val(st.viewCount),joinedDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3؛ قد تكون أعداد المشتركين مخفية. هذه البيانات لا تثبت هوية القناة أو أصالة محتواها."};
 }
