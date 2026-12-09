@@ -160,18 +160,30 @@ function jpegFile({ width = 100, height = 100 } = {}) {
   return { type: "image/jpeg", size: bytes.length, slice() { return { arrayBuffer: async () => bytes.buffer }; } };
 }
 
-function webpFile({ width = 100, height = 100 } = {}) {
+function webpFile({ width = 100, height = 100, format = "VP8X" } = {}) {
   const bytes = new Uint8Array(30);
   bytes.set([0x52, 0x49, 0x46, 0x46], 0);
   bytes.set([0x57, 0x45, 0x42, 0x50], 8);
-  bytes.set([0x56, 0x50, 0x38, 0x58], 12);
+  bytes.set([...format].map(ch => ch.charCodeAt(0)), 12);
   const w = width - 1, h = height - 1;
-  bytes[24] = w & 255; bytes[25] = (w >> 8) & 255; bytes[26] = (w >> 16) & 255;
-  bytes[27] = h & 255; bytes[28] = (h >> 8) & 255; bytes[29] = (h >> 16) & 255;
+  if (format === "VP8X") {
+    bytes[24] = w & 255; bytes[25] = (w >> 8) & 255; bytes[26] = (w >> 16) & 255;
+    bytes[27] = h & 255; bytes[28] = (h >> 8) & 255; bytes[29] = (h >> 16) & 255;
+  } else if (format === "VP8L") {
+    bytes[20] = 0x2f;
+    bytes[21] = w & 255;
+    bytes[22] = ((w >> 8) & 0x3f) | ((h & 0x03) << 6);
+    bytes[23] = (h >> 2) & 255;
+    bytes[24] = (h >> 10) & 0x0f;
+  } else if (format === "VP8 ") {
+    bytes[23] = 0x9d; bytes[24] = 0x01; bytes[25] = 0x2a;
+    bytes[26] = w & 255; bytes[27] = (w >> 8) & 0x3f;
+    bytes[28] = h & 255; bytes[29] = (h >> 8) & 0x3f;
+  }
   return { type: "image/webp", size: bytes.length, slice() { return { arrayBuffer: async () => bytes.buffer }; } };
 }
 
-function qrFixture({ codes = [], supported = true } = {}) {
+function qrFixture({ codes = [], supported = true, detectError = false } = {}) {
   const fileInput = new FakeElement("qrShieldFile");
   const status = new FakeElement("qrShieldStatus");
   const result = new FakeElement("qrShieldResult");
@@ -182,7 +194,7 @@ function qrFixture({ codes = [], supported = true } = {}) {
   let bitmapCreated = 0;
   class Detector {
     constructor(options) { this.options = options; }
-    async detect(bitmap) { return codes; }
+    async detect(bitmap) { if (detectError) throw new Error("Synthetic decoder failure"); return codes; }
   }
   const window = supported
     ? { BarcodeDetector: Detector, createImageBitmap: async () => { bitmapCreated++; return { width: 100, height: 100, close() { bitmapClosed = true; } }; } }
@@ -283,6 +295,31 @@ test("QR Shield preflights WebP VP8X dimensions before decoding", async () => {
   assert.equal(f.elements.qrShieldStatus.className, "status ");
 });
 
+
+test("QR Shield preflights WebP VP8L dimensions before decoding", async () => {
+  const f = qrFixture();
+  f.elements.qrShieldFile.files = [webpFile({ format: "VP8L" })];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 1);
+  assert.equal(f.bitmapClosed, true);
+});
+
+test("QR Shield preflights lossy WebP VP8 dimensions before decoding", async () => {
+  const f = qrFixture();
+  f.elements.qrShieldFile.files = [webpFile({ format: "VP8 " })];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 1);
+  assert.equal(f.bitmapClosed, true);
+});
+
+test("QR Shield clears the file selection after a decoder error", async () => {
+  const f = qrFixture({ detectError: true });
+  f.elements.qrShieldFile.files = [pngFile()];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.match(f.elements.qrShieldStatus.textContent, /Synthetic decoder failure/);
+  assert.equal(f.elements.qrShieldFile.value, "");
+  assert.equal(f.bitmapClosed, true);
+});
 
 test("QR Shield displays multiple decoded QR payloads without auto-opening any", async () => {
   const f = qrFixture({ codes: [
