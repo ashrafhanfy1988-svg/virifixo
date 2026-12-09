@@ -641,5 +641,5 @@ test("unavailable YouTube channel lookups use a neutral machine-readable state",
  assert.match(server,/لم يُرجع YouTube Data API سجلاً عاماً مطابقاً للقناة/);
  assert.match(app,/data\.code === "channel_unavailable" && channel/);
  assert.match(app,/not evidence of impersonation or wrongdoing/);
- assert.match(app,/ولا تثبت انتحالاً أو مخالفة/);
+ assert.match(app,/لا أنها تثبت انتحالاً أو مخالفة/);
 });
