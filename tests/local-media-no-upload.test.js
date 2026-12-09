@@ -19,6 +19,17 @@ test("local image and video analysis stays browser-local and never uploads selec
   assert.equal(app.includes(primitive),false,"unexpected network/upload primitive: "+primitive);
  }
 
+ // Approved YouTube integration handoff only prefills a supported video URL.
+ // It must not trigger verification automatically or bypass explicit consent.
+ assert.ok(app.includes('new URLSearchParams(window.location.search).get("video")'));
+ assert.ok(app.includes("initializeYoutubeVideoHandoff();"));
+ const handoffStart=app.indexOf("function initializeYoutubeVideoHandoff");
+ const handoffEnd=app.indexOf("initializeYoutubeVideoHandoff();",handoffStart);
+ const handoff=app.slice(handoffStart,handoffEnd);
+ assert.match(handoff,/\$\("video"\)\.value\s*=\s*url\.href/);
+ assert.match(handoff,/youtube\.com|youtu\.be/);
+ assert.doesNotMatch(handoff,/fetch\s*\(|\$\("verify"\)\.click/);
+
  // Verify that local media is previewed with object URLs and read directly by browser APIs.
  const fileHandlerStart=app.indexOf('$("file").addEventListener("change"');
  const exifHandlerStart=app.indexOf("async function analyzeExif",fileHandlerStart);
