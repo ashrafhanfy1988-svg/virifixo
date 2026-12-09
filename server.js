@@ -13,6 +13,7 @@ app.use(express.json({limit:"10kb",strict:true}));
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
 const { parseYouTubeUrl: parse } = require("./lib/youtube-url");
+const { analyzeUrl: analyzeSafeLink } = require("./lib/safelink");
 async function api(resource,params){
  if(!API_KEY){let e=Error("يلزم إعداد YOUTUBE_API_KEY في Render لتفعيل YouTube Data API v3.");e.status=503;throw e;}
  const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries({...params,key:API_KEY}))if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,String(v));
@@ -39,6 +40,12 @@ app.post("/api/verify",async(q,s)=>{
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
  catch(e){console.error("VIRIFIXO verification error:",e.message);return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
+});
+app.post("/api/safelink/analyze",(q,s)=>{
+ const b=q.body;
+ if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
+ const result=analyzeSafeLink(b.url);
+ return s.status(result.ok?200:400).json(result);
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
 app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API error:",e.message);return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
