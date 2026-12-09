@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIRIFIXO Enterprise Evidence Desk — Concept</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1423;--panel:#14243a;--line:#2c4563;--text:#edf5ff;--muted:#a9bbd1;--blue:#398cf2;--cyan:#64d5ef;--green:#62d6a0;--amber:#f1c66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a3657,#0b1423 60%);color:var(--text);font:14px/1.6 Arial,sans-serif}.app{max-width:1250px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:10px 0 18px}.brand{font-size:22px;font-weight:900;letter-spacing:2px;color:#8fcaff}.muted{color:var(--muted)}.tag{border:1px solid #8c713c;color:#f5d58e;border-radius:30px;padding:4px 10px;font-size:11px}.hero{padding:23px 0}.hero h1{font-size:32px;margin:4px 0}.hero p{color:var(--muted);max-width:800px;margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}.stat,.panel{background:linear-gradient(145deg,#162a43,#101c2e);border:1px solid var(--line);border-radius:13px;padding:15px}.stat strong{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}.layout{display:grid;grid-template-columns:1.4fr .8fr;gap:14px}.panel h2{font-size:17px;margin:0 0 12px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input,.toolbar select,.field input,.field textarea,.field select{background:#0b192b;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);font:inherit}.toolbar input{flex:1;min-width:180px}.toolbar select{min-width:145px}button{background:var(--blue);color:white;border:0;border-radius:8px;padding:9px 13px;font-weight:bold;cursor:pointer}button.secondary{background:#344d6b}button:disabled{opacity:.45;cursor:not-allowed}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:590px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #2a405c}th{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.5px}.caseid{font:12px Consolas,monospace;color:#a8d6ff}.status{display:inline-block;padding:3px 8px;border-radius:20px;background:#203d5c;color:#b9ddff;font-size:11px}.status.review{background:#493b20;color:#f4dba5}.status.closed{background:#1d4439;color:#9ae2c2}.open{color:#8ec7ff;text-decoration:underline;cursor:pointer;background:none;padding:0}.field{margin:10px 0}.field label{display:block;font-weight:bold;margin-bottom:5px}.field input,.field textarea,.field select{width:100%}.field textarea{min-height:72px}.notice{background:#302a1d;border:1px solid #796235;color:#f4dba5;border-radius:9px;padding:11px;font-size:12px;margin-top:14px}.detail{background:#0d1b2d;border:1px solid #2a405c;border-radius:10px;padding:13px;margin-top:10px}.detail b{color:#9fd2ff}.activity{border-left:2px solid #385779;margin:12px 0 0 7px;padding-left:16px}.activity div{margin:0 0 13px;position:relative}.activity div:before{content:"";position:absolute;left:-22px;top:7px;width:9px;height:9px;background:var(--cyan);border-radius:50%}.activity small{display:block;color:var(--muted)}.empty{padding:22px;text-align:center;color:var(--muted)}.foot{text-align:center;color:var(--muted);font-size:11px;padding:18px}@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}.hero h1{font-size:26px}.app{padding:13px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div><div class="brand">VIRIFIXO <span style="font-size:11px;color:#a9bbd1">ENTERPRISE EVIDENCE DESK</span></div><div class="muted">Multi-case operations · Concept demonstrator</div></div><span class="tag">SYNTHETIC DATA · NOT PRODUCTION</span></header>
+<section class="hero"><div class="muted">ENTERPRISE WORKSPACE</div><h1>One workspace for every media verification case</h1><p>Illustrative newsroom and security operations workflow: prioritize cases, assign reviewers, track decisions, and keep a documented record of media checks.</p></section>
+<section class="stats"><div class="stat"><strong id="total">4</strong><span>Total cases</span></div><div class="stat"><strong id="inreview">2</strong><span>In review</span></div><div class="stat"><strong id="pending">1</strong><span>Needs more evidence</span></div><div class="stat"><strong id="closed">1</strong><span>Closed / reviewed</span></div></section>
+<div class="layout"><section class="panel"><div class="toolbar"><input id="search" placeholder="Search case ID, title, or assignee…"><select id="filter"><option value="All">All statuses</option><option>New</option><option>In Review</option><option>Needs More Evidence</option><option>Reviewed</option><option>Closed</option></select><button id="newCase">+ New case</button></div><div class="tablewrap"><table><thead><tr><th>Case</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Updated</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="muted" style="font-size:11px;margin-top:10px">All case names, identities, timestamps, and activity are fictional demonstration data.</div></section>
+<aside class="panel"><h2>Case details</h2><div id="details" class="empty">Select a case to inspect its workflow record.</div><div id="createBox" hidden><h2 style="margin-top:18px">Create demo case</h2><div class="field"><label for="newTitle">Case title</label><input id="newTitle" placeholder="Describe the media item"></div><div class="field"><label for="newAssignee">Assign to</label><select id="newAssignee"><option>Newsroom Analyst</option><option>Security Analyst</option><option>Senior Reviewer</option></select></div><div class="field"><label for="newPriority">Priority</label><select id="newPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div><div class="toolbar"><button id="create">Create case</button><button class="secondary" id="cancel">Cancel</button></div></div><h2 style="margin-top:20px">Role preview</h2><div class="field"><label for="role">View as</label><select id="role"><option>Organization Admin</option><option>Case Manager</option><option>Analyst</option><option>Reviewer</option><option>Read-only Auditor</option></select></div><div id="roleInfo" class="detail muted">Role labels are illustrative. No real authentication or permissions are enforced in this prototype.</div><h2 style="margin-top:20px">Recent activity</h2><div class="activity" id="activity"><div><b>Review started</b><small>CASE-104 · Demo event</small></div><div><b>Evidence added</b><small>CASE-103 · Demo event</small></div><div><b>Reviewer requested</b><small>CASE-102 · Demo event</small></div></div></aside></div>
+<div class="notice"><b>Prototype boundaries:</b> this is a front-end workflow simulation with in-memory synthetic data. It does not provide real accounts, tenant isolation, authorization, server persistence, file custody, secure storage, or live verification. Refreshing the page resets demonstration changes. Production use requires backend controls, security testing, privacy and retention policies, and legal review.</div>
+<footer class="foot">VIRIFIXO · Independent media verification concept · No affiliation with or endorsement by YouTube or Google.</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let seq=105;
+const cases=[
+{id:"VF-CASE-104",title:"Viral footage — location and source review",priority:"High",status:"In Review",assignee:"Newsroom Analyst",updated:"Today",summary:"A submitted public video requires source context and review of available frames.",checks:["URL metadata recorded","Frame extraction requested","Original source not yet established"],events:["Case opened by intake desk","Video URL registered","Assigned to Newsroom Analyst"]},
+{id:"VF-CASE-103",title:"Executive impersonation clip",priority:"Urgent",status:"Needs More Evidence",assignee:"Security Analyst",updated:"Today",summary:"A synthetic example of a clip allegedly impersonating a company executive.",checks:["Source account noted","Visual review pending","External corroboration required"],events:["Alert received","Media fingerprint recorded","Additional source requested"]},
+{id:"VF-CASE-102",title:"Reused image in social post",priority:"Normal",status:"Reviewed",assignee:"Senior Reviewer",updated:"Yesterday",summary:"A sample image was reviewed and its available metadata documented.",checks:["Image registered","EXIF availability checked","Limitations documented"],events:["Case opened","Image registered","Reviewer completed assessment"]},
+{id:"VF-CASE-101",title:"Suspicious promotional video",priority:"Normal",status:"Closed",assignee:"Newsroom Analyst",updated:"Dec 6",summary:"Illustrative closed case with a documented review outcome.",checks:["URL recorded","Available platform data reviewed","Report exported"],events:["Case opened","Checks completed","Case closed after review"]}
+];
+let selected=cases[0].id;
+function statusClass(s){return s==="Closed"||s==="Reviewed"?"closed":s==="Needs More Evidence"?"review":""}
+function updateStats(){
+$("total").textContent=cases.length;
+$("inreview").textContent=cases.filter(c=>c.status==="In Review").length;
+$("pending").textContent=cases.filter(c=>c.status==="Needs More Evidence").length;
+$("closed").textContent=cases.filter(c=>["Closed","Reviewed"].includes(c.status)).length;
+}
+function renderRows(){
+const q=$("search").value.toLowerCase(),f=$("filter").value;
+const filtered=cases.filter(c=>(f==="All"||c.status===f)&&[c.id,c.title,c.assignee].join(" ").toLowerCase().includes(q));
+$("rows").replaceChildren();
+if(!filtered.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="empty";td.textContent="No matching cases.";tr.append(td);$("rows").append(tr);return;}
+filtered.forEach(c=>{
+const tr=document.createElement("tr");
+const vals=[c.id,c.title,c.priority,c.status,c.assignee,c.updated];
+const td0=document.createElement("td");td0.innerHTML='<span class="caseid"></span>';td0.querySelector("span").textContent=c.id;
+const td1=document.createElement("td");td1.textContent=c.priority;
+const td2=document.createElement("td");const st=document.createElement("span");st.className="status "+statusClass(c.status);st.textContent=c.status;td2.append(st);
+const td3=document.createElement("td");td3.textContent=c.assignee;
+const td4=document.createElement("td");td4.textContent=c.updated;
+const td5=document.createElement("td");const btn=document.createElement("button");btn.className="open";btn.textContent="Open";btn.addEventListener("click",()=>{selected=c.id;renderDetails();});td5.append(btn);
+tr.append(td0,td2,td1,td3,td4,td5);$("rows").append(tr);
+});
+}
+function renderDetails(){
+const c=cases.find(x=>x.id===selected);if(!c){$("details").textContent="Select a case.";return;}
+const root=document.createElement("div");
+const id=document.createElement("div");id.className="caseid";id.textContent=c.id;
+const title=document.createElement("h3");title.textContent=c.title;
+const meta=document.createElement("div");meta.className="muted";meta.textContent=c.priority+" priority · "+c.status;
+const summary=document.createElement("p");summary.textContent=c.summary;
+const heading=document.createElement("b");heading.textContent="Recorded checks";
+const ul=document.createElement("ul");c.checks.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.append(li);});
+const assign=document.createElement("div");assign.className="detail";assign.textContent="Assigned to: "+c.assignee;
+const action=document.createElement("div");action.className="toolbar";action.style.marginTop="12px";
+const select=document.createElement("select");["New","In Review","Needs More Evidence","Reviewed","Closed"].forEach(x=>{const o=document.createElement("option");o.textContent=x;o.selected=x===c.status;select.append(o);});
+const update=document.createElement("button");update.textContent="Update status";update.addEventListener("click",()=>{c.status=select.value;c.updated="Just now";c.events.push("Status changed to "+c.status);updateStats();renderRows();renderDetails();});
+const log=document.createElement("div");log.className="detail";const logTitle=document.createElement("b");logTitle.textContent="Case activity";const list=document.createElement("ol");c.events.forEach(e=>{const li=document.createElement("li");li.textContent=e;list.append(li);});log.append(logTitle,list);
+action.append(select,update);root.append(id,title,meta,summary,heading,ul,assign,action,log);$("details").replaceChildren(root);
+}
+$("search").addEventListener("input",renderRows);$("filter").addEventListener("change",renderRows);
+$("newCase").addEventListener("click",()=>{$("createBox").hidden=false;$("newTitle").focus();});
+$("cancel").addEventListener("click",()=>{$("createBox").hidden=true;});
+$("create").addEventListener("click",()=>{
+const title=$("newTitle").value.trim();if(!title){$("newTitle").focus();return;}
+const c={id:"VF-CASE-"+seq++,title,priority:$("newPriority").value,status:"New",assignee:$("newAssignee").value,updated:"Just now",summary:"New synthetic case created in the demonstrator.",checks:["Case registered — no media checks run yet"],events:["Case created in demo workspace"]};
+cases.unshift(c);selected=c.id;$("newTitle").value="";$("createBox").hidden=true;updateStats();renderRows();renderDetails();
+});
+$("role").addEventListener("change",()=>{
+const descriptions={"Organization Admin":"Illustrative: manages organization settings, users, retention policies, and all cases.","Case Manager":"Illustrative: assigns cases, tracks workload, and coordinates reviews.","Analyst":"Illustrative: registers evidence, runs available checks, and adds observations.","Reviewer":"Illustrative: reviews findings and records a second-person decision.","Read-only Auditor":"Illustrative: views case records and reports without editing them."};
+$("roleInfo").textContent=descriptions[$("role").value]+" This selector only previews intended role boundaries; it does not enforce access control.";
+});
+updateStats();renderRows();renderDetails();
+})();
+</script></body></html>
