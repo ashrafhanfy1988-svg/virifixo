@@ -25,6 +25,7 @@ test("rejects non-YouTube, deceptive, insecure and credential-bearing URLs", () 
     "https://attacker-youtube.com/watch?v=" + ID,
     "https://youtube.com@attacker.example/watch?v=" + ID,
     "https://user:pass@youtube.com/watch?v=" + ID,
+    "https://youtube.com:443/watch?v=" + ID,
     "javascript:alert(1)",
     "not a url"
   ];
@@ -36,6 +37,8 @@ test("rejects malformed, ambiguous and unsupported video paths", () => {
   const invalid = [
     "https://www.youtube.com/watch?v=" + ID + "&v=abcdefghijk",
     "https://youtu.be/" + ID + "/extra",
+    "https://youtu.be//" + ID,
+    "https://youtu.be///" + ID,
     "https://www.youtube.com/playlist?list=PL1234567890",
     "https://www.youtube.com/watch",
     "https://www.youtube.com/watch?v=short",
