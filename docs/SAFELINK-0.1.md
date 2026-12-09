@@ -29,7 +29,7 @@ Provide a cautious first-pass assessment of a user-submitted URL without opening
 - This prototype is not a substitute for browser, endpoint, or network protection.
 
 ## Validation
-The 10 SafeLink unit tests were run locally on Node.js 22.16.0 and passed. The GitHub Actions workflow is present, but a hosted workflow result has not yet been confirmed.
+The 11 SafeLink unit tests were run locally on Node.js 22.16.0 and passed. The GitHub Actions workflow is present, but a hosted workflow result has not yet been confirmed.
 
 ## Release control
 This work is isolated on feature/cybershield-safelink. It has not been deployed or merged into main.
