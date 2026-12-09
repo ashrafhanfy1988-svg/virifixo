@@ -630,5 +630,5 @@ test("unavailable YouTube video results use a neutral machine-readable state",as
  assert.match(server,/json\(\{ok:false,error:safeMessage,code:safeCode\}\)/);
  assert.match(app,/data\.code === "video_unavailable" && !channel/);
  assert.match(app,/this result cannot distinguish the cause and is not evidence that the video is fake/);
- assert.match(app,/ولا تُعد دليلاً على أن الفيديو مزيف/);
+ assert.match(app,/لا تُعد دليلاً على أن الفيديو مزيف/);
 });
