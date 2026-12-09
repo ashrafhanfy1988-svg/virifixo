@@ -929,6 +929,37 @@ window.addEventListener("pagehide", () => {
   }
   standaloneReportWindow = null;
 });
+// Accept a video URL handoff from an approved YouTube integration entry point.
+// The link is prefilled only; the user must still review the URL, accept the policies,
+// and explicitly start verification. No automatic request is made.
+function initializeYoutubeVideoHandoff() {
+  const suppliedVideoUrl = new URLSearchParams(window.location.search).get("video");
+  if (!suppliedVideoUrl) return;
+
+  try {
+    const url = new URL(suppliedVideoUrl);
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const isAllowedHost = ["youtube.com", "m.youtube.com", "youtu.be"].includes(host);
+    const isVideoPath = host === "youtu.be"
+      ? url.pathname.split("/").filter(Boolean).length === 1
+      : (url.pathname === "/watch" && Boolean(url.searchParams.get("v"))) ||
+        /^\/(shorts|live|embed)\/[^/]+/.test(url.pathname);
+
+    if (url.protocol !== "https:" || !isAllowedHost || !isVideoPath ||
+        url.username || url.password || url.port) {
+      status("The video link from the integration entry point is not a supported YouTube video URL. Please paste a valid link manually. | الرابط الوارد من مدخل التكامل ليس رابط فيديو YouTube مدعوماً. يرجى لصق رابط صحيح يدوياً.", "error");
+      return;
+    }
+
+    $("video").value = url.href;
+    status("YouTube video link received. Review the link, accept the policies, then press Start Verification. | تم استلام رابط فيديو YouTube. راجع الرابط، ووافق على السياسات، ثم اضغط بدء الفحص.", "success");
+    $("workspace").scrollIntoView({behavior:"smooth", block:"start"});
+  } catch {
+    status("The video link from the integration entry point could not be read. Please paste a valid YouTube link manually. | تعذر قراءة رابط الفيديو الوارد. يرجى لصق رابط YouTube صحيح يدوياً.", "error");
+  }
+}
+initializeYoutubeVideoHandoff();
+
 // عرض تاريخ اليوم حسب توقيت السعودية دون إعادة نشر الموقع أو إجراء طلبات شبكة.
 function updateSiteToday() {
   expireYoutubeReportIfNeeded();
