@@ -427,7 +427,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
   <div class="roadmap">
     <article class="roadmap-card current">
-      <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
+      <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
+      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
       <ul>
         <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
         <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
@@ -606,7 +607,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p>
     VIRIFIXO is a media verification and digital analysis support platform designed to help journalists and media organizations collect and review indicators about image and video sources. | VIRIFIXO منصة مساعدة للتحقق الإعلامي والتحليل الرقمي، تهدف إلى مساعدة الصحفيين والمؤسسات الإعلامية على جمع المؤشرات المتعلقة بمصادر الصور والفيديوهات ومراجعتها.
   </p>
-  <p class="muted">    Results are supporting indicators, not a final automated credibility judgment. | النتائج مؤشرات مساعدة وليست حكماً آلياً نهائياً على المصداقية.
+  <p class="muted">
+    Results are supporting indicators, not a final automated credibility judgment. | النتائج مؤشرات مساعدة وليست حكماً آلياً نهائياً على المصداقية.
   </p>
 </section>
 
@@ -846,6 +848,7 @@ $("verify").addEventListener("click", async () => {
   button.disabled = true;
 
   status("Connecting to VIRIFIXO server. The first request after inactivity may take up to 120 seconds while the free Render service wakes up. Please keep this page open. | جارٍ الاتصال بخادم VIRIFIXO. قد يستغرق الطلب الأول بعد فترة الخمول حتى 120 ثانية أثناء استيقاظ خدمة Render المجانية. يرجى إبقاء الصفحة مفتوحة.", "loading");
+
   try {
     const API_BASE = "https://virifixo-1.onrender.com";
 
@@ -1004,7 +1007,8 @@ $("file").addEventListener("change", async event => {
   $("videoPreview").style.display = "none";
 
   if (isImage) {
-    $("imagePreview").src = currentFileURL;    $("imagePreview").style.display = "block";
+    $("imagePreview").src = currentFileURL;
+    $("imagePreview").style.display = "block";
     $("fileInfo").textContent += "\nImage dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...";
     $("imagePreview").onload = () => {
       selectedImageDimensions = { width: $("imagePreview").naturalWidth, height: $("imagePreview").naturalHeight };
