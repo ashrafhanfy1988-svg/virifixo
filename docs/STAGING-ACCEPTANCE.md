@@ -1,0 +1,116 @@
+# VIRIFIXO Staging Acceptance Plan
+
+**Status:** Test plan and code-level checks documented; live hosted Staging acceptance is **not yet performed**.  
+**Scope:** `review/staging-api-isolation` development branch only. This document does not authorize deployment, production changes, or creation/configuration of a hosted Staging service.
+
+## 1. Current automated evidence
+
+The repository's automated suite is run with:
+
+```sh
+npm test
+```
+
+Relevant checks currently present in the suite include:
+
+| Area | Automated check | What it establishes | What it does not establish |
+|---|---|---|---|
+| Staging CORS | Integration tests start the API with `VIRIFIXO_ENVIRONMENT=staging` and an explicit `STAGING_ALLOWED_ORIGIN`; allowed origin receives the expected CORS response and other origins are rejected. | Server-side CORS behavior for the tested local process and configuration. | Actual hosted Staging DNS, TLS, CDN, browser preflight, or deployed environment settings. |
+| CORS fail-closed | Staging with no configured allowed origin rejects cross-origin preflight. | Missing Staging origin does not silently open CORS in the tested process. | The hosted service has the same environment values. |
+| Frontend API isolation | Source-level test checks Staging mode, endpoint validation, and the no-request failure path. | The checked source contains guards against sending a Staging request to the Production API. | A deployed Staging bundle is correctly configured or that no other runtime code sends requests. |
+| Local media handling | `tests/local-media-no-upload.test.js` inspects the frontend implementation for local object-URL previews and permitted request mechanisms. | The tested source follows the expected local-preview implementation and has no detected upload mechanism in the checked paths. | A live browser Network capture, browser extensions, future code paths, or all possible runtime behavior. |
+| Content Security Policy | Integration assertion checks the static site's explicit Production API host and rejects the broad `*.onrender.com` wildcard. | The checked static HTML contains the narrowed policy. | The policy delivered by a hosted Staging deployment, or whether its separate build has the correct Staging API origin. |
+| Proxy configuration | Startup tests reject malformed or out-of-range `TRUST_PROXY_HOPS` values. | Invalid values fail startup. | Which hop count is correct for the actual hosted request path. |
+
+These are automated code/integration checks, not a certification or independent security audit.
+
+## 2. Origin and CSP configuration requirements
+
+- Production API origin currently used by the public frontend: `https://virifixo-1.onrender.com`.
+- The checked static Production CSP allows that explicit host and does not use the broad `https://*.onrender.com` wildcard.
+- A future Staging frontend build must use its own exact Staging API origin in both its runtime configuration and its CSP `connect-src` directive.
+- Do not add a wildcard merely to make Staging work. Do not allow the Production API from a Staging frontend.
+- Staging must fail closed if its API origin is absent, malformed, insecure, or resolves to the Production API.
+- Keep API keys and other secrets out of frontend assets, test fixtures committed to the repository, reports, and browser-visible diagnostics.
+
+## 3. Live Staging acceptance — pending
+
+Only perform these steps after a dedicated Staging service and its exact origins have been separately approved and provisioned. Use non-sensitive test data.
+
+### A. Confirm frontend-to-API isolation
+
+1. Open the deployed Staging site in a clean browser session.
+2. Open Developer Tools → Network, enable *Preserve log*, and reload.
+3. Trigger one harmless verification request using a public test URL.
+4. Confirm the request goes only to the approved Staging API origin.
+5. Confirm no request from the Staging frontend targets `virifixo-1.onrender.com` or any other Production endpoint.
+6. Repeat with the Staging API origin deliberately omitted or invalid in a controlled test build; confirm the UI reports that no request was sent.
+
+**Acceptance evidence:** timestamped screenshots or exported HAR with tokens, cookies, API keys, and personal data removed.
+
+### B. Confirm local media is not uploaded
+
+1. Open Network tools and clear the request list.
+2. Select a harmless local image and then a harmless local video.
+3. Preview each file, run the available local analysis, and extract sample frames.
+4. Inspect all requests initiated during those actions.
+5. Confirm that the selected media bytes and generated frame data are not sent to any server. Distinguish unrelated static assets from file content.
+
+**Acceptance evidence:** sanitized Network screenshots/HAR and the exact test build identifier. Do not use private, confidential, or personal media as a test canary.
+
+### C. Confirm browser CORS and preflight
+
+1. From the approved Staging site, trigger a request and confirm the browser preflight succeeds for the exact allowed origin.
+2. From a controlled, unrelated test origin, issue an OPTIONS request to the Staging API.
+3. Confirm the unapproved origin receives a rejection and no `Access-Control-Allow-Origin` permission.
+4. Repeat with the allowed-origin environment variable absent in an isolated test configuration; confirm fail-closed behavior.
+
+**Acceptance evidence:** sanitized request/response headers and status codes for both allowed and blocked origins.
+
+### D. Confirm delivered CSP
+
+1. Inspect the actual response headers and/or HTML meta policy delivered by the Staging site.
+2. Confirm `connect-src` contains only the required exact origins for that Staging build.
+3. Confirm the Production API origin and broad provider wildcards are absent from the Staging policy.
+4. Confirm expected Staging requests work and an intentionally unapproved test connection is blocked by the browser.
+
+**Acceptance evidence:** saved response policy and browser console/network evidence.
+
+## 4. Proxy and client-IP trust — unresolved
+
+Do not change `TRUST_PROXY_HOPS` based on assumption. The correct value depends on the actual request path and trusted proxy chain in the deployed environment. Public provider documentation describing load balancers/CDN forwarding does not, by itself, establish the exact hop count seen by this service.
+
+Before changing the setting:
+
+- Obtain authoritative topology information for the exact service and deployment path, or collect controlled Staging-only evidence.
+- Verify which forwarding headers are set, overwritten, and trusted at each hop.
+- Confirm the Express trust configuration cannot accept client-supplied spoofed forwarding values.
+- Do not create a public diagnostic endpoint or log raw client IPs for this purpose. Prefer temporary, access-restricted Staging instrumentation with minimized/redacted output, removed after verification.
+- Keep the Production setting unchanged until the evidence is reviewed and a separate change is approved.
+
+## 5. Acceptance record
+
+Record each live test as **Pass**, **Fail**, or **Not run**, with the build/commit, date, test operator, sanitized evidence location, and any corrective action. A test is not a Pass merely because a source-code assertion succeeds.
+
+| Acceptance item | Current status |
+|---|---|
+| Automated local CORS allow/deny tests | Automated test coverage present |
+| Automated Staging fail-closed test | Automated test coverage present |
+| Frontend source-level Production API isolation | Automated source assertion present |
+| Local media no-upload source inspection | Automated source test present; live Network proof pending |
+| Static Production CSP narrowed to explicit API host | Automated assertion present |
+| Hosted Staging frontend/API isolation | Not run — hosted Staging not provisioned/verified |
+| Hosted browser CORS and preflight | Not run |
+| Hosted Staging CSP delivery | Not run |
+| Live local-media Network capture | Not run |
+| Correct trusted proxy hop count | Unresolved — evidence required |
+
+## 6. Release gate
+
+Do not merge or deploy based solely on this plan. Keep the changes in the review branch until:
+
+1. Automated CI passes on the final candidate commit.
+2. A dedicated Staging environment is explicitly authorized and configured.
+3. The live tests above are run and their evidence reviewed.
+4. Proxy trust is resolved from evidence or deliberately left unchanged with the limitation recorded.
+5. The project owner separately approves any merge, production deployment, or service/environment change.
