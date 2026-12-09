@@ -67,7 +67,8 @@ function parse(type,value){
    const segments=u.pathname.split("/").filter(Boolean);
    id=segments.length===1?segments[0]:"";
   }else if(u.pathname==="/watch"){
-   id=u.searchParams.get("v")||"";
+   const videoIds=u.searchParams.getAll("v");
+   id=videoIds.length===1?videoIds[0]:"";
   }else{
    id=(u.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})\/?$/)||[])[1]||"";
   }
@@ -98,13 +99,13 @@ const thumb=t=>t?.maxres?.url||t?.high?.url||t?.medium?.url||t?.default?.url||""
 const val=v=>v===undefined||v===null?null:v;
 async function video(id){
  const d=await api("videos",{part:"snippet,statistics,contentDetails",id,maxResults:1}),x=d.items?.[0];
- if(!x){let e=Error("لم يعثر YouTube Data API على فيديو متاح. قد يكون محذوفاً أو خاصاً.");e.status=404;throw e;}
+ if(!x){let e=Error("لم يُرجع YouTube Data API سجلاً عاماً متاحاً لهذا الفيديو. قد يكون خاصاً أو محذوفاً أو غير متاح، ولا يمكن تحديد السبب من هذه النتيجة وحدها.");e.status=404;e.code="video_unavailable";throw e;}
  const s=x.snippet||{},st=x.statistics||{};
  return {ok:true,type:"video",version:API_VERSION,videoId:id,title:s.title||"",channelTitle:s.channelTitle||"",channelId:s.channelId||"",channelUrl:s.channelId?"https://www.youtube.com/channel/"+s.channelId:"",thumbnailUrl:thumb(s.thumbnails),description:s.description||"",statistics:{views:val(st.viewCount),likes:val(st.likeCount),comments:val(st.commentCount),duration:val(x.contentDetails?.duration),publishDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3 وقت الفحص؛ عدم توفر بعض الحقول لا يعني وجود تلاعب، والبيانات لا تثبت أصالة المحتوى."};
 }
 async function channel(ref){
  const d=await api("channels",{part:"snippet,statistics",maxResults:1,...ref}),x=d.items?.[0];
- if(!x){let e=Error("لم يعثر YouTube Data API على قناة عامة مطابقة.");e.status=404;throw e;}
+ if(!x){let e=Error("لم يُرجع YouTube Data API سجلاً عاماً مطابقاً للقناة. قد تكون القناة غير متاحة أو لا تطابق معايير البحث؛ ولا يمكن تحديد السبب من هذه النتيجة وحدها.");e.status=404;e.code="channel_unavailable";throw e;}
  const s=x.snippet||{},st=x.statistics||{};
  return {ok:true,type:"channel",version:API_VERSION,title:s.title||"",channelTitle:s.title||"",channelId:x.id||"",channelUrl:"https://www.youtube.com/channel/"+x.id,description:s.description||"",thumbnailUrl:thumb(s.thumbnails),statistics:{subscribers:val(st.subscriberCount),videoCount:val(st.videoCount),totalViews:val(st.viewCount),joinedDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3؛ قد تكون أعداد المشتركين مخفية. هذه البيانات لا تثبت هوية القناة أو أصالة محتواها."};
 }
@@ -118,7 +119,7 @@ app.post("/api/verify",youtubeRateLimit,async(q,s)=>{
   const safeMessage=e.status?e.message:(timeout?"انتهت مهلة الاتصال بخدمة الفحص. يرجى المحاولة لاحقاً.":"تعذر الاتصال بخدمة الفحص حالياً. يرجى المحاولة لاحقاً.");
   const safeCode=e.code|| (timeout?"upstream_timeout":e.status?"application_error":"upstream_connection_error");
   console.warn("VIRIFIXO verification request failed:",status,safeCode);
-  return s.status(status).json({ok:false,error:safeMessage});
+  return s.status(status).json({ok:false,error:safeMessage,code:safeCode});
  }
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));

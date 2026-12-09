@@ -82,6 +82,9 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   const legacyHost=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"})});
   assert.equal(legacyHost.status,400);
 
+  const duplicateVideoId=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ&v=abcdefghijk"})});
+  assert.equal(duplicateVideoId.status,400,"duplicate video ID parameters must be rejected as ambiguous");
+
   for(const url of [
    "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ",
    "https://youtu.be/dQw4w9WgXcQ/extra",
@@ -616,4 +619,27 @@ test("YouTube API requests require active privacy and terms consent in the UI",a
  assert.match(html,/href="terms-of-service\.html"/);
  assert.match(html,/href="https:\/\/www\.youtube\.com\/t\/terms"/);
  assert.match(handler,/if \(!\$\("policyConsent"\)\.checked\)/);
+});
+
+
+test("unavailable YouTube video results use a neutral machine-readable state",async()=>{
+ const server=await fs.readFile(path.join(process.cwd(),"server.js"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.match(server,/e\.code="video_unavailable"/);
+ assert.match(server,/لم يُرجع YouTube Data API سجلاً عاماً متاحاً لهذا الفيديو/);
+ assert.match(server,/json\(\{ok:false,error:safeMessage,code:safeCode\}\)/);
+ assert.match(app,/data\.code === "video_unavailable" && !channel/);
+ assert.match(app,/this result cannot distinguish the cause and is not evidence that the video is fake/);
+ assert.match(app,/لا تُعد دليلاً على أن الفيديو مزيف/);
+});
+
+
+test("unavailable YouTube channel lookups use a neutral machine-readable state",async()=>{
+ const server=await fs.readFile(path.join(process.cwd(),"server.js"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.match(server,/e\.code="channel_unavailable"/);
+ assert.match(server,/لم يُرجع YouTube Data API سجلاً عاماً مطابقاً للقناة/);
+ assert.match(app,/data\.code === "channel_unavailable" && channel/);
+ assert.match(app,/not evidence of impersonation or wrongdoing/);
+ assert.match(app,/كما أنها لا تثبت انتحالاً أو مخالفة/);
 });
