@@ -138,6 +138,22 @@ test("direct workspace navigation restores both YouTube fields and the general f
   assert.equal(f.elements.file.accept, "video/*,image/jpeg,image/png,image/webp");
 });
 
+function pngFile({ size = 1000, width = 100, height = 100, validHeader = true } = {}) {
+  const bytes = new Uint8Array(24);
+  if (validHeader) {
+    bytes.set([0x89, 0x50, 0x4e, 0x47], 0);
+    bytes.set([0x49, 0x48, 0x44, 0x52], 12);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(16, width, false);
+    view.setUint32(20, height, false);
+  }
+  return {
+    type: "image/png",
+    size,
+    slice() { return { arrayBuffer: async () => bytes.buffer }; }
+  };
+}
+
 function qrFixture({ codes = [], supported = true } = {}) {
   const fileInput = new FakeElement("qrShieldFile");
   const status = new FakeElement("qrShieldStatus");
@@ -170,7 +186,7 @@ function qrFixture({ codes = [], supported = true } = {}) {
 test("QR Shield decodes a URL as text and does not open it automatically", async () => {
   const url = "https://example.com/login";
   const f = qrFixture({ codes: [{ rawValue: url }] });
-  f.elements.qrShieldFile.files = [{ type: "image/png", size: 1000 }];
+  f.elements.qrShieldFile.files = [pngFile()];
   await f.elements.qrShieldFile.dispatch("change");
   assert.equal(f.elements.qrShieldStatus.className, "status success");
   assert.equal(f.elements.qrShieldResult.style.display, "block");
@@ -189,7 +205,7 @@ test("QR Shield decodes a URL as text and does not open it automatically", async
 
 test("QR Shield treats non-URL payloads as inert text", async () => {
   const f = qrFixture({ codes: [{ rawValue: "WIFI:T:WPA;S:Guest;P:example;;" }] });
-  f.elements.qrShieldFile.files = [{ type: "image/jpeg", size: 500 }];
+  f.elements.qrShieldFile.files = [{ ...pngFile(), type: "image/jpeg" }];
   await f.elements.qrShieldFile.dispatch("change");
   assert.equal(f.elements.qrShieldStatus.className, "status success");
   const card = f.elements.qrShieldResult.children[1];
@@ -207,8 +223,25 @@ test("QR Shield rejects oversized files before image decoding", async () => {
 
 test("QR Shield reports unsupported browser APIs without decoding", async () => {
   const f = qrFixture({ supported: false });
-  f.elements.qrShieldFile.files = [{ type: "image/png", size: 100 }];
+  f.elements.qrShieldFile.files = [pngFile()];
   await f.elements.qrShieldFile.dispatch("change");
   assert.equal(f.bitmapCreated, 0);
   assert.match(f.elements.qrShieldStatus.textContent, /does not support local QR decoding/);
+});
+
+
+test("QR Shield rejects oversized image dimensions before bitmap decoding", async () => {
+  const f = qrFixture();
+  f.elements.qrShieldFile.files = [pngFile({ width: 5000, height: 5000 })];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 0);
+  assert.match(f.elements.qrShieldStatus.textContent, /20-megapixel/);
+});
+
+test("QR Shield fails closed when image dimensions cannot be read", async () => {
+  const f = qrFixture();
+  f.elements.qrShieldFile.files = [pngFile({ validHeader: false })];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 0);
+  assert.match(f.elements.qrShieldStatus.textContent, /Could not safely read image dimensions/);
 });
