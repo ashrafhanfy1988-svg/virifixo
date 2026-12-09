@@ -67,7 +67,8 @@ function parse(type,value){
    const segments=u.pathname.split("/").filter(Boolean);
    id=segments.length===1?segments[0]:"";
   }else if(u.pathname==="/watch"){
-   id=u.searchParams.get("v")||"";
+   const videoIds=u.searchParams.getAll("v");
+   id=videoIds.length===1?videoIds[0]:"";
   }else{
    id=(u.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})\/?$/)||[])[1]||"";
   }
