@@ -1,0 +1,38 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs/promises");
+const path=require("node:path");
+
+test("local image and video analysis stays browser-local and never uploads selected file bytes",async()=>{
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+
+ // The only application network request is the explicit YouTube metadata lookup.
+ const fetchCalls=[...app.matchAll(/\bfetch\s*\(/g)];
+ assert.equal(fetchCalls.length,1,"the frontend must not add background or file-upload fetch calls");
+ const verificationRequest=app.slice(fetchCalls[0].index,app.indexOf("\n    let data;",fetchCalls[0].index));
+ assert.match(verificationRequest,/body:\s*JSON\.stringify\(\s*\{\s*type:\s*channel\s*\?\s*"channel"\s*:\s*"video",\s*url:\s*target/s);
+ assert.doesNotMatch(verificationRequest,/file|FormData|multipart/i,"the YouTube request must not contain selected media");
+
+ // Reject common browser upload/network primitives from the frontend entirely.
+ for(const primitive of ["XMLHttpRequest","sendBeacon","WebSocket","FormData","navigator.sendBeacon"]){
+  assert.equal(app.includes(primitive),false,"unexpected network/upload primitive: "+primitive);
+ }
+
+ // Verify that local media is previewed with object URLs and read directly by browser APIs.
+ const fileHandlerStart=app.indexOf('$("file").addEventListener("change"');
+ const exifHandlerStart=app.indexOf("async function analyzeExif",fileHandlerStart);
+ assert.ok(fileHandlerStart>=0 && exifHandlerStart>fileHandlerStart,"local file-selection handler must remain identifiable");
+ const fileHandler=app.slice(fileHandlerStart,exifHandlerStart);
+ assert.match(fileHandler,/URL\.createObjectURL\(file\)/);
+ assert.match(fileHandler,/URL\.revokeObjectURL\(currentFileURL\)/);
+ assert.match(fileHandler,/video\.src\s*=\s*fileURL/);
+ assert.match(fileHandler,/\$\("imagePreview"\)\.src\s*=\s*fileURL/);
+
+ const exifStart=app.indexOf("async function analyzeExif");
+ const exifEnd=app.indexOf("// إنشاء تقرير مستقل",exifStart);
+ assert.ok(exifStart>=0 && exifEnd>exifStart,"local EXIF analyzer must remain identifiable");
+ const exifHandler=app.slice(exifStart,exifEnd);
+ assert.match(exifHandler,/ExifReader\.load\(file,/);
+ assert.doesNotMatch(exifHandler,/fetch\s*\(|XMLHttpRequest|sendBeacon|FormData/);
+});
