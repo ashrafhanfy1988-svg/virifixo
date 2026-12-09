@@ -157,6 +157,7 @@
       setStatus(error.message || "Could not decode this image. | تعذرت قراءة هذه الصورة.", "error");
     } finally {
       if (bitmap) bitmap.close();
+      fileInput.value = "";
     }
   });
 })();
