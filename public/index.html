@@ -10,6 +10,7 @@
 <title>VIRIFIXO 6.0 | Bilingual Media Verification</title>
 
 <script defer src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
+<script defer src="safelink.js"></script>
 
 <style>
 :root {
@@ -377,6 +378,11 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .file-picker-group > label { margin:0 0 7px; }
 .file-picker-group input[type="file"] { display:block; }
 .bilingual-note { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+
+#safelinkResult .item { border-right-color:var(--gold); }
+#safelinkResult .safe-flag { border-right-color:var(--red); }
+#safelinkResult .safe-meta { color:var(--muted); font-size:13px; }
+#safeLinkUrl { width:100%; padding:13px; background:var(--panel2); border:1px solid var(--border); border-radius:9px; color:white; font-size:14px; }
 </style>
 </head>
 
@@ -478,6 +484,17 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="muted" style="font-size:12px;margin-top:14px">Professional note: Metadata and platform information are supporting indicators, not conclusive proof that content is authentic or false. Roadmap items are proposed future capabilities and are not represented as currently available. | ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. والخصائص الواردة في خارطة التطوير مقترحات مستقبلية وليست متاحة حالياً.</p>
 </section>
 
+
+<section class="panel" id="safelink">
+  <h2>🛡️ SafeLink | فحص الروابط والحماية</h2>
+  <p class="muted">Paste a suspicious link as text. SafeLink analyzes its structure without opening it or following redirects. | الصق الرابط المشبوه كنص؛ يحلل SafeLink بنيته دون فتحه أو اتباع التحويلات.</p>
+  <label for="safeLinkUrl">Link to inspect | الرابط المراد فحصه</label>
+  <input id="safeLinkUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://example.com/..." aria-describedby="safeLinkHelp">
+  <p class="muted" id="safeLinkHelp">Do not open or visit a suspicious link to copy it. This prototype does not check external reputation or prove a link is safe. | لا تفتح الرابط المشبوه لنسخه. هذه النسخة لا تفحص السمعة الخارجية ولا تثبت أن الرابط آمن.</p>
+  <button class="primary" id="safeLinkAnalyze" type="button">Analyze Link | تحليل الرابط</button>
+  <div class="status" id="safeLinkStatus" role="status" aria-live="polite">SafeLink is ready. | SafeLink جاهز.</div>
+  <div id="safeLinkResult" class="result" aria-live="polite"></div>
+</section>
 
 <section class="panel" id="workspace">
   <h2>🔎 YouTube Channel or Video Check | فحص قناة أو فيديو YouTube</h2>
