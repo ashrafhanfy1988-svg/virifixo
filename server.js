@@ -36,7 +36,25 @@ async function channel(ref){
  const s=x.snippet||{},st=x.statistics||{};
  return {ok:true,type:"channel",version:VERSION,title:s.title||"",channelTitle:s.title||"",channelId:x.id||"",channelUrl:"https://www.youtube.com/channel/"+x.id,description:s.description||"",thumbnailUrl:thumb(s.thumbnails),statistics:{subscribers:val(st.subscriberCount),videoCount:val(st.videoCount),totalViews:val(st.viewCount),joinedDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3؛ قد تكون أعداد المشتركين مخفية. هذه البيانات لا تثبت هوية القناة أو أصالة محتواها."};
 }
-app.post("/api/verify",async(q,s)=>{
+// Protect the shared YouTube Data API quota from accidental or automated abuse.
+// This process-local limiter resets on restart and is not shared across instances.
+const verificationRate = new Map();
+function verificationLimit(q,s,next){
+  const now=Date.now(),key=q.ip||q.socket.remoteAddress||"unknown",windowMs=10*60*1000,max=60;
+  let entry=verificationRate.get(key);
+  if(!entry||entry.resetAt<=now){entry={count:0,resetAt:now+windowMs};verificationRate.set(key,entry);}
+  entry.count++;
+  if(verificationRate.size>5000){
+    for(const [k,v] of verificationRate)if(v.resetAt<=now)verificationRate.delete(k);
+    if(verificationRate.size>5000)verificationRate.delete(verificationRate.keys().next().value);
+  }
+  s.setHeader("RateLimit-Limit",String(max));
+  s.setHeader("RateLimit-Remaining",String(Math.max(0,max-entry.count)));
+  s.setHeader("RateLimit-Reset",String(Math.ceil(entry.resetAt/1000)));
+  if(entry.count>max)return s.status(429).json({ok:false,error:"تم تجاوز حد طلبات فحص YouTube مؤقتاً. حاول بعد عدة دقائق."});
+  next();
+}
+app.post("/api/verify",verificationLimit,async(q,s)=>{
  const b=q.body;if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
