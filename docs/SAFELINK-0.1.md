@@ -29,7 +29,7 @@ Provide a cautious first-pass assessment of a user-submitted URL without opening
 - This prototype is not a substitute for browser, endpoint, or network protection.
 
 ## Validation
-The 12 SafeLink unit tests and 5 existing YouTube URL tests (17 total) passed in GitHub Actions on Node.js 20.20.2. The run also reported 0 npm audit vulnerabilities for the installed dependency tree at that run time.
+At the latest recorded CI run, 19 SafeLink unit tests, 8 automated Verification Launcher/QR Shield interaction tests, and 5 YouTube URL tests (32 total) passed on Node.js 20. The dependency audit reported 0 vulnerabilities for the installed dependency tree at that run time. This automated coverage does not replace manual browser/device testing.
 
 ## Release control
 This work is isolated on feature/cybershield-safelink. It has not been deployed or merged into main.
