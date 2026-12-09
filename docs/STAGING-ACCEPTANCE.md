@@ -18,7 +18,7 @@ Relevant checks currently present in the suite include:
 | Staging CORS | Integration tests start the API with `VIRIFIXO_ENVIRONMENT=staging` and an explicit `STAGING_ALLOWED_ORIGIN`; allowed origin receives the expected CORS response and other origins are rejected. | Server-side CORS behavior for the tested local process and configuration. | Actual hosted Staging DNS, TLS, CDN, browser preflight, or deployed environment settings. |
 | CORS fail-closed | Staging with no configured allowed origin rejects cross-origin preflight. | Missing Staging origin does not silently open CORS in the tested process. | The hosted service has the same environment values. |
 | Frontend API isolation | Source-level test checks Staging mode, endpoint validation, and the no-request failure path. | The checked source contains guards against sending a Staging request to the Production API. | A deployed Staging bundle is correctly configured or that no other runtime code sends requests. |
-| Local media handling | `tests/local-media-no-upload.test.js` inspects the frontend implementation for local object-URL previews and permitted request mechanisms. | The tested source follows the expected local-preview implementation and has no detected upload mechanism in the checked paths. | A live browser Network capture, browser extensions, future code paths, or all possible runtime behavior. |
+| Local media handling | `tests/local-media-no-upload.test.js` inspects local object-URL previews, permitted request mechanisms, and the explicit JPEG/PNG/WebP image MIME allowlist. | The tested source follows the expected local-preview implementation, excludes generic image MIME types such as SVG from image analysis, and has no detected upload mechanism in the checked paths. | MIME metadata is not cryptographic file validation; this does not replace browser decoding or a live Network capture, and does not cover browser extensions or future code paths. |
 | Content Security Policy | Integration assertion checks the static site's explicit Production API host and rejects the broad `*.onrender.com` wildcard. | The checked static HTML contains the narrowed policy. | The policy delivered by a hosted Staging deployment, or whether its separate build has the correct Staging API origin. |
 | Proxy configuration | Startup tests reject malformed or out-of-range `TRUST_PROXY_HOPS` values. | Invalid values fail startup. | Which hop count is correct for the actual hosted request path. |
 
@@ -32,6 +32,7 @@ These are automated code/integration checks, not a certification or independent 
 - Do not add a wildcard merely to make Staging work. Do not allow the Production API from a Staging frontend.
 - Staging must fail closed if its API origin is absent, malformed, insecure, or resolves to the Production API.
 - Keep API keys and other secrets out of frontend assets, test fixtures committed to the repository, reports, and browser-visible diagnostics.
+- Local image analysis accepts only the explicit JPEG, PNG, and WebP MIME types. The file-picker `accept` attribute is not treated as a security boundary; generic `image/*` acceptance is intentionally avoided so SVG and other unreviewed image formats do not enter the EXIF/report path.
 
 ## 3. Live Staging acceptance — pending
 
@@ -97,7 +98,7 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 | Automated local CORS allow/deny tests | Automated test coverage present |
 | Automated Staging fail-closed test | Automated test coverage present |
 | Frontend source-level Production API isolation | Automated source assertion present |
-| Local media no-upload source inspection | Automated source test present; live Network proof pending |
+| Local media no-upload source inspection and image MIME allowlist | Automated source test present; live Network proof pending |
 | Static Production CSP narrowed to explicit API host | Automated assertion present |
 | Hosted Staging frontend/API isolation | Not run — hosted Staging not provisioned/verified |
 | Hosted browser CORS and preflight | Not run |
