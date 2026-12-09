@@ -67,3 +67,42 @@ test("flags possible brand impersonation", () => {
 test("rejects overlong URLs", () => {
   assert.equal(analyzeUrl("https://example.com/" + "a".repeat(2050)).ok, false);
 });
+
+
+test("normalizes a trailing dot on an official brand domain", () => {
+  const result = analyzeUrl("https://youtube.com./watch?v=abc123");
+  assert.equal(result.hostname, "youtube.com");
+  assert.equal(result.flags.some(flag => flag.code === "POSSIBLE_BRAND_IMPERSONATION"), false);
+});
+
+test("flags a deceptive YouTube subdomain under an unrelated registrable domain", () => {
+  const result = analyzeUrl("https://youtube.com.attacker.example/video");
+  assert.ok(result.flags.some(flag => flag.code === "POSSIBLE_BRAND_IMPERSONATION"));
+});
+
+test("flags punycode hostnames for additional review", () => {
+  const result = analyzeUrl("https://xn--pple-43d.com/");
+  assert.ok(result.flags.some(flag => flag.code === "PUNYCODE_HOST"));
+  assert.equal(result.verdict, "CAUTION");
+});
+
+test("does not treat an at-sign in a query value as authority deception", () => {
+  const result = analyzeUrl("https://example.com/contact?email=user@example.com");
+  assert.equal(result.flags.some(flag => flag.code === "AT_SYMBOL_IN_URL"), false);
+});
+
+test("flags an at-sign in the URL authority", () => {
+  const result = analyzeUrl("https://@example.com/path");
+  assert.ok(result.flags.some(flag => flag.code === "AT_SYMBOL_IN_URL"));
+});
+
+test("flags unusual ports and executable extensions in query strings", () => {
+  const portResult = analyzeUrl("https://example.com:8443/login");
+  assert.ok(portResult.flags.some(flag => flag.code === "UNCOMMON_PORT"));
+  const downloadResult = analyzeUrl("https://example.com/download?file=setup.exe");
+  assert.ok(downloadResult.flags.some(flag => flag.code === "EXECUTABLE_DOWNLOAD_PATH"));
+});
+
+test("blocks IPv6 link-local destinations", () => {
+  assert.equal(analyzeUrl("http://[fe80::1]/").blocked, true);
+});
