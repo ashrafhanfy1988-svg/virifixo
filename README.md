@@ -48,6 +48,8 @@ The `feature/cybershield-safelink` branch contains an isolated first SafeLink in
 - `POST /api/safelink/analyze` performs local URL-string analysis only.
 - It does not open URLs, resolve DNS, follow redirects, fetch page content, or call external reputation services.
 - Local/private destinations and non-HTTP(S) schemes are rejected.
+- Basic in-memory request throttling is applied to the endpoint; it is best-effort per server process and is not a substitute for a shared production rate-limit store.
+- Additional heuristics flag video/player-update lures, executable download paths, and possible impersonation of selected major brands.
 - Results are heuristic indicators, not a guarantee that a URL is safe or malicious.
 - External reputation-provider integration is not connected; commercial terms and privacy implications must be reviewed before selection.
 
