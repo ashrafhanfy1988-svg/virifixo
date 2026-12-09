@@ -42,7 +42,12 @@ npm test
 YouTube API Services are subject to Google's applicable developer policies:
 https://developers.google.com/youtube/terms/developer-policies
 
-## CyberShield — SafeLink prototype (development branch only)
+## Verification Launcher and CyberShield prototypes (development branch only)
+
+- The bilingual Verification Launcher offers four entry choices: public YouTube video URL, public YouTube channel URL, image file, and video file. It routes into existing tools; it does not add new media-detection capability or create a YouTube-side integration.
+- QR Shield decodes a selected QR image locally in a supported browser, displays the payload as inert text, and never opens it automatically. An explicit action can pass an HTTP/HTTPS URL to SafeLink.
+
+### SafeLink prototype
 
 The `feature/cybershield-safelink` branch contains an isolated first SafeLink increment:
 - `POST /api/safelink/analyze` performs local URL-string analysis only.
@@ -51,6 +56,7 @@ The `feature/cybershield-safelink` branch contains an isolated first SafeLink in
 - Basic in-memory request throttling is applied to the endpoint; it is best-effort per server process and is not a substitute for a shared production rate-limit store.
 - Additional heuristics flag video/player-update lures, executable download paths, and possible impersonation of selected major brands.
 - Results are heuristic indicators, not a guarantee that a URL is safe or malicious.
+- Automated interaction tests cover launcher routing and QR Shield's explicit handoff, inert text display, file-size rejection, and unsupported-browser behavior. Manual desktop/mobile browser validation remains outstanding.
 - External reputation-provider integration is not connected; commercial terms and privacy implications must be reviewed before selection.
 
 Run `npm test` to execute the SafeLink unit tests. This prototype is not deployed and must not be merged into `main` without explicit approval.
