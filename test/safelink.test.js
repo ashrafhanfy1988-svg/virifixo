@@ -54,7 +54,7 @@ test("flags executable download paths", () => {
   assert.ok(result.flags.some(flag => flag.code === "EXECUTABLE_DOWNLOAD_PATH"));
 });
 
-test("flags possible brand impersonation", () => {
+test("flags percent-encoded executable file extensions", () => {\n  const result = analyzeUrl("https://example.com/download/setup%2Eexe");\n  assert.ok(result.flags.some(flag => flag.code === "EXECUTABLE_DOWNLOAD_PATH"));\n});\n\ntest("flags possible brand impersonation", () => {
   const result = analyzeUrl("https://getadobeplayer-download.example/file");
   assert.ok(result.flags.some(flag => flag.code === "POSSIBLE_BRAND_IMPERSONATION"));
 });
