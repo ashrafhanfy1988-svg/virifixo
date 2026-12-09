@@ -66,11 +66,24 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 </section>
 <section>
 <h2>6. Google Cloud Project Identification | تعريف مشروع Google Cloud</h2>
-<p>The VIRIFIXO YouTube API client is configured under the following Google Cloud Project Number: <strong>759531334926</strong>. The current VIRIFIXO API client uses this single project number; no additional project numbers are configured for this client.</p>
-<p lang="ar" dir="rtl">تم إعداد عميل YouTube API الخاص بمشروع VIRIFIXO ضمن رقم مشروع Google Cloud التالي: <strong>759531334926</strong>. ويستخدم عميل API الحالي رقم المشروع هذا فقط، ولا توجد أرقام مشاريع إضافية مهيأة لهذا العميل.</p>
+<p>The December 4, 2026 YouTube compliance report identifies <strong>759531334926</strong> as the API Client project number. In the December 5, 2026 response, the project owner also disclosed that the server-side API key then in use was configured from a separate Google Cloud project, <strong>251910375932</strong> (Project ID: black-velocity-514009-b8), where YouTube Data API v3 was enabled. The relationship between these project configurations must be verified in Google Cloud Console before the API Client can be represented as using exactly one project. No API key or credential is published in this guide.</p>
+<p lang="ar" dir="rtl">يحدد تقرير امتثال YouTube الصادر في 4 ديسمبر 2026 رقم <strong>759531334926</strong> بوصفه رقم مشروع عميل API. وفي الرد المرسل بتاريخ 5 ديسمبر 2026، أوضح مالك المشروع أيضاً أن مفتاح API المستخدم آنذاك على الخادم كان مهيأً من مشروع Google Cloud منفصل رقمه <strong>251910375932</strong> ومعرّفه black-velocity-514009-b8، حيث كانت خدمة YouTube Data API v3 مفعّلة. ويجب التحقق من العلاقة بين إعدادات المشروعين داخل Google Cloud Console قبل وصف عميل API بأنه يستخدم مشروعاً واحداً فقط. لا يتضمن هذا الدليل أي مفتاح API أو بيانات اعتماد.</p>
 </section>
 <section>
-<h2>7. Independence and Non-Affiliation | الاستقلال وعدم الارتباط</h2>
+<h2>7. Reviewer Test Procedure | خطوات اختبار المراجع</h2>
+<ol>
+<li>Open the <a href="./#workspace">VIRIFIXO YouTube verification workspace</a>. The public demonstration does not require registration, a username, or a password.</li>
+<li>Enter one publicly accessible YouTube video URL in the video field, or one public channel URL in the channel field. Use only one field for each test.</li>
+<li>Review the Privacy Policy and Terms of Use, then select the consent checkbox.</li>
+<li>Select <strong>Start Verification</strong> and wait for the server response.</li>
+<li>Review the structured report. Available fields depend on the public information returned by YouTube Data API v3; some fields may be unavailable or hidden by the source.</li>
+<li>For a second test, select <strong>Start New Check</strong> and repeat with a public channel or video URL.</li>
+</ol>
+<p>The YouTube API key is held in the server environment and is not entered or displayed in the browser. The YouTube report is shown in the active page and can be opened in a separate report view; the YouTube report does not provide a built-in complete-results download or export function.</p>
+<p lang="ar" dir="rtl">افتح مساحة فحص YouTube العامة، ثم أدخل رابط فيديو عام أو رابط قناة عامة واحداً في كل مرة. راجع سياسة الخصوصية وشروط الاستخدام وحدد مربع الموافقة، ثم اضغط «بدء الفحص». تظهر البيانات المتاحة التي أعادتها YouTube Data API v3، وقد لا تتوفر بعض الحقول أو تكون مخفية من المصدر. لا يحتاج الاختبار إلى تسجيل دخول، ولا يُدخل مفتاح API في المتصفح.</p>
+</section>
+<section>
+<h2>8. Independence and Non-Affiliation | الاستقلال وعدم الارتباط</h2>
 <p>VIRIFIXO is an independent project. It is not affiliated with, endorsed by, or officially partnered with YouTube or Google.</p>
 <p lang="ar" dir="rtl">VIRIFIXO مشروع مستقل، ولا تربطه شراكة رسمية أو اعتماد أو تبعية لشركتي YouTube أو Google.</p>
 </section>
