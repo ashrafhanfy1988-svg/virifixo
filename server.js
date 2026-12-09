@@ -48,7 +48,7 @@ function safeLinkLimit(q,s,next){
  let entry=safeLinkRate.get(key);
  if(!entry||entry.resetAt<=now){entry={count:0,resetAt:now+windowMs};safeLinkRate.set(key,entry);}
  entry.count++;
- if(safeLinkRate.size>5000){for(const [k,v] of safeLinkRate)if(v.resetAt<=now)safeLinkRate.delete(k);}
+ if(safeLinkRate.size>5000){for(const [k,v] of safeLinkRate)if(v.resetAt<=now)safeLinkRate.delete(k);if(safeLinkRate.size>5000)safeLinkRate.delete(safeLinkRate.keys().next().value);}
  s.setHeader("RateLimit-Limit",String(max));
  s.setHeader("RateLimit-Remaining",String(Math.max(0,max-entry.count)));
  s.setHeader("RateLimit-Reset",String(Math.ceil(entry.resetAt/1000)));
