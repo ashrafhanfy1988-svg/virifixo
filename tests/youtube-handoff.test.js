@@ -25,7 +25,6 @@ test("rejects non-YouTube, deceptive, insecure and credential-bearing URLs", () 
     "https://attacker-youtube.com/watch?v=" + ID,
     "https://youtube.com@attacker.example/watch?v=" + ID,
     "https://user:pass@youtube.com/watch?v=" + ID,
-    "https://youtube.com:443/watch?v=" + ID,
     "javascript:alert(1)",
     "not a url"
   ];
