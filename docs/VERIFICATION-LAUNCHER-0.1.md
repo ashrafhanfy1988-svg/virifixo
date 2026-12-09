@@ -21,6 +21,10 @@ Provide one clear entry point for the user to choose what they want to submit:
 - No YouTube website integration, extension, injected button, or platform-side placement is implemented or implied.
 - The full original workspace remains available through existing navigation.
 
+## Automated validation
+- Node-based interaction tests cover opening/closing the selector, routing video/channel choices to the matching field, file-picker accept filters, and direct workspace navigation.
+- The latest recorded CI run passed these tests. They do not replace manual desktop/mobile browser testing.
+
 ## Validation required
 - Verify the launcher on desktop and mobile.
 - Test each choice and confirm only the intended YouTube input is shown.
