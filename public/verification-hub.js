@@ -81,6 +81,7 @@
     workspaceLink.addEventListener("click", () => {
       if (channelWrap) channelWrap.classList.remove("hidden");
       if (videoWrap) videoWrap.classList.remove("hidden");
+      if (fileInput) fileInput.accept = "video/*,image/jpeg,image/png,image/webp";
     });
   }
 })();
