@@ -244,6 +244,7 @@ test("QR Shield reports unsupported browser APIs without decoding", async () => 
   await f.elements.qrShieldFile.dispatch("change");
   assert.equal(f.bitmapCreated, 0);
   assert.match(f.elements.qrShieldStatus.textContent, /does not support local QR decoding/);
+  assert.equal(f.elements.qrShieldFile.value, "");
 });
 
 
@@ -280,4 +281,18 @@ test("QR Shield preflights WebP VP8X dimensions before decoding", async () => {
   assert.equal(f.bitmapCreated, 1);
   assert.equal(f.bitmapClosed, true);
   assert.equal(f.elements.qrShieldStatus.className, "status ");
+});
+
+
+test("QR Shield displays multiple decoded QR payloads without auto-opening any", async () => {
+  const f = qrFixture({ codes: [
+    { rawValue: "https://example.com/one" },
+    { rawValue: "WIFI:T:WPA;S:Guest;P:example;;" },
+    { rawValue: "https://example.org/two" }
+  ] });
+  f.elements.qrShieldFile.files = [pngFile()];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.elements.qrShieldResult.children.length, 5);
+  assert.equal(f.elements.safeLinkAnalyze.clickCount, 0);
+  assert.equal(f.elements.qrShieldStatus.className, "status success");
 });
