@@ -366,7 +366,8 @@ test("frontend application script is external and constrained by a baseline CSP"
  assert.ok(html.includes("img-src 'self' data: blob: https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com"));
  assert.ok(html.includes("media-src 'self' blob:"));
  assert.ok(html.includes("font-src 'self' data:"));
- assert.ok(html.includes("connect-src 'self' https://virifixo-1.onrender.com https://*.onrender.com"));
+ assert.ok(html.includes("connect-src 'self' https://virifixo-1.onrender.com"));
+ assert.ok(!html.includes("https://*.onrender.com"),"CSP must not grant network access to arbitrary Render services");
  assert.ok(html.includes("frame-src 'none'"));
  assert.ok(html.includes("object-src 'none'"));
  assert.ok(html.includes('src="app.js"'));
