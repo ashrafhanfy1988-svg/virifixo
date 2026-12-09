@@ -154,6 +154,23 @@ function pngFile({ size = 1000, width = 100, height = 100, validHeader = true } 
   };
 }
 
+function jpegFile({ width = 100, height = 100 } = {}) {
+  const bytes = new Uint8Array(21);
+  bytes.set([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, (height >> 8) & 255, height & 255, (width >> 8) & 255, width & 255]);
+  return { type: "image/jpeg", size: bytes.length, slice() { return { arrayBuffer: async () => bytes.buffer }; } };
+}
+
+function webpFile({ width = 100, height = 100 } = {}) {
+  const bytes = new Uint8Array(30);
+  bytes.set([0x52, 0x49, 0x46, 0x46], 0);
+  bytes.set([0x57, 0x45, 0x42, 0x50], 8);
+  bytes.set([0x56, 0x50, 0x38, 0x58], 12);
+  const w = width - 1, h = height - 1;
+  bytes[24] = w & 255; bytes[25] = (w >> 8) & 255; bytes[26] = (w >> 16) & 255;
+  bytes[27] = h & 255; bytes[28] = (h >> 8) & 255; bytes[29] = (h >> 16) & 255;
+  return { type: "image/webp", size: bytes.length, slice() { return { arrayBuffer: async () => bytes.buffer }; } };
+}
+
 function qrFixture({ codes = [], supported = true } = {}) {
   const fileInput = new FakeElement("qrShieldFile");
   const status = new FakeElement("qrShieldStatus");
@@ -244,4 +261,23 @@ test("QR Shield fails closed when image dimensions cannot be read", async () => 
   await f.elements.qrShieldFile.dispatch("change");
   assert.equal(f.bitmapCreated, 0);
   assert.match(f.elements.qrShieldStatus.textContent, /Could not safely read image dimensions/);
+});
+
+
+test("QR Shield preflights JPEG dimensions before decoding", async () => {
+  const f = qrFixture();
+  f.elements.qrShieldFile.files = [jpegFile()];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 1);
+  assert.equal(f.bitmapClosed, true);
+  assert.equal(f.elements.qrShieldStatus.className, "status ");
+});
+
+test("QR Shield preflights WebP VP8X dimensions before decoding", async () => {
+  const f = qrFixture();
+  f.elements.qrShieldFile.files = [webpFile()];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 1);
+  assert.equal(f.bitmapClosed, true);
+  assert.equal(f.elements.qrShieldStatus.className, "status ");
 });
