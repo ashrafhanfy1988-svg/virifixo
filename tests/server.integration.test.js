@@ -620,3 +620,15 @@ test("YouTube API requests require active privacy and terms consent in the UI",a
  assert.match(html,/href="https:\/\/www\.youtube\.com\/t\/terms"/);
  assert.match(handler,/if \(!\$\("policyConsent"\)\.checked\)/);
 });
+
+
+test("unavailable YouTube video results use a neutral machine-readable state",async()=>{
+ const server=await fs.readFile(path.join(process.cwd(),"server.js"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.match(server,/e\.code="video_unavailable"/);
+ assert.match(server,/لم يُرجع YouTube Data API سجلاً عاماً متاحاً لهذا الفيديو/);
+ assert.match(server,/json\(\{ok:false,error:safeMessage,code:safeCode\}\)/);
+ assert.match(app,/data\.code === "video_unavailable" && !channel/);
+ assert.match(app,/this result cannot distinguish the cause and is not evidence that the video is fake/);
+ assert.match(app,/ولا تُعد دليلاً على أن الفيديو مزيف/);
+});
