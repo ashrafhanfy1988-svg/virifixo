@@ -99,7 +99,7 @@ const thumb=t=>t?.maxres?.url||t?.high?.url||t?.medium?.url||t?.default?.url||""
 const val=v=>v===undefined||v===null?null:v;
 async function video(id){
  const d=await api("videos",{part:"snippet,statistics,contentDetails",id,maxResults:1}),x=d.items?.[0];
- if(!x){let e=Error("لم يعثر YouTube Data API على فيديو متاح. قد يكون محذوفاً أو خاصاً.");e.status=404;throw e;}
+ if(!x){let e=Error("لم يُرجع YouTube Data API سجلاً عاماً متاحاً لهذا الفيديو. قد يكون خاصاً أو محذوفاً أو غير متاح، ولا يمكن تحديد السبب من هذه النتيجة وحدها.");e.status=404;e.code="video_unavailable";throw e;}
  const s=x.snippet||{},st=x.statistics||{};
  return {ok:true,type:"video",version:API_VERSION,videoId:id,title:s.title||"",channelTitle:s.channelTitle||"",channelId:s.channelId||"",channelUrl:s.channelId?"https://www.youtube.com/channel/"+s.channelId:"",thumbnailUrl:thumb(s.thumbnails),description:s.description||"",statistics:{views:val(st.viewCount),likes:val(st.likeCount),comments:val(st.commentCount),duration:val(x.contentDetails?.duration),publishDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3 وقت الفحص؛ عدم توفر بعض الحقول لا يعني وجود تلاعب، والبيانات لا تثبت أصالة المحتوى."};
 }
@@ -119,7 +119,7 @@ app.post("/api/verify",youtubeRateLimit,async(q,s)=>{
   const safeMessage=e.status?e.message:(timeout?"انتهت مهلة الاتصال بخدمة الفحص. يرجى المحاولة لاحقاً.":"تعذر الاتصال بخدمة الفحص حالياً. يرجى المحاولة لاحقاً.");
   const safeCode=e.code|| (timeout?"upstream_timeout":e.status?"application_error":"upstream_connection_error");
   console.warn("VIRIFIXO verification request failed:",status,safeCode);
-  return s.status(status).json({ok:false,error:safeMessage});
+  return s.status(status).json({ok:false,error:safeMessage,code:safeCode});
  }
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
