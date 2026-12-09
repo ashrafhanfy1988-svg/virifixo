@@ -3,6 +3,7 @@ const express=require("express"),app=express();
 const PORT=Number(process.env.PORT)||10000,VERSION="5.5",API_KEY=process.env.YOUTUBE_API_KEY||"";
 const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io"]);
 app.disable("x-powered-by");
+app.set("trust proxy",1); // Render reverse-proxy deployment
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options","DENY");res.setHeader("Cache-Control","no-store");
@@ -41,7 +42,20 @@ app.post("/api/verify",async(q,s)=>{
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
  catch(e){console.error("VIRIFIXO verification error:",e.message);return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
 });
-app.post("/api/safelink/analyze",(q,s)=>{
+const safeLinkRate=new Map();
+function safeLinkLimit(q,s,next){
+ const now=Date.now(),key=q.ip||q.socket.remoteAddress||"unknown",windowMs=10*60*1000,max=30;
+ let entry=safeLinkRate.get(key);
+ if(!entry||entry.resetAt<=now){entry={count:0,resetAt:now+windowMs};safeLinkRate.set(key,entry);}
+ entry.count++;
+ if(safeLinkRate.size>5000){for(const [k,v] of safeLinkRate)if(v.resetAt<=now)safeLinkRate.delete(k);}
+ s.setHeader("RateLimit-Limit",String(max));
+ s.setHeader("RateLimit-Remaining",String(Math.max(0,max-entry.count)));
+ s.setHeader("RateLimit-Reset",String(Math.ceil(entry.resetAt/1000)));
+ if(entry.count>max)return s.status(429).json({ok:false,error:"تم تجاوز حد فحص الروابط مؤقتاً. حاول بعد عدة دقائق."});
+ next();
+}
+app.post("/api/safelink/analyze",safeLinkLimit,(q,s)=>{
  const b=q.body;
  if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  const result=analyzeSafeLink(b.url);
