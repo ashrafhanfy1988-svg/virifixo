@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Illustrative VIRIFIXO handoff concept for a future YouTube-authorized video action.">
+<meta name="theme-color" content="#0b1220">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<title>VIRIFIXO | Proposed YouTube Handoff Demo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+  <nav class="site-nav" aria-label="Demo navigation">
+    <div class="brand">VIRIFIXO</div>
+    <a href="index.html">Open VIRIFIXO Workspace</a>
+  </nav>
+
+  <header>
+    <div class="logo">VIRIFIXO</div>
+    <p class="subtitle">Proposed video verification handoff | تصور انتقال رابط الفيديو للفحص</p>
+    <span class="version">ILLUSTRATIVE CONCEPT · NOT A YOUTUBE FEATURE</span>
+  </header>
+
+  <section class="panel" aria-labelledby="demo-title">
+    <p class="eyebrow">INTERACTIVE CONCEPT</p>
+    <h1 id="demo-title">Check this video with VIRIFIXO</h1>
+    <p class="muted">This standalone mockup demonstrates the proposed user journey only. It is not YouTube's website, is not affiliated with or endorsed by YouTube or Google, and does not add controls to YouTube.</p>
+
+    <form action="index.html#workspace" method="get">
+      <label for="video">YouTube video URL | رابط فيديو YouTube</label>
+      <input id="video" name="video" type="url" inputmode="url" autocomplete="url"
+        placeholder="https://www.youtube.com/watch?v=..." required maxlength="2048"
+        aria-describedby="handoff-help">
+      <p id="handoff-help" class="muted">Enter a public YouTube video link. The next page validates and pre-fills it; no check starts automatically.</p>
+      <button class="primary" type="submit">Check with VIRIFIXO | افحص عبر VIRIFIXO</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>What happens next?</h2>
+    <ol>
+      <li>VIRIFIXO validates the YouTube video URL and pre-fills the video field.</li>
+      <li>You review the link and the privacy/terms notice.</li>
+      <li>You explicitly select Start Verification to request the available public video information.</li>
+      <li>The result is shown in the VIRIFIXO workspace, subject to API availability and applicable policies.</li>
+    </ol>
+  </section>
+
+  <section class="warning" role="note">
+    <strong>Approval boundary:</strong> The button placement, launch method, destination origin, branding, and user disclosures must be approved by YouTube. This mockup is a VIRIFIXO demonstration and is not evidence of integration or partnership.
+  </section>
+
+  <footer>VIRIFIXO is an independent project. YouTube and Google are trademarks of their respective owners.</footer>
+</main>
+</body>
+</html>
