@@ -1,6 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
+const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function setVisible(element, visible) {
   element.classList.toggle("is-visible", Boolean(visible));
@@ -434,7 +435,9 @@ $("file").addEventListener("change", async event => {
   $("analyzeImage").disabled = true;
   $("exifInfo").textContent = "No file selected for analysis. | لا يوجد ملف صالح للتحليل.";
 
-  const isImage = file.type.startsWith("image/");
+  // The file input accept attribute is only a picker hint; enforce the same
+  // explicit raster-image allowlist in JavaScript (notably excluding SVG).
+  const isImage = SUPPORTED_IMAGE_TYPES.has(String(file.type || "").toLowerCase());
   const isVideo = file.type.startsWith("video/");
 
   if (!isImage && !isVideo) {
