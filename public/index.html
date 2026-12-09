@@ -11,6 +11,7 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
 <script defer src="safelink.js"></script>
+<script defer src="qrshield.js"></script>
 
 <style>
 :root {
@@ -494,6 +495,16 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <button class="primary" id="safeLinkAnalyze" type="button">Analyze Link | تحليل الرابط</button>
   <div class="status" id="safeLinkStatus" role="status" aria-live="polite">SafeLink is ready. | SafeLink جاهز.</div>
   <div id="safeLinkResult" class="result" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="qrshield">
+  <h2>🔳 QR Shield | فحص رموز QR</h2>
+  <p class="muted">Select an image containing a QR code. Decoding happens in your browser; the destination is displayed as text and is never opened automatically. | اختر صورة تحتوي على رمز QR. تتم القراءة داخل متصفحك، وتُعرض الوجهة كنص دون فتحها تلقائياً.</p>
+  <label for="qrShieldFile">QR image | صورة رمز QR</label>
+  <input id="qrShieldFile" type="file" accept="image/*" aria-describedby="qrShieldHelp">
+  <p class="muted" id="qrShieldHelp">Image limit: 8 MB. This prototype requires a browser with the Barcode Detection API. The image is not uploaded by this feature. | الحد الأقصى للصورة 8 ميجابايت. تتطلب هذه النسخة متصفحاً يدعم واجهة Barcode Detection API. لا ترفع هذه الميزة الصورة إلى الخادم.</p>
+  <div class="status" id="qrShieldStatus" role="status" aria-live="polite">QR Shield is ready. | QR Shield جاهز.</div>
+  <div id="qrShieldResult" class="result" aria-live="polite"></div>
 </section>
 
 <section class="panel" id="workspace">
