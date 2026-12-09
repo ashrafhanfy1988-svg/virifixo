@@ -12,6 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
 <script defer src="safelink.js"></script>
 <script defer src="qrshield.js"></script>
+<script defer src="verification-hub.js"></script>
 
 <style>
 :root {
@@ -129,6 +130,27 @@ input[type="file"] {
 }
 
 input[type="file"] { cursor:pointer; }
+
+.verify-choice-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:18px 0;
+}
+.verify-choice {
+  min-height:76px;
+  padding:16px;
+  border:1px solid var(--border);
+  background:linear-gradient(145deg,#1c3452,#14243a);
+  text-align:left;
+  font-size:15px;
+}
+.verify-choice:hover { border-color:var(--light); }
+#openVerificationHub { min-height:48px; }
+@media(max-width:600px) {
+  .verify-choice-grid { grid-template-columns:1fr; }
+  .verify-choice { min-height:60px; }
+}
 
 .primary {
   width:100%;
@@ -412,9 +434,23 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
   <p class="hero-copy">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
   <div class="hero-actions">
+    <button type="button" id="openVerificationHub">Start VIRIFIXO Verification | ابدأ فحص VIRIFIXO</button>
     <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
     <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
   </div>
+
+<section class="panel hidden" id="verificationHub" aria-labelledby="verificationHubTitle">
+  <h2 id="verificationHubTitle">Choose What You Want to Verify | اختر نوع الفحص</h2>
+  <p class="muted">Select one input type. VIRIFIXO will open the relevant existing tool. | اختر نوعاً واحداً، وسيفتح VIRIFIXO أداة الفحص المناسبة.</p>
+  <div class="verify-choice-grid">
+    <button type="button" class="verify-choice" data-verify-type="video-link">▶ Video Link | رابط فيديو</button>
+    <button type="button" class="verify-choice" data-verify-type="channel-link">▣ Channel Link | رابط قناة</button>
+    <button type="button" class="verify-choice" data-verify-type="image-file">▧ Image File | ملف صورة</button>
+    <button type="button" class="verify-choice" data-verify-type="video-file">🎞 Video File | ملف فيديو</button>
+  </div>
+  <p class="muted" id="verificationHubNote">Choose an option to continue. | اختر أحد الخيارات للمتابعة.</p>
+  <button type="button" class="secondary" id="closeVerificationHub">Close | إغلاق</button>
+</section>
 
 <section class="investment" id="about-project" aria-labelledby="project-title">
   <div class="section-intro">
