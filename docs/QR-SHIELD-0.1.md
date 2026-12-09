@@ -22,6 +22,10 @@
 - Barcode Detection API availability varies by browser and platform.
 - This is a development-branch prototype, not a production security guarantee.
 
+## Automated validation
+- Node-based interaction tests verify inert display of decoded content, no automatic navigation, explicit SafeLink handoff, oversized-file rejection, and unsupported-browser handling.
+- These tests use a simulated browser environment and do not replace manual tests on actual desktop and mobile browsers.
+
 ## Validation plan
 - Test supported and unsupported browsers.
 - Test no QR, one QR, multiple QR codes, non-URL payloads, malformed images, oversized files, and images above the pixel limit.
