@@ -41,3 +41,14 @@ npm test
 
 YouTube API Services are subject to Google's applicable developer policies:
 https://developers.google.com/youtube/terms/developer-policies
+
+## CyberShield — SafeLink prototype (development branch only)
+
+The `feature/cybershield-safelink` branch contains an isolated first SafeLink increment:
+- `POST /api/safelink/analyze` performs local URL-string analysis only.
+- It does not open URLs, resolve DNS, follow redirects, fetch page content, or call external reputation services.
+- Local/private destinations and non-HTTP(S) schemes are rejected.
+- Results are heuristic indicators, not a guarantee that a URL is safe or malicious.
+- External reputation-provider integration is not connected; commercial terms and privacy implications must be reviewed before selection.
+
+Run `npm test` to execute the SafeLink unit tests. This prototype is not deployed and must not be merged into `main` without explicit approval.
