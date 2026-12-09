@@ -322,6 +322,9 @@ $("verify").addEventListener("click", async () => {
       if (data.code === "video_unavailable" && !channel) {
         throw new Error("YouTube returned no publicly available video record. The video may be private, deleted, or otherwise unavailable; this result cannot distinguish the cause and is not evidence that the video is fake. | لم يُرجع YouTube سجلاً عاماً متاحاً للفيديو. قد يكون الفيديو خاصاً أو محذوفاً أو غير متاح لسبب آخر؛ ولا تحدد هذه النتيجة السبب، كما أنها لا تُعد دليلاً على أن الفيديو مزيف.");
       }
+      if (data.code === "channel_unavailable" && channel) {
+        throw new Error("YouTube returned no matching public channel record. The channel may be unavailable or the lookup may not match; this result cannot determine the cause and is not evidence of impersonation or wrongdoing. | لم يُرجع YouTube سجلاً عاماً مطابقاً للقناة. قد تكون القناة غير متاحة أو لا تطابق معايير البحث؛ ولا تحدد هذه النتيجة السبب، كما أنها لا تثبت انتحالاً أو مخالفة.");
+      }
       throw new Error(data.error || ("Verification server returned status | خادم الفحص أعاد الحالة: " + response.status));
     }
 
