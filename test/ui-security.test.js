@@ -127,13 +127,15 @@ test("image and video choices set the appropriate file filter and open the picke
   assert.equal(f.elements.file.clickCount, 2);
 });
 
-test("direct workspace navigation restores both YouTube fields", () => {
+test("direct workspace navigation restores both YouTube fields and the general file filter", () => {
   const f = launcherFixture();
+  f.choices[2].click();
   f.channelWrap.classList.add("hidden");
   f.videoWrap.classList.add("hidden");
   f.workspaceLink.click();
   assert.equal(f.channelWrap.classList.contains("hidden"), false);
   assert.equal(f.videoWrap.classList.contains("hidden"), false);
+  assert.equal(f.elements.file.accept, "video/*,image/jpeg,image/png,image/webp");
 });
 
 function qrFixture({ codes = [], supported = true } = {}) {
