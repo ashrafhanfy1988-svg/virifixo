@@ -82,6 +82,9 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   const legacyHost=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"})});
   assert.equal(legacyHost.status,400);
 
+  const duplicateVideoId=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ&v=abcdefghijk"})});
+  assert.equal(duplicateVideoId.status,400,"duplicate video ID parameters must be rejected as ambiguous");
+
   for(const url of [
    "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ",
    "https://youtu.be/dQw4w9WgXcQ/extra",
