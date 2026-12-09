@@ -20,6 +20,11 @@ test("blocks localhost and private IPv4 destinations", () => {
   assert.equal(analyzeUrl("http://192.168.1.10/").blocked, true);
 });
 
+test("blocks IPv6 loopback and IPv4-mapped IPv6 addresses", () => {
+  assert.equal(analyzeUrl("http://[::1]/").blocked, true);
+  assert.equal(analyzeUrl("http://[::ffff:127.0.0.1]/").blocked, true);
+});
+
 test("flags shortened links without following redirects", () => {
   const result = analyzeUrl("https://bit.ly/example");
   assert.equal(result.ok, true);
