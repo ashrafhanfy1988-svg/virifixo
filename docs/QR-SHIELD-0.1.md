@@ -24,7 +24,7 @@
 - This is a development-branch prototype, not a production security guarantee.
 
 ## Automated validation
-- Node-based interaction tests verify inert display of decoded content, no automatic navigation, explicit SafeLink handoff, oversized-file rejection, pre-decode rejection of over-20-megapixel images, malformed-header fail-closed behavior, and unsupported-browser handling.
+- Node-based interaction tests verify inert display of decoded content, no automatic navigation, explicit SafeLink handoff, oversized-file rejection, pre-decode rejection of over-20-megapixel images, malformed-header fail-closed behavior, JPEG and WebP VP8X dimension parsing, and unsupported-browser handling.
 - These tests use a simulated browser environment and do not replace manual tests on actual desktop and mobile browsers.
 
 ## Validation plan
