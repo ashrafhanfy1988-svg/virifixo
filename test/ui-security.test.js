@@ -20,6 +20,7 @@ class FakeClassList {
 class FakeElement {
   constructor(id = "") {
     this.id = id;
+    this.tagName = String(id).toLowerCase();
     this.listeners = {};
     this.classList = new FakeClassList();
     this.children = [];
@@ -171,7 +172,7 @@ test("QR Shield decodes a URL as text and does not open it automatically", async
   await f.elements.qrShieldFile.dispatch("change");
   assert.equal(f.elements.qrShieldStatus.className, "status success");
   assert.equal(f.elements.qrShieldResult.style.display, "block");
-  assert.equal(f.elements.qrShieldResult.children.length, 2);
+  assert.equal(f.elements.qrShieldResult.children.length, 3);
   assert.equal(f.elements.safeLinkAnalyze.clickCount, 0);
   assert.equal(f.bitmapCreated, 1);
   assert.equal(f.bitmapClosed, true);
