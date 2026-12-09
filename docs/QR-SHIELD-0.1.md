@@ -17,6 +17,7 @@
 - SafeLink handoff submits the decoded URL text to the existing VIRIFIXO SafeLink endpoint; users should not submit private or token-bearing URLs.
 
 ## Limitations
+- The 20-megapixel check currently occurs after the browser creates the image bitmap. The 8 MB file-size cap helps limit input size but is not a guaranteed pre-decode memory-exhaustion defense for crafted compressed images. Before production use, add a safe image-dimension preflight and consider isolated decoding with resource limits.
 - QR decoding is not malware scanning.
 - The decoded URL is assessed only by the current SafeLink heuristics; redirect destinations and external reputation are not checked.
 - Barcode Detection API availability varies by browser and platform.
