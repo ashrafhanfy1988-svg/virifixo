@@ -132,6 +132,7 @@
     }
     if (!("BarcodeDetector" in window) || !("createImageBitmap" in window)) {
       setStatus("This browser does not support local QR decoding in this prototype. Use a supported Chromium-based browser. | هذا المتصفح لا يدعم قراءة QR محلياً في هذه النسخة. استخدم متصفحاً متوافقاً مبنياً على Chromium.", "error");
+      fileInput.value = "";
       return;
     }
 
