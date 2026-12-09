@@ -932,6 +932,45 @@ window.addEventListener("pagehide", () => {
   }
   standaloneReportWindow = null;
 });
+// Prefill a video URL received from a future YouTube-authorized entry point.
+// This is a handoff only: it never submits a request or bypasses VIRIFIXO consent.
+function initializeYoutubeVideoHandoff() {
+  const suppliedVideoUrl = new URLSearchParams(window.location.search).get("video");
+  if (!suppliedVideoUrl) return;
+
+  try {
+    const url = new URL(suppliedVideoUrl);
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    if (url.protocol !== "https:" || !["youtube.com", "m.youtube.com", "youtu.be"].includes(host) ||
+        url.username || url.password || url.port) {
+      throw new TypeError("Unsupported YouTube video URL");
+    }
+
+    let videoId = null;
+    if (host === "youtu.be") {
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts.length === 1) videoId = parts[0];
+    } else if (url.pathname === "/watch") {
+      const values = url.searchParams.getAll("v");
+      if (values.length === 1) videoId = values[0];
+    } else {
+      const match = url.pathname.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})\/?$/);
+      if (match) videoId = match[1];
+    }
+
+    if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+      throw new TypeError("Unsupported YouTube video URL");
+    }
+
+    $("video").value = "https://www.youtube.com/watch?v=" + videoId;
+    status("YouTube video link received. Review the link, accept the policies, then press Start Verification. | تم استلام رابط فيديو YouTube. راجع الرابط، ووافق على السياسات، ثم اضغط بدء الفحص.", "success");
+    $("workspace").scrollIntoView({behavior:"smooth", block:"start"});
+  } catch {
+    status("The video link from the integration entry point is not a supported YouTube video URL. Please paste a valid link manually. | الرابط الوارد من مدخل التكامل ليس رابط فيديو YouTube مدعوماً. يرجى لصق رابط صحيح يدوياً.", "error");
+  }
+}
+initializeYoutubeVideoHandoff();
+
 // عرض تاريخ اليوم حسب توقيت السعودية دون إعادة نشر الموقع أو إجراء طلبات شبكة.
 function updateSiteToday() {
   expireYoutubeReportIfNeeded();
