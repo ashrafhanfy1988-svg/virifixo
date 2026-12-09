@@ -632,3 +632,14 @@ test("unavailable YouTube video results use a neutral machine-readable state",as
  assert.match(app,/this result cannot distinguish the cause and is not evidence that the video is fake/);
  assert.match(app,/لا تُعد دليلاً على أن الفيديو مزيف/);
 });
+
+
+test("unavailable YouTube channel lookups use a neutral machine-readable state",async()=>{
+ const server=await fs.readFile(path.join(process.cwd(),"server.js"),"utf8");
+ const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
+ assert.match(server,/e\.code="channel_unavailable"/);
+ assert.match(server,/لم يُرجع YouTube Data API سجلاً عاماً مطابقاً للقناة/);
+ assert.match(app,/data\.code === "channel_unavailable" && channel/);
+ assert.match(app,/not evidence of impersonation or wrongdoing/);
+ assert.match(app,/ولا تثبت انتحالاً أو مخالفة/);
+});
