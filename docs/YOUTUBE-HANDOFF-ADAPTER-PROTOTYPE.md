@@ -44,3 +44,9 @@ Example contract shape:
 `https://<approved-virifixo-origin>/?video=<URL-encoded-current-video-url>#workspace`
 
 The approved origin and invocation method remain subject to YouTube's written authorization and technical instructions. This prototype does not itself provide YouTube-side placement.
+
+## Interactive concept page
+
+`public/youtube-integration-demo.html` is a self-contained, illustrative mockup of the proposed entry point. It uses a native GET form to pass the entered video URL to the VIRIFIXO workspace. It makes no network request of its own, uses a restrictive page CSP, and clearly states that it is not a YouTube feature or partnership. The destination workspace validates and pre-fills the URL; the user still has to consent and explicitly start the check.
+
+This page is intended for internal demonstration and discussion with YouTube reviewers only. Its existence does not authorize placing the button on YouTube.
