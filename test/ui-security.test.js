@@ -1,0 +1,211 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+class FakeClassList {
+  constructor(initial = []) { this.values = new Set(initial); }
+  add(value) { this.values.add(value); }
+  remove(value) { this.values.delete(value); }
+  contains(value) { return this.values.has(value); }
+  toggle(value, force) {
+    if (force === undefined) force = !this.values.has(value);
+    if (force) this.values.add(value); else this.values.delete(value);
+    return force;
+  }
+}
+
+class FakeElement {
+  constructor(id = "") {
+    this.id = id;
+    this.listeners = {};
+    this.classList = new FakeClassList();
+    this.children = [];
+    this.dataset = {};
+    this.style = {};
+    this.value = "";
+    this.textContent = "";
+    this.className = "";
+    this.accept = "";
+    this.files = [];
+    this.clickCount = 0;
+    this.focusCount = 0;
+  }
+  addEventListener(type, callback) {
+    (this.listeners[type] ||= []).push(callback);
+  }
+  async dispatch(type) {
+    for (const callback of this.listeners[type] || []) await callback({ target: this });
+  }
+  click() {
+    this.clickCount++;
+    for (const callback of this.listeners.click || []) callback({ target: this });
+  }
+  focus() { this.focusCount++; }
+  scrollIntoView() { this.scrolled = true; }
+  closest(selector) { return this.ancestors?.[selector] || null; }
+  querySelectorAll(selector) { return this.queryResults?.[selector] || []; }
+  appendChild(node) { this.children.push(node); return node; }
+  append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children = nodes; }
+}
+
+function loadScript(path, globals) {
+  vm.runInNewContext(fs.readFileSync(path, "utf8"), globals, { filename: path });
+}
+
+function launcherFixture() {
+  const ids = [
+    "verificationHub", "openVerificationHub", "closeVerificationHub",
+    "verificationHubNote", "channel", "video", "workspace", "file"
+  ];
+  const elements = Object.fromEntries(ids.map(id => [id, new FakeElement(id)]));
+  const channelWrap = new FakeElement("channelWrap");
+  const videoWrap = new FakeElement("videoWrap");
+  const filePanel = new FakeElement("filePanel");
+  elements.channel.ancestors = { ".url-field": channelWrap };
+  elements.video.ancestors = { ".url-field": videoWrap };
+  elements.file.ancestors = { ".panel": filePanel };
+  const choices = ["video-link", "channel-link", "image-file", "video-file"].map(type => {
+    const button = new FakeElement(type);
+    button.dataset.verifyType = type;
+    return button;
+  });
+  elements.verificationHub.queryResults = { "[data-verify-type]": choices };
+  const workspaceLink = new FakeElement("workspaceLink");
+  const document = {
+    getElementById: id => elements[id] || null,
+    querySelector: selector => selector === 'a[href="#workspace"]' ? workspaceLink : null
+  };
+  loadScript("public/verification-hub.js", { document });
+  return { elements, channelWrap, videoWrap, filePanel, choices, workspaceLink };
+}
+
+test("launcher opens and closes its four-choice selector", () => {
+  const f = launcherFixture();
+  f.elements.openVerificationHub.click();
+  assert.equal(f.elements.verificationHub.classList.contains("hidden"), false);
+  f.elements.closeVerificationHub.click();
+  assert.equal(f.elements.verificationHub.classList.contains("hidden"), true);
+  assert.equal(f.elements.openVerificationHub.focusCount, 1);
+});
+
+test("video and channel choices reveal only the matching YouTube field", () => {
+  const f = launcherFixture();
+  f.elements.channel.value = "old channel";
+  f.elements.video.value = "old video";
+
+  f.choices[0].click();
+  assert.equal(f.elements.workspace.classList.contains("hidden"), false);
+  assert.equal(f.channelWrap.classList.contains("hidden"), true);
+  assert.equal(f.videoWrap.classList.contains("hidden"), false);
+  assert.equal(f.elements.video.focusCount, 1);
+  assert.equal(f.elements.channel.value, "");
+  assert.equal(f.elements.video.value, "");
+  assert.equal(f.elements.verificationHub.classList.contains("hidden"), true);
+
+  f.elements.openVerificationHub.click();
+  f.choices[1].click();
+  assert.equal(f.channelWrap.classList.contains("hidden"), false);
+  assert.equal(f.videoWrap.classList.contains("hidden"), true);
+  assert.equal(f.elements.channel.focusCount, 1);
+});
+
+test("image and video choices set the appropriate file filter and open the picker", () => {
+  const f = launcherFixture();
+  f.choices[2].click();
+  assert.equal(f.filePanel.classList.contains("hidden"), false);
+  assert.equal(f.elements.file.accept, "image/jpeg,image/png,image/webp");
+  assert.equal(f.elements.file.clickCount, 1);
+
+  f.elements.openVerificationHub.click();
+  f.choices[3].click();
+  assert.equal(f.elements.file.accept, "video/*");
+  assert.equal(f.elements.file.clickCount, 2);
+});
+
+test("direct workspace navigation restores both YouTube fields", () => {
+  const f = launcherFixture();
+  f.channelWrap.classList.add("hidden");
+  f.videoWrap.classList.add("hidden");
+  f.workspaceLink.click();
+  assert.equal(f.channelWrap.classList.contains("hidden"), false);
+  assert.equal(f.videoWrap.classList.contains("hidden"), false);
+});
+
+function qrFixture({ codes = [], supported = true } = {}) {
+  const fileInput = new FakeElement("qrShieldFile");
+  const status = new FakeElement("qrShieldStatus");
+  const result = new FakeElement("qrShieldResult");
+  const safeLinkUrl = new FakeElement("safeLinkUrl");
+  const safeLinkAnalyze = new FakeElement("safeLinkAnalyze");
+  const elements = { qrShieldFile: fileInput, qrShieldStatus: status, qrShieldResult: result, safeLinkUrl, safeLinkAnalyze };
+  let bitmapClosed = false;
+  let bitmapCreated = 0;
+  class Detector {
+    constructor(options) { this.options = options; }
+    async detect(bitmap) { return codes; }
+  }
+  const window = supported
+    ? { BarcodeDetector: Detector, createImageBitmap: async () => { bitmapCreated++; return { width: 100, height: 100, close() { bitmapClosed = true; } }; } }
+    : {};
+  const globals = {
+    document: {
+      getElementById: id => elements[id] || null,
+      createElement: tag => new FakeElement(tag)
+    },
+    window,
+    BarcodeDetector: Detector,
+    createImageBitmap: window.createImageBitmap
+  };
+  loadScript("public/qrshield.js", globals);
+  return { elements, get bitmapClosed() { return bitmapClosed; }, get bitmapCreated() { return bitmapCreated; } };
+}
+
+test("QR Shield decodes a URL as text and does not open it automatically", async () => {
+  const url = "https://example.com/login";
+  const f = qrFixture({ codes: [{ rawValue: url }] });
+  f.elements.qrShieldFile.files = [{ type: "image/png", size: 1000 }];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.elements.qrShieldStatus.className, "status success");
+  assert.equal(f.elements.qrShieldResult.style.display, "block");
+  assert.equal(f.elements.qrShieldResult.children.length, 2);
+  assert.equal(f.elements.safeLinkAnalyze.clickCount, 0);
+  assert.equal(f.bitmapCreated, 1);
+  assert.equal(f.bitmapClosed, true);
+
+  const decodedCard = f.elements.qrShieldResult.children[1];
+  const handoff = decodedCard.children.find(child => child.textContent.includes("Send text to SafeLink"));
+  assert.ok(handoff, "explicit SafeLink handoff button should be rendered");
+  handoff.click();
+  assert.equal(f.elements.safeLinkUrl.value, url);
+  assert.equal(f.elements.safeLinkAnalyze.clickCount, 1);
+});
+
+test("QR Shield treats non-URL payloads as inert text", async () => {
+  const f = qrFixture({ codes: [{ rawValue: "WIFI:T:WPA;S:Guest;P:example;;" }] });
+  f.elements.qrShieldFile.files = [{ type: "image/jpeg", size: 500 }];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.elements.qrShieldStatus.className, "status success");
+  const card = f.elements.qrShieldResult.children[1];
+  assert.equal(card.children.some(child => child.tagName === "button"), false);
+});
+
+test("QR Shield rejects oversized files before image decoding", async () => {
+  const f = qrFixture();
+  f.elements.qrShieldFile.files = [{ type: "image/png", size: 8 * 1024 * 1024 + 1 }];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 0);
+  assert.match(f.elements.qrShieldStatus.textContent, /8 MB/);
+  assert.equal(f.elements.qrShieldFile.value, "");
+});
+
+test("QR Shield reports unsupported browser APIs without decoding", async () => {
+  const f = qrFixture({ supported: false });
+  f.elements.qrShieldFile.files = [{ type: "image/png", size: 100 }];
+  await f.elements.qrShieldFile.dispatch("change");
+  assert.equal(f.bitmapCreated, 0);
+  assert.match(f.elements.qrShieldStatus.textContent, /does not support local QR decoding/);
+});
