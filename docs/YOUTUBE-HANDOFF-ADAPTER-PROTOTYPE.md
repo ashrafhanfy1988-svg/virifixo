@@ -32,3 +32,15 @@ Do not connect this adapter to a YouTube surface until YouTube supplies written 
 ## Verification
 
 The Node test suite covers supported URL forms, deceptive and insecure hosts, ambiguous/malformed URLs, unsupported resource types, minimal request shaping, and consent-boundary behavior. CI results must be checked on this branch before this prototype is described as test-passing.
+
+## UI handoff layer added
+
+The browser UI now accepts an optional `video` query parameter from a future approved launch surface. It validates HTTPS and exact YouTube hostnames, accepts standard watch, youtu.be, Shorts, embed, and live URL forms with an 11-character video ID, and normalizes the field to a canonical watch URL.
+
+The URL is prefilled only. The user must still review it, accept the VIRIFIXO privacy/terms notice, and explicitly click Start Verification. The handoff code makes no network request and does not attempt to inject a button into YouTube.
+
+Example contract shape:
+
+`https://<approved-virifixo-origin>/?video=<URL-encoded-current-video-url>#workspace`
+
+The approved origin and invocation method remain subject to YouTube's written authorization and technical instructions. This prototype does not itself provide YouTube-side placement.
