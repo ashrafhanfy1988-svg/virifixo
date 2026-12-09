@@ -26,6 +26,7 @@ VIRIFIXO is an independent media-verification support platform. It is not affili
 - Supported channel URL formats: `/@handle`, `/channel/UC...`, and `/user/username`.
 - Custom `/c/...` channel URLs are not resolved by the current implementation.
 - `/health` reports HTTP 503 when the API key is not configured.
+- The public verification endpoint has a best-effort process-local limit of 60 requests per IP per 10 minutes to reduce accidental or automated consumption of the shared YouTube API quota. It resets on server restart and is not shared across multiple instances; production deployment should use a shared rate-limit store and monitoring.
 
 ## Development
 
@@ -53,7 +54,7 @@ The `feature/cybershield-safelink` branch contains an isolated first SafeLink in
 - `POST /api/safelink/analyze` performs local URL-string analysis only.
 - It does not open URLs, resolve DNS, follow redirects, fetch page content, or call external reputation services.
 - Local/private destinations and non-HTTP(S) schemes are rejected.
-- Basic in-memory request throttling is applied to the endpoint; it is best-effort per server process and is not a substitute for a shared production rate-limit store.
+- Basic in-memory request throttling is applied to SafeLink (30 requests per IP per 10 minutes) and YouTube verification (60 requests per IP per 10 minutes); both are best-effort per server process and are not substitutes for a shared production rate-limit store.
 - Additional heuristics flag video/player-update lures, executable download paths, and possible impersonation of selected major brands.
 - Results are heuristic indicators, not a guarantee that a URL is safe or malicious.
 - Automated interaction tests cover launcher routing and QR Shield's explicit handoff, inert text display, file-size rejection, and unsupported-browser behavior. Manual desktop/mobile browser validation remains outstanding.
