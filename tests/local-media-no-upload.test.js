@@ -24,6 +24,9 @@ test("local image and video analysis stays browser-local and never uploads selec
  const exifHandlerStart=app.indexOf("async function analyzeExif",fileHandlerStart);
  assert.ok(fileHandlerStart>=0 && exifHandlerStart>fileHandlerStart,"local file-selection handler must remain identifiable");
  const fileHandler=app.slice(fileHandlerStart,exifHandlerStart);
+ assert.match(app,/const SUPPORTED_IMAGE_TYPES = new Set\(\["image\/jpeg", "image\/png", "image\/webp"\]\)/);
+ assert.match(fileHandler,/SUPPORTED_IMAGE_TYPES\.has\(String\(file\.type \|\| ""\)\.toLowerCase\(\)\)/);
+ assert.doesNotMatch(fileHandler,/file\.type\.startsWith\("image\/"\)/,"generic image MIME acceptance must not enable SVG or other unreviewed formats");
  assert.match(fileHandler,/URL\.createObjectURL\(file\)/);
  assert.match(fileHandler,/URL\.revokeObjectURL\(currentFileURL\)/);
  assert.match(fileHandler,/video\.src\s*=\s*fileURL/);
