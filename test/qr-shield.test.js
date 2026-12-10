@@ -239,3 +239,18 @@ test("QR Shield does not flag bank names appearing only in URL paths or query va
   assert.equal(result.indicators.some(x=>x.includes("bank or financial-service name")),false,url);
  }
 });
+
+
+test("QR Shield keeps transport and redirect risk verdicts when URL also contains secrets",()=>{
+ const insecure=analyzePayload("http://example.org/?access_token=private-http-token");
+ assert.equal(insecure.verdict,"CAUTION");
+ assert.equal(insecure.sensitive,true);
+ assert.ok(insecure.indicators.some(x=>x.includes("unencrypted HTTP")));
+ assert.equal(JSON.stringify(insecure).includes("private-http-token"),false);
+
+ const shortened=analyzePayload("https://bit.ly/example?session=private-session");
+ assert.equal(shortened.verdict,"CAUTION");
+ assert.equal(shortened.sensitive,true);
+ assert.ok(shortened.indicators.some(x=>x.includes("shortening service")));
+ assert.equal(JSON.stringify(shortened).includes("private-session"),false);
+});
