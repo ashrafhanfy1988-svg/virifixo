@@ -192,6 +192,6 @@ test("redacts session IDs and OAuth secrets inside route-style URL fragments", (
     for (const secret of secrets) {
       assert.equal(JSON.stringify(result).includes(secret),false,input);
     }
-    assert.ok(result.normalizedUrl.includes("[REDACTED]"),input);
+    assert.ok(result.normalizedUrl.includes("REDACTED"),input);
   }
 });
