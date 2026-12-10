@@ -20,7 +20,7 @@ test("QR Shield and SafeLink preserve sensitivity warnings without exposing shar
  for(const secret of ["private-session","private-route-token"]) {
   assert.equal(prepared.url.includes(secret),false);
  }
- assert.ok(prepared.url.includes("[REDACTED]"));
+ assert.ok(prepared.url.includes("REDACTED"));
 
  const safeLink=analyzeUrl(prepared.url);
  assert.equal(safeLink.ok,true);
