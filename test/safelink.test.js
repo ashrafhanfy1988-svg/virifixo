@@ -175,3 +175,23 @@ test("does not claim a low-indicator URL is safe", () => {
   assert.equal(result.reputationStatus, "NOT_CONNECTED");
   assert.equal(result.flags.length, 0);
 });
+
+
+test("redacts session IDs and OAuth secrets inside route-style URL fragments", () => {
+  const inputs = [
+    "https://example.com/callback?sessionid=private-session-id",
+    "https://example.com/callback#/complete?access_token=private-route-token&state=keep",
+    "https://example.com/callback#state=keep&refresh_token=private-refresh-token",
+    "https://example.com/callback?%73essionid=encoded-session"
+  ];
+  const secrets = ["private-session-id","private-route-token","private-refresh-token","encoded-session"];
+  for (const input of inputs) {
+    const result = analyzeUrl(input);
+    assert.equal(result.ok,true,input);
+    assert.ok(result.flags.some(flag => flag.code === "SENSITIVE_URL_PARAMETER"),input);
+    for (const secret of secrets) {
+      assert.equal(JSON.stringify(result).includes(secret),false,input);
+    }
+    assert.ok(result.normalizedUrl.includes("[REDACTED]"),input);
+  }
+});
