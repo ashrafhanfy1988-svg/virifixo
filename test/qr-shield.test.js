@@ -277,3 +277,20 @@ test("QR Shield avoids substring-only brand alerts while retaining deceptive bra
   assert.ok(result.indicators.some(x=>x.includes("brand name") || x.includes("اسماً تجارياً")),url);
  }
 });
+
+
+test("QR Shield identifies private and device-metadata hosts inside redirect destinations without contacting them",()=>{
+ for(const target of [
+  "http://127.0.0.1/admin",
+  "http://192.168.1.1/",
+  "http://metadata.google.internal/latest/meta-data/"
+ ]) {
+  const url="https://portal.example/continue?next="+encodeURIComponent(target);
+  const result=analyzePayload(url);
+  assert.equal(result.verdict,"HIGH_RISK",target);
+  assert.ok(result.indicators.some(x=>x.includes("local, private, or device-metadata host")),target);
+  assert.equal(result.host,"portal.example");
+ }
+ const direct=analyzePayload("https://metadata.google.internal/latest/meta-data/");
+ assert.equal(direct.verdict,"BLOCK");
+});
