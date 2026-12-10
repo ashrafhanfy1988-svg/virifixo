@@ -386,7 +386,13 @@ $("qrShieldScanImage").addEventListener("click", async () => {
       resultPanel.classList.remove("is-visible");
       return;
     }
-    $("qrShieldPayload").value = codes[0].rawValue.slice(0, 4096);
+    if (codes[0].rawValue.length > 4096) {
+      statusElement.textContent = "Decoded QR content exceeds the 4096-character review limit. | محتوى QR المقروء يتجاوز حد المراجعة البالغ 4096 حرفاً.";
+      statusElement.className = "status error";
+      resultPanel.classList.remove("is-visible");
+      return;
+    }
+    $("qrShieldPayload").value = codes[0].rawValue;
     $("qrShieldAnalyze").click();
     statusElement.textContent = "QR decoded locally. The image was not uploaded. | تمت قراءة QR محلياً ولم يتم رفع الصورة.";
     statusElement.className = "status success";
