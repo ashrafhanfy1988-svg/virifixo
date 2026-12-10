@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - review/staging-api-isolation
+      - review/cybershield-api-rebased
 
 jobs:
   test:
