@@ -31,7 +31,8 @@
   function isPrivateHost(host) {
     const value = normalizeHost(host).replace(/^\[|\]$/g, "");
     if (value === "localhost" || value.endsWith(".localhost") ||
-        value.endsWith(".local") || value.endsWith(".internal")) return true;
+        value.endsWith(".local") || value.endsWith(".internal") ||
+        value === "metadata.google.internal") return true;
     if (/^127\./.test(value) || /^10\./.test(value) || /^192\.168\./.test(value) ||
         /^169\.254\./.test(value) || /^0\./.test(value)) return true;
     const match = value.match(/^172\.(\d+)\./);
@@ -94,6 +95,7 @@
     const keys = new Set(["url", "u", "target", "dest", "destination", "redirect", "redirect_url", "redirect_uri", "return", "return_url", "next", "continue", "to"]);
     const visited = new Set();
     let foundExternal = false;
+    let foundPrivateDestination = false;
     function inspect(current, depth) {
       if (depth > 4 || visited.has(current.href)) return;
       visited.add(current.href);
@@ -111,6 +113,7 @@
         try {
           const nested = new URL(candidate);
           if (nested.origin !== current.origin) foundExternal = true;
+          if (isPrivateHost(nested.hostname)) foundPrivateDestination = true;
           if (depth < 4) inspect(nested, depth + 1);
         } catch (_) {
           findings.push("A redirect-style parameter contains a destination that could not be safely interpreted. | يحتوي الرابط معامل تحويل يتضمن وجهة تعذر تفسيرها بأمان.");
@@ -120,6 +123,9 @@
     inspect(url, 0);
     if (foundExternal) {
       findings.push("A redirect-style parameter points to a different website, possibly through nested or encoded destinations. The final destination may change after opening; review it carefully. | يحتوي الرابط معامل تحويل يشير إلى موقع مختلف، وربما عبر وجهات متداخلة أو مشفرة؛ تحقق من الوجهة النهائية.");
+    }
+    if (foundPrivateDestination) {
+      findings.push("A nested redirect destination points to a local, private, or device-metadata host. Do not open it; the destination was identified from the URL text only and was not contacted. | تشير وجهة تحويل متداخلة إلى مضيف محلي أو خاص أو خاص ببيانات الجهاز؛ لا تفتحها. تم تحديد ذلك من نص الرابط فقط دون الاتصال بالوجهة.");
     }
     return findings;
   }
