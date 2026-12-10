@@ -256,7 +256,6 @@ function renderSafeLinkResult(data) {
   const summary = $("safeLinkSummary");
   const flags = $("safeLinkFlags");
   const limitations = $("safeLinkLimitations");
-  result.replaceChildren();
   flags.replaceChildren();
   limitations.replaceChildren();
 
