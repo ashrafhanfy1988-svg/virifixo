@@ -247,7 +247,7 @@ $("viewReport").addEventListener("click", openVerificationReport);
 function getSafeLinkEndpoint() {
   const verificationEndpoint = getVerificationEndpoint();
   return verificationEndpoint
-    ? verificationEndpoint.replace(/\\/api\\/verify$/, "/api/safelink/analyze")
+    ? verificationEndpoint.replace(/\/api\/verify$/, "/api/safelink/analyze")
     : null;
 }
 
