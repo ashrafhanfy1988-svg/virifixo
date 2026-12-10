@@ -56,3 +56,13 @@ test("QR image UI clearly identifies local processing and browser support",()=>{
  assert.match(html,/locally|محلياً/);
  assert.match(html,/Barcode Detection API/);
 });
+
+test("pasted QR payload analysis is local and never transmits the decoded payload",()=>{
+ const start=app.indexOf("// QR Shield reviews pasted payload text locally");
+ const end=app.indexOf("// فحص روابط YouTube",start);
+ assert.ok(start>=0 && end>start,"local pasted-payload handler must exist");
+ const handler=app.slice(start,end);
+ assert.match(handler,/window\.VIRIFIXOQrShield\?\.analyzePayload\(payload\)/);
+ assert.doesNotMatch(handler,/\bfetch\s*\(|XMLHttpRequest|FormData|sendBeacon|WebSocket/);
+ assert.match(handler,/No data was sent/);
+});
