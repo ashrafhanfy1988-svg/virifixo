@@ -18,6 +18,28 @@ test("blocks local hostnames and private IPv4/IPv6 destinations", () => {
   ]) assert.equal(analyzeUrl(url).blocked, true, url);
 });
 
+test("blocks IPv4 special-purpose, documentation, benchmarking and multicast ranges", () => {
+  for (const ip of [
+    "0.0.0.1", "100.64.0.1", "100.127.255.254", "192.0.0.8",
+    "192.0.2.10", "192.88.99.1", "198.18.0.1", "198.19.255.254",
+    "198.51.100.7", "203.0.113.9", "224.0.0.1", "240.0.0.1"
+  ]) assert.equal(analyzeUrl("https://" + ip + "/").blocked, true, ip);
+});
+
+test("classifies IPv4-mapped IPv6 using the embedded IPv4 address", () => {
+  assert.equal(analyzeUrl("http://[::ffff:192.168.1.1]/").blocked, true);
+  assert.equal(analyzeUrl("http://[::ffff:c000:0201]/").blocked, true);
+  const publicMapped = analyzeUrl("https://[::ffff:0808:0808]/");
+  assert.equal(publicMapped.blocked, undefined);
+  assert.equal(publicMapped.ok, true);
+});
+
+test("blocks IPv6 documentation and benchmarking ranges", () => {
+  for (const ip of ["2001:db8::1", "2001:2::1"]) {
+    assert.equal(analyzeUrl("https://[" + ip + "]/").blocked, true, ip);
+  }
+});
+
 test("rejects embedded credentials and overlong input", () => {
   assert.equal(analyzeUrl("https://user:pass@example.com").ok, false);
   assert.equal(analyzeUrl("https://example.com/" + "a".repeat(2050)).ok, false);
