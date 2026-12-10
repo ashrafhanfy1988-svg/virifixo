@@ -1,10 +1,13 @@
 "use strict";
 
-// Test-only YouTube Data API stub. It prevents real outbound calls and quota use.
-global.fetch = async function mockYouTubeFetch(input) {
-  const url = input instanceof URL ? input : new URL(String(input));
+// Test-only YouTube Data API stub. Non-YouTube requests use the real fetch,
+// allowing the integration test to reach its local Express server.
+const realFetch = global.fetch.bind(global);
+
+global.fetch = async function mockYouTubeFetch(input, init) {
+  const url = input instanceof URL ? input : new URL(typeof input === "string" ? input : input.url);
   if (url.hostname !== "www.googleapis.com" || !url.pathname.startsWith("/youtube/v3/")) {
-    throw new Error("Unexpected outbound request in integration test: " + url.origin);
+    return realFetch(input, init);
   }
   const id = url.searchParams.get("id") || "";
   if (id === "quota000001") {
