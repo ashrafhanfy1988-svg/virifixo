@@ -113,3 +113,15 @@ test("fresh IOC records require source provenance and exact host-only values", (
   assert.equal(result.assessment, "known_indicator_match");
   assert.equal(result.findings[0].detail.source, "Verified test feed");
 });
+
+test("QR payload context flags pairing-related URL paths without claiming compromise", () => {
+  const result = analyze("https://web.example.net/session/pair", { inputType: "qr_payload" });
+  assert.ok(result.findings.some(item => item.code === "qr_device_pairing_destination" && item.level === "preliminary_signal"));
+  assert.equal(result.confirmedDetection, false);
+  assert.equal(result.coverage.QRImageDecoding, false);
+});
+
+test("ordinary pasted URL is not classified as a QR pairing payload", () => {
+  const result = analyze("https://web.example.net/session/pair");
+  assert.equal(result.findings.some(item => item.code === "qr_device_pairing_destination"), false);
+});
