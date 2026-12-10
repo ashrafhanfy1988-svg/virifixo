@@ -1,0 +1,89 @@
+"use strict";
+
+(function attachQrShield(root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.VIRIFIXOQrShield = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function createQrShield() {
+  function isPrivateHost(host) {
+    const value = host.toLowerCase().replace(/^\\[|\\]$/g, "").replace(/\\.$/, "");
+    if (value === "localhost" || value.endsWith(".localhost") ||
+        value.endsWith(".local") || value.endsWith(".internal")) return true;
+    if (/^127\\./.test(value) || /^10\\./.test(value) || /^192\\.168\\./.test(value) ||
+        /^169\\.254\\./.test(value) || /^0\\./.test(value)) return true;
+    const match = value.match(/^172\\.(\\d+)\\./);
+    if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return true;
+    if (value === "::1" || value === "::" || /^f[cd]/i.test(value) || /^fe[89ab]/i.test(value)) return true;
+    return false;
+  }
+
+  function analyzePayload(input) {
+    if (typeof input !== "string" || !input.trim()) {
+      return { ok:false, type:"EMPTY", verdict:"INVALID", indicators:["No QR payload was provided. | لم يتم إدخال محتوى QR."] };
+    }
+    const payload = input.trim();
+    if (payload.length > 4096) {
+      return { ok:false, type:"OVERSIZED", verdict:"REJECTED", indicators:["Payload exceeds the 4096-character review limit. | المحتوى يتجاوز الحد المسموح."] };
+    }
+
+    if (/^WIFI:/i.test(payload)) {
+      const hasPassword = /(?:^|;)P:/i.test(payload);
+      return {
+        ok:true, type:"WIFI_CONFIGURATION", verdict:"SENSITIVE",
+        indicators:["This QR payload appears to contain Wi-Fi connection settings. | يبدو أن الرمز يحتوي إعدادات اتصال Wi-Fi.",
+          ...(hasPassword ? ["It appears to include a Wi-Fi password. The password is intentionally not displayed or transmitted. | يبدو أنه يتضمن كلمة مرور Wi-Fi؛ لن نعرضها أو نرسلها."] : [])],
+        sensitive:true, host:null
+      };
+    }
+
+    if (/^(?:BEGIN:VCARD|MECARD:)/i.test(payload)) {
+      return {ok:true,type:"CONTACT_CARD",verdict:"REVIEW",indicators:["The QR payload contains contact information. Verify the person and details before saving. | يحتوي الرمز بيانات اتصال؛ تحقق من هوية صاحبها قبل الحفظ."],sensitive:true};
+    }
+
+    if (/^(?:mailto:|tel:|sms:|smsto:|geo:)/i.test(payload)) {
+      const scheme = payload.slice(0,payload.indexOf(":")).toLowerCase();
+      return {ok:true,type:scheme.toUpperCase()+"_ACTION",verdict:"CAUTION",indicators:["The QR code may initiate a communication or location action. Review the recipient and content before proceeding. | قد يبدأ الرمز اتصالاً أو رسالة أو إجراءً متعلقاً بالموقع؛ راجع التفاصيل قبل المتابعة."]};
+    }
+
+    let url;
+    try { url = new URL(payload); }
+    catch {
+      return {ok:true,type:"UNKNOWN_TEXT",verdict:"REVIEW",indicators:["The payload is not a recognized web URL or supported QR data format. Do not open or execute it automatically. | المحتوى ليس رابط ويب معروفاً أو صيغة QR مدعومة؛ لا تفتحه أو تنفذه تلقائياً."]};
+    }
+
+    const scheme = url.protocol.toLowerCase();
+    if (scheme !== "https:" && scheme !== "http:") {
+      return {ok:true,type:"NON_WEB_SCHEME",verdict:"BLOCK",indicators:["This QR payload uses a non-web or executable URI scheme ("+scheme+"). Do not launch it automatically. | يستخدم الرمز مخطط URI غير مخصص للويب أو قابلاً لتنفيذ إجراء؛ لا تشغله تلقائياً."]};
+    }
+    if (url.username || url.password) {
+      return {ok:true,type:"WEB_URL",verdict:"HIGH_RISK",host:url.hostname,indicators:["The URL embeds credentials before the host name. This can disguise the actual destination. | يحتوي الرابط بيانات اعتماد مضمّنة قد تخفي الوجهة الحقيقية."]};
+    }
+    const host = url.hostname.toLowerCase();
+    if (!host || isPrivateHost(host)) {
+      return {ok:true,type:"WEB_URL",verdict:"BLOCK",host,indicators:["The URL points to a local or private host. Do not open it unless you understand the intended local network action. | يشير الرابط إلى مضيف محلي أو خاص؛ لا تفتحه إلا إذا كنت تفهم الإجراء المقصود على الشبكة المحلية."]};
+    }
+
+    const indicators = [];
+    let verdict = "REVIEW";
+    if (host.split(".").some(part => part.startsWith("xn--"))) {
+      indicators.push("The host uses internationalized/punycode labels; check for look-alike characters. | يحتوي اسم المضيف ترميزاً دولياً قد يخفي أحرفاً متشابهة.");
+      verdict = "CAUTION";
+    }
+    if (/^http:$/i.test(scheme)) {
+      indicators.push("The URL uses unencrypted HTTP. | الرابط يستخدم HTTP غير المشفر.");
+      verdict = "CAUTION";
+    }
+    if (/(?:^|\\.)?(?:bit\\.ly|t\\.co|tinyurl\\.com|is\\.gd|ow\\.ly|buff\\.ly|cutt\\.ly)$/i.test(host)) {
+      indicators.push("The URL uses a shortening service; its final destination is unknown. | يستخدم الرابط خدمة اختصار ولا نعرف وجهته النهائية.");
+      verdict = "CAUTION";
+    }
+    if (/[?&](?:token|access_token|session|auth|code|key)=/i.test(url.search)) {
+      indicators.push("The URL appears to contain an access/session token. Do not share it or submit it to external services. | يبدو أن الرابط يحتوي رمز وصول أو جلسة؛ لا تشاركه ولا ترسله إلى خدمات خارجية.");
+      verdict = "SENSITIVE";
+    }
+    if (!indicators.length) indicators.push("A web URL was identified. Its reputation and destination content have not been checked. | تم التعرف على رابط ويب، لكن لم يتم فحص سمعته أو محتوى وجهته.");
+    return {ok:true,type:"WEB_URL",verdict,host,protocol:scheme,indicators,sensitive:verdict==="SENSITIVE"};
+  }
+
+  return { analyzePayload };
+});
