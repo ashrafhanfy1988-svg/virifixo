@@ -6,49 +6,45 @@ const path=require("node:path");
 
 const app=fs.readFileSync(path.join(__dirname,"../public/app.js"),"utf8");
 const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+const decoder=fs.readFileSync(path.join(__dirname,"../public/qr-image.js"),"utf8");
 
 test("QR image decoder uses browser-local APIs without network upload primitives",()=>{
- const start=app.indexOf('// QR image decoding uses the browser\'s native API');
- const end=app.indexOf('// QR Shield reviews pasted payload text locally',start);
- assert.ok(start>=0 && end>start,"QR image decoder handler must exist");
- const handler=app.slice(start,end);
- for(const forbidden of [/\bfetch\s*\(/,/XMLHttpRequest/,/FormData/,/sendBeacon/,/\.src\s*=/]) {
-  assert.equal(forbidden.test(handler),false,"QR image decoder must not use network or upload APIs");
+ assert.match(app,/VIRIFIXOQrImage/);
+ for(const forbidden of [/\bfetch\s*\(/,/XMLHttpRequest/,/FormData/,/sendBeacon/,/WebSocket/]) {
+  assert.equal(forbidden.test(decoder),false,"QR image helper must not use network or upload APIs");
  }
- assert.match(handler,/createImageBitmap/);
- assert.match(handler,/BarcodeDetector/);
- assert.match(handler,/10 \* 1024 \* 1024/);
- assert.match(handler,/value\.length > 4096/);
- assert.match(handler,/value\.length <= 4096/);
- assert.match(handler,/new Set\(/);
+ assert.match(decoder,/createImageBitmap/);
+ assert.match(decoder,/BarcodeDetector/);
+ assert.match(decoder,/MAX_IMAGE_BYTES = 10 \* 1024 \* 1024/);
+ assert.match(decoder,/MAX_PAYLOAD_LENGTH = 4096/);
+ assert.match(decoder,/new Set\(/);
+ assert.match(decoder,/bitmap\.close\(\)/);
 });
 
 test("QR image decoder deduplicates and individually selects multiple QR payloads",()=>{
- const start=app.indexOf("// QR image decoding uses the browser's native API");
- const end=app.indexOf("// QR Shield reviews pasted payload text locally",start);
- const handler=app.slice(start,end);
- assert.match(handler,/new Set\(/);
- assert.match(handler,/slice\(0, 20\)/);
- assert.match(handler,/qrShieldDetectedCode/);
- assert.match(handler,/Choose each detected code/);
+ assert.match(decoder,/new Set\(/);
+ assert.match(decoder,/slice\(0, MAX_CODES\)/);
+ assert.match(app,/qrShieldDetectedCode/);
+ assert.match(app,/Choose each detected code/);
  assert.match(html,/id="qrShieldDetectedCode"/);
 });
 
 test("QR image decoder clears stale selections before processing a new image",()=>{
- const start=app.indexOf("$(\"qrShieldScanImage\").addEventListener");
+ const start=app.indexOf('qrImageInput.addEventListener("change"');
  const end=app.indexOf("// QR Shield reviews pasted payload text locally",start);
  const handler=app.slice(start,end);
- const reset=handler.indexOf("decodedQrPayloads = []");
- const validation=handler.indexOf("if (!file)");
- assert.ok(reset>=0 && reset<validation,"old payloads must be cleared before file validation");
+ assert.ok(start>=0 && end>start);
+ assert.match(handler,/decodedQrPayloads = \[\]/);
  assert.match(handler,/detectedQrSelector\.replaceChildren\(\)/);
  assert.match(handler,/detectedQrSelector\.hidden = true/);
+ assert.match(handler,/qrImageScanToken\+\+/);
 });
 
 test("QR Shield module loads before app initialization",()=>{
  const qr=html.indexOf('<script defer src="qr-shield.js"></script>');
+ const image=html.indexOf('<script defer src="qr-image.js"></script>');
  const appScript=html.indexOf('<script defer src="app.js"></script>');
- assert.ok(qr>=0 && appScript>qr);
+ assert.ok(qr>=0 && image>qr && appScript>image);
 });
 
 test("QR image UI clearly identifies local processing and browser support",()=>{
