@@ -88,7 +88,7 @@
       indicators.push("The URL uses unencrypted HTTP. | الرابط يستخدم HTTP غير المشفر.");
       verdict = "CAUTION";
     }
-    if (/(?:^|\.)?(?:bit\.ly|t\.co|tinyurl\.com|is\.gd|ow\.ly|buff\.ly|cutt\.ly)$/i.test(host)) {
+    if (/(?:^|\.)(?:bit\.ly|t\.co|tinyurl\.com|is\.gd|ow\.ly|buff\.ly|cutt\.ly)$/i.test(host)) {
       indicators.push("The URL uses a shortening service; its final destination is unknown. | يستخدم الرابط خدمة اختصار ولا نعرف وجهته النهائية.");
       verdict = "CAUTION";
     }
