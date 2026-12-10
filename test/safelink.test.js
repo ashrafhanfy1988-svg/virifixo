@@ -45,6 +45,24 @@ test("rejects embedded credentials and overlong input", () => {
   assert.equal(analyzeUrl("https://example.com/" + "a".repeat(2050)).ok, false);
 });
 
+test("redacts and flags sensitive query and fragment parameters in results", () => {
+  for (const input of [
+    "https://example.com/path?access_token=private-query-value",
+    "https://example.com/path#access_token=private-fragment-value",
+    "https://example.com/path?client_secret=private-secret&keep=this"
+  ]) {
+    const result = analyzeUrl(input);
+    assert.equal(result.ok, true);
+    assert.ok(result.flags.some(flag => flag.code === "SENSITIVE_URL_PARAMETER"));
+    assert.equal(result.normalizedUrl.includes("private-query-value"), false);
+    assert.equal(result.normalizedUrl.includes("private-fragment-value"), false);
+    assert.equal(result.normalizedUrl.includes("private-secret"), false);
+  }
+  const ordinary = analyzeUrl("https://example.com/path?campaign=spring");
+  assert.equal(ordinary.normalizedUrl.includes("campaign=spring"), true);
+  assert.equal(ordinary.flags.some(flag => flag.code === "SENSITIVE_URL_PARAMETER"), false);
+});
+
 test("flags shortened links without following redirects", () => {
   const result = analyzeUrl("https://bit.ly/example");
   assert.equal(result.verdict, "CAUTION");
