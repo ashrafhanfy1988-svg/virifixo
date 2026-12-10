@@ -10,7 +10,7 @@
     telegram: ["telegram.org", "telegram.me", "t.me"],
     signal: ["signal.org", "signal.me"]
   };
-  const DEVICE_LINK_TERMS = /(?:link|linking|pair|pairing|connect|connecting|add)\s+(?:this\s+)?(?:device|desktop|web|computer|session|account)|(?:scan|scanning)\s+(?:the\s+)?(?:qr|qr\s+code)|ربط\s+(?:الجهاز|الأجهزة|الحساب)|اقتران\s+(?:الجهاز|الأجهزة)|امسح\s+(?:رمز\s+)?(?:qr|الاستجابة\s+السريعة)/i;
+  const DEVICE_LINK_TERMS = /(?:link|linking|pair|pairing|connect|connecting|add)\s+(?:(?:this|the|your)\s+)?(?:device|desktop|web|computer|session|account)|(?:scan|scanning)\s+(?:(?:this|the|your)\s+)?(?:qr|qr\s+code)|ربط\s+(?:الجهاز|الأجهزة|الحساب)|اقتران\s+(?:الجهاز|الأجهزة)|امسح\s+(?:رمز\s+)?(?:qr|الاستجابة\s+السريعة)/i;
   const URGENT_ACCOUNT_TERMS = /(?:verification\s+code|one[- ]time\s+code|otp|session\s+expired|account\s+will\s+be\s+blocked|verify\s+within\s+\d+|security\s+alert|رمز\s+التحقق|رمز\s+لمرة\s+واحدة|ستنتهي\s+صلاحية\s+الحساب|سيتم\s+إيقاف\s+الحساب)/i;
   const SPYWARE_LURE_TERMS = /(?:phone|device|mobile)\s+(?:security\s+)?(?:update|cleaner|antivirus)|install\s+(?:this\s+)?(?:profile|certificate|configuration|app)|download\s+(?:security\s+)?(?:update|patch)|urgent\s+(?:security\s+)?update|تحديث\s+(?:أمني\s+)?(?:الهاتف|الجهاز)|تثبيت\s+(?:ملف\s+تعريف|ملف\s+إعداد|شهادة|تطبيق)/i;
 
