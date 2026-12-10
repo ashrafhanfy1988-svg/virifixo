@@ -22,6 +22,12 @@ test("QR Shield blocks IPv4-mapped IPv6 private and loopback targets",()=>{
  }
 });
 
+test("QR Shield does not misclassify look-alike hostnames as known shorteners",()=>{
+ const result=analyzePayload("https://evilbit.ly.example/path");
+ assert.equal(result.verdict,"REVIEW");
+ assert.equal(result.indicators.some(x=>x.includes("shortening service")),false);
+});
+
 test("QR Shield warns about shortened URLs and non-HTTPS links",()=>{
  const shortened=analyzePayload("https://bit.ly/example");
  assert.equal(shortened.verdict,"CAUTION");
