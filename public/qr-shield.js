@@ -129,7 +129,7 @@
     const findings = [];
     const bankTerms = /\b(?:bank|banking|alrajhi|rajhi|snb|alahli|ahli|riyadbank|riyad|alinma|anb|sabb|bilad|meem|urpay|stcpay)\b/i;
     const governmentTerms = /\b(?:gov|government|ministry|moi|absher|nafath|tawakkalna|municipality|customs|zakat)\b/i;
-    const officialGovernmentSuffix = /(?:^|\.)gov\.(?:sa|uk|[a-z]{2})$/i.test(host) || /(?:^|\.)gov$/i.test(host);
+    const officialGovernmentSuffix = /(?:^|\.)(?:gov\.(?:sa|uk|au|in|ca|nz|sg|ae|qa|bh|kw|om|jo|eg)|gov)$/i.test(host);
     if (bankTerms.test(host)) {
       findings.push("The domain contains a bank or financial-service name/term. This does not establish that it belongs to that institution; verify the exact domain using a trusted source. | يحتوي النطاق اسماً أو مصطلحاً مصرفياً؛ وهذا لا يثبت تبعيته للمؤسسة، فتحقق من النطاق عبر مصدر موثوق.");
     }
