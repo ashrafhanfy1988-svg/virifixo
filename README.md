@@ -28,4 +28,4 @@ Terms: https://ashrafhanfy1988-svg.github.io/virifixo/terms.html
 Official policy: https://developers.google.com/youtube/terms/developer-policies
 
 ## Review-only CI evidence
-The current review PR's head commit `7a27b36dfde9f5eca9a063782a889dcd1de2ff37` completed isolated CI run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) successfully. The run generated and uploaded a CycloneDX production SBOM. This is review-branch automation evidence only; it is not proof of live Staging/Production acceptance or a deployment. See `docs/STAGING-ACCEPTANCE.md` for the evidence boundary.
+The PR #7 code-bearing baseline commit `7a27b36dfde9f5eca9a063782a889dcd1de2ff37` completed isolated CI run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) successfully. The run generated and uploaded a CycloneDX production SBOM. This is review-branch automation evidence only; it is not proof of live Staging/Production acceptance or a deployment. See `docs/STAGING-ACCEPTANCE.md` for the evidence boundary.
