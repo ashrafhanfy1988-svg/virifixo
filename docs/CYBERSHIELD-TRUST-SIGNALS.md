@@ -62,3 +62,20 @@ Automated tests cover text heuristics, official-domain context, look-alike domai
 4. Privacy review proving no secrets or submitted payloads are transmitted or logged.
 5. Regression tests plus desktop and mobile browser testing.
 6. Separate written approval before merging or deploying to the published release.
+
+
+## Financial and government impersonation signals — Increment 2
+
+The local heuristic layer looks for combinations, not isolated keywords:
+- Banking/payment language combined with an action request, urgency, or a personal-data / verification-code request.
+- Government, legal, tax, traffic, or public-service language combined with a threat, urgency, a personal-data request, or a link.
+
+Arabic and English patterns are included. A generic mention of a bank or ministry, or generic urgency by itself, is not enough to trigger these categories. These patterns remain suspicious-language indicators only: they do not authenticate the sender, identify the real institution, or prove impersonation or fraud.
+
+## Evidence log and privacy contract
+
+Each generated finding receives a local evidence ID, rule code, level, trigger category, source type, short explanation, and bounded contextual detail. The evidence log does not store the submitted message body. Query strings and fragments are not copied into evidence. The analyzer itself processes input in memory and does not persist or transmit it. This statement applies to this local analyzer only, not automatically to surrounding browser extensions, hosting, analytics, or other application modules.
+
+Do not ask users to paste card numbers, passwords, PINs, OTPs, recovery codes, national identifiers, or private session links. The analyzer is a heuristic text review, not a bank / government authentication service, anti-fraud guarantee, or confirmed incident detector.
+
+Additional tests cover Arabic and English banking and government patterns, benign informational mentions, generic urgency, evidence provenance, and non-echoing of submitted secrets.
