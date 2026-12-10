@@ -395,3 +395,12 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .youtube-brand-attribution { margin: 8px 0 16px; }
 .youtube-brand-link { display: inline-flex; align-items: center; padding: 6px 10px; background: #fff; border-radius: 6px; }
 .youtube-brand-link img { display: block; width: 128px; height: auto; }
+
+
+/* SafeLink prototype presentation */
+.safe-link-result { display:none; margin-top:16px; padding:16px; border:1px solid var(--border); border-radius:12px; background:#0f1b2b; overflow-wrap:anywhere; }
+.safe-link-result.is-visible { display:block; }
+.safe-link-result h3 { margin:8px 0; color:var(--light); }
+.safe-link-result p { margin:7px 0; color:var(--text); }
+.safe-link-result ul { padding-left:22px; color:var(--muted); }
+.safe-link-result li { margin:6px 0; }
