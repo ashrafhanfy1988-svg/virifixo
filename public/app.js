@@ -274,9 +274,9 @@ function renderSafeLinkResult(data) {
 
   const riskBand = document.createElement("p");
   const riskBandLabels = {
-    HIGH_RISK: "Risk band: High — multiple or significant indicators | مستوى المخاطر: مرتفع — مؤشرات متعددة أو مهمة",
-    CAUTION: "Risk band: Caution — review before proceeding | مستوى المخاطر: يتطلب الحذر والمراجعة قبل المتابعة",
-    NO_KNOWN_INDICATORS: "Risk band: No known indicators in this limited check | مستوى المخاطر: لم تظهر مؤشرات معروفة ضمن هذا الفحص المحدود"
+    HIGH_RISK: "Risk band: High (40–100 points) — multiple or significant indicators; pause and verify independently. | مستوى المخاطر: مرتفع (40–100 نقطة) — مؤشرات متعددة أو مهمة؛ توقف وتحقق من مصدر مستقل.",
+    CAUTION: "Risk band: Caution (15–39 points) — review the listed indicators before proceeding. | مستوى المخاطر: يتطلب الحذر (15–39 نقطة) — راجع المؤشرات قبل المتابعة.",
+    NO_KNOWN_INDICATORS: "Risk band: 0–14 points — no known indicators in this limited check; this is not a safety guarantee. | مستوى المخاطر: 0–14 نقطة — لم تظهر مؤشرات معروفة ضمن هذا الفحص المحدود، ولا يعني ذلك ضمان السلامة."
   };
   riskBand.textContent = riskBandLabels[data.verdict] || "Risk band: Preliminary | مستوى المخاطر: أولي";
   result.appendChild(riskBand);
