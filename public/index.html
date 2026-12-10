@@ -148,6 +148,25 @@
   </div>
 </section>
 
+<section class="panel" id="safeLinkPanel" aria-labelledby="safeLinkTitle">
+  <h2 id="safeLinkTitle">🛡️ SafeLink · Suspicious URL Review | فحص الروابط المشبوهة</h2>
+  <p class="muted">Enter a public web address to review limited structural indicators. The service does not open the destination, follow redirects, inspect page content, or query an external reputation provider. | أدخل رابطاً عاماً لمراجعة مؤشرات بنيوية محدودة. لا تفتح الخدمة الوجهة ولا تتبع التحويلات ولا تفحص محتوى الصفحة ولا تتصل بمزود سمعة خارجي.</p>
+  <div class="url-field">
+    <label for="safeLinkUrl">URL to analyze | الرابط المراد فحصه</label>
+    <input id="safeLinkUrl" type="url" maxlength="2048" autocomplete="url" placeholder="https://example.com/page" aria-describedby="safeLinkPrivacyNote">
+  </div>
+  <p class="muted" id="safeLinkPrivacyNote">Do not submit private invitation links, password-reset links, session URLs, or URLs containing access tokens. | لا ترسل روابط دعوات خاصة أو إعادة تعيين كلمات المرور أو الجلسات أو روابط تحتوي رموز وصول.</p>
+  <button class="primary" id="safeLinkAnalyze" type="button">Analyze URL | تحليل الرابط</button>
+  <div class="status" id="safeLinkStatus" role="status" aria-live="polite">SafeLink is ready. | SafeLink جاهز.</div>
+  <div class="safe-link-result" id="safeLinkResult" aria-live="polite">
+    <p id="safeLinkSummary"></p>
+    <ul id="safeLinkFlags"></ul>
+    <h3>Limitations | حدود الفحص</h3>
+    <ul id="safeLinkLimitations"></ul>
+  </div>
+  <div class="warning">A low score or “no known indicators” result does not mean that a URL is safe. This prototype is a preliminary heuristic only. | انخفاض الدرجة أو عدم ظهور مؤشرات لا يعني أن الرابط آمن. هذا النموذج فحص استدلالي أولي فقط.</div>
+</section>
+
 <section class="panel">
   <h2>📁 Image or Video File Analysis | تحليل ملف فيديو أو صورة</h2>
 
