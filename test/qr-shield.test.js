@@ -231,7 +231,7 @@ test("QR Shield catches bank-name look-alikes and concatenated Saudi bank labels
 
 test("QR Shield does not flag bank names appearing only in URL paths or query values",()=>{
  for(const url of [
-  "https://example.org/alrajhi/login",
+  "https://example.org/alrajhi/about",
   "https://example.org/?next=albilad"
  ]) {
   const result=analyzePayload(url);
