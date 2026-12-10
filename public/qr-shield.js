@@ -89,25 +89,37 @@
   function inspectRedirectParameters(url) {
     const findings = [];
     const keys = new Set(["url", "u", "target", "dest", "destination", "redirect", "redirect_url", "redirect_uri", "return", "return_url", "next", "continue", "to"]);
-    for (const [key, value] of url.searchParams.entries()) {
-      if (!keys.has(key.toLowerCase()) || !value || value.length > 2048) continue;
-      let candidate = value;
-      try { candidate = decodeURIComponent(candidate.replace(/\+/g, "%20")); } catch (_) {}
-      if (!/^https?:\/\//i.test(candidate)) continue;
-      try {
-        const nested = new URL(candidate);
-        if (nested.origin !== url.origin) {
-          findings.push("A redirect-style parameter points to a different website. The final destination may change after opening; review it carefully. | يحتوي الرابط معامل تحويل يشير إلى موقع مختلف؛ قد تتغير الوجهة النهائية بعد الفتح.");
-          break;
+    const visited = new Set();
+    let foundExternal = false;
+    function inspect(current, depth) {
+      if (depth > 4 || visited.has(current.href)) return;
+      visited.add(current.href);
+      for (const [key, rawValue] of current.searchParams.entries()) {
+        if (!keys.has(key.toLowerCase()) || !rawValue || rawValue.length > 2048) continue;
+        let candidate = rawValue;
+        for (let pass = 0; pass < 3; pass++) {
+          try {
+            const decoded = decodeURIComponent(candidate.replace(/\+/g, "%20"));
+            if (decoded === candidate) break;
+            candidate = decoded;
+          } catch (_) { break; }
         }
-      } catch (_) {
-        findings.push("A redirect-style parameter contains a destination that could not be safely interpreted. | يحتوي الرابط معامل تحويل يتضمن وجهة تعذر تفسيرها بأمان.");
-        break;
+        if (!/^https?:\/\//i.test(candidate)) continue;
+        try {
+          const nested = new URL(candidate);
+          if (nested.origin !== current.origin) foundExternal = true;
+          if (depth < 4) inspect(nested, depth + 1);
+        } catch (_) {
+          findings.push("A redirect-style parameter contains a destination that could not be safely interpreted. | يحتوي الرابط معامل تحويل يتضمن وجهة تعذر تفسيرها بأمان.");
+        }
       }
+    }
+    inspect(url, 0);
+    if (foundExternal) {
+      findings.push("A redirect-style parameter points to a different website, possibly through nested or encoded destinations. The final destination may change after opening; review it carefully. | يحتوي الرابط معامل تحويل يشير إلى موقع مختلف، وربما عبر وجهات متداخلة أو مشفرة؛ تحقق من الوجهة النهائية.");
     }
     return findings;
   }
-
   function inspectPhishingLanguage(url, host) {
     const terms = /(?:^|[./_-])(login|log-in|signin|sign-in|verify|verification|secure|account|password|billing|wallet|payment|support|recover|update|confirm)(?:$|[./_?&=-])/i;
     if (!terms.test(host + url.pathname + url.search)) return [];
