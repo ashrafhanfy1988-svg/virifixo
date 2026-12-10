@@ -157,3 +157,14 @@ test("QR Shield flags mixed-script Unicode look-alike hosts after URL punycode n
  assert.equal(result.verdict,"CAUTION");
  assert.ok(result.indicators.some(x=>x.includes("punycode")));
 });
+
+test("QR Shield does not treat generic .com domains containing gov as official government domains",()=>{
+ const spoofed=analyzePayload("https://portal.gov.com/");
+ assert.equal(spoofed.verdict,"CAUTION");
+ assert.ok(spoofed.indicators.some(x=>x.includes("government-related wording")));
+ for(const url of ["https://portal.gov.sa/","https://service.gov.uk/","https://agency.gov/"]) {
+  const official=analyzePayload(url);
+  assert.equal(official.verdict,"REVIEW",url);
+  assert.equal(official.indicators.some(x=>x.includes("government-related wording")),false,url);
+ }
+});
