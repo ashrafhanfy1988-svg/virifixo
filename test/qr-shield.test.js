@@ -36,9 +36,14 @@ test("QR Shield warns about shortened URLs and non-HTTPS links",()=>{
  assert.equal(http.verdict,"CAUTION");
 });
 
-test("QR Shield warns about credential-bearing and token-bearing URLs",()=>{
- assert.equal(analyzePayload("https://user:pass@example.com/").verdict,"HIGH_RISK");
- assert.equal(analyzePayload("https://example.com/?access_token=secret").verdict,"SENSITIVE");
+test("QR Shield warns about credential-bearing and token-bearing URLs without echoing secrets",()=>{
+ const credentials=analyzePayload("https://user:pass@example.com/");
+ assert.equal(credentials.verdict,"HIGH_RISK");
+ assert.equal(JSON.stringify(credentials).includes("user"),false);
+ assert.equal(JSON.stringify(credentials).includes("pass"),false);
+ const token=analyzePayload("https://example.com/?access_token=secret-token-value");
+ assert.equal(token.verdict,"SENSITIVE");
+ assert.equal(JSON.stringify(token).includes("secret-token-value"),false);
 });
 
 test("QR Shield blocks non-web executable schemes and flags messaging actions",()=>{
