@@ -243,6 +243,118 @@ function openVerificationReport() {
 
 $("viewReport").addEventListener("click", openVerificationReport);
 
+
+function getSafeLinkEndpoint() {
+  const verificationEndpoint = getVerificationEndpoint();
+  return verificationEndpoint
+    ? verificationEndpoint.replace(/\\/api\\/verify$/, "/api/safelink/analyze")
+    : null;
+}
+
+function renderSafeLinkResult(data) {
+  const result = $("safeLinkResult");
+  const summary = $("safeLinkSummary");
+  const flags = $("safeLinkFlags");
+  const limitations = $("safeLinkLimitations");
+  result.replaceChildren();
+  flags.replaceChildren();
+  limitations.replaceChildren();
+
+  const verdictLabels = {
+    HIGH_RISK: "High risk indicators | مؤشرات خطورة مرتفعة",
+    CAUTION: "Caution required | يتطلب الحذر",
+    NO_KNOWN_INDICATORS: "No known indicators in limited checks | لم تظهر مؤشرات ضمن الفحص المحدود"
+  };
+  const heading = document.createElement("h3");
+  heading.textContent = verdictLabels[data.verdict] || "Preliminary analysis | تحليل أولي";
+  result.appendChild(heading);
+
+  const score = document.createElement("p");
+  score.textContent = "Indicator score: " + String(data.score ?? "—") + "/100";
+  result.appendChild(score);
+
+  const host = document.createElement("p");
+  host.textContent = "Host: " + String(data.hostname || "—");
+  result.appendChild(host);
+
+  const message = document.createElement("p");
+  message.textContent = String(data.message || "");
+  result.appendChild(message);
+
+  for (const flag of Array.isArray(data.flags) ? data.flags : []) {
+    const item = document.createElement("li");
+    item.textContent = String(flag.code || "INDICATOR") + " — " + String(flag.detail || "");
+    flags.appendChild(item);
+  }
+  if (!flags.children.length) {
+    const item = document.createElement("li");
+    item.textContent = "No heuristic indicators were identified in this limited check. This is not a safety guarantee. | لم تُحدد مؤشرات وفق الفحص المحدود، وهذا لا يضمن سلامة الرابط.";
+    flags.appendChild(item);
+  }
+
+  for (const note of Array.isArray(data.limitations) ? data.limitations : []) {
+    const item = document.createElement("li");
+    item.textContent = String(note);
+    limitations.appendChild(item);
+  }
+  summary.textContent = "Redirect status: " + String(data.redirectStatus || "NOT_CHECKED") +
+    " · Reputation status: " + String(data.reputationStatus || "NOT_CONNECTED");
+  result.classList.add("is-visible");
+}
+
+$("safeLinkAnalyze").addEventListener("click", async () => {
+  const input = $("safeLinkUrl").value.trim();
+  const button = $("safeLinkAnalyze");
+  const statusElement = $("safeLinkStatus");
+  const result = $("safeLinkResult");
+  result.classList.remove("is-visible");
+
+  if (!input) {
+    statusElement.textContent = "Enter a URL to analyze. | أدخل رابطاً لفحصه.";
+    statusElement.className = "status error";
+    return;
+  }
+
+  const endpoint = getSafeLinkEndpoint();
+  if (!endpoint) {
+    statusElement.textContent = IS_STAGING
+      ? "Staging API is not configured with a separate HTTPS endpoint. No request was sent. | لم يتم إعداد عنوان HTTPS مستقل لواجهة Staging، ولم يُرسل أي طلب."
+      : "The analysis API endpoint is invalid. No request was sent. | عنوان واجهة التحليل غير صالح، ولم يُرسل أي طلب.";
+    statusElement.className = "status error";
+    return;
+  }
+
+  button.disabled = true;
+  statusElement.textContent = "Analyzing URL structure... | جارٍ تحليل بنية الرابط...";
+  statusElement.className = "status loading";
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({url: input}),
+      signal: AbortSignal.timeout(15000)
+    });
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("Invalid analysis server response (HTTP " + response.status + "). | استجابة خادم التحليل غير صالحة."); }
+    if (!response.ok || data.ok !== true) {
+      throw new Error(data.error || ("Analysis server returned status " + response.status + "."));
+    }
+    renderSafeLinkResult(data);
+    statusElement.textContent = "Preliminary analysis completed. Do not treat this result as proof that a link is safe. | اكتمل التحليل الأولي. لا تعتبر النتيجة دليلاً على سلامة الرابط.";
+    statusElement.className = "status success";
+  } catch (error) {
+    statusElement.textContent = error.name === "TimeoutError"
+      ? "The analysis request timed out. Please try again. | انتهت مهلة الطلب. حاول مرة أخرى."
+      : (error.message || "Unable to analyze this URL. | تعذر تحليل الرابط.");
+    statusElement.className = "status error";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
   const channel = $("channel").value.trim();
