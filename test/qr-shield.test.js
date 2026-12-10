@@ -46,6 +46,23 @@ test("QR Shield warns about credential-bearing and token-bearing URLs without ec
  assert.equal(JSON.stringify(token).includes("secret-token-value"),false);
 });
 
+test("QR Shield preserves high-risk verdicts when a spoofed domain also carries a secret",()=>{
+ const result=analyzePayload("https://paypa1.example/login?access_token=private-value");
+ assert.equal(result.verdict,"HIGH_RISK");
+ assert.equal(result.sensitive,true);
+ assert.equal(JSON.stringify(result).includes("private-value"),false);
+ assert.ok(result.indicators.some(x=>x.includes("access/session token or secret")));
+});
+
+test("QR Shield detects common API and refresh-token query parameter names",()=>{
+ for(const key of ["api_key","apikey","refresh_token","id_token","client_secret","jwt","password"]) {
+  const result=analyzePayload("https://example.org/?"+key+"=hidden-value");
+  assert.equal(result.verdict,"SENSITIVE",key);
+  assert.equal(result.sensitive,true,key);
+  assert.equal(JSON.stringify(result).includes("hidden-value"),false,key);
+ }
+});
+
 test("QR Shield blocks non-web executable schemes and flags messaging actions",()=>{
  assert.equal(analyzePayload("javascript:alert(1)").verdict,"BLOCK");
  assert.equal(analyzePayload("sms:+15551234567?body=hello").verdict,"CAUTION");
