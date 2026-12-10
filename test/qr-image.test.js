@@ -61,3 +61,17 @@ test("QR image decoder never returns over-limit payloads",async()=>{
   assert.deepEqual(result.payloads,[]);
   assert.equal(result.oversizedCount,1);
 });
+
+
+test("QR image decoder rejects excessive pixel dimensions before barcode detection and closes bitmap",async()=>{
+ let detected=false, closed=false;
+ class FakeDetector { async detect(){detected=true;return [];} }
+ const env={
+  BarcodeDetector:FakeDetector,
+  async createImageBitmap(){return {width:10000,height:5000,close(){closed=true;}};}
+ };
+ const result=await decodeQrImageFile({type:"image/png",size:100},env);
+ assert.deepEqual(result,{ok:false,error:"IMAGE_DIMENSIONS_TOO_LARGE"});
+ assert.equal(detected,false);
+ assert.equal(closed,true);
+});
