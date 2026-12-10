@@ -354,6 +354,49 @@ $("safeLinkAnalyze").addEventListener("click", async () => {
 
 
 
+// QR Shield performs a local-only review of text already decoded by another QR reader.
+$("qrShieldAnalyze").addEventListener("click", () => {
+  const payload = $("qrShieldPayload").value;
+  const result = window.VIRIFIXOQrShield?.analyzePayload(payload);
+  const statusElement = $("qrShieldStatus");
+  const resultPanel = $("qrShieldResult");
+  const verdict = $("qrShieldVerdict");
+  const host = $("qrShieldHost");
+  const indicators = $("qrShieldIndicators");
+
+  indicators.replaceChildren();
+  if (!result) {
+    statusElement.textContent = "QR Shield module is unavailable. | وحدة QR Shield غير متاحة.";
+    statusElement.className = "status error";
+    resultPanel.classList.remove("is-visible");
+    return;
+  }
+  if (!result.ok) {
+    statusElement.textContent = result.indicators.join(" ");
+    statusElement.className = "status error";
+    resultPanel.classList.remove("is-visible");
+    return;
+  }
+
+  const labels = {
+    SENSITIVE:"Sensitive content | محتوى حساس",
+    HIGH_RISK:"High-risk indicator | مؤشر خطورة مرتفع",
+    BLOCK:"Blocked destination or scheme | وجهة أو مخطط محظور",
+    CAUTION:"Caution required | يتطلب الحذر",
+    REVIEW:"Manual review required | يتطلب مراجعة يدوية"
+  };
+  verdict.textContent = labels[result.verdict] || "Preliminary QR review | مراجعة أولية";
+  host.textContent = result.host ? "Detected host | المضيف: " + result.host : "Payload type | نوع المحتوى: " + result.type;
+  for (const note of result.indicators) {
+    const item = document.createElement("li");
+    item.textContent = note;
+    indicators.appendChild(item);
+  }
+  resultPanel.classList.add("is-visible");
+  statusElement.textContent = "Local QR payload review completed. No data was sent. | اكتملت مراجعة محتوى QR محلياً ولم يتم إرسال أي بيانات.";
+  statusElement.className = "status success";
+});
+
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
   const channel = $("channel").value.trim();
