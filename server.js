@@ -12,36 +12,8 @@ app.use((req,res,next)=>{
 });
 app.use(express.json({limit:"10kb",strict:true}));
 
-// Process-local abuse protection for the public YouTube verification endpoint.
-// This limits repeated requests from one client without storing submitted URLs.
-const VERIFY_RATE_LIMIT=30,VERIFY_RATE_WINDOW_MS=5*60*1000;
-const verifyRateBuckets=new Map();
-function verifyRateLimit(req,res,next){
- const now=Date.now(),key=req.ip||req.socket.remoteAddress||"unknown";
- let bucket=verifyRateBuckets.get(key);
- if(!bucket||now>=bucket.resetAt)bucket={count:0,resetAt:now+VERIFY_RATE_WINDOW_MS};
- bucket.count++;
- verifyRateBuckets.set(key,bucket);
- if(verifyRateBuckets.size>5000){
-  for(const [client,entry] of verifyRateBuckets){
-   if(now>=entry.resetAt)verifyRateBuckets.delete(client);
-  }
-  while(verifyRateBuckets.size>5000){
-   const oldestClient=verifyRateBuckets.keys().next().value;
-   if(oldestClient===undefined)break;
-   verifyRateBuckets.delete(oldestClient);
-  }
- }
- const remaining=Math.max(0,VERIFY_RATE_LIMIT-bucket.count);
- res.setHeader("RateLimit-Limit",String(VERIFY_RATE_LIMIT));
- res.setHeader("RateLimit-Remaining",String(remaining));
- res.setHeader("RateLimit-Reset",String(Math.ceil((bucket.resetAt-now)/1000)));
- if(bucket.count>VERIFY_RATE_LIMIT){
-  res.setHeader("Retry-After",String(Math.max(1,Math.ceil((bucket.resetAt-now)/1000))));
-  return res.status(429).json({ok:false,error:"Too many verification requests. Please wait before trying again. | طلبات الفحص كثيرة. يرجى الانتظار قبل المحاولة مجدداً."});
- }
- next();
-}
+const { createVerifyRateLimiter } = require("./lib/verify-rate-limit");
+const verifyRateLimit = createVerifyRateLimiter();
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
 const { parseYouTubeUrl: parse } = require("./lib/youtube-url");
