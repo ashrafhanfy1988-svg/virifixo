@@ -1,7 +1,7 @@
 # VIRIFIXO Staging Acceptance Plan
 
 **Status:** Test plan and automated CI evidence documented; live hosted Staging acceptance is **not yet performed**.  
-**Latest recorded PR #7 CI:** run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) for review head commit [`7a27b36dfde9f5eca9a063782a889dcd1de2ff37`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/7a27b36dfde9f5eca9a063782a889dcd1de2ff37) completed successfully on 2026-12-09, including the test, production audit, and CycloneDX SBOM steps.  
+**Code-bearing baseline PR #7 CI:** run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) for review head commit [`7a27b36dfde9f5eca9a063782a889dcd1de2ff37`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/7a27b36dfde9f5eca9a063782a889dcd1de2ff37) completed successfully on 2026-12-09, including the test, production audit, and CycloneDX SBOM steps.  
 **Scope:** `review/staging-api-isolation` development branch only. This document does not authorize deployment, production changes, or creation/configuration of a hosted Staging service.
 
 ## 1. Current automated evidence
