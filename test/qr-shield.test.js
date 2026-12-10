@@ -51,3 +51,41 @@ test("QR Shield handles contact cards, unknown text and oversized payloads",()=>
  assert.equal(analyzePayload("arbitrary QR text").verdict,"REVIEW");
  assert.equal(analyzePayload("x".repeat(4097)).verdict,"REJECTED");
 });
+
+test("QR Shield flags deceptive brand labels and brand-like domains",()=>{
+ for(const url of [
+  "https://google.login-check.example/",
+  "https://youtube.com.attacker.example/",
+  "https://paypa1.example/",
+  "https://g00gle.example/"
+ ]) {
+  const result=analyzePayload(url);
+  assert.equal(result.verdict,"HIGH_RISK",url);
+  assert.ok(result.indicators.some(x=>x.includes("brand name") || x.includes("اسماً تجارياً")),url);
+ }
+});
+
+test("QR Shield accepts known official brand domains and their subdomains",()=>{
+ for(const url of [
+  "https://www.google.com/",
+  "https://accounts.youtube.com/",
+  "https://www.paypal.com/",
+  "https://github.com/"
+ ]) {
+  const result=analyzePayload(url);
+  assert.notEqual(result.verdict,"HIGH_RISK",url);
+ }
+});
+
+test("QR Shield detects IDN/punycode and normalizes Unicode dot separators",()=>{
+ const idn=analyzePayload("https://xn--pple-43d.com/");
+ assert.equal(idn.verdict,"CAUTION");
+ assert.ok(idn.indicators.some(x=>x.includes("punycode")));
+ const unicodeDot=analyzePayload("https://example.com\u3002/");
+ assert.equal(unicodeDot.host,"example.com");
+});
+
+test("QR Shield recognizes trailing-dot official domains without false brand alerts",()=>{
+ const result=analyzePayload("https://youtube.com./watch");
+ assert.notEqual(result.verdict,"HIGH_RISK");
+});
