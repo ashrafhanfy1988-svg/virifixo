@@ -90,3 +90,26 @@ test("recognized official domain never suppresses separate suspicious message la
   assert.ok(result.recognizedContext.some(item => item.code === "recognized_messaging_domain"));
   assert.equal(result.confirmedDetection, false);
 });
+
+test("stale, expired, future-dated, or malformed IOC records are ignored", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const result = analyze("Review https://bad.example/path", {
+    knownIndicators: [
+      { value: "bad.example", source: "Old feed", lastVerified: "2020-01-01" },
+      { value: "bad.example", source: "Expired feed", lastVerified: today, expiresAt: "2020-01-01" },
+      { value: "bad.example", source: "Future feed", lastVerified: "2999-01-01" },
+      { value: "https://bad.example/path", source: "Malformed value", lastVerified: today }
+    ]
+  });
+  assert.equal(result.assessment, "no_high_confidence_indicator");
+  assert.equal(result.confirmedDetection, false);
+});
+
+test("fresh IOC records require source provenance and exact host-only values", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const result = analyze("Review https://bad.example/path", {
+    knownIndicators: [{ value: "bad.example", source: "Verified test feed", lastVerified: today, expiresAt: "2999-01-01", confidence: "high" }]
+  });
+  assert.equal(result.assessment, "known_indicator_match");
+  assert.equal(result.findings[0].detail.source, "Verified test feed");
+});
