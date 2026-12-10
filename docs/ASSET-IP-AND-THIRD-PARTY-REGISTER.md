@@ -1,6 +1,6 @@
 # VIRIFIXO — Asset, Intellectual Property and Third-Party Services Register
 
-**Prepared:** 2026-12-08  
+**Prepared:** 2026-12-10  
 **Repository review point:** `review/staging-api-isolation`  
 **Status:** Preliminary evidence-based inventory; owner/legal verification remains required.
 
@@ -48,7 +48,7 @@ At the reviewed branch:
 | ExifReader upstream project | Self-hosted browser bundle `public/vendor/exif-reader-4.57.0.js` | MPL-2.0 licence and upstream provenance | Licence text retained beside bundle; review licence obligations and preserve source/version provenance |
 | npm ecosystem | Express and transitive Node packages installed from npm registry | Each package's licence, notices, security advisories and dependency terms | Preserve lockfile; generate an SBOM and review all direct/transitive package licences before commercial transfer |
 
-The use of these services does not establish that VIRIFIXO is affiliated with or endorsed by YouTube, Google, GitHub, Render, jsDelivr, or npm.
+The use of these services does not establish that VIRIFIXO is affiliated with or endorsed by YouTube, Google, GitHub, Render, or npm.
 
 ## 4. Software dependency snapshot
 
@@ -61,9 +61,11 @@ The use of these services does not establish that VIRIFIXO is affiliated with or
 ### Frontend library observed in `public/index.html`
 - ExifReader `4.57.0`, self-hosted from `public/vendor/`; MPL-2.0 licence text retained.
 
-The lockfile records 68 package entries with resolved versions, integrity hashes, and licence metadata (65 MIT, 2 ISC, 1 BSD-3-Clause according to the lockfile fields). The latest inspected PR #7 review-branch CI run [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258) passed all 7 integration tests and reported zero vulnerabilities in the production dependency tree on 2026-12-08, on code-bearing review commit `b22b38d963d4f7c0f7051cab3436ce8c687a0859`; subsequent commits update documentation only and have no separately confirmed CI run. The run used an empty `YOUTUBE_API_KEY`; it did not test live YouTube API behavior or a deployed environment. Lockfile licence metadata is a preliminary inventory, not independent licence verification or a legal compatibility opinion; advisory results can change.
+The lockfile records 68 package entries with resolved versions, integrity hashes, and licence metadata (65 MIT, 2 ISC, 1 BSD-3-Clause according to the lockfile fields). The current PR #7 review head commit [`7a27b36dfde9f5eca9a063782a889dcd1de2ff37`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/7a27b36dfde9f5eca9a063782a889dcd1de2ff37) completed isolated CI run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) successfully on 2026-12-09. The recorded workflow steps include Node.js 24 setup, production dependency installation, `npm audit --omit=dev`, CycloneDX production SBOM generation and artifact upload, and `npm test`; all recorded steps completed successfully. The uploaded `virifixo-production-sbom` artifact (ID `16251477003`) has SHA-256 `8e40cd7e26f8194a5011b5a59055a8d3222510afc5b19c2f9c3c5c9232abb8c5` and a recorded expiry of 2027-01-08. This successful run does not, on its own, establish a specific vulnerability count, live YouTube API behavior, or deployed Staging/Production acceptance. Lockfile licence metadata is a preliminary inventory, not independent licence verification or a legal compatibility opinion; advisory results can change.
 
-**Required buyer diligence:** generate a formal CycloneDX or SPDX SBOM from the exact release commit; enumerate every direct and transitive dependency; verify package licences and notices; scan the frontend/CDN dependencies; retain the generated SBOM with the release evidence.
+**Current SBOM evidence:** a CycloneDX production SBOM was generated in CI for review head commit `7a27b36dfde9f5eca9a063782a889dcd1de2ff37` and uploaded as artifact `virifixo-production-sbom` in run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816). Retain the artifact with its run/commit association and verify it is downloaded and preserved before the artifact expiry. This generated npm SBOM covers the npm dependency graph; it does not automatically include the separately vendored ExifReader browser bundle or establish legal title.
+
+**Required buyer diligence:** review the generated SBOM against the exact accepted release commit; enumerate any vendored/frontend components not represented in the npm graph; verify package licences and notices; retain the SBOM and audit evidence with the release record.
 
 ## 5. Intellectual property and chain-of-title evidence required
 
@@ -152,9 +154,9 @@ This register does not:
 
 Update this register only when supporting evidence is obtained. Mark each item as **Verified**, **Partially verified**, **Pending**, or **Not applicable**, and attach the supporting document or record in the controlled acquisition data room.
 
-## ExifReader version and security note (2026-12-08)
+## ExifReader version and security note (reviewed 2026-12-08; inventory refreshed 2026-12-10)
 
-The former 4.25.0 version fell within the published affected ranges for CVE-2026-8814 (fixed in 4.39.0) and CVE-2026-85715 (fixed in 4.41.1). The review branch initially moved to 4.54.0 and has since advanced to upstream 4.57.0. npm lists 4.57.0 as the latest release at review time; Snyk's available package page still indexed 4.54.0 and reported no known direct issues for that indexed release, so no Snyk clearance is claimed for 4.57.0. References: [CVE-2026-8814 advisory](https://advisories.gitlab.com/npm/exifreader/CVE-2026-8814/), [CVE-2026-85715 advisory](https://advisories.gitlab.com/npm/exifreader/CVE-2026-85715/), [ExifReader version security listing](https://security.snyk.io/package/npm/exifreader). This is a point-in-time external advisory check, not a guarantee against undisclosed or future issues. CI run [#48051469864](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051469864) passed 9 tests and the production dependency audit on 2026-12-08.
+The previously referenced 4.25.0 version fell within the published affected ranges for CVE-2026-8814 (fixed in 4.39.0) and CVE-2026-85715 (fixed in 4.41.1). The review branch initially moved to 4.54.0 and has since advanced to upstream 4.57.0. npm lists 4.57.0 as the latest release at review time; Snyk's available package page still indexed 4.54.0 and reported no known direct issues for that indexed release, so no Snyk clearance is claimed for 4.57.0. References: [CVE-2026-8814 advisory](https://advisories.gitlab.com/npm/exifreader/CVE-2026-8814/), [CVE-2026-85715 advisory](https://advisories.gitlab.com/npm/exifreader/CVE-2026-85715/), [ExifReader version security listing](https://security.snyk.io/package/npm/exifreader). This is a point-in-time external advisory check, not a guarantee against undisclosed or future issues. CI run [#48051469864](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48051469864) passed 9 tests and the production dependency audit on 2026-12-08.
 
 **Exact upstream file match:** The local ExifReader 4.57.0 bundle matches the upstream `mattiasw/ExifReader` tag `v4.57.0` file byte-for-byte as confirmed by identical Git blob SHA `24780393508fa5004c818d76b59292c117e05fbe` and identical 163,253-byte lengths. The retained licence file is the upstream MPL-2.0 licence text. This provenance comparison does not replace legal review of MPL-2.0 obligations.
 
