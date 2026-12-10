@@ -369,9 +369,23 @@ $("safeLinkAnalyze").addEventListener("click", async () => {
 
 
 
-// QR image decoding uses the browser's native API and never uploads the image.
+// QR image decoding is isolated in a local-only helper; no upload or network call is made.
 let decodedQrPayloads = [];
+let qrImageScanToken = 0;
 const detectedQrSelector = $("qrShieldDetectedCode");
+const qrImageInput = $("qrShieldImage");
+const qrImageScanButton = $("qrShieldScanImage");
+
+qrImageInput.addEventListener("change", () => {
+  qrImageScanToken++;
+  decodedQrPayloads = [];
+  detectedQrSelector.replaceChildren();
+  detectedQrSelector.hidden = true;
+  $("qrShieldResult").classList.remove("is-visible");
+  $("qrShieldStatus").textContent = "Image selection changed. Start a new local scan. | تم تغيير الصورة؛ ابدأ قراءة محلية جديدة.";
+  $("qrShieldStatus").className = "status";
+});
+
 detectedQrSelector.addEventListener("change", () => {
   const index = Number(detectedQrSelector.value);
   if (!Number.isInteger(index) || index < 0 || index >= decodedQrPayloads.length) return;
@@ -381,42 +395,48 @@ detectedQrSelector.addEventListener("change", () => {
   $("qrShieldStatus").className = "status success";
 });
 
-$("qrShieldScanImage").addEventListener("click", async () => {
-  const file = $("qrShieldImage").files?.[0];
+qrImageScanButton.addEventListener("click", async () => {
+  const scanToken = ++qrImageScanToken;
+  const file = qrImageInput.files?.[0];
   const statusElement = $("qrShieldStatus");
   const resultPanel = $("qrShieldResult");
-
-  // Clear the previous image's choices before validating or decoding a new selection.
   decodedQrPayloads = [];
   detectedQrSelector.replaceChildren();
   detectedQrSelector.hidden = true;
+  resultPanel.classList.remove("is-visible");
 
   if (!file) {
     statusElement.textContent = "Select a QR image first. | اختر صورة QR أولاً.";
     statusElement.className = "status error";
     return;
   }
-  if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
-    statusElement.textContent = "Choose an image file no larger than 10 MB. | اختر صورة لا يتجاوز حجمها 10 ميجابايت.";
-    statusElement.className = "status error";
-    return;
-  }
-  if (typeof window.BarcodeDetector !== "function" || typeof window.createImageBitmap !== "function") {
-    statusElement.textContent = "This browser does not support local QR image decoding. Paste decoded text below or use a supported browser. | هذا المتصفح لا يدعم قراءة صور QR محلياً؛ الصق النص المقروء أو استخدم متصفحاً مدعوماً.";
-    statusElement.className = "status error";
-    return;
-  }
 
-  let bitmap;
+  qrImageScanButton.disabled = true;
+  statusElement.textContent = "Decoding QR image locally... | جارٍ قراءة صورة QR محلياً...";
+  statusElement.className = "status loading";
   try {
-    const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
-    bitmap = await window.createImageBitmap(file);
-    const detected = await detector.detect(bitmap);
-    const uniquePayloads = [...new Set(detected.map(code => code.rawValue).filter(value => typeof value === "string" && value.length > 0))];
-    const oversizedCount = uniquePayloads.filter(value => value.length > 4096).length;
-    decodedQrPayloads = uniquePayloads.filter(value => value.length <= 4096).slice(0, 20);
+    const decoder = window.VIRIFIXOQrImage;
+    if (!decoder || typeof decoder.decodeQrImageFile !== "function") {
+      statusElement.textContent = "Local QR image decoder is unavailable. Paste decoded text below. | قارئ صور QR المحلي غير متاح؛ الصق النص المقروء أدناه.";
+      statusElement.className = "status error";
+      return;
+    }
+    const result = await decoder.decodeQrImageFile(file, window);
+    if (scanToken !== qrImageScanToken) return;
 
-    detectedQrSelector.replaceChildren();
+    if (!result.ok) {
+      const messages = {
+        UNSUPPORTED_TYPE:"Choose a JPEG, PNG, or WebP image. | اختر صورة JPEG أو PNG أو WebP.",
+        INVALID_SIZE:"Choose a non-empty image no larger than 10 MB. | اختر صورة غير فارغة ولا يتجاوز حجمها 10 ميجابايت.",
+        UNSUPPORTED_BROWSER:"This browser does not support local QR image decoding. Paste decoded text below. | هذا المتصفح لا يدعم قراءة صور QR محلياً؛ الصق النص المقروء أدناه.",
+        DECODE_FAILED:"The browser could not decode this image. Try a clearer QR image or paste decoded text. | تعذرت قراءة الصورة؛ جرّب صورة أوضح أو الصق النص المقروء."
+      };
+      statusElement.textContent = messages[result.error] || messages.DECODE_FAILED;
+      statusElement.className = "status error";
+      return;
+    }
+
+    decodedQrPayloads = result.payloads;
     decodedQrPayloads.forEach((value, index) => {
       const option = document.createElement("option");
       option.value = String(index);
@@ -426,27 +446,27 @@ $("qrShieldScanImage").addEventListener("click", async () => {
     detectedQrSelector.hidden = decodedQrPayloads.length < 2;
 
     if (!decodedQrPayloads.length) {
-      statusElement.textContent = oversizedCount
+      statusElement.textContent = result.oversizedCount
         ? "QR content exceeds the 4096-character review limit. | محتوى QR يتجاوز حد المراجعة البالغ 4096 حرفاً."
         : "No readable QR code was found in this image. | لم يتم العثور على رمز QR قابل للقراءة في الصورة.";
       statusElement.className = "status error";
-      resultPanel.classList.remove("is-visible");
       return;
     }
 
     detectedQrSelector.value = "0";
     $("qrShieldPayload").value = decodedQrPayloads[0];
     $("qrShieldAnalyze").click();
-    const extra = oversizedCount ? " Oversized codes were skipped. | تم تجاهل الرموز التي تجاوزت الحد." : "";
-    const capped = uniquePayloads.length > 20 ? " Only the first 20 distinct codes are available. | يتاح أول 20 رمزاً مختلفاً فقط." : "";
+    const extra = result.oversizedCount ? " Oversized codes were skipped. | تم تجاهل الرموز التي تجاوزت الحد." : "";
+    const capped = result.truncated ? " Only the first 20 distinct codes are available. | يتاح أول 20 رمزاً مختلفاً فقط." : "";
     const multiple = decodedQrPayloads.length > 1 ? " Choose each detected code from the list to review it separately. | اختر كل رمز من القائمة لمراجعته على حدة." : "";
     statusElement.textContent = "Decoded " + decodedQrPayloads.length + " QR code(s) locally. The image was not uploaded." + multiple + extra + capped + " | تمت قراءة " + decodedQrPayloads.length + " رمز QR محلياً ولم يتم رفع الصورة.";
     statusElement.className = "status success";
   } catch {
+    if (scanToken !== qrImageScanToken) return;
     statusElement.textContent = "The browser could not decode this image. Try a clearer QR image or paste decoded text. | تعذرت قراءة الصورة؛ جرّب صورة أوضح أو الصق النص المقروء.";
     statusElement.className = "status error";
   } finally {
-    bitmap?.close?.();
+    if (scanToken === qrImageScanToken) qrImageScanButton.disabled = false;
   }
 });
 
