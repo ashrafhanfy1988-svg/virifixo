@@ -68,3 +68,25 @@ test("input and IOC lists are bounded", () => {
   const result = analyze("x".repeat(20000), { knownIndicators: Array.from({length: 700}, (_, i) => ({value: "host" + i + ".example", source: "test", lastVerified: "2026-12-10"})) });
   assert.ok(result.findings.length < 100);
 });
+
+test("sensitive URL query and fragment values are never echoed in findings", () => {
+  const secret = "VERY_PRIVATE_SESSION_TOKEN_123";
+  const result = analyze("Review https://example.com/link?access_token=" + secret + "#session=" + secret);
+  const serialized = JSON.stringify(result);
+  assert.equal(serialized.includes(secret), false);
+  assert.equal(result.confirmedDetection, false);
+});
+
+test("messaging look-alike plus QR urgency remains a suspicious pattern, not confirmation", () => {
+  const result = analyze("Your session expired. Scan this QR code to link your desktop device: https://whatsapp-login.example.net/pair");
+  assert.ok(result.findings.some(item => item.code === "account_takeover_pressure"));
+  assert.ok(result.findings.some(item => item.code === "messaging_brand_lookalike_domain"));
+  assert.equal(result.confirmedDetection, false);
+});
+
+test("recognized official domain never suppresses separate suspicious message language", () => {
+  const result = analyze("Your account will be blocked. Scan this QR code to link your device: https://wa.me/123456789");
+  assert.ok(result.findings.some(item => item.code === "account_takeover_pressure"));
+  assert.ok(result.recognizedContext.some(item => item.code === "recognized_messaging_domain"));
+  assert.equal(result.confirmedDetection, false);
+});
