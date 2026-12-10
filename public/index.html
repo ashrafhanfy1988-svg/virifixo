@@ -167,6 +167,22 @@
   <div class="warning">A low score or “no known indicators” result does not mean that a URL is safe. This prototype is a preliminary heuristic only. | انخفاض الدرجة أو عدم ظهور مؤشرات لا يعني أن الرابط آمن. هذا النموذج فحص استدلالي أولي فقط.</div>
 </section>
 
+<section class="panel" id="qrShieldPanel" aria-labelledby="qrShieldTitle">
+  <h2 id="qrShieldTitle">📱 QR Shield · QR Payload Review | مراجعة محتوى رمز QR</h2>
+  <p class="muted">Paste text decoded by a trusted QR reader to review its type and warning indicators locally in this browser. This prototype does not scan QR images, access your camera, open links, or send the pasted content to a server. | الصق النص الذي قرأه تطبيق QR موثوق لمراجعة نوعه ومؤشرات التحذير محلياً في المتصفح. هذا النموذج لا يمسح صور QR ولا يستخدم الكاميرا ولا يفتح الروابط ولا يرسل المحتوى إلى الخادم.</p>
+  <label for="qrShieldPayload">Decoded QR content | المحتوى المقروء من QR</label>
+  <textarea id="qrShieldPayload" rows="4" maxlength="4096" placeholder="Paste decoded QR text here | الصق النص هنا"></textarea>
+  <p class="muted">Avoid pasting private invitations, one-time codes, payment credentials, Wi-Fi passwords, or session links. | تجنب لصق الدعوات الخاصة أو رموز الاستخدام الواحد أو بيانات الدفع أو كلمات مرور Wi-Fi أو روابط الجلسات.</p>
+  <button class="primary" id="qrShieldAnalyze" type="button">Review QR Content | مراجعة محتوى QR</button>
+  <div class="status" id="qrShieldStatus" role="status" aria-live="polite">QR Shield is ready for local review. | QR Shield جاهز للمراجعة المحلية.</div>
+  <div class="safe-link-result" id="qrShieldResult" aria-live="polite">
+    <h3 id="qrShieldVerdict"></h3>
+    <p id="qrShieldHost"></p>
+    <ul id="qrShieldIndicators"></ul>
+  </div>
+  <div class="warning">This is a local format and heuristic review, not a malware scan or a guarantee that a QR destination is safe. | هذه مراجعة محلية للصيغة والمؤشرات وليست فحصاً للبرمجيات الضارة أو ضماناً لسلامة وجهة QR.</div>
+</section>
+
 <section class="panel">
   <h2>📁 Image or Video File Analysis | تحليل ملف فيديو أو صورة</h2>
 
@@ -295,6 +311,7 @@
 </footer>
 </div>
 
+<script defer src="qr-shield.js"></script>
 <script defer src="app.js"></script>
 
 </body>
