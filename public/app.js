@@ -354,7 +354,51 @@ $("safeLinkAnalyze").addEventListener("click", async () => {
 
 
 
-// QR Shield performs a local-only review of text already decoded by another QR reader.
+// QR image decoding uses the browser's native API and never uploads the image.
+$("qrShieldScanImage").addEventListener("click", async () => {
+  const file = $("qrShieldImage").files?.[0];
+  const statusElement = $("qrShieldStatus");
+  const resultPanel = $("qrShieldResult");
+  if (!file) {
+    statusElement.textContent = "Select a QR image first. | اختر صورة QR أولاً.";
+    statusElement.className = "status error";
+    return;
+  }
+  if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
+    statusElement.textContent = "Choose an image file no larger than 10 MB. | اختر صورة لا يتجاوز حجمها 10 ميجابايت.";
+    statusElement.className = "status error";
+    return;
+  }
+  if (typeof window.BarcodeDetector !== "function" || typeof window.createImageBitmap !== "function") {
+    statusElement.textContent = "This browser does not support local QR image decoding. Paste decoded text below or use a supported browser. | هذا المتصفح لا يدعم قراءة صور QR محلياً؛ الصق النص المقروء أو استخدم متصفحاً مدعوماً.";
+    statusElement.className = "status error";
+    return;
+  }
+
+  let bitmap;
+  try {
+    const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    bitmap = await window.createImageBitmap(file);
+    const codes = await detector.detect(bitmap);
+    if (!codes.length || !codes[0].rawValue) {
+      statusElement.textContent = "No readable QR code was found in this image. | لم يتم العثور على رمز QR قابل للقراءة في الصورة.";
+      statusElement.className = "status error";
+      resultPanel.classList.remove("is-visible");
+      return;
+    }
+    $("qrShieldPayload").value = codes[0].rawValue.slice(0, 4096);
+    $("qrShieldAnalyze").click();
+    statusElement.textContent = "QR decoded locally. The image was not uploaded. | تمت قراءة QR محلياً ولم يتم رفع الصورة.";
+    statusElement.className = "status success";
+  } catch {
+    statusElement.textContent = "The browser could not decode this image. Try a clearer QR image or paste decoded text. | تعذرت قراءة الصورة؛ جرّب صورة أوضح أو الصق النص المقروء.";
+    statusElement.className = "status error";
+  } finally {
+    bitmap?.close?.();
+  }
+});
+
+// QR Shield reviews pasted payload text locally in this browser.
 $("qrShieldAnalyze").addEventListener("click", () => {
   const payload = $("qrShieldPayload").value;
   const result = window.VIRIFIXOQrShield?.analyzePayload(payload);
