@@ -1,0 +1,34 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+
+const app=fs.readFileSync(path.join(__dirname,"../public/app.js"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+
+test("QR image decoder uses browser-local APIs without network upload primitives",()=>{
+ const start=app.indexOf('// QR image decoding uses the browser\'s native API');
+ const end=app.indexOf('// QR Shield reviews pasted payload text locally',start);
+ assert.ok(start>=0 && end>start,"QR image decoder handler must exist");
+ const handler=app.slice(start,end);
+ for(const forbidden of [/\bfetch\s*\(/,/XMLHttpRequest/,/FormData/,/sendBeacon/,/\.src\s*=/]) {
+  assert.equal(forbidden.test(handler),false,"QR image decoder must not use network or upload APIs");
+ }
+ assert.match(handler,/createImageBitmap/);
+ assert.match(handler,/BarcodeDetector/);
+ assert.match(handler,/10 \* 1024 \* 1024/);
+ assert.match(handler,/rawValue\.length > 4096/);
+});
+
+test("QR Shield module loads before app initialization",()=>{
+ const qr=html.indexOf('<script defer src="qr-shield.js"></script>');
+ const appScript=html.indexOf('<script defer src="app.js"></script>');
+ assert.ok(qr>=0 && appScript>qr);
+});
+
+test("QR image UI clearly identifies local processing and browser support",()=>{
+ assert.match(html,/qrShieldImage/);
+ assert.match(html,/locally|محلياً/);
+ assert.match(html,/Barcode Detection API/);
+});
