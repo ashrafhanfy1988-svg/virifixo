@@ -250,8 +250,9 @@
       hasSensitiveParameter(new URLSearchParams(fragmentQuery));
     if (sensitiveToken) {
       indicators.push("The URL appears to contain an access/session token or secret. Do not share it or submit it to external services. | يبدو أن الرابط يحتوي رمز وصول أو جلسة أو سراً؛ لا تشاركه ولا ترسله إلى خدمات خارجية.");
-      // Preserve the stronger threat verdict while independently marking the URL as sensitive.
-      if (verdict !== "HIGH_RISK") verdict = "SENSITIVE";
+      // Sensitivity is an independent data-handling flag. Do not let it
+      // downgrade an existing security warning such as HTTP or a shortener.
+      if (verdict === "REVIEW") verdict = "SENSITIVE";
     }
     if (!indicators.length) indicators.push("A web URL was identified. Its reputation and destination content have not been checked. | تم التعرف على رابط ويب، لكن لم يتم فحص سمعته أو محتوى وجهته.");
     return {ok:true,type:"WEB_URL",verdict,host,protocol:scheme,indicators,sensitive:sensitiveToken || verdict==="SENSITIVE"};
