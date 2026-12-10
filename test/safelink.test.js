@@ -84,6 +84,25 @@ test("flags deceptive brand domains and punycode hosts", () => {
   assert.equal(analyzeUrl("https://googleusercontent.example/").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"), false);
 });
 
+test("detects Unicode homoglyphs imitating known brands without flagging official domains", () => {
+  const appleLookalike = analyzeUrl("https://аррӏе.com/login");
+  assert.ok(appleLookalike.flags.some(flag => flag.code === "HOMOGRAPH_BRAND_IMPERSONATION"));
+  assert.equal(appleLookalike.verdict, "HIGH_RISK");
+
+  const googleLookalike = analyzeUrl("https://gοοgle.example/account");
+  assert.ok(googleLookalike.flags.some(flag => flag.code === "HOMOGRAPH_BRAND_IMPERSONATION"));
+
+  for (const url of [
+    "https://accounts.google.com/",
+    "https://login.microsoft.com/",
+    "https://www.apple.com/"
+  ]) {
+    assert.equal(analyzeUrl(url).flags.some(flag =>
+      flag.code === "HOMOGRAPH_BRAND_IMPERSONATION" ||
+      flag.code === "POSSIBLE_BRAND_IMPERSONATION"), false, url);
+  }
+});
+
 test("does not treat an @ sign in a query value as authority deception", () => {
   assert.equal(analyzeUrl("https://example.com/contact?email=user@example.com").flags.some(f => f.code === "AT_SYMBOL_IN_URL"), false);
   assert.ok(analyzeUrl("https://@example.com/path").flags.some(f => f.code === "AT_SYMBOL_IN_URL"));
