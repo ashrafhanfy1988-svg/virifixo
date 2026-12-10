@@ -56,6 +56,8 @@ function youtubeRateLimit(req,res,next){
 }
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:API_VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:API_VERSION,provider:"YouTube Data API v3"}));
+const { analyzeUrl: analyzeSafeLink } = require("./lib/safelink");
+
 function parse(type,value){
  if(typeof value!=="string"||value.length>2048)throw Error("أدخل رابط YouTube صحيحاً لا يتجاوز 2048 حرفاً.");
  let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
@@ -120,6 +122,12 @@ app.post("/api/verify",youtubeRateLimit,async(q,s)=>{
   console.warn("VIRIFIXO verification request failed:",status,safeCode);
   return s.status(status).json({ok:false,error:safeMessage});
  }
+});
+app.post("/api/safelink/analyze",youtubeRateLimit,(q,s)=>{
+ const b=q.body;
+ if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
+ const result=analyzeSafeLink(b.url);
+ return s.status(result.ok?200:400).json(result);
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
 app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e.type==="entity.too.large"||e.status===413)return s.status(413).json({ok:false,error:"حجم الطلب أكبر من الحد المسموح (10KB)."});if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API internal error:",e.status||500,e.name||"Error");return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
