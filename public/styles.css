@@ -404,3 +404,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .safe-link-result p { margin:7px 0; color:var(--text); }
 .safe-link-result ul { padding-left:22px; color:var(--muted); }
 .safe-link-result li { margin:6px 0; }
+
+
+/* QR Shield local-only payload review */
+#qrShieldPayload { width:100%; min-height:110px; padding:12px; border:1px solid var(--border); border-radius:9px; background:#0c1625; color:var(--text); resize:vertical; }
+#qrShieldPayload:focus-visible { outline:2px solid var(--light); outline-offset:3px; }
