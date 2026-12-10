@@ -21,6 +21,17 @@ test("QR image decoder uses browser-local APIs without network upload primitives
  assert.match(handler,/rawValue\.length > 4096/);
 });
 
+test("QR image decoder deduplicates and individually selects multiple QR payloads",()=>{
+ const start=app.indexOf("// QR image decoding uses the browser's native API");
+ const end=app.indexOf("// QR Shield reviews pasted payload text locally",start);
+ const handler=app.slice(start,end);
+ assert.match(handler,/new Set\(/);
+ assert.match(handler,/slice\(0, 20\)/);
+ assert.match(handler,/qrShieldDetectedCode/);
+ assert.match(handler,/Choose each detected code/);
+ assert.match(html,/id="qrShieldDetectedCode"/);
+});
+
 test("QR Shield module loads before app initialization",()=>{
  const qr=html.indexOf('<script defer src="qr-shield.js"></script>');
  const appScript=html.indexOf('<script defer src="app.js"></script>');
