@@ -125,6 +125,20 @@
     if (!terms.test(host + url.pathname + url.search)) return [];
     return ["The URL contains sign-in, account, payment, or verification language often used in phishing lures. This is a warning signal, not proof of fraud. | يحتوي الرابط كلمات مرتبطة بتسجيل الدخول أو الحسابات أو الدفع أو التحقق؛ هذا مؤشر تحذيري وليس دليلاً قاطعاً على الاحتيال."];
   }
+  function inspectInstitutionImpersonation(host) {
+    const findings = [];
+    const bankTerms = /\b(?:bank|banking|alrajhi|rajhi|snb|alahli|ahli|riyadbank|riyad|alinma|anb|sabb|bilad|meem|urpay|stcpay)\b/i;
+    const governmentTerms = /\b(?:gov|government|ministry|moi|absher|nafath|tawakkalna|municipality|customs|zakat)\b/i;
+    const officialGovernmentSuffix = /(?:^|\.)gov\.(?:sa|uk|[a-z]{2})$/i.test(host) || /(?:^|\.)gov$/i.test(host);
+    if (bankTerms.test(host)) {
+      findings.push("The domain contains a bank or financial-service name/term. This does not establish that it belongs to that institution; verify the exact domain using a trusted source. | يحتوي النطاق اسماً أو مصطلحاً مصرفياً؛ وهذا لا يثبت تبعيته للمؤسسة، فتحقق من النطاق عبر مصدر موثوق.");
+    }
+    if (governmentTerms.test(host) && !officialGovernmentSuffix) {
+      findings.push("The domain uses government-related wording but does not end in a recognized government domain suffix. Treat the claimed affiliation as unverified. | يستخدم النطاق ألفاظاً مرتبطة بجهة حكومية لكنه لا ينتهي بلاحقة حكومية معروفة؛ اعتبر الانتساب غير متحقق منه.");
+    }
+    return findings;
+  }
+
   function analyzePayload(input) {
     if (typeof input !== "string" || !input.trim()) {
       return { ok:false, type:"EMPTY", verdict:"INVALID", indicators:["No QR payload was provided. | لم يتم إدخال محتوى QR."] };
