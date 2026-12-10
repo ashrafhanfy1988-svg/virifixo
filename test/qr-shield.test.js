@@ -190,3 +190,28 @@ test("QR Shield does not treat generic .com domains containing gov as official g
   assert.equal(official.indicators.some(x=>x.includes("government-related wording")),false,url);
  }
 });
+
+
+test("QR Shield detects encoded and fragment-based secrets without exposing values",()=>{
+ for(const url of [
+  "https://example.org/?%61ccess_token=encoded-secret",
+  "https://example.org/callback#access_token=fragment-secret",
+  "https://example.org/callback#state=ok&refresh_token=fragment-refresh-secret",
+  "https://example.org/?SESSIONID=session-secret"
+ ]) {
+  const result=analyzePayload(url);
+  assert.equal(result.sensitive,true,url);
+  assert.equal(result.verdict,"SENSITIVE",url);
+  const serialized=JSON.stringify(result);
+  for(const secret of ["encoded-secret","fragment-secret","fragment-refresh-secret","session-secret"]) {
+   assert.equal(serialized.includes(secret),false,url);
+  }
+ }
+});
+
+test("QR Shield preserves a stronger phishing verdict when a fragment contains a secret",()=>{
+ const result=analyzePayload("https://paypa1.example/callback#access_token=fragment-private");
+ assert.equal(result.verdict,"HIGH_RISK");
+ assert.equal(result.sensitive,true);
+ assert.equal(JSON.stringify(result).includes("fragment-private"),false);
+});
