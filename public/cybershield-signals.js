@@ -13,6 +13,11 @@
   const DEVICE_LINK_TERMS = /(?:link|linking|pair|pairing|connect|connecting|add)\s+(?:(?:this|the|your)\s+)?(?:device|desktop|web|computer|session|account)|(?:scan|scanning)\s+(?:(?:this|the|your)\s+)?(?:qr|qr\s+code)|ربط\s+(?:الجهاز|الأجهزة|الحساب)|اقتران\s+(?:الجهاز|الأجهزة)|امسح\s+(?:رمز\s+)?(?:qr|الاستجابة\s+السريعة)/i;
   const URGENT_ACCOUNT_TERMS = /(?:verification\s+code|one[- ]time\s+code|otp|session\s+expired|account\s+will\s+be\s+blocked|verify\s+within\s+\d+|security\s+alert|رمز\s+التحقق|رمز\s+لمرة\s+واحدة|ستنتهي\s+صلاحية\s+الحساب|سيتم\s+إيقاف\s+الحساب)/i;
   const SPYWARE_LURE_TERMS = /(?:phone|device|mobile)\s+(?:security\s+)?(?:update|cleaner|antivirus)|install\s+(?:this\s+)?(?:profile|certificate|configuration|app)|download\s+(?:security\s+)?(?:update|patch)|urgent\s+(?:security\s+)?update|تحديث\s+(?:أمني\s+)?(?:الهاتف|الجهاز)|تثبيت\s+(?:ملف\s+تعريف|ملف\s+إعداد|شهادة|تطبيق)/i;
+  const FINANCIAL_THEME = /(?:bank|banking|credit\\s+card|debit\\s+card|account\\s+number|iban|swift|wire\\s+transfer|payment|refund|wallet|otp|one[- ]time\\s+(?:password|code)|البنك|المصرف|رقم\\s+الحساب|بطاقة\\s+(?:الائتمان|الصراف)|تحويل\\s+(?:بنكي|مالي)|المحفظة|رمز\\s+التحقق)/i;
+  const FINANCIAL_ACTION = /(?:send|transfer|pay|deposit|confirm|verify|update|unlock|suspend|blocked|refund|claim|share|enter|أرسل|حوّل|حول|ادفع|أودع|أكد|تأكيد|تحقق|تحديث|إيقاف|استرداد|أدخل|شارك)/i;
+  const GOVERNMENT_THEME = /(?:government|authority|ministry|tax|customs|traffic|fine|penalty|court|police|immigration|residency|visa|license|وزارة|جهة\\s+حكومية|حكومي|المرور|مخالفة|غرامة|الجمارك|الضرائب|المحكمة|الشرطة|الإقامة|التأشيرة|الرخصة)/i;
+  const PERSONAL_DATA = /(?:national\\s+id|identity\\s+number|passport|date\\s+of\\s+birth|personal\\s+details|password|pin\\b|verification\\s+code|otp|رقم\\s+الهوية|الهوية\\s+الوطنية|جواز\\s+السفر|تاريخ\\s+الميلاد|بياناتك\\s+الشخصية|كلمة\\s+المرور|رمز\\s+التحقق)/i;
+  const THREAT_PRESSURE = /(?:immediately|within\\s+\\d+\\s+hours?|final\\s+notice|legal\\s+action|account.{0,20}(?:suspend|block)|pay\\s+now|urgent|تنبيه\\s+نهائي|فوراً|فورا|خلال\\s+\\d+\\s+ساعة|إجراء\\s+قانوني|إيقاف\\s+الحساب|سداد\\s+فوري|عاجل)/i;
 
   function normalizeHost(host) {
     return String(host || "").toLowerCase().replace(/[\u3002\uFF0E\uFF61]/g, ".").replace(/\.$/, "");
@@ -50,8 +55,13 @@
     const evidence = [];
     let risk = "no_high_confidence_indicator";
 
-    const add = (code, level, message, detail) => {
-      findings.push({ code, level, message, detail: detail || null });
+    const add = (code, level, message, detail, triggerCategory = "text_or_url_heuristic") => {
+      const evidenceId = "cs-" + String(findings.length + 1).padStart(3, "0");
+      findings.push({ evidenceId, code, level, message, detail: detail || null, triggerCategory,
+        sourceType: level === "known_ioc_match" ? "caller_supplied_indicator" : "local_pattern_rule" });
+      evidence.push({ evidenceId, code, level, triggerCategory,
+        sourceType: level === "known_ioc_match" ? "caller_supplied_indicator" : "local_pattern_rule",
+        explanation: message, detail: detail || null });
       if (level === "preliminary_signal" || level === "suspicious_pattern" || level === "known_ioc_match") risk = "review_recommended";
       if (level === "known_ioc_match") risk = "known_indicator_match";
     };
@@ -63,6 +73,23 @@
     });
     const urgent = URGENT_ACCOUNT_TERMS.test(text);
     const spywareLure = SPYWARE_LURE_TERMS.test(text);
+    const financialTheme = FINANCIAL_THEME.test(text);
+    const financialAction = FINANCIAL_ACTION.test(text);
+    const governmentTheme = GOVERNMENT_THEME.test(text);
+    const personalDataRequest = PERSONAL_DATA.test(text);
+    const threatUrgency = THREAT_PRESSURE.test(text);
+    if (financialTheme && (financialAction || urgent || personalDataRequest)) {
+      add("financial_credential_or_payment_pressure", "suspicious_pattern",
+        "Financial or banking language is combined with an action, urgency, or request for sensitive information. Never share card details, banking credentials, PINs, or one-time codes through an unsolicited message link. | يجمع النص بين سياق مالي أو مصرفي وطلب إجراء أو استعجال أو بيانات حساسة. لا تشارك بيانات البطاقة أو الدخول المصرفي أو الرقم السري أو رمز الاستخدام الواحد عبر رابط في رسالة غير متوقعة.",
+        { indicators: ["financial_context", financialAction ? "action_request" : null, urgent ? "verification_or_urgency" : null, personalDataRequest ? "personal_data_request" : null].filter(Boolean) },
+        "financial_impersonation_language");
+    }
+    if (governmentTheme && (threatUrgency || personalDataRequest || urls.length > 0)) {
+      add("government_impersonation_pressure", "suspicious_pattern",
+        "Government or public-service language is combined with a threat, urgency, personal-data request, or link. This does not prove impersonation; verify through an independently accessed official channel. | يجمع النص بين لغة حكومية أو خدمية وتهديد أو استعجال أو طلب بيانات شخصية أو رابط. لا يثبت ذلك الانتحال؛ تحقق عبر قناة رسمية تصل إليها بصورة مستقلة.",
+        { indicators: ["government_or_public_service_theme", threatUrgency ? "threat_or_urgency" : null, personalDataRequest ? "personal_data_request" : null, urls.length ? "link_present" : null].filter(Boolean) },
+        "government_impersonation_language");
+    }
 
     if (qrPairingContext && !deviceLink) {
       add("qr_device_pairing_destination", "preliminary_signal",
@@ -151,7 +178,9 @@
       confidence: findings.some(item => item.level === "known_ioc_match") ? "source_dependent_ioc_match" : findings.length ? "low_heuristic_confidence" : "not_established",
       confirmedDetection: false,
       findings,
-      recognizedContext: evidence,
+      recognizedContext: evidence.filter(item => item.code === "recognized_messaging_domain"),
+      evidenceLog: evidence.filter(item => item.evidenceId),
+      privacy: { processing: "in_memory_only", inputPersisted: false, networkTransmissionByAnalyzer: false, rawInputIncludedInEvidence: false },
       coverage: {
         input: "pasted text and URL strings only",
         deviceInspection: false,
