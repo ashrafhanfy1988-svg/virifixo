@@ -1167,7 +1167,9 @@ $("captureFrames").addEventListener("click", async () => {
   const video = $("videoPreview");
 
   if (!video.src || !Number.isFinite(video.duration) ||
-      video.duration <= 0) {
+      video.duration <= 0 || video.readyState < 2 ||
+      !Number.isFinite(video.videoWidth) || video.videoWidth <= 0 ||
+      !Number.isFinite(video.videoHeight) || video.videoHeight <= 0) {
     $("fileInfo").textContent = "Select a valid video first. | اختر فيديو صالحاً أولاً.";
     return;
   }
@@ -1184,6 +1186,12 @@ $("captureFrames").addEventListener("click", async () => {
   canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
 
   const context = canvas.getContext("2d");
+  if (!context) {
+    button.disabled = false;
+    button.textContent = "Extract Frames | استخراج الإطارات";
+    $("fileInfo").textContent = "Frame extraction is unavailable in this browser. | استخراج الإطارات غير متاح في هذا المتصفح.";
+    return;
+  }
   const originalTime = video.currentTime;
 
   $("frames").replaceChildren();
