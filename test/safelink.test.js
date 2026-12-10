@@ -79,6 +79,9 @@ test("flags deceptive brand domains and punycode hosts", () => {
   assert.ok(analyzeUrl("https://youtube.com.attacker.example/video").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"));
   assert.ok(analyzeUrl("https://xn--pple-43d.com/").flags.some(f => f.code === "PUNYCODE_HOST"));
   assert.equal(analyzeUrl("https://youtube.com./watch?v=abc123").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"), false);
+  assert.ok(analyzeUrl("https://youtube-login.attacker.example/").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"));
+  assert.equal(analyzeUrl("https://myyoutube-tools.example/").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"), false);
+  assert.equal(analyzeUrl("https://googleusercontent.example/").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"), false);
 });
 
 test("does not treat an @ sign in a query value as authority deception", () => {
