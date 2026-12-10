@@ -54,3 +54,11 @@ test("SafeLink API request construction uses the sanitized URL and fails closed 
  assert.doesNotMatch(app,/JSON\.stringify\(\{url: input\}\)/);
  assert.match(app,/Privacy protection is unavailable\. No request was sent/);
 });
+
+
+test("SafeLink privacy helper is loaded before the application can send analysis requests",()=>{
+ const html=require("node:fs").readFileSync(require("node:path").join(__dirname,"../public/index.html"),"utf8");
+ const helper=html.indexOf('<script defer src="safelink-privacy.js"></script>');
+ const app=html.indexOf('<script defer src="app.js"></script>');
+ assert.ok(helper>=0 && app>helper);
+});
