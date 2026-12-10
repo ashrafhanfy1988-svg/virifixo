@@ -124,3 +124,30 @@ test("QR Shield detects nested and double-encoded external redirect destinations
  assert.ok(doubleEncoded.indicators.some(x=>x.includes("different website")));
  assert.equal(nested.host,"portal.example.org");
 });
+
+test("QR Shield flags bank and financial-service impersonation wording as caution, not proof",()=>{
+ for(const url of [
+  "https://alrajhi-secure.example/login",
+  "https://snb-verification.example/",
+  "https://riyadbank-account.example/"
+ ]) {
+  const result=analyzePayload(url);
+  assert.equal(result.verdict,"CAUTION",url);
+  assert.ok(result.indicators.some(x=>x.includes("bank or financial-service name")),url);
+ }
+});
+
+test("QR Shield flags government-claim wording on non-government domains",()=>{
+ for(const url of [
+  "https://absher-login.example/",
+  "https://ministry-services.example/",
+  "https://gov-sa-portal.example/"
+ ]) {
+  const result=analyzePayload(url);
+  assert.equal(result.verdict,"CAUTION",url);
+  assert.ok(result.indicators.some(x=>x.includes("government-related wording")),url);
+ }
+ const governmentDomain=analyzePayload("https://portal.gov.sa/");
+ assert.equal(governmentDomain.verdict,"REVIEW");
+ assert.equal(governmentDomain.indicators.some(x=>x.includes("government-related wording")),false);
+});
