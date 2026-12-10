@@ -429,6 +429,7 @@ qrImageScanButton.addEventListener("click", async () => {
       const messages = {
         UNSUPPORTED_TYPE:"Choose a JPEG, PNG, or WebP image. | اختر صورة JPEG أو PNG أو WebP.",
         INVALID_SIZE:"Choose a non-empty image no larger than 10 MB. | اختر صورة غير فارغة ولا يتجاوز حجمها 10 ميجابايت.",
+        IMAGE_DIMENSIONS_TOO_LARGE:"Image dimensions exceed the local decoding limit. Choose a smaller image. | أبعاد الصورة تتجاوز حد القراءة المحلية؛ اختر صورة أصغر.",
         UNSUPPORTED_BROWSER:"This browser does not support local QR image decoding. Paste decoded text below. | هذا المتصفح لا يدعم قراءة صور QR محلياً؛ الصق النص المقروء أدناه.",
         DECODE_FAILED:"The browser could not decode this image. Try a clearer QR image or paste decoded text. | تعذرت قراءة الصورة؛ جرّب صورة أوضح أو الصق النص المقروء."
       };
