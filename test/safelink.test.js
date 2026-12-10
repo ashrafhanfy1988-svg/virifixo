@@ -103,6 +103,23 @@ test("detects Unicode homoglyphs imitating known brands without flagging officia
   }
 });
 
+test("detects IDN brand homographs in Unicode and ASCII-compatible forms", () => {
+  const unicodeHost = "раураӏ.com";
+  const punycodeHost = new URL("https://" + unicodeHost + "/").hostname;
+
+  for (const host of [unicodeHost, punycodeHost, "раураӏ.example.com"]) {
+    const result = analyzeUrl("https://" + host + "/signin");
+    assert.ok(result.flags.some(flag =>
+      flag.code === "HOMOGRAPH_BRAND_IMPERSONATION"), host);
+  }
+
+  const unrelatedInternationalDomain = analyzeUrl("https://пример.рф/");
+  assert.equal(unrelatedInternationalDomain.flags.some(flag =>
+    flag.code === "HOMOGRAPH_BRAND_IMPERSONATION"), false);
+  assert.ok(unrelatedInternationalDomain.flags.some(flag =>
+    flag.code === "PUNYCODE_HOST"));
+});
+
 test("handles domain boundaries and legitimate brand subdomains conservatively", () => {
   for (const url of [
     "https://paypal.com.attacker.example/",
