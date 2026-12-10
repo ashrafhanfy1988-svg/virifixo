@@ -1,0 +1,55 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { analyzeUrl } = require("../lib/safelink");
+
+test("rejects empty, malformed, and non-web URLs", () => {
+  assert.equal(analyzeUrl("").ok, false);
+  assert.equal(analyzeUrl("not a url").ok, false);
+  assert.equal(analyzeUrl("javascript:alert(1)").ok, false);
+  assert.equal(analyzeUrl("file:///etc/passwd").ok, false);
+});
+
+test("blocks local hostnames and private IPv4/IPv6 destinations", () => {
+  for (const url of [
+    "http://localhost/admin", "http://127.0.0.1/", "http://10.0.0.2/",
+    "http://192.168.1.10/", "http://169.254.169.254/latest/meta-data/",
+    "http://[::1]/", "http://[fe80::1]/", "http://[::ffff:127.0.0.1]/"
+  ]) assert.equal(analyzeUrl(url).blocked, true, url);
+});
+
+test("rejects embedded credentials and overlong input", () => {
+  assert.equal(analyzeUrl("https://user:pass@example.com").ok, false);
+  assert.equal(analyzeUrl("https://example.com/" + "a".repeat(2050)).ok, false);
+});
+
+test("flags shortened links without following redirects", () => {
+  const result = analyzeUrl("https://bit.ly/example");
+  assert.equal(result.verdict, "CAUTION");
+  assert.equal(result.redirectStatus, "NOT_CHECKED");
+  assert.ok(result.flags.some(flag => flag.code === "SHORTENED_URL"));
+});
+
+test("flags encoded executable downloads and combined video-update lures", () => {
+  assert.ok(analyzeUrl("https://example.com/download/setup%2Eexe").flags.some(f => f.code === "EXECUTABLE_DOWNLOAD_PATH"));
+  assert.ok(analyzeUrl("https://example.com/confidential-video/player-update").flags.some(f => f.code === "VIDEO_PLAYER_UPDATE_LURE"));
+});
+
+test("flags deceptive brand domains and punycode hosts", () => {
+  assert.ok(analyzeUrl("https://youtube.com.attacker.example/video").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"));
+  assert.ok(analyzeUrl("https://xn--pple-43d.com/").flags.some(f => f.code === "PUNYCODE_HOST"));
+  assert.equal(analyzeUrl("https://youtube.com./watch?v=abc123").flags.some(f => f.code === "POSSIBLE_BRAND_IMPERSONATION"), false);
+});
+
+test("does not treat an @ sign in a query value as authority deception", () => {
+  assert.equal(analyzeUrl("https://example.com/contact?email=user@example.com").flags.some(f => f.code === "AT_SYMBOL_IN_URL"), false);
+  assert.ok(analyzeUrl("https://@example.com/path").flags.some(f => f.code === "AT_SYMBOL_IN_URL"));
+});
+
+test("does not claim a low-indicator URL is safe", () => {
+  const result = analyzeUrl("https://example.com/path");
+  assert.equal(result.verdict, "NO_KNOWN_INDICATORS");
+  assert.match(result.message, /لا يثبت/);
+  assert.equal(result.reputationStatus, "NOT_CONNECTED");
+  assert.equal(result.flags.length, 0);
+});
