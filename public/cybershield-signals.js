@@ -52,7 +52,7 @@
 
     const add = (code, level, message, detail) => {
       findings.push({ code, level, message, detail: detail || null });
-      if (level === "suspicious_pattern" || level === "known_ioc_match") risk = "review_recommended";
+      if (level === "preliminary_signal" || level === "suspicious_pattern" || level === "known_ioc_match") risk = "review_recommended";
       if (level === "known_ioc_match") risk = "known_indicator_match";
     };
 
