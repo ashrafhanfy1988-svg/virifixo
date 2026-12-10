@@ -16,6 +16,12 @@ test("QR Shield identifies private/local destinations",()=>{
  }
 });
 
+test("QR Shield blocks IPv4-mapped IPv6 private and loopback targets",()=>{
+ for(const url of ["http://[::ffff:127.0.0.1]/","http://[::ffff:7f00:1]/","http://[::ffff:192.168.1.2]/"]){
+  assert.equal(analyzePayload(url).verdict,"BLOCK",url);
+ }
+});
+
 test("QR Shield warns about shortened URLs and non-HTTPS links",()=>{
  const shortened=analyzePayload("https://bit.ly/example");
  assert.equal(shortened.verdict,"CAUTION");
