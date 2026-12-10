@@ -269,8 +269,17 @@ function renderSafeLinkResult(data) {
   result.appendChild(heading);
 
   const score = document.createElement("p");
-  score.textContent = "Indicator score: " + String(data.score ?? "—") + "/100";
+  score.textContent = "Heuristic indicator score (not a probability): " + String(data.score ?? "—") + "/100";
   result.appendChild(score);
+
+  const riskBand = document.createElement("p");
+  const riskBandLabels = {
+    HIGH_RISK: "Risk band: High — multiple or significant indicators | مستوى المخاطر: مرتفع — مؤشرات متعددة أو مهمة",
+    CAUTION: "Risk band: Caution — review before proceeding | مستوى المخاطر: يتطلب الحذر والمراجعة قبل المتابعة",
+    NO_KNOWN_INDICATORS: "Risk band: No known indicators in this limited check | مستوى المخاطر: لم تظهر مؤشرات معروفة ضمن هذا الفحص المحدود"
+  };
+  riskBand.textContent = riskBandLabels[data.verdict] || "Risk band: Preliminary | مستوى المخاطر: أولي";
+  result.appendChild(riskBand);
 
   const host = document.createElement("p");
   host.textContent = "Host: " + String(data.hostname || "—");
@@ -282,7 +291,13 @@ function renderSafeLinkResult(data) {
 
   for (const flag of Array.isArray(data.flags) ? data.flags : []) {
     const item = document.createElement("li");
-    item.textContent = String(flag.code || "INDICATOR") + " — " + String(flag.detail || "");
+    const severityLabels = {
+      high: "HIGH / مرتفع",
+      medium: "MEDIUM / متوسط",
+      low: "LOW / منخفض"
+    };
+    const severity = severityLabels[String(flag.severity || "").toLowerCase()] || "REVIEW / مراجعة";
+    item.textContent = "[" + severity + "] " + String(flag.code || "INDICATOR") + " — " + String(flag.detail || "");
     flags.appendChild(item);
   }
   if (!flags.children.length) {
