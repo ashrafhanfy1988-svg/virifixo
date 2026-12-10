@@ -14,6 +14,21 @@
     const match = value.match(/^172\.(\d+)\./);
     if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return true;
     if (value === "::1" || value === "::" || /^f[cd]/i.test(value) || /^fe[89ab]/i.test(value)) return true;
+    // IPv4-mapped IPv6 literals can conceal loopback, private, or link-local IPv4 targets.
+    const mapped = value.match(/^::ffff:(?:(\\d{1,3}\\.){3}\\d{1,3}|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/i);
+    if (mapped) {
+      let ipv4 = value.slice("::ffff:".length);
+      if (ipv4.includes(":")) {
+        const [high, low] = ipv4.split(":").map(part => parseInt(part || "0", 16));
+        ipv4 = [high >> 8, high & 255, low >> 8, low & 255].join(".");
+      }
+      const octets = ipv4.split(".").map(Number);
+      if (octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) {
+        const [a,b] = octets;
+        if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||
+            (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return true;
+      }
+    }
     return false;
   }
 
