@@ -34,6 +34,17 @@ test("QR image decoder deduplicates and individually selects multiple QR payload
  assert.match(html,/id="qrShieldDetectedCode"/);
 });
 
+test("QR image decoder clears stale selections before processing a new image",()=>{
+ const start=app.indexOf("$(\"qrShieldScanImage\").addEventListener");
+ const end=app.indexOf("// QR Shield reviews pasted payload text locally",start);
+ const handler=app.slice(start,end);
+ const reset=handler.indexOf("decodedQrPayloads = []");
+ const validation=handler.indexOf("if (!file)");
+ assert.ok(reset>=0 && reset<validation,"old payloads must be cleared before file validation");
+ assert.match(handler,/detectedQrSelector\.replaceChildren\(\)/);
+ assert.match(handler,/detectedQrSelector\.hidden = true/);
+});
+
 test("QR Shield module loads before app initialization",()=>{
  const qr=html.indexOf('<script defer src="qr-shield.js"></script>');
  const appScript=html.indexOf('<script defer src="app.js"></script>');
