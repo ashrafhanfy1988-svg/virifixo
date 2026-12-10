@@ -1,6 +1,7 @@
 # VIRIFIXO Staging Acceptance Plan
 
-**Status:** Test plan and code-level checks documented; live hosted Staging acceptance is **not yet performed**.  
+**Status:** Test plan and automated CI evidence documented; live hosted Staging acceptance is **not yet performed**.  
+**Latest recorded PR #7 CI:** run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) for review head commit [`7a27b36dfde9f5eca9a063782a889dcd1de2ff37`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/7a27b36dfde9f5eca9a063782a889dcd1de2ff37) completed successfully on 2026-12-09, including the test, production audit, and CycloneDX SBOM steps.  
 **Scope:** `review/staging-api-isolation` development branch only. This document does not authorize deployment, production changes, or creation/configuration of a hosted Staging service.
 
 ## 1. Current automated evidence
@@ -27,7 +28,7 @@ These are automated code/integration checks, not a certification or independent 
 ## 2. Origin and CSP configuration requirements
 
 - Production API origin currently used by the public frontend: `https://virifixo-1.onrender.com`.
-- The checked static Production CSP allows that explicit host and does not use the broad `https://*.onrender.com` wildcard.
+- The checked static `public/index.html` meta CSP allows that explicit host and does not use the broad `https://*.onrender.com` wildcard. This is source-level evidence; the policy actually delivered by the hosted site still needs browser/response inspection.
 - A future Staging frontend build must use its own exact Staging API origin in both its runtime configuration and its CSP `connect-src` directive.
 - Do not add a wildcard merely to make Staging work. Do not allow the Production API from a Staging frontend.
 - Staging must fail closed if its API origin is absent, malformed, insecure, or resolves to the Production API.
@@ -95,18 +96,22 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 
 | Acceptance item | Current status |
 |---|---|
-| Automated local CORS allow/deny tests | Automated test coverage present |
+| Automated local CORS allow/deny tests | Automated test coverage present; latest PR #7 CI run #48234685816 completed successfully |
 | Automated Staging fail-closed test | Automated test coverage present |
 | Frontend source-level Production API isolation | Automated source assertion present |
 | Local media no-upload source inspection and image MIME allowlist | Automated source test present; live Network proof pending |
-| Static Production CSP narrowed to explicit API host | Automated assertion present |
+| Static Production CSP narrowed to explicit API host | Automated assertion present; source meta policy observed in `public/index.html` |
 | Hosted Staging frontend/API isolation | Not run — hosted Staging not provisioned/verified |
 | Hosted browser CORS and preflight | Not run |
 | Hosted Staging CSP delivery | Not run |
 | Live local-media Network capture | Not run |
 | Correct trusted proxy hop count | Unresolved — evidence required |
 
-## 6. Release gate
+## 6. Latest CI evidence and limits
+
+The latest recorded PR #7 head at this review was commit `7a27b36dfde9f5eca9a063782a889dcd1de2ff37`. GitHub Actions run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) completed with overall conclusion `success`; its recorded steps for Node.js setup, dependency installation, `npm audit --omit=dev`, CycloneDX SBOM generation/upload, and `npm test` all completed successfully. The SBOM artifact was created on 2026-12-09 and is retained until 2027-01-08. The available run summary does not establish that any live hosted Staging checks in Sections 3–5 were executed. No live browser/CORS/CSP/network evidence is added by this CI result.
+
+## 7. Release gate
 
 Do not merge or deploy based solely on this plan. Keep the changes in the review branch until:
 
