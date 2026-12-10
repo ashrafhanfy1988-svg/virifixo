@@ -107,16 +107,30 @@
     }
 
     const suppliedIocs = Array.isArray(options.knownIndicators) ? options.knownIndicators.slice(0, 500) : [];
+    const now = Date.now();
+    const maxIndicatorAgeMs = 30 * 24 * 60 * 60 * 1000;
     for (const item of suppliedIocs) {
-      if (!item || typeof item.value !== "string" || typeof item.source !== "string" || typeof item.lastVerified !== "string") continue;
-      const indicator = item.value.toLowerCase().trim();
-      if (!indicator || indicator.length > 253) continue;
+      if (!item || typeof item.value !== "string" ||
+          typeof item.source !== "string" || !item.source.trim() ||
+          typeof item.lastVerified !== "string" ||
+          !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.lastVerified)) continue;
+      const verifiedAt = Date.parse(item.lastVerified + "T00:00:00Z");
+      if (!Number.isFinite(verifiedAt) || verifiedAt > now + 24 * 60 * 60 * 1000 ||
+          now - verifiedAt > maxIndicatorAgeMs) continue;
+      if (item.expiresAt !== undefined) {
+        if (typeof item.expiresAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.expiresAt)) continue;
+        const expiresAt = Date.parse(item.expiresAt + "T23:59:59Z");
+        if (!Number.isFinite(expiresAt) || expiresAt < now) continue;
+      }
+      const indicator = normalizeHost(item.value.trim());
+      if (!indicator || indicator.length > 253 ||
+          !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(indicator)) continue;
       for (const raw of urls) {
         const url = parseUrl(raw);
-        if (url && normalizeHost(url.hostname) === normalizeHost(indicator)) {
+        if (url && normalizeHost(url.hostname) === indicator) {
           add("curated_threat_intelligence_match", "known_ioc_match",
-            "The URL host exactly matches an indicator supplied by a configured threat-intelligence source. Confirm the source's scope, freshness, and confidence before treating this as a confirmed incident. | يطابق مضيف الرابط مؤشراً وارداً من مصدر استخبارات تهديدات مهيأ؛ تحقق من نطاق المصدر وحداثته ومستوى ثقته قبل اعتباره حادثة مؤكدة.",
-            { host: normalizeHost(indicator), source: item.source, lastVerified: item.lastVerified, confidence: item.confidence || "unspecified" });
+            "The URL host exactly matches a fresh indicator supplied by a configured threat-intelligence source. Confirm the source's scope, freshness, and confidence before treating this as a confirmed incident. | يطابق مضيف الرابط مؤشراً حديثاً وارداً من مصدر استخبارات تهديدات مهيأ؛ تحقق من نطاق المصدر وحداثته ومستوى ثقته قبل اعتباره حادثة مؤكدة.",
+            { host: indicator, source: item.source.trim(), lastVerified: item.lastVerified, expiresAt: item.expiresAt || null, confidence: item.confidence || "unspecified" });
         }
       }
     }
