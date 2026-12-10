@@ -210,6 +210,11 @@
       indicators.push(...phishingFlags);
       if (verdict === "REVIEW") verdict = "CAUTION";
     }
+    const institutionFlags = inspectInstitutionImpersonation(host);
+    if (institutionFlags.length) {
+      indicators.push(...institutionFlags);
+      if (verdict === "REVIEW") verdict = "CAUTION";
+    }
     if (/^http:$/i.test(scheme)) {
       indicators.push("The URL uses unencrypted HTTP. | الرابط يستخدم HTTP غير المشفر.");
       if (verdict !== "HIGH_RISK") verdict = "CAUTION";
