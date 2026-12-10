@@ -125,3 +125,59 @@ test("ordinary pasted URL is not classified as a QR pairing payload", () => {
   const result = analyze("https://web.example.net/session/pair");
   assert.equal(result.findings.some(item => item.code === "qr_device_pairing_destination"), false);
 });
+
+test("English bank credential pressure creates an explainable suspicious finding without echoing submitted secrets", () => {
+  const secret = "CARD_NUMBER_PRIVATE_4111111111111111";
+  const result = analyze("Your bank account will be blocked. Verify your card and share your OTP now: " + secret);
+  const finding = result.findings.find(item => item.code === "financial_credential_or_payment_pressure");
+  assert.ok(finding);
+  assert.equal(finding.level, "suspicious_pattern");
+  assert.equal(finding.triggerCategory, "financial_impersonation_language");
+  assert.ok(result.evidenceLog.some(item => item.evidenceId === finding.evidenceId));
+  assert.equal(JSON.stringify(result).includes(secret), false);
+  assert.equal(result.confirmedDetection, false);
+});
+
+test("Arabic banking credential requests are recognized", () => {
+  const result = analyze("يرجى تأكيد رقم الحساب البنكي وإدخال رمز التحقق فوراً لتجنب إيقاف الحساب");
+  assert.ok(result.findings.some(item => item.code === "financial_credential_or_payment_pressure"));
+  assert.equal(result.confirmedDetection, false);
+});
+
+test("English government-themed threats with personal-data requests are flagged cautiously", () => {
+  const result = analyze("Final notice from the tax authority: submit your national ID immediately at https://example.net/claim");
+  const finding = result.findings.find(item => item.code === "government_impersonation_pressure");
+  assert.ok(finding);
+  assert.equal(finding.level, "suspicious_pattern");
+  assert.equal(finding.triggerCategory, "government_impersonation_language");
+  assert.equal(result.confirmedDetection, false);
+});
+
+test("Arabic government impersonation language with a fine threat is flagged", () => {
+  const result = analyze("رسالة من جهة حكومية: ادفع الغرامة فوراً وأدخل رقم الهوية الوطنية عبر الرابط");
+  assert.ok(result.findings.some(item => item.code === "government_impersonation_pressure"));
+});
+
+test("benign banking mention without an action or credential request is not flagged", () => {
+  const result = analyze("The bank published its annual report and branch opening hours today.");
+  assert.equal(result.findings.some(item => item.code === "financial_credential_or_payment_pressure"), false);
+});
+
+test("benign government information without a threat or personal-data request is not flagged", () => {
+  const result = analyze("The Ministry published a public holiday calendar on its website.");
+  assert.equal(result.findings.some(item => item.code === "government_impersonation_pressure"), false);
+});
+
+test("generic urgency alone does not trigger financial or government impersonation findings", () => {
+  const result = analyze("Please respond urgently about tomorrow's meeting.");
+  assert.equal(result.findings.some(item => item.code === "financial_credential_or_payment_pressure" || item.code === "government_impersonation_pressure"), false);
+});
+
+test("evidence log contains explanations and trigger categories but never the submitted raw payload", () => {
+  const privateText = "PRIVATE_PERSONAL_IDENTIFIER_ABC123";
+  const result = analyze("Bank verification required. Enter your OTP at https://example.net/verify?token=" + privateText);
+  assert.ok(result.evidenceLog.length > 0);
+  assert.equal(JSON.stringify(result.evidenceLog).includes(privateText), false);
+  assert.equal(result.privacy.inputPersisted, false);
+  assert.equal(result.privacy.rawInputIncludedInEvidence, false);
+});
