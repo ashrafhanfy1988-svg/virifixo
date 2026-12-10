@@ -286,8 +286,10 @@ function renderCyberShieldSignals(containerId, input, options = {}) {
       suspicious_pattern: "SUSPICIOUS / نمط مشتبه به",
       known_ioc_match: "KNOWN INDICATOR MATCH / تطابق مؤشر معروف"
     };
-    item.textContent = "[" + (levelLabels[finding.level] || "REVIEW / مراجعة") + "] " +
-      String(finding.message || finding.code || "Indicator");
+    const evidenceLabel = finding.evidenceId ? String(finding.evidenceId) + " · " : "";
+    const triggerLabel = finding.triggerCategory ? " · Rule: " + String(finding.triggerCategory) : "";
+    item.textContent = evidenceLabel + "[" + (levelLabels[finding.level] || "REVIEW / مراجعة") + "] " +
+      String(finding.message || finding.code || "Indicator") + triggerLabel;
     list.appendChild(item);
   }
   if (!list.children.length) {
