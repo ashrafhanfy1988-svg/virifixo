@@ -169,7 +169,11 @@
 
 <section class="panel" id="qrShieldPanel" aria-labelledby="qrShieldTitle">
   <h2 id="qrShieldTitle">📱 QR Shield · QR Payload Review | مراجعة محتوى رمز QR</h2>
-  <p class="muted">Paste text decoded by a trusted QR reader to review its type and warning indicators locally in this browser. This prototype does not scan QR images, access your camera, open links, or send the pasted content to a server. | الصق النص الذي قرأه تطبيق QR موثوق لمراجعة نوعه ومؤشرات التحذير محلياً في المتصفح. هذا النموذج لا يمسح صور QR ولا يستخدم الكاميرا ولا يفتح الروابط ولا يرسل المحتوى إلى الخادم.</p>
+  <p class="muted">Select a QR image for local decoding in a supported browser, or paste text decoded by a trusted QR reader. The image and decoded content stay in this browser; no camera or server upload is used. | اختر صورة QR لقراءتها محلياً في متصفح مدعوم، أو الصق النص المقروء مسبقاً. تبقى الصورة والمحتوى داخل المتصفح دون استخدام الكاميرا أو الرفع إلى الخادم.</p>
+  <label for="qrShieldImage">QR image file | صورة رمز QR</label>
+  <input id="qrShieldImage" type="file" accept="image/*" aria-describedby="qrShieldImageHelp">
+  <p class="muted" id="qrShieldImageHelp">Image decoding requires browser support for the native Barcode Detection API. If unavailable, paste decoded text below. | تتطلب قراءة الصورة دعم المتصفح لواجهة Barcode Detection الأصلية؛ إذا لم تتوفر، الصق النص المقروء أدناه.</p>
+  <button class="primary" id="qrShieldScanImage" type="button">Decode QR Image Locally | قراءة صورة QR محلياً</button>
   <label for="qrShieldPayload">Decoded QR content | المحتوى المقروء من QR</label>
   <textarea id="qrShieldPayload" rows="4" maxlength="4096" placeholder="Paste decoded QR text here | الصق النص هنا"></textarea>
   <p class="muted">Avoid pasting private invitations, one-time codes, payment credentials, Wi-Fi passwords, or session links. | تجنب لصق الدعوات الخاصة أو رموز الاستخدام الواحد أو بيانات الدفع أو كلمات مرور Wi-Fi أو روابط الجلسات.</p>
