@@ -13,7 +13,7 @@ test("local image and video analysis stays browser-local and never uploads selec
  assert.ok(app.includes('const verificationEndpoint = getVerificationEndpoint();'));
  assert.ok(app.includes('const endpoint = getSafeLinkEndpoint();'));
  assert.match(app,/body:\s*JSON\.stringify\(\s*\{\s*type:\s*channel\s*\?\s*"channel"\s*:\s*"video",\s*url:\s*target/s);
- assert.match(app,/body:\s*JSON\.stringify\(\{url:\s*input\}\)/);
+ assert.match(app,/body:\s*JSON\.stringify\(\{url:\s*sanitizedInput\.url\}\)/);
  assert.doesNotMatch(app,/FormData|multipart|file\.stream|file\.arrayBuffer/i,"analysis requests must not upload selected media bytes");
 
  // Reject common browser upload/network primitives from the frontend entirely.
