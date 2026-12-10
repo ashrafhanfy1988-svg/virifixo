@@ -223,12 +223,14 @@
       indicators.push("The URL uses a shortening service; its final destination is unknown. | يستخدم الرابط خدمة اختصار ولا نعرف وجهته النهائية.");
       if (verdict !== "HIGH_RISK") verdict = "CAUTION";
     }
-    if (/[?&](?:token|access_token|session|auth|code|key)=/i.test(url.search)) {
-      indicators.push("The URL appears to contain an access/session token. Do not share it or submit it to external services. | يبدو أن الرابط يحتوي رمز وصول أو جلسة؛ لا تشاركه ولا ترسله إلى خدمات خارجية.");
-      verdict = "SENSITIVE";
+    const sensitiveToken = /[?&](?:token|access_token|refresh_token|id_token|session|auth|auth_token|code|key|api_key|apikey|client_secret|password|secret|jwt)=/i.test(url.search);
+    if (sensitiveToken) {
+      indicators.push("The URL appears to contain an access/session token or secret. Do not share it or submit it to external services. | يبدو أن الرابط يحتوي رمز وصول أو جلسة أو سراً؛ لا تشاركه ولا ترسله إلى خدمات خارجية.");
+      // Preserve the stronger threat verdict while independently marking the URL as sensitive.
+      if (verdict !== "HIGH_RISK") verdict = "SENSITIVE";
     }
     if (!indicators.length) indicators.push("A web URL was identified. Its reputation and destination content have not been checked. | تم التعرف على رابط ويب، لكن لم يتم فحص سمعته أو محتوى وجهته.");
-    return {ok:true,type:"WEB_URL",verdict,host,protocol:scheme,indicators,sensitive:verdict==="SENSITIVE"};
+    return {ok:true,type:"WEB_URL",verdict,host,protocol:scheme,indicators,sensitive:sensitiveToken || verdict==="SENSITIVE"};
   }
 
   return { analyzePayload };
