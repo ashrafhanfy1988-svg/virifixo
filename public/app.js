@@ -370,6 +370,12 @@ $("qrShieldScanImage").addEventListener("click", async () => {
   const file = $("qrShieldImage").files?.[0];
   const statusElement = $("qrShieldStatus");
   const resultPanel = $("qrShieldResult");
+
+  // Clear the previous image's choices before validating or decoding a new selection.
+  decodedQrPayloads = [];
+  detectedQrSelector.replaceChildren();
+  detectedQrSelector.hidden = true;
+
   if (!file) {
     statusElement.textContent = "Select a QR image first. | اختر صورة QR أولاً.";
     statusElement.className = "status error";
