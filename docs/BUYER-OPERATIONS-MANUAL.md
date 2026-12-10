@@ -1,6 +1,6 @@
 # VIRIFIXO — Buyer Operations, Maintenance and Recovery Manual
 
-**Prepared:** 2026-12-08  
+**Prepared:** 2026-12-10  
 **Repository:** `ashrafhanfy1988-svg/virifixo`  
 **Review branch:** `review/staging-api-isolation`  
 **Audience:** Acquiring company, operations team, platform engineers and technical reviewers.
@@ -13,7 +13,7 @@ VIRIFIXO currently consists of:
 - A browser frontend published from the repository's `public/` content (the public demo has historically been served through GitHub Pages).
 - A Node.js / Express API in `server.js`.
 - Server-side YouTube Data API v3 requests using the `YOUTUBE_API_KEY` environment variable.
-- Browser-side image/video inspection features, including ExifReader 4.25.0 loaded from jsDelivr.
+- Browser-side image/video inspection features, including the locally self-hosted ExifReader 4.57.0 bundle under `public/vendor/` with its MPL-2.0 licence text retained alongside it.
 - GitHub Actions checks defined in `.github/workflows/isolated-api-checks.yml`.
 
 The API currently exposes:
@@ -38,7 +38,8 @@ Never store API keys, passwords, personal access tokens, recovery codes, or priv
 ## 3. Runtime requirements and application commands
 
 Observed repository configuration:
-- Node.js engine: `>=20`.
+- Declared Node.js engine: `>=20` in `package.json`.
+- Current isolated GitHub Actions workflow uses Node.js `24` for CI (`actions/setup-node`, `node-version: 24`). This CI runtime is distinct from the package's minimum engine declaration.
 - Start command: `npm start`.
 - Underlying command: `node server.js`.
 - Test command: `npm test`.
@@ -245,7 +246,7 @@ These are recommended operating controls, not existing automated schedules.
 
 ## 14. Known limitations and release restrictions
 
-**Latest automated review evidence (2026-12-08):** PR #7 code-bearing review commit `b22b38d963d4f7c0f7051cab3436ce8c687a0859` passed isolated CI run [#47990365258](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/47990365258): 7 integration tests passed, 0 failed, 0 skipped, and the production dependency audit reported 0 vulnerabilities at run time. The run used Node.js 20.20.2 / npm 10.8.2 with an empty `YOUTUBE_API_KEY`; it does not demonstrate live Staging, Production, or YouTube API operation.
+**Latest PR #7 automated evidence (2026-12-09):** review head commit [`7a27b36dfde9f5eca9a063782a889dcd1de2ff37`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/7a27b36dfde9f5eca9a063782a889dcd1de2ff37) completed isolated CI run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) with overall status `completed` / `success`. The run's recorded steps include Node.js setup, `npm ci --ignore-scripts --no-audit --no-fund`, `npm audit --omit=dev`, CycloneDX production SBOM generation and artifact upload, and `npm test`; each recorded job step completed successfully. The workflow currently configures Node.js 24. The SBOM artifact was created on 2026-12-09 and is retained until 2027-01-08 (subject to GitHub artifact retention). This run record does not by itself establish a live hosted Staging test, Production deployment, or successful live YouTube API operation.
 
 At the time of preparation:
 - No separately deployed Staging service has been verified.
@@ -253,7 +254,7 @@ At the time of preparation:
 - No live YouTube API acceptance test is evidenced by the isolated CI run.
 - Render proxy topology has not been independently confirmed.
 - The rate limiter is in-memory and per instance.
-- ExifReader is loaded from jsDelivr without SRI in the inspected frontend; no CSP is present.
+- ExifReader 4.57.0 is self-hosted from `public/vendor/` and its MPL-2.0 licence text is retained. The static `public/index.html` contains a meta Content Security Policy with an explicit Production API host; the policy delivered by the actual hosted site and any response-header policy still require live verification.
 - A recovery rehearsal and independent penetration test are not evidenced.
 - This manual does not establish ownership or transferability of third-party accounts or a custom domain.
 
