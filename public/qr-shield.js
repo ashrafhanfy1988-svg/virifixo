@@ -15,7 +15,7 @@
     if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return true;
     if (value === "::1" || value === "::" || /^f[cd]/i.test(value) || /^fe[89ab]/i.test(value)) return true;
     // IPv4-mapped IPv6 literals can conceal loopback, private, or link-local IPv4 targets.
-    const mapped = value.match(/^::ffff:(?:(\\d{1,3}\\.){3}\\d{1,3}|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/i);
+    const mapped = value.match(/^::ffff:(?:(\d{1,3}\.){3}\d{1,3}|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/i);
     if (mapped) {
       let ipv4 = value.slice("::ffff:".length);
       if (ipv4.includes(":")) {
