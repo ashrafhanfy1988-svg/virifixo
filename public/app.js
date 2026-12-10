@@ -244,7 +244,7 @@ function openVerificationReport() {
 $("viewReport").addEventListener("click", openVerificationReport);
 
 
-function renderCyberShieldSignals(containerId, input) {
+function renderCyberShieldSignals(containerId, input, options = {}) {
   const container = $(containerId);
   if (!container) return;
   container.replaceChildren();
@@ -262,7 +262,7 @@ function renderCyberShieldSignals(containerId, input) {
     return;
   }
 
-  const assessment = analyzer.analyze(input);
+  const assessment = analyzer.analyze(input, options);
   const summary = document.createElement("p");
   const assessmentLabels = {
     review_recommended: "Potential indicators require review; this is not a confirmed detection. | توجد مؤشرات أولية تستحق المراجعة، وليست كشفاً مؤكداً.",
@@ -559,7 +559,7 @@ qrImageScanButton.addEventListener("click", async () => {
 // QR Shield reviews pasted payload text locally in this browser.
 $("qrShieldAnalyze").addEventListener("click", () => {
   const payload = $("qrShieldPayload").value;
-  renderCyberShieldSignals("qrShieldCyberShield", payload);
+  renderCyberShieldSignals("qrShieldCyberShield", payload, { inputType: "qr_payload" });
   const result = window.VIRIFIXOQrShield?.analyzePayload(payload);
   const statusElement = $("qrShieldStatus");
   const resultPanel = $("qrShieldResult");
