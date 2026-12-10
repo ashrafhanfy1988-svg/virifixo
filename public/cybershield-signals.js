@@ -57,8 +57,18 @@
     };
 
     const deviceLink = DEVICE_LINK_TERMS.test(text);
+    const qrPairingContext = options.inputType === "qr_payload" && urls.some(raw => {
+      const url = parseUrl(raw);
+      return url && /(?:^|[\/_-])(?:pair|pairing|link|device|connect|session|web)(?:[\/_-]|$)/i.test(url.pathname);
+    });
     const urgent = URGENT_ACCOUNT_TERMS.test(text);
     const spywareLure = SPYWARE_LURE_TERMS.test(text);
+
+    if (qrPairingContext && !deviceLink) {
+      add("qr_device_pairing_destination", "preliminary_signal",
+        "The QR payload URL path contains a device-pairing or session-related term. This is a text-only clue, not proof of account linking or compromise. Verify the QR source and intended action before proceeding. | يحتوي مسار رابط QR على مصطلح متعلق بربط جهاز أو جلسة؛ هذه إشارة نصية وليست دليلاً على ربط الحساب أو اختراقه. تحقق من مصدر الرمز والإجراء المقصود قبل المتابعة.",
+        "QR payload URL path heuristic; no link was opened and no account state was inspected.");
+    }
 
     if (deviceLink) {
       add("messaging_device_linking_language", "preliminary_signal",
