@@ -5,8 +5,31 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.VIRIFIXOQrShield = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function createQrShield() {
+  const BRAND_DOMAINS = {
+    google: ["google.com", "google.co.uk", "google.de"],
+    youtube: ["youtube.com", "youtu.be"],
+    apple: ["apple.com"],
+    microsoft: ["microsoft.com", "live.com", "outlook.com"],
+    paypal: ["paypal.com"],
+    amazon: ["amazon.com", "amazon.co.uk", "amazon.de"],
+    facebook: ["facebook.com", "fb.com"],
+    instagram: ["instagram.com"],
+    whatsapp: ["whatsapp.com", "whatsapp.net"],
+    tiktok: ["tiktok.com"],
+    netflix: ["netflix.com"],
+    linkedin: ["linkedin.com"],
+    github: ["github.com"],
+    x: ["x.com"]
+  };
+
+  function normalizeHost(host) {
+    return String(host || "").toLowerCase()
+      .replace(/[\u3002\uFF0E\uFF61]/g, ".")
+      .replace(/\.$/, "");
+  }
+
   function isPrivateHost(host) {
-    const value = host.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+    const value = normalizeHost(host).replace(/^\[|\]$/g, "");
     if (value === "localhost" || value.endsWith(".localhost") ||
         value.endsWith(".local") || value.endsWith(".internal")) return true;
     if (/^127\./.test(value) || /^10\./.test(value) || /^192\.168\./.test(value) ||
@@ -14,7 +37,6 @@
     const match = value.match(/^172\.(\d+)\./);
     if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return true;
     if (value === "::1" || value === "::" || /^f[cd]/i.test(value) || /^fe[89ab]/i.test(value)) return true;
-    // IPv4-mapped IPv6 literals can conceal loopback, private, or link-local IPv4 targets.
     const mapped = value.match(/^::ffff:(?:(\d{1,3}\.){3}\d{1,3}|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/i);
     if (mapped) {
       let ipv4 = value.slice("::ffff:".length);
@@ -30,6 +52,38 @@
       }
     }
     return false;
+  }
+
+  function editDistanceAtMostOne(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+    if (i < a.length || j < b.length) edits++;
+    return edits <= 1;
+  }
+
+  function brandIndicators(host) {
+    const labels = host.split(".");
+    const findings = [];
+    for (const [brand, domains] of Object.entries(BRAND_DOMAINS)) {
+      const official = domains.some(domain => host === domain || host.endsWith("." + domain));
+      if (official) continue;
+      const containsBrand = labels.some(label => label.includes(brand));
+      const closeLookalike = labels.some(label => {
+        const ascii = label.replace(/^xn--/, "");
+        return ascii.length >= 4 && editDistanceAtMostOne(ascii, brand);
+      });
+      if (containsBrand || closeLookalike) {
+        findings.push("The domain contains a brand name or a close look-alike without being an identified official domain (" + brand + "). Verify the exact registered domain independently. | يحتوي النطاق اسماً تجارياً أو اسماً قريباً منه دون أن يكون نطاقاً رسمياً معروفاً؛ تحقق من النطاق المسجل بشكل مستقل.");
+      }
+    }
+    return findings;
   }
 
   function analyzePayload(input) {
@@ -73,7 +127,7 @@
     if (url.username || url.password) {
       return {ok:true,type:"WEB_URL",verdict:"HIGH_RISK",host:url.hostname,indicators:["The URL embeds credentials before the host name. This can disguise the actual destination. | يحتوي الرابط بيانات اعتماد مضمّنة قد تخفي الوجهة الحقيقية."]};
     }
-    const host = url.hostname.toLowerCase();
+    const host = normalizeHost(url.hostname);
     if (!host || isPrivateHost(host)) {
       return {ok:true,type:"WEB_URL",verdict:"BLOCK",host,indicators:["The URL points to a local or private host. Do not open it unless you understand the intended local network action. | يشير الرابط إلى مضيف محلي أو خاص؛ لا تفتحه إلا إذا كنت تفهم الإجراء المقصود على الشبكة المحلية."]};
     }
@@ -81,16 +135,21 @@
     const indicators = [];
     let verdict = "REVIEW";
     if (host.split(".").some(part => part.startsWith("xn--"))) {
-      indicators.push("The host uses internationalized/punycode labels; check for look-alike characters. | يحتوي اسم المضيف ترميزاً دولياً قد يخفي أحرفاً متشابهة.");
+      indicators.push("The host uses internationalized/punycode labels; this can conceal visually similar characters. Check the spelling carefully. | يحتوي اسم المضيف ترميز Punycode؛ وقد يخفي أحرفاً متشابهة بصرياً. تحقق من التهجئة بدقة.");
       verdict = "CAUTION";
+    }
+    const brandFlags = brandIndicators(host);
+    if (brandFlags.length) {
+      indicators.push(...brandFlags);
+      verdict = "HIGH_RISK";
     }
     if (/^http:$/i.test(scheme)) {
       indicators.push("The URL uses unencrypted HTTP. | الرابط يستخدم HTTP غير المشفر.");
-      verdict = "CAUTION";
+      if (verdict !== "HIGH_RISK") verdict = "CAUTION";
     }
     if (/(?:^|\.)(?:bit\.ly|t\.co|tinyurl\.com|is\.gd|ow\.ly|buff\.ly|cutt\.ly)$/i.test(host)) {
       indicators.push("The URL uses a shortening service; its final destination is unknown. | يستخدم الرابط خدمة اختصار ولا نعرف وجهته النهائية.");
-      verdict = "CAUTION";
+      if (verdict !== "HIGH_RISK") verdict = "CAUTION";
     }
     if (/[?&](?:token|access_token|session|auth|code|key)=/i.test(url.search)) {
       indicators.push("The URL appears to contain an access/session token. Do not share it or submit it to external services. | يبدو أن الرابط يحتوي رمز وصول أو جلسة؛ لا تشاركه ولا ترسله إلى خدمات خارجية.");
