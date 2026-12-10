@@ -151,3 +151,9 @@ test("QR Shield flags government-claim wording on non-government domains",()=>{
  assert.equal(governmentDomain.verdict,"REVIEW");
  assert.equal(governmentDomain.indicators.some(x=>x.includes("government-related wording")),false);
 });
+
+test("QR Shield flags mixed-script Unicode look-alike hosts after URL punycode normalization",()=>{
+ const result=analyzePayload("https://раypal.example/");
+ assert.equal(result.verdict,"CAUTION");
+ assert.ok(result.indicators.some(x=>x.includes("punycode")));
+});
