@@ -7,12 +7,14 @@ const path=require("node:path");
 test("local image and video analysis stays browser-local and never uploads selected file bytes",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
 
- // The only application network request is the explicit YouTube metadata lookup.
+ // Only the explicit YouTube check and explicit SafeLink analysis may make requests.
  const fetchCalls=[...app.matchAll(/\bfetch\s*\(/g)];
- assert.equal(fetchCalls.length,1,"the frontend must not add background or file-upload fetch calls");
- const verificationRequest=app.slice(fetchCalls[0].index,app.indexOf("\n    let data;",fetchCalls[0].index));
- assert.match(verificationRequest,/body:\s*JSON\.stringify\(\s*\{\s*type:\s*channel\s*\?\s*"channel"\s*:\s*"video",\s*url:\s*target/s);
- assert.doesNotMatch(verificationRequest,/file|FormData|multipart/i,"the YouTube request must not contain selected media");
+ assert.equal(fetchCalls.length,2,"only the two user-initiated analysis actions may make requests");
+ assert.ok(app.includes('const verificationEndpoint = getVerificationEndpoint();'));
+ assert.ok(app.includes('const endpoint = getSafeLinkEndpoint();'));
+ assert.match(app,/body:\s*JSON\.stringify\(\s*\{\s*type:\s*channel\s*\?\s*"channel"\s*:\s*"video",\s*url:\s*target/s);
+ assert.match(app,/body:\s*JSON\.stringify\(\{url:\s*input\}\)/);
+ assert.doesNotMatch(app,/FormData|multipart|file\.stream|file\.arrayBuffer/i,"analysis requests must not upload selected media bytes");
 
  // Reject common browser upload/network primitives from the frontend entirely.
  for(const primitive of ["XMLHttpRequest","sendBeacon","WebSocket","FormData","navigator.sendBeacon"]){
