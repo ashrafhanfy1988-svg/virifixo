@@ -26,6 +26,11 @@ function verifyRateLimit(req,res,next){
   for(const [client,entry] of verifyRateBuckets){
    if(now>=entry.resetAt)verifyRateBuckets.delete(client);
   }
+  while(verifyRateBuckets.size>5000){
+   const oldestClient=verifyRateBuckets.keys().next().value;
+   if(oldestClient===undefined)break;
+   verifyRateBuckets.delete(oldestClient);
+  }
  }
  const remaining=Math.max(0,VERIFY_RATE_LIMIT-bucket.count);
  res.setHeader("RateLimit-Limit",String(VERIFY_RATE_LIMIT));
