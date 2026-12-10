@@ -384,6 +384,7 @@ qrImageInput.addEventListener("change", () => {
   $("qrShieldResult").classList.remove("is-visible");
   $("qrShieldStatus").textContent = "Image selection changed. Start a new local scan. | تم تغيير الصورة؛ ابدأ قراءة محلية جديدة.";
   $("qrShieldStatus").className = "status";
+  qrImageScanButton.disabled = false;
 });
 
 detectedQrSelector.addEventListener("change", () => {
