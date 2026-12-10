@@ -89,3 +89,28 @@ test("QR Shield recognizes trailing-dot official domains without false brand ale
  const result=analyzePayload("https://youtube.com./watch");
  assert.notEqual(result.verdict,"HIGH_RISK");
 });
+
+test("QR Shield warns about redirect parameters without contacting the destination",()=>{
+ const result=analyzePayload("https://example.org/continue?next=https%3A%2F%2Fattacker.example%2Flogin");
+ assert.equal(result.verdict,"HIGH_RISK");
+ assert.ok(result.indicators.some(x=>x.includes("redirect-style parameter")));
+ assert.equal(result.host,"example.org");
+});
+
+test("QR Shield detects phishing-style sign-in and payment lures as warnings, not proof",()=>{
+ const result=analyzePayload("https://example.org/secure/account/verify-payment");
+ assert.equal(result.verdict,"CAUTION");
+ assert.ok(result.indicators.some(x=>x.includes("not proof of fraud")));
+});
+
+test("QR Shield flags direct IP destinations",()=>{
+ const result=analyzePayload("https://203.0.113.10/login");
+ assert.equal(result.verdict,"CAUTION");
+ assert.ok(result.indicators.some(x=>x.includes("IP address")));
+});
+
+test("QR Shield detects external redirect destinations without following them",()=>{
+ const result=analyzePayload("https://example.org/?redirect=https%3A%2F%2Foutside.example%2F");
+ assert.equal(result.host,"example.org");
+ assert.ok(result.indicators.some(x=>x.includes("different website")));
+});
