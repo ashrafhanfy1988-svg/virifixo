@@ -86,6 +86,33 @@
     return findings;
   }
 
+  function inspectRedirectParameters(url) {
+    const findings = [];
+    const keys = new Set(["url", "u", "target", "dest", "destination", "redirect", "redirect_url", "redirect_uri", "return", "return_url", "next", "continue", "to"]);
+    for (const [key, value] of url.searchParams.entries()) {
+      if (!keys.has(key.toLowerCase()) || !value || value.length > 2048) continue;
+      let candidate = value;
+      try { candidate = decodeURIComponent(candidate.replace(/\\+/g, "%20")); } catch (_) {}
+      if (!/^https?:\\/\\//i.test(candidate)) continue;
+      try {
+        const nested = new URL(candidate);
+        if (nested.origin !== url.origin) {
+          findings.push("A redirect-style parameter points to a different website. The final destination may change after opening; review it carefully. | يحتوي الرابط معامل تحويل يشير إلى موقع مختلف؛ قد تتغير الوجهة النهائية بعد الفتح.");
+          break;
+        }
+      } catch (_) {
+        findings.push("A redirect-style parameter contains a destination that could not be safely interpreted. | يحتوي الرابط معامل تحويل يتضمن وجهة تعذر تفسيرها بأمان.");
+        break;
+      }
+    }
+    return findings;
+  }
+
+  function inspectPhishingLanguage(url, host) {
+    const terms = /(?:^|[./_-])(login|log-in|signin|sign-in|verify|verification|secure|account|password|billing|wallet|payment|support|recover|update|confirm)(?:$|[./_?&=-])/i;
+    if (!terms.test(host + url.pathname + url.search)) return [];
+    return ["The URL contains sign-in, account, payment, or verification language often used in phishing lures. This is a warning signal, not proof of fraud. | يحتوي الرابط كلمات مرتبطة بتسجيل الدخول أو الحسابات أو الدفع أو التحقق؛ هذا مؤشر تحذيري وليس دليلاً قاطعاً على الاحتيال."];
+  }
   function analyzePayload(input) {
     if (typeof input !== "string" || !input.trim()) {
       return { ok:false, type:"EMPTY", verdict:"INVALID", indicators:["No QR payload was provided. | لم يتم إدخال محتوى QR."] };
@@ -134,6 +161,10 @@
 
     const indicators = [];
     let verdict = "REVIEW";
+    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.includes(":")) {
+      indicators.push("The QR code points directly to an IP address instead of a recognizable domain. Verify the destination before proceeding. | يشير رمز QR مباشرةً إلى عنوان IP بدلاً من نطاق معروف؛ تحقق من الوجهة قبل المتابعة.");
+      verdict = "CAUTION";
+    }
     if (host.split(".").some(part => part.startsWith("xn--"))) {
       indicators.push("The host uses internationalized/punycode labels; this can conceal visually similar characters. Check the spelling carefully. | يحتوي اسم المضيف ترميز Punycode؛ وقد يخفي أحرفاً متشابهة بصرياً. تحقق من التهجئة بدقة.");
       verdict = "CAUTION";
@@ -142,6 +173,16 @@
     if (brandFlags.length) {
       indicators.push(...brandFlags);
       verdict = "HIGH_RISK";
+    }
+    const redirectFlags = inspectRedirectParameters(url);
+    if (redirectFlags.length) {
+      indicators.push(...redirectFlags);
+      if (verdict !== "HIGH_RISK") verdict = "HIGH_RISK";
+    }
+    const phishingFlags = inspectPhishingLanguage(url, host);
+    if (phishingFlags.length) {
+      indicators.push(...phishingFlags);
+      if (verdict === "REVIEW") verdict = "CAUTION";
     }
     if (/^http:$/i.test(scheme)) {
       indicators.push("The URL uses unencrypted HTTP. | الرابط يستخدم HTTP غير المشفر.");
