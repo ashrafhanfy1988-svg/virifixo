@@ -215,3 +215,27 @@ test("QR Shield preserves a stronger phishing verdict when a fragment contains a
  assert.equal(result.sensitive,true);
  assert.equal(JSON.stringify(result).includes("fragment-private"),false);
 });
+
+
+test("QR Shield catches bank-name look-alikes and concatenated Saudi bank labels",()=>{
+ for(const url of [
+  "https://alrajh1.example/login",
+  "https://bankalbilad.example/",
+  "https://secure.riyadbnk.example/"
+ ]) {
+  const result=analyzePayload(url);
+  assert.equal(result.verdict,"CAUTION",url);
+  assert.ok(result.indicators.some(x=>x.includes("bank or financial-service name")),url);
+ }
+});
+
+test("QR Shield does not flag bank names appearing only in URL paths or query values",()=>{
+ for(const url of [
+  "https://example.org/alrajhi/login",
+  "https://example.org/?next=albilad"
+ ]) {
+  const result=analyzePayload(url);
+  assert.equal(result.verdict,"REVIEW",url);
+  assert.equal(result.indicators.some(x=>x.includes("bank or financial-service name")),false,url);
+ }
+});
