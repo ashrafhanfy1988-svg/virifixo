@@ -223,7 +223,23 @@
       indicators.push("The URL uses a shortening service; its final destination is unknown. | يستخدم الرابط خدمة اختصار ولا نعرف وجهته النهائية.");
       if (verdict !== "HIGH_RISK") verdict = "CAUTION";
     }
-    const sensitiveToken = /[?&](?:token|access_token|refresh_token|id_token|session|auth|auth_token|code|key|api_key|apikey|client_secret|password|secret|jwt)=/i.test(url.search);
+    // Inspect parameter names in both the query and fragment. OAuth-style access
+    // tokens are commonly returned in URL fragments and must never be echoed.
+    const sensitiveKeys = new Set([
+      "token", "access_token", "refresh_token", "id_token", "session",
+      "sessionid", "auth", "auth_token", "code", "key", "api_key",
+      "apikey", "client_secret", "password", "secret", "jwt"
+    ]);
+    function hasSensitiveParameter(params) {
+      for (const [key, value] of params.entries()) {
+        if (sensitiveKeys.has(key.toLowerCase()) && value) return true;
+      }
+      return false;
+    }
+    const fragment = url.hash.startsWith("#") ? url.hash.slice(1) : url.hash;
+    const fragmentQuery = fragment.includes("?") ? fragment.slice(fragment.indexOf("?") + 1) : fragment;
+    const sensitiveToken = hasSensitiveParameter(url.searchParams) ||
+      hasSensitiveParameter(new URLSearchParams(fragmentQuery));
     if (sensitiveToken) {
       indicators.push("The URL appears to contain an access/session token or secret. Do not share it or submit it to external services. | يبدو أن الرابط يحتوي رمز وصول أو جلسة أو سراً؛ لا تشاركه ولا ترسله إلى خدمات خارجية.");
       // Preserve the stronger threat verdict while independently marking the URL as sensitive.
