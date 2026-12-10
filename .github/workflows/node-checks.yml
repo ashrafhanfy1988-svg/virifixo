@@ -1,0 +1,29 @@
+name: VIRIFIXO checks
+
+on:
+  pull_request:
+    branches:
+      - development/acquisition-readiness
+  push:
+    branches:
+      - fix/pre-review-hardening-dec-2026
+
+permissions:
+  contents: read
+
+jobs:
+  node-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+      - name: Check server syntax
+        run: node --check server.js
+      - name: Run automated tests
+        run: npm test
