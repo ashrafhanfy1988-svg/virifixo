@@ -58,6 +58,34 @@ app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:API_V
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:API_VERSION,provider:"YouTube Data API v3"}));
 const { analyzeUrl: analyzeSafeLink } = require("./lib/safelink");
 
+// Keep SafeLink's request budget independent from the YouTube API quota limiter.
+const safeLinkRateBuckets = new Map();
+let safeLinkRateChecks = 0;
+function safeLinkRateLimit(req,res,next){
+ const now=Date.now(),key=req.ip||req.socket.remoteAddress||"unknown";
+ let bucket=safeLinkRateBuckets.get(key);
+ if(!bucket||now-bucket.start>=RATE_WINDOW_MS){
+  if(!bucket){
+   for(const [ip,item] of safeLinkRateBuckets)if(now-item.start>=RATE_WINDOW_MS)safeLinkRateBuckets.delete(ip);
+   if(safeLinkRateBuckets.size>=MAX_RATE_BUCKETS){
+    res.setHeader("Retry-After","60");
+    return res.status(429).json({ok:false,error:"خدمة تحليل الروابط مشغولة مؤقتاً. يرجى المحاولة بعد قليل."});
+   }
+  }
+  bucket={start:now,count:0};safeLinkRateBuckets.set(key,bucket);
+ }
+ bucket.count++;
+ if(++safeLinkRateChecks%250===0){
+  for(const [ip,item] of safeLinkRateBuckets)if(now-item.start>=RATE_WINDOW_MS)safeLinkRateBuckets.delete(ip);
+ }
+ if(bucket.count>RATE_LIMIT){
+  const retry=Math.max(1,Math.ceil((bucket.start+RATE_WINDOW_MS-now)/1000));
+  res.setHeader("Retry-After",String(retry));
+  return res.status(429).json({ok:false,error:"تم تجاوز الحد المؤقت لطلبات تحليل الروابط. يرجى المحاولة بعد قليل."});
+ }
+ next();
+}
+
 function parse(type,value){
  if(typeof value!=="string"||value.length>2048)throw Error("أدخل رابط YouTube صحيحاً لا يتجاوز 2048 حرفاً.");
  let u;try{u=new URL(value)}catch{throw Error("الرابط غير صالح.")}
@@ -123,7 +151,7 @@ app.post("/api/verify",youtubeRateLimit,async(q,s)=>{
   return s.status(status).json({ok:false,error:safeMessage});
  }
 });
-app.post("/api/safelink/analyze",youtubeRateLimit,(q,s)=>{
+app.post("/api/safelink/analyze",safeLinkRateLimit,(q,s)=>{
  const b=q.body;
  if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  const result=analyzeSafeLink(b.url);
