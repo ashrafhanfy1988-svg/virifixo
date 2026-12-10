@@ -18,7 +18,9 @@ test("QR image decoder uses browser-local APIs without network upload primitives
  assert.match(handler,/createImageBitmap/);
  assert.match(handler,/BarcodeDetector/);
  assert.match(handler,/10 \* 1024 \* 1024/);
- assert.match(handler,/rawValue\.length > 4096/);
+ assert.match(handler,/value\.length > 4096/);
+ assert.match(handler,/value\.length <= 4096/);
+ assert.match(handler,/new Set\(/);
 });
 
 test("QR image decoder deduplicates and individually selects multiple QR payloads",()=>{
