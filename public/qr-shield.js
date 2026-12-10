@@ -128,7 +128,7 @@
   function inspectInstitutionImpersonation(host) {
     const findings = [];
     const labels = host.split(".");
-    const bankTerms = /\\b(?:bank|banking|alrajhi|rajhi|snb|alahli|ahli|riyadbank|riyad|alinma|anb|sabb|bilad|meem|urpay|stcpay)\\b/i;
+    const bankTerms = /\b(?:bank|banking|alrajhi|rajhi|snb|alahli|ahli|riyadbank|riyad|alinma|anb|sabb|bilad|meem|urpay|stcpay)\b/i;
     const bankBrands = ["alrajhi", "alahli", "riyadbank", "alinma", "albilad", "urpay", "stcpay"];
     const bankBrandLookalike = labels.some(label => {
       const normalized = label.toLowerCase().replace(/[0]/g, "o").replace(/[1|!]/g, "i").replace(/[3]/g, "e").replace(/[5]/g, "s").replace(/[7]/g, "t");
@@ -136,8 +136,8 @@
         (normalized.length >= brand.length - 1 && normalized.length <= brand.length + 1 &&
           editDistanceAtMostOne(normalized, brand)));
     });
-    const governmentTerms = /\\b(?:gov|government|ministry|moi|absher|nafath|tawakkalna|municipality|customs|zakat)\\b/i;
-    const officialGovernmentSuffix = /(?:^|\\.)(?:gov\\.(?:sa|uk|au|in|ca|nz|sg|ae|qa|bh|kw|om|jo|eg)|gov)$/i.test(host);
+    const governmentTerms = /\b(?:gov|government|ministry|moi|absher|nafath|tawakkalna|municipality|customs|zakat)\b/i;
+    const officialGovernmentSuffix = /(?:^|\.)(?:gov\.(?:sa|uk|au|in|ca|nz|sg|ae|qa|bh|kw|om|jo|eg)|gov)$/i.test(host);
     if (bankTerms.test(host) || bankBrandLookalike) {
       findings.push("The domain contains a bank or financial-service name/term, or a close look-alike. This does not establish that it belongs to that institution; verify the exact domain using a trusted source. | يحتوي النطاق اسماً أو مصطلحاً مصرفياً أو اسماً قريباً منه؛ وهذا لا يثبت تبعيته للمؤسسة، فتحقق من النطاق عبر مصدر موثوق.");
     }
