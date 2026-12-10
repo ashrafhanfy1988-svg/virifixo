@@ -254,3 +254,26 @@ test("QR Shield keeps transport and redirect risk verdicts when URL also contain
  assert.ok(shortened.indicators.some(x=>x.includes("shortening service")));
  assert.equal(JSON.stringify(shortened).includes("private-session"),false);
 });
+
+
+test("QR Shield avoids substring-only brand alerts while retaining deceptive brand labels",()=>{
+ for(const url of [
+  "https://notpaypal.example/",
+  "https://myamazon-tools.example/",
+  "https://googleusercontent.example/"
+ ]) {
+  const result=analyzePayload(url);
+  assert.notEqual(result.verdict,"HIGH_RISK",url);
+  assert.equal(result.indicators.some(x=>x.includes("brand name") || x.includes("اسماً تجارياً")),false,url);
+ }
+ for(const url of [
+  "https://paypal-login.attacker.example/",
+  "https://secure-paypal.attacker.example/",
+  "https://google-login-check.example/",
+  "https://youtube.com.attacker.example/"
+ ]) {
+  const result=analyzePayload(url);
+  assert.equal(result.verdict,"HIGH_RISK",url);
+  assert.ok(result.indicators.some(x=>x.includes("brand name") || x.includes("اسماً تجارياً")),url);
+ }
+});
