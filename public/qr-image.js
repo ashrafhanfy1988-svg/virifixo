@@ -8,6 +8,7 @@
   const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
   const MAX_PAYLOAD_LENGTH = 4096;
   const MAX_CODES = 20;
+  const MAX_IMAGE_PIXELS = 40000000;
   const SUPPORTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
   function validateQrImageFile(file) {
@@ -28,6 +29,12 @@
     try {
       const detector = new env.BarcodeDetector({ formats:["qr_code"] });
       bitmap = await env.createImageBitmap(file);
+      const width = Number(bitmap && bitmap.width);
+      const height = Number(bitmap && bitmap.height);
+      if (!Number.isFinite(width) || !Number.isFinite(height) ||
+          width <= 0 || height <= 0 || width * height > MAX_IMAGE_PIXELS) {
+        return { ok:false, error:"IMAGE_DIMENSIONS_TOO_LARGE" };
+      }
       const detected = await detector.detect(bitmap);
       const uniquePayloads = [...new Set(
         (Array.isArray(detected) ? detected : [])
@@ -50,5 +57,5 @@
     }
   }
 
-  return { MAX_IMAGE_BYTES, MAX_PAYLOAD_LENGTH, MAX_CODES, validateQrImageFile, decodeQrImageFile };
+  return { MAX_IMAGE_BYTES, MAX_PAYLOAD_LENGTH, MAX_CODES, MAX_IMAGE_PIXELS, validateQrImageFile, decodeQrImageFile };
 });
