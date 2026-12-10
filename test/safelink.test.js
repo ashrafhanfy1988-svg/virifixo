@@ -103,6 +103,30 @@ test("detects Unicode homoglyphs imitating known brands without flagging officia
   }
 });
 
+test("handles domain boundaries and legitimate brand subdomains conservatively", () => {
+  for (const url of [
+    "https://paypal.com.attacker.example/",
+    "https://secure.paypal.com.attacker.example/",
+    "https://accounts.amazon.com/",
+    "https://login.paypal.com/",
+    "https://cdn.login.paypal.com/"
+  ]) {
+    const flagged = analyzeUrl(url).flags.some(flag =>
+      flag.code === "POSSIBLE_BRAND_IMPERSONATION");
+    if (url.includes("attacker.example")) assert.equal(flagged, true, url);
+    else assert.equal(flagged, false, url);
+  }
+
+  for (const url of [
+    "https://notpaypal.example/",
+    "https://myamazon-tools.example/",
+    "https://example.com/path/paypal-login"
+  ]) {
+    assert.equal(analyzeUrl(url).flags.some(flag =>
+      flag.code === "POSSIBLE_BRAND_IMPERSONATION"), false, url);
+  }
+});
+
 test("detects additional major-brand impersonation and Unicode lookalikes", () => {
   for (const url of [
     "https://amazon-security.attacker.example/login",
