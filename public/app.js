@@ -488,6 +488,11 @@ $("qrShieldAnalyze").addEventListener("click", () => {
     item.textContent = note;
     indicators.appendChild(item);
   }
+  if (result.sensitive) {
+    const sensitivityNote = document.createElement("li");
+    sensitivityNote.textContent = "Data handling: sensitive content detected. Keep this QR payload private; secret values are not displayed. | معالجة البيانات: تم اكتشاف محتوى حساس. احتفظ بمحتوى QR خاصاً؛ لا يتم عرض قيم الأسرار.";
+    indicators.appendChild(sensitivityNote);
+  }
   resultPanel.classList.add("is-visible");
   statusElement.textContent = "Local QR payload review completed. No data was sent. | اكتملت مراجعة محتوى QR محلياً ولم يتم إرسال أي بيانات.";
   statusElement.className = "status success";
