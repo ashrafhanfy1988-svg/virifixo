@@ -338,14 +338,29 @@ $("safeLinkAnalyze").addEventListener("click", async () => {
     return;
   }
 
+  const privacy = window.VIRIFIXOSafeLinkPrivacy;
+  if (!privacy || typeof privacy.redactSensitiveUrl !== "function") {
+    statusElement.textContent = "Privacy protection is unavailable. No request was sent. | حماية الخصوصية غير متاحة؛ لم يتم إرسال أي طلب.";
+    statusElement.className = "status error";
+    return;
+  }
+  const sanitizedInput = privacy.redactSensitiveUrl(input);
+  if (!sanitizedInput.ok || !sanitizedInput.url) {
+    statusElement.textContent = "The URL could not be safely prepared. No request was sent. | تعذر تجهيز الرابط بأمان؛ لم يتم إرسال أي طلب.";
+    statusElement.className = "status error";
+    return;
+  }
+
   button.disabled = true;
-  statusElement.textContent = "Analyzing URL structure... | جارٍ تحليل بنية الرابط...";
+  statusElement.textContent = sanitizedInput.redacted
+    ? "Sensitive URL values will be redacted before transmission. | سيتم إخفاء القيم الحساسة قبل إرسال الرابط."
+    : "Analyzing URL structure... | جارٍ تحليل بنية الرابط...";
   statusElement.className = "status loading";
   try {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({url: input}),
+      body: JSON.stringify({url: sanitizedInput.url}),
       signal: AbortSignal.timeout(15000)
     });
     let data;
