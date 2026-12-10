@@ -34,6 +34,7 @@ Actual spyware triage would require a separately approved, consent-based forensi
 - Maintain an explicit list of recognized official domains, with a review date and ownership source before production use.
 - Treat brand names on unrelated domains as look-alike indicators, not definitive attribution.
 - Flag QR/device-pairing language combined with urgency or one-time-code requests.
+- When the caller explicitly identifies input as a QR payload, flag pairing/session-related URL path terms as preliminary context only; ordinary pasted URLs do not receive this QR-specific finding.
 - Never ask users to paste one-time passwords, recovery codes, session tokens, or message contents containing secrets.
 - Never open or auto-follow a device-linking URL or QR destination.
 
