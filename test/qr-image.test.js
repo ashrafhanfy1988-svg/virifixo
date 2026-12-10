@@ -25,7 +25,7 @@ test("QR image decoding deduplicates payloads, caps results and closes the bitma
   class FakeDetector { async detect(bitmap){ assert.equal(bitmap.marker,"local-bitmap"); return values; } }
   const env={
     BarcodeDetector:FakeDetector,
-    async createImageBitmap(file){ assert.equal(file.name,"qr.png"); return {marker:"local-bitmap",close(){closed=true;}}; }
+    async createImageBitmap(file){ assert.equal(file.name,"qr.png"); return {marker:"local-bitmap",width:100,height:100,close(){closed=true;}}; }
   };
   const result=await decodeQrImageFile({name:"qr.png",type:"image/png",size:500},env);
   assert.equal(result.ok,true);
@@ -46,7 +46,7 @@ test("QR image decoder closes its bitmap when native detection fails",async()=>{
   class BrokenDetector { async detect(){ throw new Error("decode failed"); } }
   const env={
     BarcodeDetector:BrokenDetector,
-    async createImageBitmap(){return {close(){closed=true;}};}
+    async createImageBitmap(){return {width:100,height:100,close(){closed=true;}};}
   };
   const result=await decodeQrImageFile({type:"image/jpeg",size:100},env);
   assert.deepEqual(result,{ok:false,error:"DECODE_FAILED"});
@@ -55,7 +55,7 @@ test("QR image decoder closes its bitmap when native detection fails",async()=>{
 
 test("QR image decoder never returns over-limit payloads",async()=>{
   class FakeDetector { async detect(){return [{rawValue:"z".repeat(4097)}];} }
-  const env={BarcodeDetector:FakeDetector,async createImageBitmap(){return {close(){}};}};
+  const env={BarcodeDetector:FakeDetector,async createImageBitmap(){return {width:100,height:100,close(){}};}};
   const result=await decodeQrImageFile({type:"image/webp",size:100},env);
   assert.equal(result.ok,true);
   assert.deepEqual(result.payloads,[]);
