@@ -113,18 +113,18 @@
       if (!item || typeof item.value !== "string" ||
           typeof item.source !== "string" || !item.source.trim() ||
           typeof item.lastVerified !== "string" ||
-          !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.lastVerified)) continue;
+          !/^\d{4}-\d{2}-\d{2}$/.test(item.lastVerified)) continue;
       const verifiedAt = Date.parse(item.lastVerified + "T00:00:00Z");
       if (!Number.isFinite(verifiedAt) || verifiedAt > now + 24 * 60 * 60 * 1000 ||
           now - verifiedAt > maxIndicatorAgeMs) continue;
       if (item.expiresAt !== undefined) {
-        if (typeof item.expiresAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(item.expiresAt)) continue;
+        if (typeof item.expiresAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item.expiresAt)) continue;
         const expiresAt = Date.parse(item.expiresAt + "T23:59:59Z");
         if (!Number.isFinite(expiresAt) || expiresAt < now) continue;
       }
       const indicator = normalizeHost(item.value.trim());
       if (!indicator || indicator.length > 253 ||
-          !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(indicator)) continue;
+          !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(indicator)) continue;
       for (const raw of urls) {
         const url = parseUrl(raw);
         if (url && normalizeHost(url.hostname) === indicator) {
