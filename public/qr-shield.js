@@ -74,7 +74,7 @@
     for (const [brand, domains] of Object.entries(BRAND_DOMAINS)) {
       const official = domains.some(domain => host === domain || host.endsWith("." + domain));
       if (official) continue;
-      const containsBrand = labels.some(label => label.includes(brand));
+      const containsBrand = brand.length >= 4 && labels.some(label => label.includes(brand));
       const closeLookalike = labels.some(label => {
         const ascii = label.replace(/^xn--/, "").replace(/[0]/g, "o").replace(/[1|!]/g, "l").replace(/[3]/g, "e").replace(/[5]/g, "s").replace(/[7]/g, "t");
         return ascii.length >= 4 && editDistanceAtMostOne(ascii, brand);
