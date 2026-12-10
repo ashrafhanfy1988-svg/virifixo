@@ -6,12 +6,12 @@
   if (root) root.VIRIFIXOQrShield = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function createQrShield() {
   function isPrivateHost(host) {
-    const value = host.toLowerCase().replace(/^\\[|\\]$/g, "").replace(/\\.$/, "");
+    const value = host.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
     if (value === "localhost" || value.endsWith(".localhost") ||
         value.endsWith(".local") || value.endsWith(".internal")) return true;
-    if (/^127\\./.test(value) || /^10\\./.test(value) || /^192\\.168\\./.test(value) ||
-        /^169\\.254\\./.test(value) || /^0\\./.test(value)) return true;
-    const match = value.match(/^172\\.(\\d+)\\./);
+    if (/^127\./.test(value) || /^10\./.test(value) || /^192\.168\./.test(value) ||
+        /^169\.254\./.test(value) || /^0\./.test(value)) return true;
+    const match = value.match(/^172\.(\d+)\./);
     if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return true;
     if (value === "::1" || value === "::" || /^f[cd]/i.test(value) || /^fe[89ab]/i.test(value)) return true;
     return false;
@@ -73,7 +73,7 @@
       indicators.push("The URL uses unencrypted HTTP. | الرابط يستخدم HTTP غير المشفر.");
       verdict = "CAUTION";
     }
-    if (/(?:^|\\.)?(?:bit\\.ly|t\\.co|tinyurl\\.com|is\\.gd|ow\\.ly|buff\\.ly|cutt\\.ly)$/i.test(host)) {
+    if (/(?:^|\.)?(?:bit\.ly|t\.co|tinyurl\.com|is\.gd|ow\.ly|buff\.ly|cutt\.ly)$/i.test(host)) {
       indicators.push("The URL uses a shortening service; its final destination is unknown. | يستخدم الرابط خدمة اختصار ولا نعرف وجهته النهائية.");
       verdict = "CAUTION";
     }
