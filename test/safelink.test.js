@@ -103,6 +103,25 @@ test("detects Unicode homoglyphs imitating known brands without flagging officia
   }
 });
 
+test("detects additional major-brand impersonation and Unicode lookalikes", () => {
+  for (const url of [
+    "https://amazon-security.attacker.example/login",
+    "https://paypal-login.attacker.example/",
+    "https://netflix-account.attacker.example/",
+    "https://instagram-verify.attacker.example/",
+    "https://linkedin-support.attacker.example/",
+    "https://tiktok-security.attacker.example/"
+  ]) {
+    assert.ok(analyzeUrl(url).flags.some(flag => flag.code === "POSSIBLE_BRAND_IMPERSONATION"), url);
+  }
+
+  const paypalLookalike = analyzeUrl("https://раураӏ.com/signin");
+  assert.ok(paypalLookalike.flags.some(flag => flag.code === "HOMOGRAPH_BRAND_IMPERSONATION"));
+  assert.equal(analyzeUrl("https://www.paypal.com/").flags.some(flag =>
+    flag.code === "HOMOGRAPH_BRAND_IMPERSONATION" ||
+    flag.code === "POSSIBLE_BRAND_IMPERSONATION"), false);
+});
+
 test("does not treat an @ sign in a query value as authority deception", () => {
   assert.equal(analyzeUrl("https://example.com/contact?email=user@example.com").flags.some(f => f.code === "AT_SYMBOL_IN_URL"), false);
   assert.ok(analyzeUrl("https://@example.com/path").flags.some(f => f.code === "AT_SYMBOL_IN_URL"));
