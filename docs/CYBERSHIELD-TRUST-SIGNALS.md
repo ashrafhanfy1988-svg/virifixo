@@ -39,7 +39,7 @@ Actual spyware triage would require a separately approved, consent-based forensi
 
 ## Threat-intelligence feed requirements
 
-Any future feed adapter must retain source name, indicator type, confidence, first-seen, last-seen, last-verified, expiry, license/redistribution terms, and a provenance URL. Expired or unverified indicators must not be presented as current. The current prototype accepts caller-supplied exact host records only; no feed is connected.
+Any future feed adapter must retain source name, indicator type, confidence, first-seen, last-seen, last-verified, expiry, license/redistribution terms, and a provenance URL. Expired or unverified indicators must not be presented as current. The current prototype accepts caller-supplied exact host records only; records require a non-empty source, a valid `YYYY-MM-DD` last-verified date no more than 30 days old, a valid optional expiry date that has not passed, and a syntactically valid host-only value. Future-dated, stale, expired, malformed, or unprovenanced records are ignored. No feed is connected.
 
 ## Privacy and safety
 
