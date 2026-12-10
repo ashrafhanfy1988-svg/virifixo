@@ -114,3 +114,13 @@ test("QR Shield detects external redirect destinations without following them",(
  assert.equal(result.host,"example.org");
  assert.ok(result.indicators.some(x=>x.includes("different website")));
 });
+
+test("QR Shield detects nested and double-encoded external redirect destinations without following them",()=>{
+ const nested=analyzePayload("https://portal.example.org/?next="+encodeURIComponent("https://relay.example.net/?url="+encodeURIComponent("https://attacker.example/login")));
+ assert.equal(nested.verdict,"HIGH_RISK");
+ assert.ok(nested.indicators.some(x=>x.includes("nested or encoded destinations")));
+ const doubleEncoded=analyzePayload("https://portal.example.org/?redirect="+encodeURIComponent(encodeURIComponent("https://attacker.example/verify")));
+ assert.equal(doubleEncoded.verdict,"HIGH_RISK");
+ assert.ok(doubleEncoded.indicators.some(x=>x.includes("different website")));
+ assert.equal(nested.host,"portal.example.org");
+});
