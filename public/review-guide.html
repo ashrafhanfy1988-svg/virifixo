@@ -38,7 +38,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 <li>The interface displays the fields returned by the service when available.</li>
 </ol>
 <p lang="ar" dir="rtl">يدخل المستخدم رابط قناة أو فيديو عام، ثم ترسل الصفحة الرابط إلى خادم VIRIFIXO الذي يتعامل مع YouTube Data API v3، وتعرض الواجهة البيانات التي يعيدها الخادم عند توافرها.</p>
-<p class="note">The API key is not requested from the user and must not be placed in the public page. | لا يُطلب مفتاح API من المستخدم ولا ينبغي وضعه في صفحة الويب العامة.</p>
+<p class="note">The API key is not requested from the user and must not be placed in the public page. The public verification endpoint applies a temporary per-client request limit; repeated requests may receive HTTP 429 and a Retry-After value. | لا يُطلب مفتاح API من المستخدم ولا ينبغي وضعه في صفحة الويب العامة. يطبق مسار الفحص العام حداً مؤقتاً للطلبات لكل عميل؛ وقد تؤدي الطلبات المتكررة إلى استجابة HTTP 429 مع مدة انتظار.</p>
 </section>
 <section>
 <h2>3. Local File Review | مراجعة الملفات محلياً</h2>
