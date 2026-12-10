@@ -92,8 +92,8 @@
     for (const [key, value] of url.searchParams.entries()) {
       if (!keys.has(key.toLowerCase()) || !value || value.length > 2048) continue;
       let candidate = value;
-      try { candidate = decodeURIComponent(candidate.replace(/\\+/g, "%20")); } catch (_) {}
-      if (!/^https?:\\/\\//i.test(candidate)) continue;
+      try { candidate = decodeURIComponent(candidate.replace(/\+/g, "%20")); } catch (_) {}
+      if (!/^https?:\/\//i.test(candidate)) continue;
       try {
         const nested = new URL(candidate);
         if (nested.origin !== url.origin) {
