@@ -109,7 +109,7 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 
 ## 6. Latest CI evidence and limits
 
-The latest recorded PR #7 head at this review was commit `7a27b36dfde9f5eca9a063782a889dcd1de2ff37`. GitHub Actions run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) completed with overall conclusion `success`; its recorded steps for Node.js setup, dependency installation, `npm audit --omit=dev`, CycloneDX SBOM generation/upload, and `npm test` all completed successfully. The SBOM artifact was created on 2026-12-09 and is retained until 2027-01-08. The available run summary does not establish that any live hosted Staging checks in Sections 3–5 were executed. No live browser/CORS/CSP/network evidence is added by this CI result.
+The code-bearing baseline commit associated with CI run #48234685816 was `7a27b36dfde9f5eca9a063782a889dcd1de2ff37`; subsequent commits in this review sequence update documentation only. GitHub Actions run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) completed with overall conclusion `success`; its recorded steps for Node.js setup, dependency installation, `npm audit --omit=dev`, CycloneDX SBOM generation/upload, and `npm test` all completed successfully. The SBOM artifact was created on 2026-12-09 and is retained until 2027-01-08. The available run summary does not establish that any live hosted Staging checks in Sections 3–5 were executed. No live browser/CORS/CSP/network evidence is added by this CI result.
 
 ## 7. Release gate
 
