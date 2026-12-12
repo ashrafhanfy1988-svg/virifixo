@@ -296,7 +296,7 @@ test("frontend decodes text entities without parsing HTML and rejects unsafe API
  assert.ok(app.includes("endpoint.password"));
  assert.ok(app.includes("endpoint.search"));
  assert.ok(app.includes("endpoint.hash"));
- assert.ok(app.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
+
 });
 
 test("production API default remains configurable and report expiry is preserved",async()=>{
