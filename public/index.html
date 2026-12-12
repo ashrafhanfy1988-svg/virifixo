@@ -1197,47 +1197,42 @@ $("captureFrames").addEventListener("click", async () => {
   $("frames").replaceChildren();
   extractedFrames = [];
 
+  const seekVideoTo = (targetTime) => new Promise((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      video.removeEventListener("seeked", done);
+      video.removeEventListener("error", failed);
+    };
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve();
+    };
+    const done = () => finish();
+    const failed = () => finish(new Error("Video seek failed. | تعذر الانتقال إلى موضع الفيديو."));
+    const timeout = setTimeout(
+      () => finish(new Error("Video seek timed out. | انتهت مهلة الانتقال داخل الفيديو.")),
+      10000
+    );
+    video.addEventListener("seeked", done, {once:true});
+    video.addEventListener("error", failed, {once:true});
+    try {
+      video.currentTime = targetTime;
+      if (Math.abs(video.currentTime - targetTime) < 0.01 && !video.seeking) finish();
+    } catch (error) {
+      finish(error);
+    }
+  });
+
+  let restoreError = null;
   try {
     for (let i = 1; i <= 5; i++) {
       const time = video.duration * i / 6;
 
-      await new Promise((resolve, reject) => {
-        let settled = false;
-
-        const cleanup = () => {
-          clearTimeout(timeout);
-          video.removeEventListener("seeked", done);
-          video.removeEventListener("error", failed);
-        };
-
-        const finish = (error) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          if (error) reject(error);
-          else resolve();
-        };
-
-        const done = () => finish();
-        const failed = () => finish(new Error("Could not read a video frame. | تعذر قراءة إطار الفيديو."));
-        const timeout = setTimeout(
-          () => finish(new Error("Frame extraction timed out. | انتهت مهلة استخراج الإطار.")),
-          10000
-        );
-
-        // Register listeners before seeking so a fast seek cannot be missed.
-        video.addEventListener("seeked", done, {once:true});
-        video.addEventListener("error", failed, {once:true});
-
-        try {
-          video.currentTime = time;
-          if (Math.abs(video.currentTime - time) < 0.01 && !video.seeking) {
-            finish();
-          }
-        } catch (error) {
-          finish(error);
-        }
-      });
+      await seekVideoTo(time);
 
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
@@ -1264,9 +1259,14 @@ $("captureFrames").addEventListener("click", async () => {
     $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
   } finally {
     try {
-      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
-    } catch (_) {
-      // Keep the extraction result even if restoring playback position fails.
+      if (Number.isFinite(originalTime)) await seekVideoTo(originalTime);
+    } catch (error) {
+      restoreError = error;
+    }
+    if (restoreError) {
+      $("fileInfo").textContent +=
+        "\\nPlayback position could not be restored: " + restoreError.message +
+        " | تعذر استعادة موضع التشغيل الأصلي.";
     }
     button.disabled = false;
     button.textContent = "Extract Frames | استخراج الإطارات";
