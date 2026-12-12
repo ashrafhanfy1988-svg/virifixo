@@ -63,3 +63,39 @@ test("does not let an untrusted X-Forwarded-For header choose the rate-limit buc
   assert.equal((await request("198.51.100.21")).status, 429,
     "different untrusted forwarded values must not bypass the socket-IP bucket");
 });
+
+
+test("counts malformed JSON verification POSTs before body parsing", async t => {
+  const app = express();
+  const limiter = createVerifyRateLimiter({ limit: 1, windowMs: 60_000 });
+  app.use("/api/verify", (req, res, next) =>
+    req.method === "POST" ? limiter(req, res, next) : next()
+  );
+  app.use(express.json({ limit: "10kb", strict: true }));
+  app.post("/api/verify", (req, res) => res.json({ ok: true }));
+  app.use((err, req, res, next) => {
+    if (err instanceof SyntaxError && err.status === 400) {
+      return res.status(400).json({ ok: false, error: "Invalid JSON" });
+    }
+    return next(err);
+  });
+
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve, reject) => {
+    server.once("listening", resolve);
+    server.once("error", reject);
+  });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+
+  const url = "http://127.0.0.1:" + server.address().port + "/api/verify";
+  const malformed = () => fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{"
+  });
+
+  assert.equal((await malformed()).status, 400,
+    "the first malformed request reaches the JSON parser");
+  assert.equal((await malformed()).status, 429,
+    "the second request is rate-limited before JSON parsing");
+});
