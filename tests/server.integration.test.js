@@ -19,7 +19,7 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
  const port=await freePort();
  const child=spawn(process.execPath,["server.js"],{
   cwd:process.cwd(),
-  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io,https://virifixo-staging.pages.dev",TRUST_PROXY_HOPS:"1"},
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io,https://virifixo-staging.pages.dev"},
   stdio:["ignore","pipe","pipe"]
  });
  let logs="";
@@ -98,10 +98,10 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
 
   let last;
   for(let i=0;i<30;i++){
-   last=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+   last=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100."+String(i+1)},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
    assert.equal(last.status,400,"requests 1-30 should reach validation");
   }
-  const limited=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+  const limited=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100."+String(i+1)},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
   assert.equal(limited.status,429);
   assert.ok(Number(limited.headers.get("retry-after"))>0);
   assert.equal((await limited.json()).ok,false);
