@@ -222,9 +222,9 @@ This section supersedes all earlier statements in this document about the latest
 
 This section supersedes earlier statements in this document about the current PR #7 head, CI result, and Cloudflare Preview URL.
 
-- Current PR #7 head: `27afbb52de365afd703f26c35befe89ce43948a0` on `review/staging-api-isolation`.
-- GitHub Actions push run [#48955118907](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955118907) and pull-request run [#48955121007](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955121007) both completed successfully. Both passed Wrangler dry-run bundling, local Worker/CSP runtime smoke test, production dependency audit, CycloneDX SBOM generation/upload, and isolated API integration tests.
-- Cloudflare's PR deployment record for this exact head reports `Deployed` and lists Preview URL [https://4233afa5-virifixo.ashrafhanfy1988.workers.dev](https://4233afa5-virifixo.ashrafhanfy1988.workers.dev), but its machine-readable deployment state says `Preview URL unavailable`. An external open attempt did not retrieve the URL; hosted reachability is **not verified**.
+- Current PR #7 head at this reconciliation: `ed2fe6fe2cd55e3cc4aa903ebfe62d043a817783` on `review/staging-api-isolation`.
+- GitHub Actions push run [#48955318649](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955318649) and pull-request run [#48955322190](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955322190) both completed successfully. Both passed Wrangler dry-run bundling, local Worker/CSP runtime smoke test, production dependency audit, CycloneDX SBOM generation/upload, and isolated API integration tests.
+- Cloudflare Workers Builds check [#150572018499](https://github.com/ashrafhanfy1988-svg/virifixo/runs/150572018499) for this exact head completed successfully. The Cloudflare PR deployment record reports `Deployed` and lists Preview URL [https://2d3928cb-virifixo.ashrafhanfy1988.workers.dev](https://2d3928cb-virifixo.ashrafhanfy1988.workers.dev), but its machine-readable deployment state says `Preview URL unavailable`. An external open attempt did not retrieve the URL; hosted reachability is **not verified**.
 - The local Worker smoke test is not a hosted browser test. Delivered HTTP CSP, browser Network isolation, CORS/preflight, and local-media no-upload acceptance remain **Not run**.
 - No dedicated Staging API origin is configured. The Preview must remain static-only and fail-closed; do not use it for live YouTube verification.
 
