@@ -302,3 +302,21 @@ After the preceding reconciliation was committed, the buyer due-diligence docume
 ### Final head check — 2026-12-12
 
 The latest PR #6 head is `17f070523c78ab5842cdf1f360a29b6954127c97`. GitHub Actions pull-request run [#48958108552](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48958108552) completed successfully on Node.js 24. It ran the complete 11-test suite: **11 passed, 0 failed, 0 skipped**. This confirms the final documentation update did not invalidate the reviewed branch's automated checks.
+
+
+## Final workstream reconciliation — 2026-12-12
+
+The following verified snapshots are independent branches, not one integrated build:
+
+| Workstream | Current reviewed head | Automated result | Remaining boundary |
+|---|---|---|---|
+| PR #6 API hardening | `d3ef4e14` | [#48958150958](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48958150958): 11/11 tests, Node.js 24 | No live YouTube/Render transaction; process-local limiter and proxy topology remain open |
+| PR #7 Staging isolation | `d13bf16a` | [#48958246402](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48958246402): 31/31 tests, Node.js 24; zero dependency vulnerabilities; Wrangler dry-run, local Worker/CSP smoke and SBOM passed | Hosted Preview cannot be reached/verified; no dedicated Staging API |
+| PR #13 SafeLink + QR Shield | `6789f9e5` | [#48545312643](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48545312643): 99/99 tests; zero dependency vulnerabilities; server/SafeLink/browser/QR syntax checks passed | Branch is 116 commits ahead and 28 behind the updated PR #7 base; histories diverged and GitHub reports not mergeable. Controlled rebase and fresh CI are required |
+| PR #15 pre-review hardening | `fcb1c5bf` | [#48956229703](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956229703): 34/34 tests on Node.js 24; zero dependency vulnerabilities; real-browser local MP4 five-frame extraction and playback-position restoration passed | No live Render ingress, hosted Preview, or multi-instance acceptance |
+
+The browser/Worker CI results above are scoped to their exact branch snapshots. They do not combine into a single release candidate. In particular, PR #13 must not be merged until it is rebased onto the latest Staging isolation base and all tests pass again. The latest PR #7 documentation update also confirms that hosted Preview reachability, delivered CSP, browser Network isolation, hosted CORS/preflight, and live local-media no-upload are still not verified.
+
+A read-only external check from the available execution environment could not resolve or retrieve the Render health URL, GitHub Pages URL, or Cloudflare Preview hostname. This is a limitation of the current test environment, not evidence that those services are down. No live-service status is claimed from that attempt.
+
+**Release decision:** keep all review workstreams Draft and unmerged. No Production change, secret/API-key change, Render environment edit, Cloudflare account setting change, public-site publication, or external YouTube communication is authorized by these test results.
