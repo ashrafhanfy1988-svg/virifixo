@@ -125,6 +125,18 @@ GitHub Actions push run [#48951213528](https://github.com/ashrafhanfy1988-svg/vi
 
 The broad `.workers.dev` host match intentionally fails closed for any Worker served on that domain, including a potential non-preview Worker deployment. If a production Worker later needs API access, it must use a separately designed explicit environment configuration and be tested before release. No Wrangler configuration, Cloudflare dashboard setting, Staging API, deployment, or Production change was made in this follow-up. PR #7 remains Draft and unmerged.
 
+### Follow-up: isolated Cloudflare Worker Preview entrypoint (2026-12-12)
+
+The review branch now contains a dedicated static-asset Worker entrypoint at `workers/preview.js` and a Wrangler configuration at `wrangler.jsonc`. The configuration points the Worker at the branch's `public/` assets, invokes the Worker before static asset delivery, enables Worker Preview URLs, and includes the required empty `previews` block. It defines no Production API URL, secret, database, KV, R2, or service binding.
+
+The Preview Worker serves only the configured static assets. For HTML responses it replaces the existing CSP meta policy and adds an HTTP CSP header whose `connect-src` is limited to `'self'`; it does not reference the Render Production API. Combined with the frontend hostname guard, this is intended to keep verification requests disabled until a separate Staging API origin is deliberately configured. The Production `public/index.html` and its existing CSP are unchanged.
+
+Automated source/configuration coverage was added in `tests/server.integration.test.js`. GitHub Actions push run [#48951526545](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951526545) and pull-request run [#48951530463](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951530463) both completed successfully. These checks validate the configuration and expected source policy; they do not execute Wrangler against the user's Cloudflare account, prove that the Preview URL was provisioned, or replace browser Network/CSP verification.
+
+Cloudflare documents that Worker Preview URLs are public by default. Treat any resulting URL as publicly accessible; configure Cloudflare Access before sharing it if private content is ever added. Do not add production secrets or bindings to the Preview configuration. Do not run `wrangler deploy` as part of this work.
+
+No Cloudflare dashboard setting, Production deployment, Render service, or `main` branch was changed. PR #7 remains Draft and unmerged. Live Cloudflare Preview deployment, browser CSP enforcement, and a zero-request Network capture remain **Not run** pending the connected Workers Builds/Cloudflare environment.
+ 
 ## 7. Release gate
 
 Do not merge or deploy based solely on this plan. Keep the changes in the review branch until:
