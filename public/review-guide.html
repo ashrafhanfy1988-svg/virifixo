@@ -38,7 +38,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 <li>The interface displays the fields returned by the service when available.</li>
 </ol>
 <p lang="ar" dir="rtl">يدخل المستخدم رابط قناة أو فيديو عام، ثم ترسل الصفحة الرابط إلى خادم VIRIFIXO الذي يتعامل مع YouTube Data API v3، وتعرض الواجهة البيانات التي يعيدها الخادم عند توافرها.</p>
-<p class="note">The API key is not requested from the user and must not be placed in the public page. | لا يُطلب مفتاح API من المستخدم ولا ينبغي وضعه في صفحة الويب العامة.</p>
+<p class="note">The API key is not requested from the user and must not be placed in the public page. The public verification endpoint applies a temporary per-client request limit; repeated requests may receive HTTP 429 and a Retry-After value. | لا يُطلب مفتاح API من المستخدم ولا ينبغي وضعه في صفحة الويب العامة. يطبق مسار الفحص العام حداً مؤقتاً للطلبات لكل عميل؛ وقد تؤدي الطلبات المتكررة إلى استجابة HTTP 429 مع مدة انتظار.</p>
+<p class="note">On Render public web-service ingress, the limiter uses the <code>CF-Connecting-IP</code> header expected from Render's managed Cloudflare edge. It deliberately does not trust caller-supplied <code>X-Forwarded-For</code> values or enable Express proxy-hop guessing. This assumes requests reach the app through Render's public ingress; the application does not cryptographically authenticate the header itself. Confirm the header source and behavior against the live service before relying on it for abuse prevention. If the app is exposed through another or direct origin path, restrict that path or add an authenticated proxy-to-origin control first. | في مسار الدخول العام لخدمات Render، يعتمد محدد الطلبات على ترويسة <code>CF-Connecting-IP</code> المتوقعة من بوابة Cloudflare المُدارة بواسطة Render، ولا يثق بقيم <code>X-Forwarded-For</code> التي قد يرسلها العميل ولا يفعّل تخمين عدد الوكلاء في Express. ويفترض هذا أن الطلبات تصل إلى التطبيق عبر مسار Render العام؛ ولا يتحقق التطبيق تشفيرياً من مصدر الترويسة بنفسه. يجب تأكيد مصدر الترويسة وسلوكها على الخدمة الحية قبل الاعتماد عليها لمنع إساءة الاستخدام. وإذا كان التطبيق متاحاً عبر مسار مباشر أو مصدر بديل، فيجب تقييد ذلك المسار أو إضافة آلية مصادقة بين الوكيل والخادم أولاً.</p>
+<p class="note">The current limiter stores counters in the running API process. Separate server instances do not share counters; a future multi-instance deployment would need a shared rate-limit store or an explicitly documented single-instance constraint. | تُخزَّن عدادات الحد من الطلبات حالياً داخل عملية الخادم نفسها. ولا تتشارك نسخ الخادم المنفصلة هذه العدادات؛ لذا فإن تشغيل عدة نسخ مستقبلاً يتطلب مخزناً مشتركاً أو توثيق قيد التشغيل على نسخة واحدة.</p>
 </section>
 <section>
 <h2>3. Local File Review | مراجعة الملفات محلياً</h2>
@@ -65,9 +67,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 <p lang="ar" dir="rtl">يرجى مراجعة سياسة الخصوصية وشروط الاستخدام المنشورتين لمعرفة تفاصيل التعامل مع البيانات وضوابط الاستخدام.</p>
 </section>
 <section>
-<h2>6. Google Cloud Project Identification | تعريف مشروع Google Cloud</h2>
-<p>The VIRIFIXO YouTube API client is configured under the following Google Cloud Project Number: <strong>759531334926</strong>. The current VIRIFIXO API client uses this single project number; no additional project numbers are configured for this client.</p>
-<p lang="ar" dir="rtl">تم إعداد عميل YouTube API الخاص بمشروع VIRIFIXO ضمن رقم مشروع Google Cloud التالي: <strong>759531334926</strong>. ويستخدم عميل API الحالي رقم المشروع هذا فقط، ولا توجد أرقام مشاريع إضافية مهيأة لهذا العميل.</p>
+<h2>6. API Key and Cloud Project Configuration | مفتاح API وإعدادات المشروع</h2>
+<p>The YouTube Data API key is stored as a server-side environment variable (<code>YOUTUBE_API_KEY</code>) and is not exposed in the public client-side page or this guide. The project owner manages the active Google Cloud project, API enablement, key restrictions, and quota settings in Google Cloud Console. Project numbers and API credentials are intentionally omitted from this public guide; the active project association should be confirmed against the owner's current Cloud Console configuration rather than inferred from this document.</p>
+<p lang="ar" dir="rtl">يُحفظ مفتاح YouTube Data API في متغير بيئة على الخادم باسم <code>YOUTUBE_API_KEY</code>، ولا يُعرض في صفحة الموقع العامة أو هذا الدليل. ويتولى مالك المشروع إدارة مشروع Google Cloud النشط وتفعيل API وقيود المفتاح وإعدادات الحصة من خلال Google Cloud Console. وقد حُذفت أرقام المشاريع وبيانات الاعتماد من هذا الدليل العام؛ ويجب التحقق من ارتباط المفتاح بالمشروع النشط مباشرة من إعدادات Cloud Console الحالية، لا استنتاجه من هذا المستند.</p>
 </section>
 <section>
 <h2>7. Independence and Non-Affiliation | الاستقلال وعدم الارتباط</h2>
