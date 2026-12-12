@@ -1,7 +1,7 @@
 # VIRIFIXO Staging Acceptance Plan
 
-**Status:** Test plan and automated CI evidence documented; live hosted Staging acceptance is **not yet performed**.  
-**Latest verified PR #7 automated CI:** run [#48950188981](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48950188981) for review head commit [`1fd5c6df3ab4d7b558dde7d84c1196c7b82f8bb7`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/1fd5c6df3ab4d7b558dde7d84c1196c7b82f8bb7) completed successfully on 2026-12-12: 30 tests passed, with production dependency audit and CycloneDX SBOM generation/upload successful. The separate Cloudflare Workers build check for this commit failed and its PR status explicitly reports **Not deployed**; this is not evidence of a Production deployment.  
+**Status:** Automated CI is green for the latest reviewed branch head; hosted Preview reachability and browser acceptance remain **not verified**.  
+**Latest verified PR #7 automated CI:** push run [#48955118907](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955118907) and pull-request run [#48955121007](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955121007) both passed on 2026-12-12.  
 **Scope:** `review/staging-api-isolation` development branch only. This document does not authorize deployment, production changes, or creation/configuration of a hosted Staging service.
 
 ## 1. Current automated evidence
@@ -216,3 +216,18 @@ This section supersedes all earlier statements in this document about the latest
 - No dedicated Staging API origin is configured. The Preview must remain static-only and fail-closed; do not use it for live YouTube verification.
 
 **Current acceptance state:** GitHub Actions CI is green for head `b726557`; Cloudflare's deployment record exists but hosted Preview reachability is not established. PR #7 remains open, Draft, and unmerged. No `main` merge, Render Production change, API-key change, or intentional production deployment was performed.
+
+
+## Current status — reconciled 2026-12-12
+
+This section supersedes earlier statements in this document about the current PR #7 head, CI result, and Cloudflare Preview URL.
+
+- Current PR #7 head: `27afbb52de365afd703f26c35befe89ce43948a0` on `review/staging-api-isolation`.
+- GitHub Actions push run [#48955118907](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955118907) and pull-request run [#48955121007](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955121007) both completed successfully. Both passed Wrangler dry-run bundling, local Worker/CSP runtime smoke test, production dependency audit, CycloneDX SBOM generation/upload, and isolated API integration tests.
+- Cloudflare's PR deployment record for this exact head reports `Deployed` and lists Preview URL [https://4233afa5-virifixo.ashrafhanfy1988.workers.dev](https://4233afa5-virifixo.ashrafhanfy1988.workers.dev), but its machine-readable deployment state says `Preview URL unavailable`. An external open attempt did not retrieve the URL; hosted reachability is **not verified**.
+- The local Worker smoke test is not a hosted browser test. Delivered HTTP CSP, browser Network isolation, CORS/preflight, and local-media no-upload acceptance remain **Not run**.
+- No dedicated Staging API origin is configured. The Preview must remain static-only and fail-closed; do not use it for live YouTube verification.
+
+**Outstanding gates:** verify Preview reachability and delivered CSP in a browser; capture sanitized Network evidence showing local image/video bytes are not uploaded and Staging does not contact Production; test hosted CORS/preflight only after a dedicated Staging API is approved; resolve proxy trust from authoritative topology evidence. Independent penetration, load/availability, and disaster-recovery testing also remain open.
+
+PR #7 remains open, Draft, and unmerged. No merge to `main`, Production Render change, API-key change, or intentional production deployment was performed. Live Staging provisioning/configuration and any merge or Production deployment require separate owner approval.
