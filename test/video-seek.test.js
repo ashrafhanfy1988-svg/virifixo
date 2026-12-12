@@ -27,7 +27,7 @@ function makeVideo({ behavior = "seeked" } = {}) {
     get: () => time,
     set: value => {
       time = value;
-      video.seeking = behavior === "seeked" || behavior === "error";
+      video.seeking = behavior !== "instant";
       if (behavior === "seeked") {
         setTimeout(() => {
           video.seeking = false;
