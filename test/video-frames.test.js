@@ -86,7 +86,7 @@ test("reports restoration failure after successful frame capture", async () => {
 
 test("reports both extraction and restoration failures", async () => {
   const video = makeVideo();
-  const seek = makeSeek({ failAt: 2, failRestore: true, failRestoreAt: 2 });
+  const seek = makeSeek({ failAt: 2, failRestore: true, failRestoreAt: 3 });
   await assert.rejects(captureVideoFrames(video, makeCanvas(), seek), error => {
     assert.ok(error instanceof AggregateError);
     assert.equal(error.errors.length, 2);
