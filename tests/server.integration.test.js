@@ -97,9 +97,9 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.match((await validUrlWithoutKey.json()).error,/YOUTUBE_API_KEY/);
 
   let last;
-  for(let i=0;i<30;i++){
+  for(let i=0;i<21;i++){
    last=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100."+String(i+1)},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
-   assert.equal(last.status,400,"requests 1-30 should reach validation");
+   assert.equal(last.status,400,"requests 10-30 should reach validation despite changing spoofed forwarding headers");
   }
   const limited=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"203.0.113.250"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
   assert.equal(limited.status,429);
