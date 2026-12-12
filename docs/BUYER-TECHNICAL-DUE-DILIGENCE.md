@@ -325,3 +325,19 @@ A read-only external check from the available execution environment could not re
 ### Final current-head confirmation — 2026-12-12
 
 The current PR #6 head is now `c8790d5d3f7c52a89ffc6cdb85f7cfbcad8775aa`. This documentation-only reconciliation passed GitHub Actions pull-request run [#48958365372](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48958365372) on Node.js 24: **11 tests passed, 0 failed, 0 skipped**. The preceding code changes and added CORS/channel URL test cases are unchanged.
+
+
+## Latest SafeLink/QR Shield integration status — 2026-12-12
+
+The earlier PR #13 integration branch was closed as superseded because it diverged from the latest Staging baseline. The SafeLink and QR Shield feature set has been re-integrated without overwriting the hardened Staging server, frontend configuration, or Worker settings.
+
+- New review PR: [#16 — Reintegrate SafeLink and QR Shield on current Staging baseline](https://github.com/ashrafhanfy1988-svg/virifixo/pull/16).
+- Base: `review/staging-api-isolation`, at the reviewed Staging snapshot `d13bf16a3680b8cf952740cc6de1d593a83a35aa`.
+- Automated run [#48959027468](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48959027468), Node.js 24: `npm ci` passed, production dependency audit found **0 vulnerabilities**, **100 tests passed, 0 failed, 0 skipped**, and JavaScript syntax checks passed.
+- The first integration run identified two script-order assertions; script ordering was corrected and the full 100-test suite then passed.
+- SafeLink sends a sanitized URL only after explicit user action and performs structural heuristics without fetching the destination or following redirects. QR Shield decodes images locally where the browser supports Barcode Detection; it does not upload the image or transmit decoded payloads.
+- PR #16 remains Draft and unmerged. The exact CI run above tested the integrated source snapshot; a subsequent documentation-only commit added the acceptance record.
+
+Remaining acceptance items: hosted browser testing, cross-browser native QR decoder support, a dedicated Staging API origin, and witnessed live public YouTube channel/video checks. The current Production API is still separately recorded as backend 5.5; this review branch's 5.6 code is not proof of a Production deployment.
+
+No main merge, Production Render change, API-key change, Cloudflare account setting change, public-site release, or external YouTube communication was performed.
