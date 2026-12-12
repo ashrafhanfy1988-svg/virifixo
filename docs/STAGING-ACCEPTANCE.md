@@ -180,3 +180,15 @@ GitHub Actions PR run [#48952822711](https://github.com/ashrafhanfy1988-svg/viri
 Cloudflare Workers Builds check [#150564045321](https://github.com/ashrafhanfy1988-svg/virifixo/runs/150564045321) for the same head completed with conclusion `success`. The updated Cloudflare bot comment [#7578119485](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7#issuecomment-7578119485) reports `Deployed` and lists Preview URL [https://1d7b8faa-virifixo.ashrafhanfy1988.workers.dev](https://1d7b8faa-virifixo.ashrafhanfy1988.workers.dev). This supersedes the earlier preview hostname for the prior build. However, an external page-open attempt did not retrieve this URL, so hosted HTTP reachability, delivered CSP, browser Network behavior, CORS/preflight, and no-upload acceptance remain **Not verified**.
 
 The Preview remains static-only/fail-closed without a dedicated Staging API. Do not treat Cloudflare's `Deployed` status as evidence that the verification API works. PR #7 remains Draft and unmerged; no `main` or Production changes were made.
+
+
+### Follow-up: current review head reconciliation (2026-12-12)
+
+This section supersedes earlier statements above about the latest PR #7 head and its CI/Cloudflare status.
+
+- Current PR #7 head observed: `ba4b33602b6e4f9f71de14c73835bcaebc4aeca8` on `review/staging-api-isolation`.
+- GitHub Actions pull-request run [#48952955443](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48952955443) completed successfully. All recorded steps passed: Node.js setup, Wrangler dry-run bundle, local Worker/CSP smoke test, production dependency installation and audit, CycloneDX SBOM generation/upload, and isolated API integration tests.
+- The latest Cloudflare Workers Builds bot record for this head reports the build as `Deployed`, but its machine-readable `deployment_state` is `Preview URL unavailable`. It lists a generated Preview hostname, but this does not establish that the URL is reachable.
+- An external page-open attempt did not retrieve the Preview URL. No hosted browser acceptance is claimed.
+
+**Current evidence boundary:** automated GitHub CI is green for the current head. Cloudflare's build record is not proof of a reachable hosted Preview. Delivered HTTP CSP, browser Network isolation, CORS/preflight, and local-media no-upload remain **Not verified**. No Staging API origin is configured, so the Preview must remain static-only and fail-closed. PR #7 remains Draft and unmerged; do not merge or deploy based on CI alone.
