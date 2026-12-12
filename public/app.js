@@ -28,7 +28,7 @@ function getVerificationEndpoint() {
       endpoint.password ||
       endpoint.search ||
       endpoint.hash ||
-      (IS_STAGING && endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com")
+      (IS_STAGING && endpoint.hostname.toLowerCase().replace(/\.$/, "") === "virifixo-1.onrender.com")
     ) return null;
     return endpoint.href.replace(/\/$/, "") + "/api/verify";
   } catch {
