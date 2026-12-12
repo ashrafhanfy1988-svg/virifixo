@@ -29,15 +29,17 @@ function makeCanvas({ failDrawAt = 0, failDataAt = 0 } = {}) {
     }
   };
 }
-function makeSeek({ failAt = 0, failRestore = false } = {}) {
+function makeSeek({ failAt = 0, failRestore = false, failRestoreAt = 6 } = {}) {
   const calls = [];
-  return async (video, time) => {
+  const seek = async (video, time) => {
     calls.push(time);
-    if ((failAt && calls.length === failAt) || (failRestore && calls.length === 6)) {
+    if ((failAt && calls.length === failAt) || (failRestore && calls.length === failRestoreAt)) {
       throw new Error("seek failed");
     }
     video.currentTime = time;
   };
+  seek.calls = calls;
+  return seek;
 }
 
 test("captures five frames at evenly spaced sample times and restores playback position", async () => {
@@ -56,7 +58,7 @@ test("restores playback position when seeking to a frame fails", async () => {
   const video = makeVideo();
   const seek = makeSeek({ failAt: 3 });
   await assert.rejects(captureVideoFrames(video, makeCanvas(), seek), /seek failed/);
-  assert.equal(video.currentTime, 4);
+  assert.equal(video.currentTime, 7);
   assert.equal(seek.calls.at(-1), 7);
 });
 
@@ -84,7 +86,7 @@ test("reports restoration failure after successful frame capture", async () => {
 
 test("reports both extraction and restoration failures", async () => {
   const video = makeVideo();
-  const seek = makeSeek({ failAt: 2, failRestore: true });
+  const seek = makeSeek({ failAt: 2, failRestore: true, failRestoreAt: 2 });
   await assert.rejects(captureVideoFrames(video, makeCanvas(), seek), error => {
     assert.ok(error instanceof AggregateError);
     assert.equal(error.errors.length, 2);
