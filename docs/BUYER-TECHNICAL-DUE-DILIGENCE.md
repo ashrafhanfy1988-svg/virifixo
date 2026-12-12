@@ -255,3 +255,40 @@ The PR #7 run's production dependency audit reported zero vulnerabilities. The P
 The branches remain separate and Draft. PR #6 and PR #7 target `main`; PR #15 targets `development/acquisition-readiness`. No cross-branch merge, integration build, or end-to-end release candidate has been validated. In particular, the PR #6 documentation update and the PR #7 documentation update are not evidence that the hosted Preview is reachable or that live YouTube calls work.
 
 **Release boundary:** these CI results do not authorize merge, production deployment, Render configuration changes, Cloudflare account changes, YouTube API key changes, or external communications. A single integrated candidate still requires a deliberate merge/rebase plan, fresh CI on the resulting head, isolated hosted staging, and owner review.
+
+
+## Latest verified reconciliation — 2026-12-12 (PR #6 head 1d869769)
+
+This section supersedes earlier references above to the latest PR #6 head, test count, CI runtime, and current workflow configuration.
+
+- Current PR #6 head: `1d869769cf5526dcda9032a175b2bd1db0d7ba14` on `review/youtube-api-hardening`.
+- GitHub Actions pull-request run [#48957986036](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48957986036) and push run [#48957981602](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48957981602) both completed successfully.
+- The exact tested source immediately preceding the workflow-only Node runtime update is commit `3bba0d03f5c5a032c04413a05aa7aa3b95d7b25b`; pull-request run [#48957942091](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48957942091) completed successfully with **11 tests passed, 0 failed, 0 skipped**.
+- The two additional integration tests cover CORS rejection without reflecting an unapproved Origin, preservation of security/cache headers on error responses, supported canonical channel URL forms, and rejection of deceptive/unsupported channel URLs.
+- The workflow was then updated to `actions/checkout@v5`, `actions/setup-node@v5`, and Node.js 24. Both current-head workflow runs completed successfully. The Node.js 20 deprecation warning was not present in the Node.js 24 run. The same 11-test suite passed under Node.js 24.
+- The suite remains isolated: it uses no production YouTube API key and does not make live requests to YouTube or Render.
+
+### Cross-branch evidence — current verified snapshots
+
+These are three separate draft branches and must not be treated as one integrated release candidate.
+
+| PR | Tested commit | CI run | Verified result |
+|---|---|---|---|
+| #6 — API hardening | `1d869769` (workflow update; test suite from `3bba0d03`) | [48957986036](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48957986036) | Success; 11/11 tests; Node.js 24 |
+| #7 — Staging isolation | `ab305bfa` | [48956468887](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956468887) | Success; 31/31 tests; production dependency audit: 0 vulnerabilities; Wrangler dry-run, local Worker/CSP smoke test and SBOM steps passed |
+| #15 — pre-review hardening | `fcb1c5bf` | [48956229703](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956229703) | Success; 34/34 tests; production dependency audit: 0 vulnerabilities; browser-based five-frame video test suite passed |
+
+The PR #7 Worker smoke test runs in Wrangler's local emulator. It does **not** establish that a Cloudflare-hosted Preview URL is reachable, nor does it replace hosted browser Network/CSP/CORS/no-upload acceptance. The Preview remains static-only and fail-closed because no separate Staging API origin is configured.
+
+The PR #15 browser test is automated browser evidence for the test fixture and frame-extraction/playback-restoration behavior; it does not prove compatibility across every browser, device, or media codec.
+
+### Remaining release and due-diligence gates
+
+1. Verify the actual Render ingress topology and decide whether proxy trust can safely be enabled. Until then, the API uses the direct socket peer; clients behind a shared proxy may share a rate-limit bucket.
+2. Provision and approve a dedicated Staging API before testing hosted YouTube verification. Do not point the Preview at Production.
+3. Perform witnessed live public channel/video lookups using the approved Staging API and record safe, redacted evidence.
+4. Verify hosted Preview reachability, delivered CSP, browser Network isolation, CORS/preflight, and local-media no-upload using browser developer tools.
+5. Independently confirm the Google Cloud project/key association in the Cloud Console. The project-number relationship in the review guide is still based on the owner's written clarification, not independent verification.
+6. Complete independent security, load/availability, multi-instance rate-limit, and disaster-recovery reviews before making enterprise-scale claims.
+
+All three PRs remain separate Draft review workstreams. No merge to `main`, Production Render change, Cloudflare account configuration change, API-key change, public GitHub Pages release, or external YouTube communication was performed by these updates.
