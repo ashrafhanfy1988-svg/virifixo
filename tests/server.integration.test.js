@@ -580,6 +580,21 @@ test("all secondary public pages use same-origin CSS and strict CSP without inli
 });
 
 
+test("Cloudflare Preview worker serves branch assets with a restrictive self-only API CSP",async()=>{
+ const worker=await fs.readFile(path.join(process.cwd(),"workers","preview.js"),"utf8");
+ const config=JSON.parse(await fs.readFile(path.join(process.cwd(),"wrangler.jsonc"),"utf8"));
+ assert.equal(config.main,"./workers/preview.js");
+ assert.equal(config.assets.directory,"./public");
+ assert.equal(config.assets.binding,"ASSETS");
+ assert.equal(config.assets.run_worker_first,true);
+ assert.deepEqual(config.previews,{});
+ assert.ok(worker.includes("env.ASSETS.fetch(request)"));
+ assert.ok(worker.includes('connect-src \'self\''));
+ assert.ok(worker.includes("new HTMLRewriter()"));
+ assert.ok(worker.includes('headers.set("Content-Security-Policy", PREVIEW_CSP)'));
+ assert.ok(!worker.includes("virifixo-1.onrender.com"),"Preview worker must not reference the Production API");
+});
+
 test("YouTube API fields are displayed as returned without derived duration or completeness metrics",async()=>{
  const server=await fs.readFile(path.join(process.cwd(),"server.js"),"utf8");
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
