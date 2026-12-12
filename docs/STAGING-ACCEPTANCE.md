@@ -96,7 +96,7 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 
 | Acceptance item | Current status |
 |---|---|
-| Automated local CORS allow/deny tests | Automated test coverage present; latest PR #7 CI run #48950188981 completed successfully (30 tests passed) |
+| Automated local CORS allow/deny tests | Automated test coverage present; PR #7 CI run #48950549457 completed successfully (30 tests passed) |
 | Automated Staging fail-closed test | Automated test coverage present |
 | Frontend source-level Production API isolation | Automated source assertion present |
 | Local media no-upload source inspection and image MIME allowlist | Automated source test present; live Network proof pending |
@@ -109,9 +109,11 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 
 ## 6. Latest CI evidence and limits
 
-The latest verified PR #7 head commit is `1fd5c6df3ab4d7b558dde7d84c1196c7b82f8bb7`. GitHub Actions run [#48950188981](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48950188981) completed with overall conclusion `success` on 2026-12-12. Its recorded steps for Node.js setup, production dependency installation, `npm audit --omit=dev`, CycloneDX SBOM generation/upload, and isolated API integration tests all completed successfully; the test suite reported 30 passing tests and no failures.
+The latest verified PR #7 head commit is `659fbbc86d29b90368e5655a28a3f93f806eefa3`. GitHub Actions run [#48950549457](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48950549457) completed successfully on 2026-12-12. The production dependency audit found **0 vulnerabilities**; CycloneDX SBOM generation and upload succeeded; and the isolated integration suite reported **30 passed, 0 failed, 0 skipped**. The suite includes source-level checks for local-media handling, no-upload request paths, Staging CORS fail-closed behavior, and rejection of the Production API from Staging mode.
 
-The separate Cloudflare Workers check for the same commit completed with conclusion `failure`. The Cloudflare bot's PR comment explicitly reports **Not deployed** and provides no preview deployment URL. The build failure reason is not available in the GitHub check summary; it must be inspected in the Cloudflare dashboard build log before any corrective change is proposed. This result does not establish a Production deployment or a Production outage.
+The separate Cloudflare Workers check for this same commit completed with conclusion `failure`. Cloudflare's PR status explicitly reports **Not deployed** and provides no preview deployment URL. GitHub's check summary contains no annotations or build error text, so the actual failure cause remains unknown and must be read from the Cloudflare dashboard build log before proposing a fix.
+
+The checked repository tree at this commit contains no `wrangler.toml`, `wrangler.jsonc`, or `wrangler.json` file. This is an observation about repository contents, not proof that Cloudflare requires one or that its absence caused the failure. The Cloudflare project may use dashboard-managed build settings; inspect its configured root directory, build command, deploy command, and Worker entry point alongside the failed build log. Do not change those settings or deploy as part of diagnosis without separate approval.
 
 These CI results establish automated repository checks only. They do not establish that a hosted Staging service exists, that any live Staging browser/CORS/CSP/network checks were run, or that the Worker build is healthy. PR #7 remains open and Draft; no merge or deployment is authorized by this document.
  
