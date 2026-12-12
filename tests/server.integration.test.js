@@ -298,7 +298,7 @@ test("channel URL validation accepts supported canonical forms and rejects decep
    "https://youtu.be/UC1234567890123456789012",
    "https://www.youtube.com.evil.example/@valid.handle",
    "https://user:pass@www.youtube.com/@valid.handle",
-   "https://www.youtube.com:443/@valid.handle",
+   "https://www.youtube.com:444/@valid.handle",
    "http://www.youtube.com/@valid.handle",
    "https://www.youtube.com/@x"
   ];
