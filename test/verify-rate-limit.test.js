@@ -63,12 +63,12 @@ test("keeps the in-memory bucket map within its configured cap", () => {
 
   for (const ip of ["192.0.2.10", "192.0.2.11"]) {
     const res = responseRecorder();
-    limiter({ ip }, res, () => {});
+    limiter({ socket: { remoteAddress: ip } }, res, () => {});
     assert.equal(res.statusCode, 200);
   }
 
   const refused = responseRecorder();
-  limiter({ ip: "192.0.2.12" }, refused, () => {});
+  limiter({ socket: { remoteAddress: "192.0.2.12" } }, refused, () => {});
   assert.equal(refused.statusCode, 503);
   assert.equal(refused.headers["Retry-After"], "60");
   assert.equal(buckets.size, 2);
