@@ -37,6 +37,17 @@ async function startMockApi(t, mockFetch) {
   child.stdout.on("data", chunk => logs += chunk.toString());
   child.stderr.on("data", chunk => logs += chunk.toString());
   const base = "http://127.0.0.1:" + port;
+  t.after(async () => {
+    if (child.exitCode === null) {
+      child.kill("SIGTERM");
+      await new Promise(resolve => {
+        if (child.exitCode !== null) return resolve();
+        const timer = setTimeout(() => { child.kill("SIGKILL"); resolve(); }, 2000);
+        child.once("exit", () => { clearTimeout(timer); resolve(); });
+      });
+    }
+    await fs.rm(dir, { recursive: true, force: true });
+  });
   let ready = false;
   for (let attempt = 0; attempt < 60; attempt++) {
     if (child.exitCode !== null) throw new Error("API exited early: " + logs);
@@ -47,15 +58,6 @@ async function startMockApi(t, mockFetch) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   assert.equal(ready, true, "API should start");
-  t.after(async () => {
-    child.kill("SIGTERM");
-    await new Promise(resolve => {
-      if (child.exitCode !== null) return resolve();
-      const timer = setTimeout(() => { child.kill("SIGKILL"); resolve(); }, 2000);
-      child.once("exit", () => { clearTimeout(timer); resolve(); });
-    });
-    await fs.rm(dir, { recursive: true, force: true });
-  });
   return { base, getLogs: () => logs };
 }
 
@@ -85,4 +87,29 @@ test("maps upstream connection failures to a safe 502 response", async t => {
   assert.match(body, /تعذر الاتصال بخدمة الفحص/);
   assert.doesNotMatch(body, /private socket diagnostic/);
   assert.doesNotMatch(api.getLogs(), /private socket diagnostic/);
+});
+
+test("maps YouTube upstream rate-limit errors to a safe 429 response", async t => {
+  const mockFetch = "async () => new Response(JSON.stringify({error:{message:'private rate diagnostic',errors:[{reason:'userRateLimitExceeded'}]}}), {status:403,headers:{'content-type':'application/json'}})";
+  const api = await startMockApi(t, mockFetch);
+  const response = await requestVideo(api.base);
+  const body = await response.text();
+  assert.equal(response.status, 429);
+  assert.match(body, /تجاوز معدل طلبات YouTube API/);
+  assert.doesNotMatch(body, /private rate diagnostic/);
+  assert.doesNotMatch(api.getLogs(), /private rate diagnostic/);
+});
+
+test("rejects malformed YouTube URLs with 400 without contacting the upstream API", async t => {
+  const mockFetch = "async () => { throw new Error('upstream must not be called'); }";
+  const api = await startMockApi(t, mockFetch);
+  const response = await fetch(api.base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "video", url: "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ" })
+  });
+  const body = await response.text();
+  assert.equal(response.status, 400);
+  assert.match(body, /يسمح فقط بروابط YouTube الآمنة/);
+  assert.doesNotMatch(api.getLogs(), /upstream must not be called/);
 });
