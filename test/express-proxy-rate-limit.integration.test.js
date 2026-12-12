@@ -5,10 +5,10 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const { createVerifyRateLimiter } = require("../lib/verify-rate-limit");
 
-test("Render Cloudflare client-IP header separates real client buckets without trusting X-Forwarded-For", async t => {
+test("simulated Render Cloudflare client-IP header separates buckets without trusting X-Forwarded-For", async t => {
   const app = express();
   // Intentionally leave Express trust proxy disabled. Render's public ingress
-  // supplies the Cloudflare-validated CF-Connecting-IP header.
+  // is expected to supply the CF-Connecting-IP header. This test simulates that input.
   app.use(createVerifyRateLimiter({ limit: 1, windowMs: 60_000 }));
   app.post("/api/verify", (req, res) => res.json({ ok: true }));
 
