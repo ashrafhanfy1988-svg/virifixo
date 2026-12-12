@@ -231,3 +231,19 @@ This section supersedes earlier statements in this document about the current PR
 **Outstanding gates:** verify Preview reachability and delivered CSP in a browser; capture sanitized Network evidence showing local image/video bytes are not uploaded and Staging does not contact Production; test hosted CORS/preflight only after a dedicated Staging API is approved; resolve proxy trust from authoritative topology evidence. Independent penetration, load/availability, and disaster-recovery testing also remain open.
 
 PR #7 remains open, Draft, and unmerged. No merge to `main`, Production Render change, API-key change, or intentional production deployment was performed. Live Staging provisioning/configuration and any merge or Production deployment require separate owner approval.
+
+
+## Latest reconciliation — 2026-12-12 (PR #7 head 104a7d88)
+
+This section supersedes the earlier current-head and Cloudflare build statements above.
+
+- Reviewed PR #7 head: `104a7d88cc471ff5b941d720bccf63fad776c599` on `review/staging-api-isolation`.
+- GitHub Actions push run [#48955604599](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955604599) and pull-request run [#48955607561](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48955607561) both completed successfully. The PR workflow passed Wrangler dry-run bundle validation, local Worker/CSP smoke test, production dependency audit, CycloneDX SBOM generation/upload, and isolated API integration tests.
+- Cloudflare Workers Builds check [#150572991772](https://github.com/ashrafhanfy1988-svg/virifixo/runs/150572991772) for this exact head completed with conclusion `success`.
+- Cloudflare's PR comment reports the build as `Deployed` and lists the generated Preview hostname `https://3c4d06c7-virifixo.ashrafhanfy1988.workers.dev`. However, the bot's machine-readable deployment metadata says `Preview URL unavailable`; an external open attempt did not retrieve the URL. Therefore hosted Preview reachability and browser acceptance remain **Not verified**.
+- The local Worker/CSP smoke test is not a hosted browser test. Delivered HTTP CSP, browser Network isolation, CORS/preflight, and local-media no-upload acceptance remain **Not run**.
+- No dedicated Staging API origin is configured. Keep this Preview static-only and fail-closed; do not use it for live YouTube verification.
+
+**Current evidence boundary:** CI and the Cloudflare build check are green for head `104a7d88`; hosted Preview reachability and browser acceptance are not established. PR #7 remains open, Draft, and unmerged. No merge to `main`, Render Production change, API-key change, or intentional Production deployment was performed.
+
+**Documentation update note:** this reconciliation is being added as a documentation-only commit. Its own GitHub Actions result must be checked separately; the successful runs above apply to code head `104a7d88`, not to the new documentation commit.
