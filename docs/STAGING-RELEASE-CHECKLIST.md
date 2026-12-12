@@ -19,7 +19,7 @@ It is a preparation document only. It does not authorize merging, changing the p
 3. Configure the staging service from branch `review/youtube-api-hardening`, with the repository's normal Node start command.
 4. Add `YOUTUBE_API_KEY` only through the hosting provider's secret/environment-variable interface. Never paste it into a ticket, commit, URL, browser console, or log.
 5. Keep staging access limited and use only public test video/channel URLs.
-6. Confirm the service is configured for one instance during the in-memory rate-limit test. Multiple instances require a shared rate-limit store.
+6. Confirm the service is configured for one instance during the in-memory rate-limit test. Multiple instances require a shared rate-limit store. Keep `TRUST_PROXY_HOPS` unset (the application defaults to zero trusted hops) unless the complete ingress topology and forwarding-header sanitization have been verified.
 
 ## Staging verification sequence
 
