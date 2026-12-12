@@ -14,11 +14,11 @@ function parseAllowedOrigins(raw){
  return origins;
 }
 const ORIGINS=parseAllowedOrigins(process.env.CORS_ALLOWED_ORIGINS);
-const trustProxyRaw=process.env.TRUST_PROXY_HOPS===undefined?"1":process.env.TRUST_PROXY_HOPS;
+const trustProxyRaw=process.env.TRUST_PROXY_HOPS===undefined?"0":process.env.TRUST_PROXY_HOPS;
 if(!/^(0|[1-9][0-9]*)$/.test(trustProxyRaw)||Number(trustProxyRaw)>10)throw Error("TRUST_PROXY_HOPS must be an integer between 0 and 10.");
 const TRUST_PROXY_HOPS=Number(trustProxyRaw);
 app.disable("x-powered-by");
-// Set TRUST_PROXY_HOPS to match the verified ingress topology; default preserves the current one-hop assumption.
+// Default to no trusted proxy hops. Set TRUST_PROXY_HOPS only after independently verifying ingress topology and header sanitization.
 app.set("trust proxy",TRUST_PROXY_HOPS);
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
