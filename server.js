@@ -13,6 +13,11 @@ app.use(express.json({limit:"10kb",strict:true}));
 
 const { createVerifyRateLimiter } = require("./lib/verify-rate-limit");
 const verifyRateLimit = createVerifyRateLimiter();
+// Count verification POSTs before JSON parsing so malformed/oversized bodies
+// cannot bypass the per-client request budget for this endpoint.
+app.use("/api/verify", (req, res, next) =>
+  req.method === "POST" ? verifyRateLimit(req, res, next) : next()
+);
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
 const { parseYouTubeUrl: parse } = require("./lib/youtube-url");
@@ -37,7 +42,7 @@ async function channel(ref){
  const s=x.snippet||{},st=x.statistics||{};
  return {ok:true,type:"channel",version:VERSION,title:s.title||"",channelTitle:s.title||"",channelId:x.id||"",channelUrl:"https://www.youtube.com/channel/"+x.id,description:s.description||"",thumbnailUrl:thumb(s.thumbnails),statistics:{subscribers:val(st.subscriberCount),videoCount:val(st.videoCount),totalViews:val(st.viewCount),joinedDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3؛ قد تكون أعداد المشتركين مخفية. هذه البيانات لا تثبت هوية القناة أو أصالة محتواها."};
 }
-app.post("/api/verify",verifyRateLimit,async(q,s)=>{
+app.post("/api/verify",async(q,s)=>{
  const b=q.body;if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
