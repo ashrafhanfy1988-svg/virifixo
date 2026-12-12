@@ -160,3 +160,14 @@ Do not merge or deploy based solely on this plan. Keep the changes in the review
 3. The live tests above are run and their evidence reviewed.
 4. Proxy trust is resolved from evidence or deliberately left unchanged with the limitation recorded.
 5. The project owner separately approves any merge, production deployment, or service/environment change.
+
+
+### Follow-up: latest Cloudflare Workers Builds result (2026-12-12)
+
+The latest observed review head is `22868f39b5efd9ae47c16960286e084cce5e48ad`. GitHub Actions PR run [#48951938648](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951938648) completed successfully. Its job passed the Wrangler configuration/bundle dry-run, local Worker runtime/CSP smoke test, production dependency audit, CycloneDX SBOM generation/upload, and isolated API integration tests. The push run [#48951933955](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951933955) also completed successfully.
+
+Cloudflare Workers Builds check [#150561248475](https://github.com/ashrafhanfy1988-svg/virifixo/runs/150561248475) for the same commit completed with conclusion `success`. Cloudflare's PR comment reports the Worker build status as `Deployed` and lists Preview URL `https://c76fa314-virifixo.ashrafhanfy1988.workers.dev`. However, the same machine-readable deployment record sets `deployment_state` to `Preview URL unavailable`. Therefore, the evidence confirms a successful Workers Builds check and a deployment record with a generated URL, but does **not** confirm that the Preview URL is currently reachable or that live HTTP/browser acceptance passed. An attempted external page open did not retrieve the URL; no live browser Network, delivered CSP, CORS/preflight, or no-upload evidence is available.
+
+The Preview Worker is intended to serve static assets only, set `connect-src 'self'`, and keep the YouTube verification action fail-closed because no separate Staging API origin is configured. Do not use the Preview for live API verification until a dedicated Staging API is provisioned and approved. The hostname guard currently treats every `.workers.dev` and `.pages.dev` host as Staging; this is deliberately fail-closed but broad, and any future production Worker on those domains will need an explicit reviewed environment strategy before it can call an API.
+
+**Current acceptance state:** automated GitHub CI passed; Cloudflare Workers Builds check passed; Cloudflare deployment record says `Deployed` but also `Preview URL unavailable`; hosted Preview reachability and browser acceptance remain **Not verified**. PR #7 remains open and Draft. No merge to `main`, Render Production change, or deliberate production deployment was performed.
