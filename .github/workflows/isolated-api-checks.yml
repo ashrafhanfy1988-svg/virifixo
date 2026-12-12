@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Validate and bundle Cloudflare Preview without deploying
+        run: npx --yes wrangler@4.173.1 deploy --dry-run --outdir /tmp/virifixo-preview-build
       - name: Install production dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Audit production dependencies
