@@ -157,6 +157,20 @@ input[type="file"] { cursor:pointer; }
 
 .item strong { color:var(--light); }
 
+.safe-link-result {
+  display:none;
+  margin-top:15px;
+  padding:15px;
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow-wrap:anywhere;
+}
+.safe-link-result.is-visible { display:block; }
+.safe-link-result h3 { color:var(--light); margin-top:0; }
+.safe-link-result li { margin:7px 0; line-height:1.8; }
+
+
 .warning {
   color:var(--gold);
   background:#42371f;

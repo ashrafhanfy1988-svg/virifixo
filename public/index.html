@@ -158,6 +158,7 @@
   <p class="muted" id="safeLinkPrivacyNote">Do not submit private invitation links, password-reset links, session URLs, or URLs containing access tokens. | لا ترسل روابط دعوات خاصة أو إعادة تعيين كلمات المرور أو الجلسات أو روابط تحتوي رموز وصول.</p>
   <button class="primary" id="safeLinkAnalyze" type="button">Analyze URL | تحليل الرابط</button>
   <div class="status" id="safeLinkStatus" role="status" aria-live="polite">SafeLink is ready. | SafeLink جاهز.</div>
+  <div class="safe-link-result" id="safeLinkCyberShield" aria-live="polite"></div>
   <div class="safe-link-result" id="safeLinkResult" aria-live="polite">
     <p id="safeLinkSummary"></p>
     <ul id="safeLinkFlags"></ul>
@@ -182,6 +183,7 @@
   <p class="muted">Avoid pasting private invitations, one-time codes, payment credentials, Wi-Fi passwords, or session links. | تجنب لصق الدعوات الخاصة أو رموز الاستخدام الواحد أو بيانات الدفع أو كلمات مرور Wi-Fi أو روابط الجلسات.</p>
   <button class="primary" id="qrShieldAnalyze" type="button">Review QR Content | مراجعة محتوى QR</button>
   <div class="status" id="qrShieldStatus" role="status" aria-live="polite">QR Shield is ready for local review. | QR Shield جاهز للمراجعة المحلية.</div>
+  <div class="safe-link-result" id="qrShieldCyberShield" aria-live="polite"></div>
   <div class="safe-link-result" id="qrShieldResult" aria-live="polite">
     <h3 id="qrShieldVerdict"></h3>
     <p id="qrShieldHost"></p>
@@ -319,6 +321,7 @@
 </div>
 
 <script defer src="qr-shield.js"></script>
+<script defer src="cybershield-signals.js"></script>
 <script defer src="qr-image.js"></script>
 <script defer src="safelink-privacy.js"></script>
 <script defer src="app.js"></script>

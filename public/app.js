@@ -244,6 +244,75 @@ function openVerificationReport() {
 $("viewReport").addEventListener("click", openVerificationReport);
 
 
+function renderCyberShieldSignals(containerId, input, options = {}) {
+  const container = $(containerId);
+  if (!container) return;
+  container.replaceChildren();
+
+  const analyzer = window.VIRIFIXOCyberShieldSignals;
+  const heading = document.createElement("h3");
+  heading.textContent = "CyberShield · Local trust signals | مؤشرات الثقة المحلية";
+  container.appendChild(heading);
+
+  if (!analyzer || typeof analyzer.analyze !== "function") {
+    const unavailable = document.createElement("p");
+    unavailable.textContent = "Local indicator analysis is unavailable. | التحليل المحلي للمؤشرات غير متاح.";
+    container.appendChild(unavailable);
+    container.classList.add("is-visible");
+    return;
+  }
+
+  const assessment = analyzer.analyze(input, options);
+  const summary = document.createElement("p");
+  const assessmentLabels = {
+    review_recommended: "Potential indicators require review; this is not a confirmed detection. | توجد مؤشرات أولية تستحق المراجعة، وليست كشفاً مؤكداً.",
+    known_indicator_match: "An exact match was found in a supplied indicator record; validate its source and freshness. | وُجد تطابق دقيق مع سجل مؤشر مُدخل؛ تحقق من المصدر وحداثته.",
+    no_high_confidence_indicator: "No high-confidence indicator was identified in this limited local check. This does not mean the content is safe. | لم يظهر مؤشر عالي الثقة في هذا الفحص المحلي المحدود، ولا يعني ذلك أن المحتوى آمن."
+  };
+  summary.textContent = assessmentLabels[assessment.assessment] || "Preliminary local review | مراجعة محلية أولية";
+  container.appendChild(summary);
+
+  const confidence = document.createElement("p");
+  confidence.textContent = "Confidence: " + String(assessment.confidence || "not established") +
+    " · Confirmed detection: NO | مستوى الثقة: " + String(assessment.confidence || "غير مثبت") +
+    " · كشف مؤكد: لا";
+  container.appendChild(confidence);
+
+  const list = document.createElement("ul");
+  for (const finding of assessment.findings || []) {
+    const item = document.createElement("li");
+    const levelLabels = {
+      preliminary_signal: "PRELIMINARY / مؤشر أولي",
+      suspicious_pattern: "SUSPICIOUS / نمط مشتبه به",
+      known_ioc_match: "KNOWN INDICATOR MATCH / تطابق مؤشر معروف"
+    };
+    const evidenceLabel = finding.evidenceId ? String(finding.evidenceId) + " · " : "";
+    const triggerLabel = finding.triggerCategory ? " · Rule: " + String(finding.triggerCategory) : "";
+    item.textContent = evidenceLabel + "[" + (levelLabels[finding.level] || "REVIEW / مراجعة") + "] " +
+      String(finding.message || finding.code || "Indicator") + triggerLabel;
+    list.appendChild(item);
+  }
+  if (!list.children.length) {
+    const item = document.createElement("li");
+    item.textContent = "No matching text or URL pattern was found. This is not a safety guarantee. | لم يتم العثور على نمط مطابق في النص أو الرابط، وهذا لا يضمن السلامة.";
+    list.appendChild(item);
+  }
+  container.appendChild(list);
+
+  for (const context of assessment.recognizedContext || []) {
+    const note = document.createElement("p");
+    note.textContent = "Recognized domain context only: " + String(context.host || "") +
+      ". This does not certify the message or requested action. | نطاق معروف ضمن قائمة مرجعية فقط؛ ولا يثبت سلامة الرسالة أو الإجراء المطلوب.";
+    container.appendChild(note);
+  }
+
+  const limitation = document.createElement("p");
+  limitation.className = "muted";
+  limitation.textContent = "Text and URL patterns only. No device inspection, spyware scan, QR image decoding, link opening, or network lookup. No Pegasus or zero-click detection. | تحليل نصوص وأنماط روابط فقط؛ دون فحص الجهاز أو مسح برامج التجسس أو قراءة صورة QR أو فتح الروابط أو الاستعلام عبر الشبكة. لا يكشف Pegasus أو هجمات Zero-click.";
+  container.appendChild(limitation);
+  container.classList.add("is-visible");
+}
+
 function getSafeLinkEndpoint() {
   const verificationEndpoint = getVerificationEndpoint();
   return verificationEndpoint
@@ -328,6 +397,8 @@ $("safeLinkAnalyze").addEventListener("click", async () => {
     statusElement.className = "status error";
     return;
   }
+
+  renderCyberShieldSignals("safeLinkCyberShield", input);
 
   const endpoint = getSafeLinkEndpoint();
   if (!endpoint) {
@@ -490,6 +561,7 @@ qrImageScanButton.addEventListener("click", async () => {
 // QR Shield reviews pasted payload text locally in this browser.
 $("qrShieldAnalyze").addEventListener("click", () => {
   const payload = $("qrShieldPayload").value;
+  renderCyberShieldSignals("qrShieldCyberShield", payload, { inputType: "qr_payload" });
   const result = window.VIRIFIXOQrShield?.analyzePayload(payload);
   const statusElement = $("qrShieldStatus");
   const resultPanel = $("qrShieldResult");
