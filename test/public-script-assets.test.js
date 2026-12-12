@@ -9,9 +9,9 @@ const publicDir = path.join(__dirname, "..", "public");
 const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
 
 test("all local script assets referenced by the public page exist", () => {
-  const sources = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)]
+  const sources = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
     .map(match => match[1])
-    .filter(src => !/^(?:[a-z]+:)?\\/\\//i.test(src) && !src.startsWith("/"));
+    .filter(src => !/^(?:[a-z]+:)?\/\//i.test(src) && !src.startsWith("/"));
 
   assert.ok(sources.length > 0, "expected local script assets");
   for (const src of sources) {
