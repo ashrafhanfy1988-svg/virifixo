@@ -143,6 +143,14 @@ Added a CI step that runs `npx --yes wrangler@4.173.1 deploy --dry-run --outdir 
 
 This is stronger than source-only validation: Wrangler accepted the configuration and successfully bundled the Worker/assets. It is still **not** a Cloudflare-hosted Preview deployment and does not prove Workers Builds is connected, Preview builds are enabled in the Cloudflare dashboard, or the deployed response headers/network behavior. Cloudflare's documented flow requires Preview builds to be enabled in Workers Builds as well as the Wrangler Preview configuration. No Cloudflare account setting or live deployment was changed.
 
+### Follow-up: local Worker runtime smoke test (2026-12-12)
+
+Added `scripts/test-preview-worker.sh` and wired it into the review CI workflow. The script starts Wrangler's local Worker runtime, requests the root HTML and `app.js`, and checks both the HTTP CSP header and rewritten HTML meta CSP. It fails if `connect-src` is not restricted to `'self'` or if the Render Production API appears in the HTTP policy. On commit `e49161b`, push run [#48951858755](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951858755) completed successfully, including the local runtime smoke test, Wrangler dry-run bundle, dependency audit, SBOM generation/upload, and API integration tests.
+
+This provides runtime evidence in Wrangler's local Worker emulator; it is not a browser test against a Cloudflare-hosted Preview. The remaining account-level action is to connect this repository under Cloudflare Workers Builds, confirm the correct production branch, enable Preview Builds under Settings > Build > Branch control, and, if this Worker predates Worker Previews, complete Cloudflare's one-time Worker Previews setup. The configured Preview command must be `npx wrangler preview`; do not replace it with `wrangler deploy`. Cloudflare documents that Preview URLs are public by default. No Cloudflare account configuration or remote deployment was performed in this work.
+
+Official Cloudflare instructions: [Get started with Worker Previews](https://developers.cloudflare.com/workers/previews/get-started/), [Build branches](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/), and [Preview troubleshooting](https://developers.cloudflare.com/workers/ci-cd/builds/troubleshoot/).
+
 ## 7. Release gate
 
 Do not merge or deploy based solely on this plan. Keep the changes in the review branch until:
