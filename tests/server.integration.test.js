@@ -274,7 +274,7 @@ test("staging frontend fails closed and cannot target the production API",async(
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
  assert.ok(app.includes('window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging"'));
  assert.ok(app.includes('const API_BASE = IS_STAGING'));
- assert.ok(app.includes('endpoint.hostname.toLowerCase() === "virifixo-1.onrender.com"'));
+ assert.ok(app.includes('endpoint.hostname.toLowerCase().replace(/\\.$/, "") === "virifixo-1.onrender.com"'), "Staging must also reject the production hostname with a trailing DNS root dot");
  assert.ok(app.includes('endpoint.protocol !== "https:"'));
  assert.ok(app.includes("const verificationEndpoint = getVerificationEndpoint();"));
  assert.ok(app.includes("if (!verificationEndpoint)"));
