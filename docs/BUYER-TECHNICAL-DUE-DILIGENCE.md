@@ -224,3 +224,17 @@ It should not yet be described as an independently security-certified platform, 
 ---
 
 **Change-control statement:** This report is documentation for the review branch only. It does not authorize merging PR #6, changing `main`, changing Production or Render settings, deploying, publishing, or contacting any third party.
+
+
+## Latest review-branch reconciliation — 2026-12-12
+
+This section supersedes earlier references in this document to the reviewed PR #6 head, proxy-trust default, and CI evidence.
+
+- Current reviewed PR #6 head: `149538ac919151e657a2bce2b7ee4b6ed70a3da5` on `review/youtube-api-hardening`.
+- The application now defaults Express `trust proxy` to zero hops. A nonzero `TRUST_PROXY_HOPS` value must not be configured until the actual ingress topology, origin reachability, hop count, and forwarding-header sanitization are independently verified.
+- The integration test runs without an explicit proxy-trust override and changes caller-supplied `X-Forwarded-For` values across requests. It confirms that these untrusted values do not create new rate-limit buckets or bypass the per-client limit.
+- GitHub Actions push run [#48956881496](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956881496) completed successfully: **9 tests passed, 0 failed, 0 skipped**. This is isolated automated evidence; it does not contact YouTube or Render and does not validate the live hosting proxy path.
+- The technical review guide now reflects the owner's December 9, 2026 written clarification: project `251910375932` (“My First Project”) is stated to hold the only YouTube API key used for VIRIFIXO; project `759531334926` (“Virifixo”) is stated to be a separate management project with no additional VIRIFIXO YouTube API keys or OAuth clients. This remains an owner-provided statement pending independent confirmation in Google Cloud.
+- The change is confined to this review branch. PR #6 remains Draft and unmerged. No Production Render configuration, API key, GitHub Pages public site, or `main` branch was changed.
+
+**Remaining acceptance gates:** verify the actual Render ingress topology before setting proxy trust; perform an approved isolated staging deployment; witness live public video/channel lookups; verify browser/API behavior and redacted logs; and obtain owner review before any merge or production release.
