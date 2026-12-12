@@ -30,7 +30,8 @@ async function api(resource,params){
   if(why==="quotaExceeded"||why==="dailyLimitExceeded"){msg="تم استنفاد حصة YouTube API اليومية. حاول لاحقاً.";status=503;}
   else if(why==="rateLimitExceeded"||why==="userRateLimitExceeded"){msg="تم تجاوز معدل طلبات YouTube API المسموح. يرجى المحاولة لاحقاً.";status=429;}
   else if(why==="keyInvalid"||why==="ipRefererBlocked"||why==="accessNotConfigured"){msg="خدمة YouTube API غير مهيأة حالياً. يرجى المحاولة لاحقاً.";status=503;}
-  const e=Error(msg);e.status=status;e.code=why||"youtube_api_error";throw e;
+  const safeReasons=new Set(["quotaExceeded","dailyLimitExceeded","rateLimitExceeded","userRateLimitExceeded","keyInvalid","ipRefererBlocked","accessNotConfigured"]);
+  const e=Error(msg);e.status=status;e.code=safeReasons.has(why)?why:"youtube_api_error";throw e;
  }
  return d;
 }
