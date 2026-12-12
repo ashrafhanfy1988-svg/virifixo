@@ -1,0 +1,48 @@
+name: Isolated API checks
+
+on:
+  pull_request:
+    branches: [main, review/youtube-api-hardening]
+  push:
+    branches: [review/youtube-api-hardening, review/staging-api-isolation]
+
+permissions:
+  contents: read
+
+jobs:
+  api-integration:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Validate and bundle Cloudflare Preview without deploying
+        run: npx --yes wrangler@4.173.1 deploy --dry-run --outdir /tmp/virifixo-preview-build
+      - name: Smoke-test isolated Worker and CSP locally
+        run: bash scripts/test-preview-worker.sh
+      - name: Install production dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+      - name: Generate production CycloneDX SBOM
+        run: npm sbom --omit=dev --sbom-format=cyclonedx > virifixo-production-sbom.cdx.json
+      - name: Upload production SBOM artifact
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: virifixo-production-sbom
+          path: virifixo-production-sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Run isolated API integration tests
+        run: npm test
+        env:
+          YOUTUBE_API_KEY: ""

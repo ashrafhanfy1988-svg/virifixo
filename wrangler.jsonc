@@ -1,0 +1,13 @@
+{
+  "name": "virifixo",
+  "main": "./workers/preview.js",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "previews": {}
+}
