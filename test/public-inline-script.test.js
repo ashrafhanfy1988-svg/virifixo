@@ -9,7 +9,7 @@ const vm = require("node:vm");
 test("public page inline JavaScript parses without syntax errors", () => {
   const htmlPath = path.join(__dirname, "..", "public", "index.html");
   const html = fs.readFileSync(htmlPath, "utf8");
-  const inlineScripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  const inlineScripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1].trim())
     .filter(Boolean);
 
