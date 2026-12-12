@@ -9,8 +9,6 @@ app.use((req,res,next)=>{
   const o=req.headers.origin;if(o&&ORIGINS.has(o)){res.setHeader("Access-Control-Allow-Origin",o);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type");}
   if(req.method==="OPTIONS")return o&&ORIGINS.has(o)?res.sendStatus(204):res.sendStatus(403);next();
 });
-app.use(express.json({limit:"10kb",strict:true}));
-
 const { createVerifyRateLimiter } = require("./lib/verify-rate-limit");
 const verifyRateLimit = createVerifyRateLimiter();
 // Count verification POSTs before JSON parsing so malformed/oversized bodies
@@ -18,6 +16,7 @@ const verifyRateLimit = createVerifyRateLimiter();
 app.use("/api/verify", (req, res, next) =>
   req.method === "POST" ? verifyRateLimit(req, res, next) : next()
 );
+app.use(express.json({limit:"10kb",strict:true}));
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
 const { parseYouTubeUrl: parse } = require("./lib/youtube-url");
