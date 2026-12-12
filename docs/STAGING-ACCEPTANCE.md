@@ -1,7 +1,7 @@
 # VIRIFIXO Staging Acceptance Plan
 
 **Status:** Test plan and automated CI evidence documented; live hosted Staging acceptance is **not yet performed**.  
-**Code-bearing baseline PR #7 CI:** run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) for review head commit [`7a27b36dfde9f5eca9a063782a889dcd1de2ff37`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/7a27b36dfde9f5eca9a063782a889dcd1de2ff37) completed successfully on 2026-12-09, including the test, production audit, and CycloneDX SBOM steps.  
+**Latest verified PR #7 automated CI:** run [#48950188981](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48950188981) for review head commit [`1fd5c6df3ab4d7b558dde7d84c1196c7b82f8bb7`](https://github.com/ashrafhanfy1988-svg/virifixo/commit/1fd5c6df3ab4d7b558dde7d84c1196c7b82f8bb7) completed successfully on 2026-12-12: 30 tests passed, with production dependency audit and CycloneDX SBOM generation/upload successful. The separate Cloudflare Workers build check for this commit failed and its PR status explicitly reports **Not deployed**; this is not evidence of a Production deployment.  
 **Scope:** `review/staging-api-isolation` development branch only. This document does not authorize deployment, production changes, or creation/configuration of a hosted Staging service.
 
 ## 1. Current automated evidence
@@ -96,7 +96,7 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 
 | Acceptance item | Current status |
 |---|---|
-| Automated local CORS allow/deny tests | Automated test coverage present; latest PR #7 CI run #48234685816 completed successfully |
+| Automated local CORS allow/deny tests | Automated test coverage present; latest PR #7 CI run #48950188981 completed successfully (30 tests passed) |
 | Automated Staging fail-closed test | Automated test coverage present |
 | Frontend source-level Production API isolation | Automated source assertion present |
 | Local media no-upload source inspection and image MIME allowlist | Automated source test present; live Network proof pending |
@@ -109,8 +109,12 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 
 ## 6. Latest CI evidence and limits
 
-The code-bearing baseline commit associated with CI run #48234685816 was `7a27b36dfde9f5eca9a063782a889dcd1de2ff37`; subsequent commits in this review sequence update documentation only. GitHub Actions run [#48234685816](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48234685816) completed with overall conclusion `success`; its recorded steps for Node.js setup, dependency installation, `npm audit --omit=dev`, CycloneDX SBOM generation/upload, and `npm test` all completed successfully. The SBOM artifact was created on 2026-12-09 and is retained until 2027-01-08. The available run summary does not establish that any live hosted Staging checks in Sections 3–5 were executed. No live browser/CORS/CSP/network evidence is added by this CI result.
+The latest verified PR #7 head commit is `1fd5c6df3ab4d7b558dde7d84c1196c7b82f8bb7`. GitHub Actions run [#48950188981](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48950188981) completed with overall conclusion `success` on 2026-12-12. Its recorded steps for Node.js setup, production dependency installation, `npm audit --omit=dev`, CycloneDX SBOM generation/upload, and isolated API integration tests all completed successfully; the test suite reported 30 passing tests and no failures.
 
+The separate Cloudflare Workers check for the same commit completed with conclusion `failure`. The Cloudflare bot's PR comment explicitly reports **Not deployed** and provides no preview deployment URL. The build failure reason is not available in the GitHub check summary; it must be inspected in the Cloudflare dashboard build log before any corrective change is proposed. This result does not establish a Production deployment or a Production outage.
+
+These CI results establish automated repository checks only. They do not establish that a hosted Staging service exists, that any live Staging browser/CORS/CSP/network checks were run, or that the Worker build is healthy. PR #7 remains open and Draft; no merge or deployment is authorized by this document.
+ 
 ## 7. Release gate
 
 Do not merge or deploy based solely on this plan. Keep the changes in the review branch until:
