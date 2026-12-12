@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm install
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm audit --omit=dev
       - run: npm test
       - run: node --check server.js && node --check lib/safelink.js && node --check public/app.js && node --check public/qr-shield.js
