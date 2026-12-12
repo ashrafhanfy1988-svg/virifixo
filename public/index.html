@@ -626,6 +626,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </div>
 
 <script src="video-seek.js"></script>
+<script src="video-frames.js"></script>
 <script>
 "use strict";
 
@@ -1198,47 +1199,29 @@ $("captureFrames").addEventListener("click", async () => {
   $("frames").replaceChildren();
   extractedFrames = [];
 
-  let restoreError = null;
   try {
-    for (let i = 1; i <= 5; i++) {
-      const time = video.duration * i / 6;
+    const frames = await captureVideoFrames(video, canvas, seekVideoTo);
+    extractedFrames = frames.map(frame => frame.image);
 
-      await seekVideoTo(time);
-
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      const image = canvas.toDataURL("image/jpeg", 0.85);
-      extractedFrames.push(image);
-
+    frames.forEach((frame, index) => {
       const card = document.createElement("div");
       card.className = "frame-card";
 
       const img = document.createElement("img");
-      img.src = image;
-      img.alt = "Video frame | إطار فيديو " + i;
+      img.src = frame.image;
+      img.alt = "Video frame | إطار فيديو " + (index + 1);
 
       const label = document.createElement("small");
-      label.textContent = "Frame " + i + " | الإطار " + i + " · " + time.toFixed(2) + " sec | ثانية";
+      label.textContent = "Frame " + (index + 1) + " | الإطار " + (index + 1) + " · " + frame.time.toFixed(2) + " sec | ثانية";
 
       card.append(img, label);
       $("frames").appendChild(card);
-    }
+    });
 
     $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.";
-
   } catch (error) {
     $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
   } finally {
-    try {
-      if (Number.isFinite(originalTime)) await seekVideoTo(originalTime);
-    } catch (error) {
-      restoreError = error;
-    }
-    if (restoreError) {
-      $("fileInfo").textContent +=
-        "\nPlayback position could not be restored: " + restoreError.message +
-        " | تعذر استعادة موضع التشغيل الأصلي.";
-    }
     button.disabled = false;
     button.textContent = "Extract Frames | استخراج الإطارات";
   }
