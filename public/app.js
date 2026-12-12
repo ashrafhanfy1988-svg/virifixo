@@ -11,7 +11,13 @@ function isVisible(element) {
   return element.classList.contains("is-visible");
 }
 // Staging must fail closed: it never inherits the production API endpoint.
-const IS_STAGING = window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging";
+const HOSTNAME = window.location?.hostname?.toLowerCase() || "";
+const IS_CLOUDFLARE_PREVIEW =
+  HOSTNAME.endsWith(".workers.dev") ||
+  HOSTNAME.endsWith(".pages.dev");
+const IS_STAGING =
+  window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging" ||
+  IS_CLOUDFLARE_PREVIEW;
 const CONFIGURED_API_BASE = window.VIRIFIXO_CONFIG?.API_BASE;
 const API_BASE = IS_STAGING
   ? (typeof CONFIGURED_API_BASE === "string" ? CONFIGURED_API_BASE.trim() : "")
