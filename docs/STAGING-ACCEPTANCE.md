@@ -171,3 +171,12 @@ Cloudflare Workers Builds check [#150561248475](https://github.com/ashrafhanfy19
 The Preview Worker is intended to serve static assets only, set `connect-src 'self'`, and keep the YouTube verification action fail-closed because no separate Staging API origin is configured. Do not use the Preview for live API verification until a dedicated Staging API is provisioned and approved. The hostname guard currently treats every `.workers.dev` and `.pages.dev` host as Staging; this is deliberately fail-closed but broad, and any future production Worker on those domains will need an explicit reviewed environment strategy before it can call an API.
 
 **Current acceptance state:** automated GitHub CI passed; Cloudflare Workers Builds check passed; Cloudflare deployment record says `Deployed` but also `Preview URL unavailable`; hosted Preview reachability and browser acceptance remain **Not verified**. PR #7 remains open and Draft. No merge to `main`, Render Production change, or deliberate production deployment was performed.
+
+
+### Follow-up: Cloudflare Preview deployment for head 5087ff8 (2026-12-12)
+
+GitHub Actions PR run [#48952822711](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48952822711) completed with conclusion `success` on head `5087ff8a8301b0a1ee79f24a54e8f006458eebde`. Its steps passed Wrangler dry-run bundling, local Worker/CSP smoke test, production dependency audit, production CycloneDX SBOM generation/upload, and isolated API integration tests.
+
+Cloudflare Workers Builds check [#150564045321](https://github.com/ashrafhanfy1988-svg/virifixo/runs/150564045321) for the same head completed with conclusion `success`. The updated Cloudflare bot comment [#7578119485](https://github.com/ashrafhanfy1988-svg/virifixo/pull/7#issuecomment-7578119485) reports `Deployed` and lists Preview URL [https://1d7b8faa-virifixo.ashrafhanfy1988.workers.dev](https://1d7b8faa-virifixo.ashrafhanfy1988.workers.dev). This supersedes the earlier preview hostname for the prior build. However, an external page-open attempt did not retrieve this URL, so hosted HTTP reachability, delivered CSP, browser Network behavior, CORS/preflight, and no-upload acceptance remain **Not verified**.
+
+The Preview remains static-only/fail-closed without a dedicated Staging API. Do not treat Cloudflare's `Deployed` status as evidence that the verification API works. PR #7 remains Draft and unmerged; no `main` or Production changes were made.
