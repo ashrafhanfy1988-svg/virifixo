@@ -192,3 +192,15 @@ This section supersedes earlier statements above about the latest PR #7 head and
 - An external page-open attempt did not retrieve the Preview URL. No hosted browser acceptance is claimed.
 
 **Current evidence boundary:** automated GitHub CI is green for the current head. Cloudflare's build record is not proof of a reachable hosted Preview. Delivered HTTP CSP, browser Network isolation, CORS/preflight, and local-media no-upload remain **Not verified**. No Staging API origin is configured, so the Preview must remain static-only and fail-closed. PR #7 remains Draft and unmerged; do not merge or deploy based on CI alone.
+
+### Follow-up: latest PR #7 head reconciliation (2026-12-12)
+
+This section supersedes the earlier head/status references above.
+
+- Current PR #7 head: `a6f19f0bdfb3c00629dddc5b644d4ce40b703a48` on `review/staging-api-isolation`.
+- GitHub Actions pull-request run [#48953162765](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48953162765) completed successfully. All job steps passed: Wrangler dry-run bundle validation, local Worker/CSP smoke test, production dependency audit, CycloneDX SBOM generation/upload, and isolated API integration tests.
+- The current Cloudflare bot deployment record for this head reports `Deployed` and lists `https://c8f65085-virifixo.ashrafhanfy1988.workers.dev`, while its machine-readable `deployment_state` is `Preview URL unavailable`. This is not evidence that the hosted URL is reachable.
+- No live browser acceptance has been performed against the hosted Preview. Delivered HTTP CSP, browser Network isolation, CORS/preflight, and local-media no-upload remain **Not verified**.
+- No dedicated Staging API origin is configured. The Preview must remain static-only and fail-closed; do not use it for live YouTube verification.
+
+**Current acceptance state:** GitHub Actions CI is green for head `a6f19f0`; hosted Preview reachability and browser acceptance are **Not verified**. PR #7 remains open, Draft, and unmerged. No `main` merge, Render Production change, API-key change, or intentional production deployment was performed.
