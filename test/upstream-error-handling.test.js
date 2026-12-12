@@ -113,3 +113,14 @@ test("rejects malformed YouTube URLs with 400 without contacting the upstream AP
   assert.match(body, /يسمح فقط بروابط YouTube الآمنة/);
   assert.doesNotMatch(api.getLogs(), /upstream must not be called/);
 });
+
+test("does not log or return an unrecognized upstream error reason", async t => {
+  const mockFetch = "async () => new Response(JSON.stringify({error:{message:'private upstream payload',errors:[{reason:'private-diagnostic-token'}]}}), {status:403,headers:{'content-type':'application/json'}})";
+  const api = await startMockApi(t, mockFetch);
+  const response = await requestVideo(api.base);
+  const body = await response.text();
+  assert.equal(response.status, 502);
+  assert.match(body, /تعذر إكمال الطلب من YouTube Data API/);
+  assert.doesNotMatch(body, /private upstream payload|private-diagnostic-token/);
+  assert.doesNotMatch(api.getLogs(), /private upstream payload|private-diagnostic-token/);
+});
