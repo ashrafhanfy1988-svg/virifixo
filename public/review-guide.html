@@ -39,6 +39,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 </ol>
 <p lang="ar" dir="rtl">يدخل المستخدم رابط قناة أو فيديو عام، ثم ترسل الصفحة الرابط إلى خادم VIRIFIXO الذي يتعامل مع YouTube Data API v3، وتعرض الواجهة البيانات التي يعيدها الخادم عند توافرها.</p>
 <p class="note">The API key is not requested from the user and must not be placed in the public page. The public verification endpoint applies a temporary per-client request limit; repeated requests may receive HTTP 429 and a Retry-After value. | لا يُطلب مفتاح API من المستخدم ولا ينبغي وضعه في صفحة الويب العامة. يطبق مسار الفحص العام حداً مؤقتاً للطلبات لكل عميل؛ وقد تؤدي الطلبات المتكررة إلى استجابة HTTP 429 مع مدة انتظار.</p>
+<p class="note">The current limiter stores counters in the running API process. Separate server instances do not share counters; a future multi-instance deployment would need a shared rate-limit store or an explicitly documented single-instance constraint. | تُخزَّن عدادات الحد من الطلبات حالياً داخل عملية الخادم نفسها. ولا تتشارك نسخ الخادم المنفصلة هذه العدادات؛ لذا فإن تشغيل عدة نسخ مستقبلاً يتطلب مخزناً مشتركاً أو توثيق قيد التشغيل على نسخة واحدة.</p>
 </section>
 <section>
 <h2>3. Local File Review | مراجعة الملفات محلياً</h2>
