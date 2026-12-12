@@ -5,11 +5,12 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const { createVerifyRateLimiter } = require("../lib/verify-rate-limit");
 
-test("Express trust-proxy configuration rate-limits by forwarded client IP", async t => {
+test("Render Cloudflare client-IP header separates real client buckets without trusting X-Forwarded-For", async t => {
   const app = express();
-  app.set("trust proxy", 1);
+  // Intentionally leave Express trust proxy disabled. Render's public ingress
+  // supplies the Cloudflare-validated CF-Connecting-IP header.
   app.use(createVerifyRateLimiter({ limit: 1, windowMs: 60_000 }));
-  app.post("/api/verify", (req, res) => res.json({ ok: true, clientIp: req.ip }));
+  app.post("/api/verify", (req, res) => res.json({ ok: true }));
 
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve, reject) => {
@@ -19,25 +20,46 @@ test("Express trust-proxy configuration rate-limits by forwarded client IP", asy
   t.after(() => new Promise(resolve => server.close(resolve)));
 
   const baseUrl = "http://127.0.0.1:" + server.address().port;
-  const request = (ip) => fetch(baseUrl + "/api/verify", {
+  const request = (ip, extraHeaders = {}) => fetch(baseUrl + "/api/verify", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Forwarded-For": ip
+      "CF-Connecting-IP": ip,
+      ...extraHeaders
     },
     body: "{}"
   });
 
-  const firstClientRequest = await request("198.51.100.10");
-  assert.equal(firstClientRequest.status, 200);
-  assert.equal((await firstClientRequest.json()).clientIp, "198.51.100.10");
+  assert.equal((await request("198.51.100.10")).status, 200);
+  assert.equal((await request("198.51.100.10")).status, 429,
+    "the same Cloudflare client IP must share its rate-limit bucket");
+  assert.equal((await request("198.51.100.11")).status, 200,
+    "a different Cloudflare client IP must receive an independent bucket");
+});
 
-  const repeatedClientRequest = await request("198.51.100.10");
-  assert.equal(repeatedClientRequest.status, 429,
-    "the same forwarded client IP must share its rate-limit bucket");
+test("does not let an untrusted X-Forwarded-For header choose the rate-limit bucket", async t => {
+  const app = express();
+  app.use(createVerifyRateLimiter({ limit: 1, windowMs: 60_000 }));
+  app.post("/api/verify", (req, res) => res.json({ ok: true }));
 
-  const secondClientRequest = await request("198.51.100.11");
-  assert.equal(secondClientRequest.status, 200,
-    "a different forwarded client IP must receive an independent bucket");
-  assert.equal((await secondClientRequest.json()).clientIp, "198.51.100.11");
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve, reject) => {
+    server.once("listening", resolve);
+    server.once("error", reject);
+  });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+
+  const url = "http://127.0.0.1:" + server.address().port + "/api/verify";
+  const request = spoofedIp => fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Forwarded-For": spoofedIp
+    },
+    body: "{}"
+  });
+
+  assert.equal((await request("198.51.100.20")).status, 200);
+  assert.equal((await request("198.51.100.21")).status, 429,
+    "different untrusted forwarded values must not bypass the socket-IP bucket");
 });
