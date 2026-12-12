@@ -99,3 +99,33 @@ test("counts malformed JSON verification POSTs before body parsing", async t => 
   assert.equal((await malformed()).status, 429,
     "the second request is rate-limited before JSON parsing");
 });
+
+test("uses the trusted Render CF-Connecting-IP value even when X-Forwarded-For is forged", async t => {
+  const app = express();
+  app.use(createVerifyRateLimiter({ limit: 1, windowMs: 60_000 }));
+  app.post("/api/verify", (req, res) => res.json({ ok: true }));
+
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve, reject) => {
+    server.once("listening", resolve);
+    server.once("error", reject);
+  });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+
+  const url = "http://127.0.0.1:" + server.address().port + "/api/verify";
+  const request = (clientIp, forgedIp) => fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": clientIp,
+      "X-Forwarded-For": forgedIp
+    },
+    body: "{}"
+  });
+
+  assert.equal((await request("198.51.100.30", "203.0.113.99")).status, 200);
+  assert.equal((await request("198.51.100.30", "203.0.113.100")).status, 429,
+    "changing caller-controlled X-Forwarded-For must not create a new bucket");
+  assert.equal((await request("198.51.100.31", "203.0.113.99")).status, 200,
+    "a different trusted Cloudflare client IP must receive a separate bucket");
+});
