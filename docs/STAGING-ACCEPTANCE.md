@@ -137,6 +137,12 @@ Cloudflare documents that Worker Preview URLs are public by default. Treat any r
 
 No Cloudflare dashboard setting, Production deployment, Render service, or `main` branch was changed. PR #7 remains Draft and unmerged. Live Cloudflare Preview deployment, browser CSP enforcement, and a zero-request Network capture remain **Not run** pending the connected Workers Builds/Cloudflare environment.
  
+### Follow-up: Wrangler dry-run build validation (2026-12-12)
+
+Added a CI step that runs `npx --yes wrangler@4.173.1 deploy --dry-run --outdir /tmp/virifixo-preview-build`. This compiles and bundles the Worker and its static assets using the committed `wrangler.jsonc`, without uploading or deploying it. On commit `69b09d7`, both GitHub Actions runs completed successfully: push run [#48951680225](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951680225) and pull-request run [#48951685342](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951685342). The Wrangler dry-run step itself passed in the push run.
+
+This is stronger than source-only validation: Wrangler accepted the configuration and successfully bundled the Worker/assets. It is still **not** a Cloudflare-hosted Preview deployment and does not prove Workers Builds is connected, Preview builds are enabled in the Cloudflare dashboard, or the deployed response headers/network behavior. Cloudflare's documented flow requires Preview builds to be enabled in Workers Builds as well as the Wrangler Preview configuration. No Cloudflare account setting or live deployment was changed.
+
 ## 7. Release gate
 
 Do not merge or deploy based solely on this plan. Keep the changes in the review branch until:
