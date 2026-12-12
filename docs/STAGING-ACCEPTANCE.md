@@ -204,3 +204,15 @@ This section supersedes the earlier head/status references above.
 - No dedicated Staging API origin is configured. The Preview must remain static-only and fail-closed; do not use it for live YouTube verification.
 
 **Current acceptance state:** GitHub Actions CI is green for head `a6f19f0`; hosted Preview reachability and browser acceptance are **Not verified**. PR #7 remains open, Draft, and unmerged. No `main` merge, Render Production change, API-key change, or intentional production deployment was performed.
+
+### Follow-up: latest PR #7 head reconciliation — 2026-12-12
+
+This section supersedes all earlier statements in this document about the latest PR #7 head and Preview deployment.
+
+- Current PR #7 head: `b726557c8901b329570758e6615be1e1ce2f45da` on `review/staging-api-isolation`.
+- GitHub Actions pull-request run [#48954795201](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48954795201) and push run [#48954791142](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48954791142) completed successfully. The CI workflow passed Wrangler dry-run bundling, local Worker/CSP runtime smoke test, production dependency audit, CycloneDX SBOM generation/upload, and isolated API integration tests.
+- The latest Cloudflare Workers Builds bot record for this exact head reports `Deployed` and lists Preview hostname [https://a92cd7b9-virifixo.ashrafhanfy1988.workers.dev](https://a92cd7b9-virifixo.ashrafhanfy1988.workers.dev). The same machine-readable deployment record says `Preview URL unavailable`. An external page-open attempt did not retrieve the hostname.
+- Consequently, hosted Preview reachability and browser acceptance are **Not verified**. Delivered HTTP CSP, browser Network isolation, CORS/preflight behavior, and local-media no-upload remain **Not verified**.
+- No dedicated Staging API origin is configured. The Preview must remain static-only and fail-closed; do not use it for live YouTube verification.
+
+**Current acceptance state:** GitHub Actions CI is green for head `b726557`; Cloudflare's deployment record exists but hosted Preview reachability is not established. PR #7 remains open, Draft, and unmerged. No `main` merge, Render Production change, API-key change, or intentional production deployment was performed.
