@@ -273,6 +273,9 @@ test("YouTube thumbnails are restricted to trusted HTTPS image hosts",async()=>{
 test("staging frontend fails closed and cannot target the production API",async()=>{
  const app=await fs.readFile(path.join(process.cwd(),"public","app.js"),"utf8");
  assert.ok(app.includes('window.VIRIFIXO_CONFIG?.ENVIRONMENT === "staging"'));
+ assert.ok(app.includes('HOSTNAME.endsWith(".workers.dev")'),"Cloudflare Workers preview hosts must be treated as Staging");
+ assert.ok(app.includes('HOSTNAME.endsWith(".pages.dev")'),"Cloudflare Pages preview hosts must be treated as Staging");
+ assert.ok(app.includes("window.VIRIFIXO_CONFIG?.ENVIRONMENT === \"staging\" ||"));
  assert.ok(app.includes('const API_BASE = IS_STAGING'));
  assert.ok(app.includes('endpoint.hostname.toLowerCase().replace(/\\.$/, "") === "virifixo-1.onrender.com"'), "Staging must also reject the production hostname with a trailing DNS root dot");
  assert.ok(app.includes('endpoint.protocol !== "https:"'));
