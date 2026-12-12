@@ -77,7 +77,7 @@ test("keeps the in-memory bucket map within its configured cap", () => {
 });
 
 
-test("removes expired buckets at capacity and falls back from an invalid client-IP header", () => {
+test("removes expired buckets at capacity and ignores untrusted forwarding headers", () => {
   const buckets = new Map([
     ["expired-client", { count: 1, resetAt: 999 }],
     ["active-client", { count: 1, resetAt: 5_000 }]
@@ -93,7 +93,10 @@ test("removes expired buckets at capacity and falls back from an invalid client-
   let passed = false;
 
   limiter({
-    headers: { "cf-connecting-ip": "not-an-ip" },
+    headers: {
+      "cf-connecting-ip": "198.51.100.200",
+      "x-forwarded-for": "198.51.100.201"
+    },
     socket: { remoteAddress: "192.0.2.30" }
   }, res, () => { passed = true; });
 
@@ -101,5 +104,9 @@ test("removes expired buckets at capacity and falls back from an invalid client-
   assert.equal(buckets.has("expired-client"), false, "expired buckets should be reclaimed");
   assert.equal(buckets.has("active-client"), true, "active buckets must be retained");
   assert.equal(buckets.has("192.0.2.30"), true,
-    "an invalid CF-Connecting-IP value must fall back to the socket address");
+    "the socket peer address must identify the bucket");
+  assert.equal(buckets.has("198.51.100.200"), false,
+    "CF-Connecting-IP must not be trusted without an authenticated origin path");
+  assert.equal(buckets.has("198.51.100.201"), false,
+    "X-Forwarded-For must not select the bucket");
 });
