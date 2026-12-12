@@ -197,7 +197,7 @@ These are roadmap proposals and potential acquisition/development opportunities,
 For a buyer to complete a fuller technical review, the evidence package should include:
 
 - Repository access and a frozen commit reference for the reviewed candidate.
-- PR #6 diff, CI run #34 details and complete test source.
+- PR #6 diff, the current isolated API CI run #48956946766 (9 tests passed, 0 failed, 0 skipped), and complete test source.
 - A witnessed staging demonstration of video and channel lookup.
 - A witnessed browser demonstration of local image/EXIF and video-frame analysis.
 - Redacted hosting configuration evidence showing service separation and environment-variable names only.
@@ -238,3 +238,20 @@ This section supersedes earlier references in this document to the reviewed PR #
 - The change is confined to this review branch. PR #6 remains Draft and unmerged. No Production Render configuration, API key, GitHub Pages public site, or `main` branch was changed.
 
 **Remaining acceptance gates:** verify the actual Render ingress topology before setting proxy trust; perform an approved isolated staging deployment; witness live public video/channel lookups; verify browser/API behavior and redacted logs; and obtain owner review before any merge or production release.
+
+
+## Cross-branch CI evidence snapshot — 2026-12-12
+
+The following results belong to three separate Draft pull-request branches. They are not one integrated release candidate and must not be added together as though all changes were tested in a single build.
+
+| PR | Candidate branch / base | CI run | Result | Scope |
+|---|---|---:|---|---|
+| #6 | `review/youtube-api-hardening` → `main` | [48956946766](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956946766) | Success; 9 tests passed, 0 failed, 0 skipped | API hardening, proxy-header spoofing resistance, safe upstream failures and API-key handling |
+| #7 | `review/staging-api-isolation` → `main` | [48956464870](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956464870) | Success; 31 tests passed, 0 failed, 0 skipped | Isolated Worker/API integration, CSP checks, dependency audit and SBOM |
+| #15 | `fix/pre-review-hardening-dec-2026` → `development/acquisition-readiness` | [48956229703](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956229703) | Success; 34 tests passed, 0 failed, 0 skipped | Node checks, browser-based five-frame video test, API and rate-limit tests |
+
+The PR #7 run's production dependency audit reported zero vulnerabilities. The PR #15 run also reported zero vulnerabilities. These are dependency-audit results for the exact tested branch snapshots, not a certification that the complete product or hosting environment is vulnerability-free.
+
+The branches remain separate and Draft. PR #6 and PR #7 target `main`; PR #15 targets `development/acquisition-readiness`. No cross-branch merge, integration build, or end-to-end release candidate has been validated. In particular, the PR #6 documentation update and the PR #7 documentation update are not evidence that the hosted Preview is reachable or that live YouTube calls work.
+
+**Release boundary:** these CI results do not authorize merge, production deployment, Render configuration changes, Cloudflare account changes, YouTube API key changes, or external communications. A single integrated candidate still requires a deliberate merge/rebase plan, fresh CI on the resulting head, isolated hosted staging, and owner review.
