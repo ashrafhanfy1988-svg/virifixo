@@ -75,3 +75,31 @@ test("keeps the in-memory bucket map within its configured cap", () => {
   assert.equal(buckets.has("192.0.2.10"), true, "active client bucket must not be evicted");
   assert.equal(buckets.has("192.0.2.11"), true, "active client bucket must not be evicted");
 });
+
+
+test("removes expired buckets at capacity and falls back from an invalid client-IP header", () => {
+  const buckets = new Map([
+    ["expired-client", { count: 1, resetAt: 999 }],
+    ["active-client", { count: 1, resetAt: 5_000 }]
+  ]);
+  const limiter = createVerifyRateLimiter({
+    limit: 2,
+    windowMs: 60_000,
+    maxBuckets: 2,
+    now: () => 1_000,
+    buckets
+  });
+  const res = responseRecorder();
+  let passed = false;
+
+  limiter({
+    headers: { "cf-connecting-ip": "not-an-ip" },
+    socket: { remoteAddress: "192.0.2.30" }
+  }, res, () => { passed = true; });
+
+  assert.equal(passed, true);
+  assert.equal(buckets.has("expired-client"), false, "expired buckets should be reclaimed");
+  assert.equal(buckets.has("active-client"), true, "active buckets must be retained");
+  assert.equal(buckets.has("192.0.2.30"), true,
+    "an invalid CF-Connecting-IP value must fall back to the socket address");
+});
