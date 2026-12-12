@@ -1,6 +1,6 @@
 "use strict";
 
-async function captureVideoFrames(video, canvas, seek = (target) => window.seekVideoTo(target)) {
+async function captureVideoFrames(video, canvas, seek = (source, targetTime) => window.seekVideoTo(source, targetTime)) {
   if (!video || !canvas || typeof seek !== "function") {
     throw new TypeError("A video, canvas, and seek function are required.");
   }
