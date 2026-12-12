@@ -131,9 +131,9 @@ The source supports injecting `window.VIRIFIXO_CONFIG.API_BASE` before the appli
 
 ### 6.2 Reverse-proxy trust configuration
 
-The review-branch server sets Express `trust proxy` to one hop to derive the client IP for rate limiting. This setting must be validated against the actual hosting/network topology. Incorrect proxy trust can undermine IP-based controls or cause incorrect client-IP attribution.
+The review-branch server now defaults Express `trust proxy` to zero hops. This makes the rate limiter use the direct socket peer unless an operator explicitly sets `TRUST_PROXY_HOPS` after verifying the complete ingress topology and that the trusted proxy overwrites client-supplied forwarding headers. This conservative default may aggregate requests behind a shared proxy, but avoids trusting spoofable forwarding headers without evidence.
 
-**Required evidence:** confirm the hosting provider's proxy path and verify that untrusted clients cannot manipulate the effective client IP used by the limiter.
+**Required evidence before enabling proxy trust:** confirm the hosting provider's exact proxy path, origin reachability, hop count and header-sanitization behavior. Do not set a nonzero value based only on assumptions or provider-general documentation.
 
 ### 6.3 In-memory rate limiting
 
