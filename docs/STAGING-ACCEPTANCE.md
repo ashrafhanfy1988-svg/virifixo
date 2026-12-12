@@ -247,3 +247,18 @@ This section supersedes the earlier current-head and Cloudflare build statements
 **Current evidence boundary:** CI and the Cloudflare build check are green for head `104a7d88`; hosted Preview reachability and browser acceptance are not established. PR #7 remains open, Draft, and unmerged. No merge to `main`, Render Production change, API-key change, or intentional Production deployment was performed.
 
 **Documentation update note:** this reconciliation is being added as a documentation-only commit. Its own GitHub Actions result must be checked separately; the successful runs above apply to code head `104a7d88`, not to the new documentation commit.
+
+
+## Latest reconciliation — 2026-12-12 (PR #7 head 31db282)
+
+This section supersedes all earlier statements above about the current PR #7 head, CI result, and Cloudflare Preview URL.
+
+- Current PR #7 head reviewed before this documentation update: `31db2824f73987297e90602ff7896bd5c0ef4212` on `review/staging-api-isolation`.
+- GitHub Actions pull-request run [#48956113348](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48956113348) completed successfully. The isolated API job passed Wrangler dry-run bundling, local Worker/CSP runtime smoke test, production dependency audit, CycloneDX SBOM generation/upload, and the isolated API integration suite: **31 passed, 0 failed, 0 skipped**.
+- The production dependency audit reported **0 vulnerabilities**.
+- The test suite includes an automated assertion that local image/video processing does not transmit media files to a server. This is source/integration evidence, not a live browser Network capture.
+- The local Worker smoke test confirmed the Worker serves HTML and JS assets and that both HTTP and meta CSP restrict `connect-src` to `'self'`, with the Production Render API absent.
+- Cloudflare's bot reports the Preview deployment as `Deployed` and lists [https://e6a70211-virifixo.ashrafhanfy1988.workers.dev](https://e6a70211-virifixo.ashrafhanfy1988.workers.dev), while its machine-readable deployment state says `Preview URL unavailable`. An external page-open attempt did not retrieve the URL. Hosted reachability is therefore **not verified**.
+- Hosted browser CSP delivery, browser Network isolation, CORS/preflight, and live local-media no-upload remain **Not run / Not verified**. No dedicated Staging API origin is configured; keep the Preview static-only and fail-closed.
+
+**Evidence boundary:** GitHub Actions CI is green for code head `31db282`; the documentation commit created by this reconciliation is a different commit and must not inherit that CI result. PR #7 remains Draft and unmerged. No Production, Render, Cloudflare account setting, API key, or `main` change was made.
