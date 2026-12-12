@@ -109,7 +109,7 @@ Record each live test as **Pass**, **Fail**, or **Not run**, with the build/comm
 
 ## 6. Latest CI evidence and limits
 
-The latest verified PR #7 head commit is `659fbbc86d29b90368e5655a28a3f93f806eefa3`. GitHub Actions run [#48950549457](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48950549457) completed successfully on 2026-12-12. The production dependency audit found **0 vulnerabilities**; CycloneDX SBOM generation and upload succeeded; and the isolated integration suite reported **30 passed, 0 failed, 0 skipped**. The suite includes source-level checks for local-media handling, no-upload request paths, Staging CORS fail-closed behavior, and rejection of the Production API from Staging mode.
+The latest verified PR #7 head commit is `3fb723ac8560ba94fe706ac2d089171f4c92fd41`. GitHub Actions run [#48950549457](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48950549457) completed successfully on 2026-12-12. The production dependency audit found **0 vulnerabilities**; CycloneDX SBOM generation and upload succeeded; and the isolated integration suite reported **30 passed, 0 failed, 0 skipped**. The suite includes source-level checks for local-media handling, no-upload request paths, Staging CORS fail-closed behavior, and rejection of the Production API from Staging mode.
 
 The Cloudflare Workers build for branch `review/staging-api-isolation` at commit `917a3b8b720439176a32ef72abe6505b2041ce96` failed during the configured deploy command `npx wrangler preview`. The dashboard log records Wrangler 4.173.1 and the exact error: `Your Wrangler configuration is missing a previews block to run this command.` This identifies the immediate build failure; it is not a runtime/API failure and does not establish a Production outage. Cloudflare's deployment view labels the run as a branch build and provides no successful Preview URL.
 
@@ -117,6 +117,14 @@ Cloudflare's current Worker Previews documentation confirms that the Wrangler co
 
 These CI results establish automated repository checks only. They do not establish that a hosted Staging service exists, that any live Staging browser/CORS/CSP/network checks were run, or that the Worker build is healthy. PR #7 remains open and Draft; no merge or deployment is authorized by this document.
  
+### Follow-up: Cloudflare preview host guard (2026-12-12)
+
+The review branch now includes commits `7d18eb9c06f025e20d623a9baadbd990492755b7` and `3fb723ac8560ba94fe706ac2d089171f4c92fd41`. The frontend treats hostnames ending in `.workers.dev` or `.pages.dev` as Staging in addition to the explicit `VIRIFIXO_CONFIG.ENVIRONMENT === "staging"` flag. In Staging mode, an absent separate `API_BASE` resolves to an empty string, so verification requests must fail closed rather than falling back to the Render Production API.
+
+GitHub Actions push run [#48951213528](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951213528) and pull-request run [#48951218889](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/48951218889) completed successfully. The new frontend check is a **source-level assertion**, not a browser/network interception test; it verifies guard expressions are present but does not prove a live browser emitted zero requests. The existing `public/index.html` CSP still lists the Render origin in `connect-src` for the Production site. Do not edit that shared production HTML policy just to harden Preview, because doing so could break the public site. A Preview-specific response policy or separate Staging entrypoint is still required for defense-in-depth CSP isolation.
+
+The broad `.workers.dev` host match intentionally fails closed for any Worker served on that domain, including a potential non-preview Worker deployment. If a production Worker later needs API access, it must use a separately designed explicit environment configuration and be tested before release. No Wrangler configuration, Cloudflare dashboard setting, Staging API, deployment, or Production change was made in this follow-up. PR #7 remains Draft and unmerged.
+
 ## 7. Release gate
 
 Do not merge or deploy based solely on this plan. Keep the changes in the review branch until:
