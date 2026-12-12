@@ -228,3 +228,86 @@ test("invalid CORS and proxy configuration fail closed at startup",async()=>{
   assert.match(logs,/CORS_ALLOWED_ORIGINS|TRUST_PROXY_HOPS/);
  }
 });
+
+
+test("CORS errors keep security headers and never reflect an unapproved origin",async()=>{
+ const port=await freePort();
+ const child=spawn(process.execPath,["server.js"],{
+  cwd:process.cwd(),
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io"},
+  stdio:["ignore","pipe","pipe"]
+ });
+ let logs="";
+ child.stdout.on("data",x=>logs+=x.toString());
+ child.stderr.on("data",x=>logs+=x.toString());
+ const base="http://127.0.0.1:"+port;
+ try{
+  let ready=false;
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error("API process exited early: "+logs);
+   try{const r=await fetch(base+"/");if(r.ok){ready=true;break;}}catch{}
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  assert.equal(ready,true);
+  const denied=await fetch(base+"/api/verify",{method:"POST",headers:{Origin:"https://evil.example","Content-Type":"application/json"},body:JSON.stringify({type:"video",url:"https://example.com"})});
+  assert.equal(denied.status,403);
+  assert.equal(denied.headers.get("access-control-allow-origin"),null);
+  assert.equal(denied.headers.get("x-content-type-options"),"nosniff");
+  assert.equal(denied.headers.get("x-frame-options"),"DENY");
+  assert.equal(denied.headers.get("cache-control"),"no-store");
+  const allowed=await fetch(base+"/api/verify",{method:"POST",headers:{Origin:"https://ashrafhanfy1988-svg.github.io","Content-Type":"application/json"},body:JSON.stringify({type:"invalid"})});
+  assert.equal(allowed.status,400);
+  assert.equal(allowed.headers.get("access-control-allow-origin"),"https://ashrafhanfy1988-svg.github.io");
+  assert.equal(allowed.headers.get("cache-control"),"no-store");
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
+
+test("channel URL validation accepts supported canonical forms and rejects deceptive URLs",async()=>{
+ const port=await freePort();
+ const child=spawn(process.execPath,["server.js"],{
+  cwd:process.cwd(),
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:""},
+  stdio:["ignore","pipe","pipe"]
+ });
+ let logs="";
+ child.stdout.on("data",x=>logs+=x.toString());
+ child.stderr.on("data",x=>logs+=x.toString());
+ const base="http://127.0.0.1:"+port;
+ const check=async url=>fetch(base+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"channel",url})});
+ try{
+  let ready=false;
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error("API process exited early: "+logs);
+   try{const r=await fetch(base+"/");if(r.ok){ready=true;break;}}catch{}
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  assert.equal(ready,true);
+  const accepted=[
+   "https://www.youtube.com/channel/UC1234567890123456789012",
+   "https://www.youtube.com/@valid.handle",
+   "https://www.youtube.com/user/legacy_name"
+  ];
+  for(const url of accepted){
+   const response=await check(url);
+   assert.equal(response.status,503,"supported channel URL should pass parsing and reach the missing-key guard: "+url);
+  }
+  const rejected=[
+   "https://youtu.be/UC1234567890123456789012",
+   "https://www.youtube.com.evil.example/@valid.handle",
+   "https://user:pass@www.youtube.com/@valid.handle",
+   "https://www.youtube.com:443/@valid.handle",
+   "http://www.youtube.com/@valid.handle",
+   "https://www.youtube.com/@x"
+  ];
+  for(const url of rejected){
+   const response=await check(url);
+   assert.equal(response.status,400,"deceptive or unsupported channel URL must be rejected: "+url);
+  }
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
