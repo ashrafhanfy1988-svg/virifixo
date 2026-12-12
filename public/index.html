@@ -625,6 +625,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </footer>
 </div>
 
+<script src="video-seek.js"></script>
 <script>
 "use strict";
 
@@ -1197,36 +1198,6 @@ $("captureFrames").addEventListener("click", async () => {
   $("frames").replaceChildren();
   extractedFrames = [];
 
-  const seekVideoTo = (targetTime) => new Promise((resolve, reject) => {
-    let settled = false;
-    const cleanup = () => {
-      clearTimeout(timeout);
-      video.removeEventListener("seeked", done);
-      video.removeEventListener("error", failed);
-    };
-    const finish = error => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      if (error) reject(error);
-      else resolve();
-    };
-    const done = () => finish();
-    const failed = () => finish(new Error("Video seek failed. | تعذر الانتقال إلى موضع الفيديو."));
-    const timeout = setTimeout(
-      () => finish(new Error("Video seek timed out. | انتهت مهلة الانتقال داخل الفيديو.")),
-      10000
-    );
-    video.addEventListener("seeked", done, {once:true});
-    video.addEventListener("error", failed, {once:true});
-    try {
-      video.currentTime = targetTime;
-      if (Math.abs(video.currentTime - targetTime) < 0.01 && !video.seeking) finish();
-    } catch (error) {
-      finish(error);
-    }
-  });
-
   let restoreError = null;
   try {
     for (let i = 1; i <= 5; i++) {
@@ -1265,7 +1236,7 @@ $("captureFrames").addEventListener("click", async () => {
     }
     if (restoreError) {
       $("fileInfo").textContent +=
-        "\\nPlayback position could not be restored: " + restoreError.message +
+        "\nPlayback position could not be restored: " + restoreError.message +
         " | تعذر استعادة موضع التشغيل الأصلي.";
     }
     button.disabled = false;
