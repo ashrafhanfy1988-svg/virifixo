@@ -38,6 +38,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 <li>The interface displays the fields returned by the service when available.</li>
 </ol>
 <p lang="ar" dir="rtl">يدخل المستخدم رابط قناة أو فيديو عام، ثم ترسل الصفحة الرابط إلى خادم VIRIFIXO الذي يتعامل مع YouTube Data API v3، وتعرض الواجهة البيانات التي يعيدها الخادم عند توافرها.</p>
+<p><strong>Version information:</strong> The public interface is Platform Version 6.0. The current backend API engine is Version 5.6.</p>
 <p class="note">The API key is not requested from the user and must not be placed in the public page. | لا يُطلب مفتاح API من المستخدم ولا ينبغي وضعه في صفحة الويب العامة.</p>
 </section>
 <section>
@@ -66,8 +67,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 </section>
 <section>
 <h2>6. Google Cloud Project Identification | تعريف مشروع Google Cloud</h2>
-<p>The VIRIFIXO YouTube API client is configured under the following Google Cloud Project Number: <strong>759531334926</strong>. The current VIRIFIXO API client uses this single project number; no additional project numbers are configured for this client.</p>
-<p lang="ar" dir="rtl">تم إعداد عميل YouTube API الخاص بمشروع VIRIFIXO ضمن رقم مشروع Google Cloud التالي: <strong>759531334926</strong>. ويستخدم عميل API الحالي رقم المشروع هذا فقط، ولا توجد أرقام مشاريع إضافية مهيأة لهذا العميل.</p>
+<p>The owner clarified to YouTube on December 9, 2026 that the only YouTube API key created and used for VIRIFIXO is stored in Google Cloud project <strong>251910375932</strong> (“My First Project”) and supplied to the Render service through the <code>YOUTUBE_API_KEY</code> environment variable. Project <strong>759531334926</strong> (“Virifixo”) is a separate project used for organization and management; the owner stated that it contains no additional YouTube API keys or OAuth clients for VIRIFIXO. This mapping reflects the owner’s written clarification and should be independently confirmed in Google Cloud before final buyer sign-off.</p>
+<p lang="ar" dir="rtl">أوضح مالك المشروع ليوتيوب في 9 ديسمبر 2026 أن مفتاح YouTube API الوحيد الذي أُنشئ واستُخدم لمشروع VIRIFIXO موجود في مشروع Google Cloud رقم <strong>251910375932</strong> باسم “My First Project”، ويُمرر إلى Render عبر متغير البيئة <code>YOUTUBE_API_KEY</code>. أما المشروع رقم <strong>759531334926</strong> باسم “Virifixo” فهو مشروع منفصل للإدارة والتنظيم، وذكر المالك أنه لا يحتوي على مفاتيح YouTube API أو عملاء OAuth إضافيين للمشروع. يعكس هذا التوضيح إفادة المالك المكتوبة، وينبغي التحقق منها مستقلاً داخل Google Cloud قبل الاعتماد النهائي للمشتري.</p>
 </section>
 <section>
 <h2>7. Independence and Non-Affiliation | الاستقلال وعدم الارتباط</h2>

@@ -9,6 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>VIRIFIXO 6.0 | Bilingual Media Verification</title>
 
+<script src="thumbnail-url.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
 
 <style>
@@ -428,7 +429,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="roadmap">
     <article class="roadmap-card current">
       <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
-      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
+      <h3>VIRIFIXO 6.0 · Platform Interface | API Engine 5.6 · محرك الخدمة</h3>
       <ul>
         <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
         <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
@@ -619,7 +620,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <br>
   Contact | التواصل: <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a>
   <br>
-  Advanced Media Verification · Version 6.0
+  Advanced Media Verification · Platform Version 6.0 · API Engine 5.6
   <br>
   <span id="siteToday" class="muted" aria-live="off">Date | التاريخ: —</span>
 </footer>
@@ -629,15 +630,49 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 "use strict";
 
 const $ = id => document.getElementById(id);
+// Staging must provide an explicit API URL and matching host before this script runs.
+const config = window.VIRIFIXO_CONFIG || {};
+const PRODUCTION_HOST = "ashrafhanfy1988-svg.github.io";
+const currentHost = window.location.hostname.toLowerCase();
+const hasExplicitEnvironment = Object.prototype.hasOwnProperty.call(config, "ENVIRONMENT");
+const isStaging = config.ENVIRONMENT === "staging" ||
+  (!hasExplicitEnvironment && currentHost !== PRODUCTION_HOST);
+const isProduction = currentHost === PRODUCTION_HOST &&
+  (!hasExplicitEnvironment || config.ENVIRONMENT === "production");
+const isEnvironmentValid = isStaging || isProduction;
+const configuredApiBase = typeof config.API_BASE === "string" ? config.API_BASE.trim() : "";
+let API_BASE = "";
+if (isStaging) {
+  try {
+    const stagingUrl = new URL(configuredApiBase);
+    const expectedHost = typeof config.API_HOST === "string" ? config.API_HOST.trim().toLowerCase() : "";
+    if (!expectedHost || stagingUrl.protocol !== "https:" ||
+        stagingUrl.hostname.toLowerCase() !== expectedHost ||
+        stagingUrl.hostname.toLowerCase() === "virifixo-1.onrender.com" ||
+        stagingUrl.origin !== configuredApiBase.replace(/\/$/, "") ||
+        stagingUrl.username || stagingUrl.password || stagingUrl.search || stagingUrl.hash) {
+      API_BASE = "";
+    } else {
+      API_BASE = stagingUrl.origin;
+    }
+  } catch {
+    API_BASE = "";
+  }
+} else if (isProduction) {
+  API_BASE = configuredApiBase || "https://virifixo-1.onrender.com";
+}
+// Unknown or contradictory environment settings intentionally leave API_BASE empty.
 
 let currentFileURL = null;
 let youtubeReportCreatedAt = null;
+let youtubeReportExpiryTimer = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
 let extractedFrames = [];
+let fileSelectionGeneration = 0;
 
 function status(message, type = "") {
   const el = $("status");
@@ -696,11 +731,20 @@ function expireYoutubeReportIfNeeded() {
   $("channelHeader").replaceChildren();
   $("reportTime").textContent = "";
   youtubeReportCreatedAt = null;
+  if (youtubeReportExpiryTimer !== null) {
+    clearTimeout(youtubeReportExpiryTimer);
+    youtubeReportExpiryTimer = null;
+  }
   return true;
 }
 
 function report(title, data, thumbnailUrl) {
+  if (youtubeReportExpiryTimer !== null) clearTimeout(youtubeReportExpiryTimer);
   youtubeReportCreatedAt = Date.now();
+  youtubeReportExpiryTimer = setTimeout(() => {
+    expireYoutubeReportIfNeeded();
+    youtubeReportExpiryTimer = null;
+  }, YOUTUBE_REPORT_MAX_AGE_MS);
   $("result").style.display = "block";
   $("report").replaceChildren();
 
@@ -710,7 +754,8 @@ function report(title, data, thumbnailUrl) {
   const header = $("channelHeader");
   header.replaceChildren();
 
-  if (thumbnailUrl) {
+  if (window.VIRIFIXO &&
+      window.VIRIFIXO.isTrustedYoutubeThumbnailUrl(thumbnailUrl)) {
     const image = document.createElement("img");
     image.src = thumbnailUrl;
     image.alt = "Channel or video thumbnail | صورة القناة أو الفيديو";
@@ -803,6 +848,11 @@ $("viewReport").addEventListener("click", openVerificationReport);
 
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
+  if (!isEnvironmentValid || (isStaging && !API_BASE)) {
+    status("Environment or API configuration is missing or invalid. No request was sent. | إعداد البيئة أو خادم API مفقود أو غير صالح. لم يتم إرسال أي طلب.", "error");
+    return;
+  }
+
   const channel = $("channel").value.trim();
   const video = $("video").value.trim();
 
@@ -832,8 +882,7 @@ $("verify").addEventListener("click", async () => {
       url.username ||
       url.password ||
       url.port ||
-      !["youtube.com", "m.youtube.com", "youtu.be",
-        "youtube-nocookie.com"].includes(host)
+      !["youtube.com", "m.youtube.com", "youtu.be"].includes(host)
     ) {
       throw new Error("This is not a valid YouTube URL. | الرابط ليس رابط YouTube صالحاً.");
     }
@@ -850,9 +899,7 @@ $("verify").addEventListener("click", async () => {
   status("Connecting to VIRIFIXO server... | جارٍ الاتصال بخادم VIRIFIXO...", "loading");
 
   try {
-    const API_BASE = "https://virifixo-1.onrender.com";
-
-    const response = await fetch(API_BASE + "/api/verify", {
+    const response = await fetch(API_BASE.replace(/\/$/, "") + "/api/verify", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({
@@ -964,9 +1011,43 @@ $("verify").addEventListener("click", async () => {
 });
 
 // تحليل الملفات المحلية
+function clearSelectedFileState() {
+  fileSelectionGeneration++;
+  if (currentFileURL) {
+    URL.revokeObjectURL(currentFileURL);
+    currentFileURL = null;
+  }
+  selectedImageFile = null;
+  selectedImageDimensions = null;
+  imageExifData = null;
+  extractedFrames = [];
+  $("imageResult").style.display = "none";
+  $("imageReportPreview").replaceChildren();
+  $("imageReportFields").replaceChildren();
+  $("imagePreview").onload = null;
+  $("imagePreview").removeAttribute("src");
+  $("imagePreview").style.display = "none";
+  const video = $("videoPreview");
+  video.pause();
+  video.onloadedmetadata = null;
+  video.removeAttribute("src");
+  video.load();
+  video.style.display = "none";
+  $("frames").replaceChildren();
+  $("frameSection").classList.add("hidden");
+  $("analyzeImage").disabled = true;
+  $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+  $("captureFrames").disabled = true;
+  $("exifInfo").textContent = "Waiting for an image selection. | بانتظار اختيار صورة.";
+}
+
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
-  if (!file) return;
+  clearSelectedFileState();
+  if (!file) {
+    $("fileInfo").textContent = "No file selected. | لم يتم اختيار ملف.";
+    return;
+  }
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -981,21 +1062,14 @@ $("file").addEventListener("change", async event => {
     return;
   }
 
-  if (currentFileURL) URL.revokeObjectURL(currentFileURL);
-
   currentFileURL = URL.createObjectURL(file);
-  extractedFrames = [];
   selectedImageFile = isImage ? file : null;
-  selectedImageDimensions = null;
-  imageExifData = null;
-  $("imageResult").style.display = "none";
-  $("imageReportPreview").replaceChildren();
-  $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
   $("frames").replaceChildren();
   $("frameSection").classList.toggle("hidden", !isVideo);
+  $("captureFrames").disabled = !isVideo;
 
   $("fileInfo").textContent =
     "File name | اسم الملف: " + file.name +
@@ -1146,13 +1220,16 @@ $("analyzeImage").addEventListener("click", async () => {
   }
 
   const button = $("analyzeImage");
+  const analyzedFile = selectedImageFile;
+  const selectionGeneration = fileSelectionGeneration;
   button.disabled = true;
   button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
 
   try {
-    const ok = await analyzeExif(selectedImageFile);
+    const ok = await analyzeExif(analyzedFile);
+    if (selectionGeneration !== fileSelectionGeneration || selectedImageFile !== analyzedFile) return;
     if (ok) {
-      buildImageVerificationReport(selectedImageFile);
+      buildImageVerificationReport(analyzedFile);
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
@@ -1174,6 +1251,7 @@ $("captureFrames").addEventListener("click", async () => {
   }
 
   const button = $("captureFrames");
+  const selectionGeneration = fileSelectionGeneration;
   button.disabled = true;
   button.textContent = "Extracting frames... | جارٍ استخراج الإطارات...";
 
@@ -1232,6 +1310,7 @@ $("captureFrames").addEventListener("click", async () => {
         }
       });
 
+      if (selectionGeneration !== fileSelectionGeneration) throw new Error("File selection changed. | تم تغيير الملف المحدد.");
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
       const image = canvas.toDataURL("image/jpeg", 0.85);
@@ -1257,12 +1336,14 @@ $("captureFrames").addEventListener("click", async () => {
     $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
   } finally {
     try {
-      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
+      if (selectionGeneration === fileSelectionGeneration && Number.isFinite(originalTime)) video.currentTime = originalTime;
     } catch (_) {
       // Keep the extraction result even if restoring playback position fails.
     }
-    button.disabled = false;
-    button.textContent = "Extract Frames | استخراج الإطارات";
+    if (selectionGeneration === fileSelectionGeneration) {
+      button.disabled = false;
+      button.textContent = "Extract Frames | استخراج الإطارات";
+    }
   }
 });
 
@@ -1286,41 +1367,20 @@ $("reset").addEventListener("click", () => {
   }
   standaloneReportWindow = null;
   youtubeReportCreatedAt = null;
+  if (youtubeReportExpiryTimer !== null) {
+    clearTimeout(youtubeReportExpiryTimer);
+    youtubeReportExpiryTimer = null;
+  }
   $("channel").value = "";
   $("video").value = "";
   $("file").value = "";
-  selectedImageFile = null;
-  selectedImageDimensions = null;
-  imageExifData = null;
-  $("imageResult").style.display = "none";
-  $("imageReportPreview").replaceChildren();
-  $("imageReportFields").replaceChildren();
-  $("analyzeImage").disabled = true;
-  $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+  clearSelectedFileState();
 
   $("result").style.display = "none";
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
 
-  $("imagePreview").removeAttribute("src");
-  $("imagePreview").style.display = "none";
-
-  $("videoPreview").pause();
-  $("videoPreview").removeAttribute("src");
-  $("videoPreview").load();
-  $("videoPreview").style.display = "none";
-
-  $("frameSection").classList.add("hidden");
-  $("frames").replaceChildren();
-  $("exifInfo").textContent = "Waiting for an image selection. | بانتظار اختيار صورة.";
   $("fileInfo").textContent = "No file selected. | لم يتم اختيار ملف.";
-
-  if (currentFileURL) {
-    URL.revokeObjectURL(currentFileURL);
-    currentFileURL = null;
-  }
-
-  extractedFrames = [];
   status("VIRIFIXO is ready for a new check. | VIRIFIXO جاهز لفحص جديد.");
   window.scrollTo({top:0,behavior:"smooth"});
 });
