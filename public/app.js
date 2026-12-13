@@ -249,6 +249,298 @@ function openVerificationReport() {
 
 $("viewReport").addEventListener("click", openVerificationReport);
 
+function getSafeLinkEndpoint() {
+  const verificationEndpoint = getVerificationEndpoint();
+  return verificationEndpoint
+    ? verificationEndpoint.replace(/\/api\/verify$/, "/api/safelink/analyze")
+    : null;
+}
+
+function renderSafeLinkResult(data) {
+  const result = $("safeLinkResult");
+  const summary = $("safeLinkSummary");
+  const flags = $("safeLinkFlags");
+  const limitations = $("safeLinkLimitations");
+  flags.replaceChildren();
+  limitations.replaceChildren();
+
+  const verdictLabels = {
+    HIGH_RISK: "High risk indicators | مؤشرات خطورة مرتفعة",
+    CAUTION: "Caution required | يتطلب الحذر",
+    NO_KNOWN_INDICATORS: "No known indicators in limited checks | لم تظهر مؤشرات ضمن الفحص المحدود"
+  };
+  const heading = document.createElement("h3");
+  heading.textContent = verdictLabels[data.verdict] || "Preliminary analysis | تحليل أولي";
+  result.appendChild(heading);
+
+  const score = document.createElement("p");
+  score.textContent = "Heuristic indicator score (not a probability): " + String(data.score ?? "—") + "/100";
+  result.appendChild(score);
+
+  const riskBand = document.createElement("p");
+  const riskBandLabels = {
+    HIGH_RISK: "Risk band: High (40–100 points) — multiple or significant indicators; pause and verify independently. | مستوى المخاطر: مرتفع (40–100 نقطة) — مؤشرات متعددة أو مهمة؛ توقف وتحقق من مصدر مستقل.",
+    CAUTION: "Risk band: Caution (15–39 points) — review the listed indicators before proceeding. | مستوى المخاطر: يتطلب الحذر (15–39 نقطة) — راجع المؤشرات قبل المتابعة.",
+    NO_KNOWN_INDICATORS: "Risk band: 0–14 points — no known indicators in this limited check; this is not a safety guarantee. | مستوى المخاطر: 0–14 نقطة — لم تظهر مؤشرات معروفة ضمن هذا الفحص المحدود، ولا يعني ذلك ضمان السلامة."
+  };
+  riskBand.textContent = riskBandLabels[data.verdict] || "Risk band: Preliminary | مستوى المخاطر: أولي";
+  result.appendChild(riskBand);
+
+  const host = document.createElement("p");
+  host.textContent = "Host: " + String(data.hostname || "—");
+  result.appendChild(host);
+
+  const message = document.createElement("p");
+  message.textContent = String(data.message || "");
+  result.appendChild(message);
+
+  for (const flag of Array.isArray(data.flags) ? data.flags : []) {
+    const item = document.createElement("li");
+    const severityLabels = {
+      high: "HIGH / مرتفع",
+      medium: "MEDIUM / متوسط",
+      low: "LOW / منخفض"
+    };
+    const severity = severityLabels[String(flag.severity || "").toLowerCase()] || "REVIEW / مراجعة";
+    item.textContent = "[" + severity + "] " + String(flag.code || "INDICATOR") + " — " + String(flag.detail || "");
+    flags.appendChild(item);
+  }
+  if (!flags.children.length) {
+    const item = document.createElement("li");
+    item.textContent = "No heuristic indicators were identified in this limited check. This is not a safety guarantee. | لم تُحدد مؤشرات وفق الفحص المحدود، وهذا لا يضمن سلامة الرابط.";
+    flags.appendChild(item);
+  }
+
+  for (const note of Array.isArray(data.limitations) ? data.limitations : []) {
+    const item = document.createElement("li");
+    item.textContent = String(note);
+    limitations.appendChild(item);
+  }
+  summary.textContent = "Redirect status: " + String(data.redirectStatus || "NOT_CHECKED") +
+    " · Reputation status: " + String(data.reputationStatus || "NOT_CONNECTED");
+  result.classList.add("is-visible");
+}
+
+$("safeLinkAnalyze").addEventListener("click", async () => {
+  const input = $("safeLinkUrl").value.trim();
+  const button = $("safeLinkAnalyze");
+  const statusElement = $("safeLinkStatus");
+  const result = $("safeLinkResult");
+  result.classList.remove("is-visible");
+
+  if (!input) {
+    statusElement.textContent = "Enter a URL to analyze. | أدخل رابطاً لفحصه.";
+    statusElement.className = "status error";
+    return;
+  }
+
+  const endpoint = getSafeLinkEndpoint();
+  if (!endpoint) {
+    statusElement.textContent = IS_STAGING
+      ? "Staging API is not configured with a separate HTTPS endpoint. No request was sent. | لم يتم إعداد عنوان HTTPS مستقل لواجهة Staging، ولم يُرسل أي طلب."
+      : "The analysis API endpoint is invalid. No request was sent. | عنوان واجهة التحليل غير صالح، ولم يُرسل أي طلب.";
+    statusElement.className = "status error";
+    return;
+  }
+
+  const privacy = window.VIRIFIXOSafeLinkPrivacy;
+  if (!privacy || typeof privacy.redactSensitiveUrl !== "function") {
+    statusElement.textContent = "Privacy protection is unavailable. No request was sent. | حماية الخصوصية غير متاحة؛ لم يتم إرسال أي طلب.";
+    statusElement.className = "status error";
+    return;
+  }
+  const sanitizedInput = privacy.redactSensitiveUrl(input);
+  if (!sanitizedInput.ok || !sanitizedInput.url) {
+    statusElement.textContent = "The URL could not be safely prepared. No request was sent. | تعذر تجهيز الرابط بأمان؛ لم يتم إرسال أي طلب.";
+    statusElement.className = "status error";
+    return;
+  }
+
+  button.disabled = true;
+  statusElement.textContent = sanitizedInput.redacted
+    ? "Sensitive URL values will be redacted before transmission. | سيتم إخفاء القيم الحساسة قبل إرسال الرابط."
+    : "Analyzing URL structure... | جارٍ تحليل بنية الرابط...";
+  statusElement.className = "status loading";
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({url: sanitizedInput.url}),
+      signal: AbortSignal.timeout(15000)
+    });
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("Invalid analysis server response (HTTP " + response.status + "). | استجابة خادم التحليل غير صالحة."); }
+    if (!response.ok || data.ok !== true) {
+      throw new Error(data.error || ("Analysis server returned status " + response.status + "."));
+    }
+    renderSafeLinkResult(data);
+    statusElement.textContent = "Preliminary analysis completed. Do not treat this result as proof that a link is safe. | اكتمل التحليل الأولي. لا تعتبر النتيجة دليلاً على سلامة الرابط.";
+    statusElement.className = "status success";
+  } catch (error) {
+    statusElement.textContent = error.name === "TimeoutError"
+      ? "The analysis request timed out. Please try again. | انتهت مهلة الطلب. حاول مرة أخرى."
+      : (error.message || "Unable to analyze this URL. | تعذر تحليل الرابط.");
+    statusElement.className = "status error";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+
+// QR image decoding is isolated in a local-only helper; no upload or network call is made.
+let decodedQrPayloads = [];
+let qrImageScanToken = 0;
+const detectedQrSelector = $("qrShieldDetectedCode");
+const qrImageInput = $("qrShieldImage");
+const qrImageScanButton = $("qrShieldScanImage");
+
+qrImageInput.addEventListener("change", () => {
+  qrImageScanToken++;
+  decodedQrPayloads = [];
+  detectedQrSelector.replaceChildren();
+  detectedQrSelector.hidden = true;
+  $("qrShieldResult").classList.remove("is-visible");
+  $("qrShieldStatus").textContent = "Image selection changed. Start a new local scan. | تم تغيير الصورة؛ ابدأ قراءة محلية جديدة.";
+  $("qrShieldStatus").className = "status";
+  qrImageScanButton.disabled = false;
+});
+
+detectedQrSelector.addEventListener("change", () => {
+  const index = Number(detectedQrSelector.value);
+  if (!Number.isInteger(index) || index < 0 || index >= decodedQrPayloads.length) return;
+  $("qrShieldPayload").value = decodedQrPayloads[index];
+  $("qrShieldAnalyze").click();
+  $("qrShieldStatus").textContent = "Selected QR code reviewed locally. No data was sent. | تمت مراجعة رمز QR المحدد محلياً ولم يتم إرسال أي بيانات.";
+  $("qrShieldStatus").className = "status success";
+});
+
+qrImageScanButton.addEventListener("click", async () => {
+  const scanToken = ++qrImageScanToken;
+  const file = qrImageInput.files?.[0];
+  const statusElement = $("qrShieldStatus");
+  const resultPanel = $("qrShieldResult");
+  decodedQrPayloads = [];
+  detectedQrSelector.replaceChildren();
+  detectedQrSelector.hidden = true;
+  resultPanel.classList.remove("is-visible");
+
+  if (!file) {
+    statusElement.textContent = "Select a QR image first. | اختر صورة QR أولاً.";
+    statusElement.className = "status error";
+    return;
+  }
+
+  qrImageScanButton.disabled = true;
+  statusElement.textContent = "Decoding QR image locally... | جارٍ قراءة صورة QR محلياً...";
+  statusElement.className = "status loading";
+  try {
+    const decoder = window.VIRIFIXOQrImage;
+    if (!decoder || typeof decoder.decodeQrImageFile !== "function") {
+      statusElement.textContent = "Local QR image decoder is unavailable. Paste decoded text below. | قارئ صور QR المحلي غير متاح؛ الصق النص المقروء أدناه.";
+      statusElement.className = "status error";
+      return;
+    }
+    const result = await decoder.decodeQrImageFile(file, window);
+    if (scanToken !== qrImageScanToken) return;
+
+    if (!result.ok) {
+      const messages = {
+        UNSUPPORTED_TYPE:"Choose a JPEG, PNG, or WebP image. | اختر صورة JPEG أو PNG أو WebP.",
+        INVALID_SIZE:"Choose a non-empty image no larger than 10 MB. | اختر صورة غير فارغة ولا يتجاوز حجمها 10 ميجابايت.",
+        IMAGE_DIMENSIONS_TOO_LARGE:"Image dimensions exceed the local decoding limit. Choose a smaller image. | أبعاد الصورة تتجاوز حد القراءة المحلية؛ اختر صورة أصغر.",
+        UNSUPPORTED_BROWSER:"This browser does not support local QR image decoding. Paste decoded text below. | هذا المتصفح لا يدعم قراءة صور QR محلياً؛ الصق النص المقروء أدناه.",
+        DECODE_FAILED:"The browser could not decode this image. Try a clearer QR image or paste decoded text. | تعذرت قراءة الصورة؛ جرّب صورة أوضح أو الصق النص المقروء."
+      };
+      statusElement.textContent = messages[result.error] || messages.DECODE_FAILED;
+      statusElement.className = "status error";
+      return;
+    }
+
+    decodedQrPayloads = result.payloads;
+    decodedQrPayloads.forEach((value, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = "QR code " + (index + 1) + " | رمز QR " + (index + 1);
+      detectedQrSelector.appendChild(option);
+    });
+    detectedQrSelector.hidden = decodedQrPayloads.length < 2;
+
+    if (!decodedQrPayloads.length) {
+      statusElement.textContent = result.oversizedCount
+        ? "QR content exceeds the 4096-character review limit. | محتوى QR يتجاوز حد المراجعة البالغ 4096 حرفاً."
+        : "No readable QR code was found in this image. | لم يتم العثور على رمز QR قابل للقراءة في الصورة.";
+      statusElement.className = "status error";
+      return;
+    }
+
+    detectedQrSelector.value = "0";
+    $("qrShieldPayload").value = decodedQrPayloads[0];
+    $("qrShieldAnalyze").click();
+    const extra = result.oversizedCount ? " Oversized codes were skipped. | تم تجاهل الرموز التي تجاوزت الحد." : "";
+    const capped = result.truncated ? " Only the first 20 distinct codes are available. | يتاح أول 20 رمزاً مختلفاً فقط." : "";
+    const multiple = decodedQrPayloads.length > 1 ? " Choose each detected code from the list to review it separately. | اختر كل رمز من القائمة لمراجعته على حدة." : "";
+    statusElement.textContent = "Decoded " + decodedQrPayloads.length + " QR code(s) locally. The image was not uploaded." + multiple + extra + capped + " | تمت قراءة " + decodedQrPayloads.length + " رمز QR محلياً ولم يتم رفع الصورة.";
+    statusElement.className = "status success";
+  } catch {
+    if (scanToken !== qrImageScanToken) return;
+    statusElement.textContent = "The browser could not decode this image. Try a clearer QR image or paste decoded text. | تعذرت قراءة الصورة؛ جرّب صورة أوضح أو الصق النص المقروء.";
+    statusElement.className = "status error";
+  } finally {
+    if (scanToken === qrImageScanToken) qrImageScanButton.disabled = false;
+  }
+});
+
+// QR Shield reviews pasted payload text locally in this browser.
+$("qrShieldAnalyze").addEventListener("click", () => {
+  const payload = $("qrShieldPayload").value;
+  const result = window.VIRIFIXOQrShield?.analyzePayload(payload);
+  const statusElement = $("qrShieldStatus");
+  const resultPanel = $("qrShieldResult");
+  const verdict = $("qrShieldVerdict");
+  const host = $("qrShieldHost");
+  const indicators = $("qrShieldIndicators");
+
+  indicators.replaceChildren();
+  if (!result) {
+    statusElement.textContent = "QR Shield module is unavailable. | وحدة QR Shield غير متاحة.";
+    statusElement.className = "status error";
+    resultPanel.classList.remove("is-visible");
+    return;
+  }
+  if (!result.ok) {
+    statusElement.textContent = result.indicators.join(" ");
+    statusElement.className = "status error";
+    resultPanel.classList.remove("is-visible");
+    return;
+  }
+
+  const labels = {
+    SENSITIVE:"Sensitive content | محتوى حساس",
+    HIGH_RISK:"High-risk indicator | مؤشر خطورة مرتفع",
+    BLOCK:"Blocked destination or scheme | وجهة أو مخطط محظور",
+    CAUTION:"Caution required | يتطلب الحذر",
+    REVIEW:"Manual review required | يتطلب مراجعة يدوية"
+  };
+  verdict.textContent = labels[result.verdict] || "Preliminary QR review | مراجعة أولية";
+  host.textContent = result.host ? "Detected host | المضيف: " + result.host : "Payload type | نوع المحتوى: " + result.type;
+  for (const note of result.indicators) {
+    const item = document.createElement("li");
+    item.textContent = note;
+    indicators.appendChild(item);
+  }
+  if (result.sensitive) {
+    const sensitivityNote = document.createElement("li");
+    sensitivityNote.textContent = "Data handling: sensitive content detected. Keep this QR payload private; secret values are not displayed. | معالجة البيانات: تم اكتشاف محتوى حساس. احتفظ بمحتوى QR خاصاً؛ لا يتم عرض قيم الأسرار.";
+    indicators.appendChild(sensitivityNote);
+  }
+  resultPanel.classList.add("is-visible");
+  statusElement.textContent = "Local QR payload review completed. No data was sent. | اكتملت مراجعة محتوى QR محلياً ولم يتم إرسال أي بيانات.";
+  statusElement.className = "status success";
+});
+
+
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
   const channel = $("channel").value.trim();
