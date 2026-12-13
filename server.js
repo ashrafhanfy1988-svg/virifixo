@@ -16,9 +16,12 @@ const trustProxyRaw=process.env.TRUST_PROXY_HOPS===undefined?"0":process.env.TRU
 if(!/^(0|[1-9][0-9]*)$/.test(trustProxyRaw)||Number(trustProxyRaw)>10)throw Error("TRUST_PROXY_HOPS must be an integer between 0 and 10.");
 app.set("trust proxy",Number(trustProxyRaw));
 
+const maxRateBucketsRaw=process.env.VIRIFIXO_RATE_MAX_BUCKETS===undefined?"5000":process.env.VIRIFIXO_RATE_MAX_BUCKETS;
+if(!/^[1-9][0-9]*$/.test(maxRateBucketsRaw)||Number(maxRateBucketsRaw)>10000)throw Error("VIRIFIXO_RATE_MAX_BUCKETS must be an integer between 1 and 10000.");
+const MAX_RATE_BUCKETS=Number(maxRateBucketsRaw);
 const { createVerifyRateLimiter } = require("./lib/verify-rate-limit");
-const youtubeRateLimit = createVerifyRateLimiter({limit:30,windowMs:5*60*1000,maxBuckets:5000});
-const safeLinkRateLimit = createVerifyRateLimiter({limit:30,windowMs:15*60*1000,maxBuckets:5000});
+const youtubeRateLimit = createVerifyRateLimiter({limit:30,windowMs:5*60*1000,maxBuckets:MAX_RATE_BUCKETS});
+const safeLinkRateLimit = createVerifyRateLimiter({limit:30,windowMs:15*60*1000,maxBuckets:MAX_RATE_BUCKETS});
 
 // Apply budgets before JSON parsing so malformed and oversized POST bodies
 // also consume the relevant endpoint budget. Each endpoint has its own store.
