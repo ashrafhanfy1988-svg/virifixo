@@ -1,0 +1,24 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+
+const html = fs.readFileSync("mobile/www/index.html", "utf8");
+const server = fs.readFileSync("server.js", "utf8");
+const config = JSON.parse(fs.readFileSync("mobile/capacitor.config.json", "utf8"));
+
+assert.equal(config.appId, "com.virifixo.mobile.apipreview");
+assert.equal(config.appName, "VIRIFIXO API Preview");
+assert.match(html, /const VIRIFIXO_API_BASE="https:\/\/virifixo-1\.onrender\.com"/);
+assert.match(html, /fetch\(VIRIFIXO_API_BASE\+"\/api\/verify"/);
+assert.match(html, /JSON\.stringify\(\{type,url:raw\}\)/);
+assert.match(html, /youtube-nocookie\.com\/embed\//);
+assert.match(html, /function getYoutubeVideoId/);
+assert.match(html, /function validateChannelUrl/);
+assert.match(server, /app\.post\("\/api\/verify"/);
+assert.match(server, /\["video","channel"\]/);
+assert.match(server, /YOUTUBE_API_KEY/);
+assert.match(server, /https:\/\/localhost/);
+assert.match(server, /http:\/\/localhost/);
+assert.doesNotMatch(html, /AIza[0-9A-Za-z_-]{20,}/);
+assert.doesNotMatch(html, /YOUTUBE_API_KEY/);
+assert.doesNotMatch(html, /XMLHttpRequest|new\s+FormData\s*\(/);
+console.log("Android API integration: 15 assertions passed.");
