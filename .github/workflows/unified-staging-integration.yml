@@ -6,7 +6,9 @@ on:
       - integration/unified-staging-rate-limit-review
   pull_request:
     branches:
+      - integration/safelink-current-staging
       - integration/unified-staging-rate-limit-review
+  workflow_dispatch:
 
 jobs:
   test:
