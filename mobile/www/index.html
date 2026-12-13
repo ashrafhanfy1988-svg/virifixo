@@ -107,19 +107,19 @@ document.getElementById("language").addEventListener("click",()=>{lang=lang==="e
 const VIRIFIXO_API_BASE="https://virifixo-1.onrender.com";
 let validatedYoutubeVideoId=null,lastVerifiedType=null;
 function getYoutubeVideoId(raw){
- const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\\./,"");
+ const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,"");
  if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");
  let id=null;
  if(host==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||null;
  else if(u.pathname==="/watch")id=u.searchParams.get("v");
- else {const m=u.pathname.match(/^\\/(?:shorts|embed|live)\\/([A-Za-z0-9_-]{11})(?:\\/|$)/);if(m)id=m[1];}
+ else {const m=u.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:\/|$)/);if(m)id=m[1];}
  if(id&&!/^[A-Za-z0-9_-]{11}$/.test(id))throw new Error("The video ID in this URL is not valid.");
  return id;
 }
 function validateChannelUrl(raw){
- const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\\./,"");
+ const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,"");
  if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com"].includes(host))throw new Error("Please enter a valid HTTPS YouTube channel URL.");
- return /^\\/(?:channel\\/UC[A-Za-z0-9_-]{22}|@([A-Za-z0-9._-]{3,})|user\\/[A-Za-z0-9._-]+)\\/?$/.test(u.pathname);
+ return /^\/(?:channel\/UC[A-Za-z0-9_-]{22}|@([A-Za-z0-9._-]{3,})|user\/[A-Za-z0-9._-]+)\/?$/.test(u.pathname);
 }
 function renderYoutubeResult(data){
  const box=document.getElementById("youtubeResults");box.replaceChildren();
