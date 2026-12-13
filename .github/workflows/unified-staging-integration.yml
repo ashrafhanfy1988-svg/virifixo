@@ -1,0 +1,23 @@
+name: Unified Staging integration checks
+
+on:
+  push:
+    branches:
+      - integration/unified-staging-rate-limit-review
+  pull_request:
+    branches:
+      - integration/unified-staging-rate-limit-review
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm audit --omit=dev
+      - run: npm test
+      - run: node --check server.js && node --check lib/verify-rate-limit.js && node --check lib/safelink.js && node --check public/app.js && node --check public/qr-shield.js
