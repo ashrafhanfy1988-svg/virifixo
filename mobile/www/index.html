@@ -63,6 +63,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="eyebrow" data-en="ON-DEVICE INSPECTION" data-ar="تحليل على الجهاز">ON-DEVICE INSPECTION</div><h1 data-en="Analyze local media" data-ar="تحليل الوسائط المحلية">Analyze local media</h1>
  <p data-en="Choose an image or video. The prototype previews it locally and does not upload it." data-ar="اختر صورة أو فيديو. يعرض النموذج الملف محلياً ولا يرفعه إلى أي خادم.">Choose an image or video. The prototype previews it locally and does not upload it.</p>
  <label class="field" for="mediaFile" data-en="Select a file" data-ar="اختر ملفاً">Select a file</label><input id="mediaFile" type="file" accept="image/*,video/*">
+ <button class="primary" id="analyzeMedia" type="button" disabled data-en="Analyze selected media" data-ar="تحليل الملف المحدد">Analyze selected media</button>
  <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div><div id="videoFrames" class="card" hidden><h2 data-en="Video frame samples" data-ar="عينات إطارات الفيديو">Video frame samples</h2><p data-en="Five frames sampled locally at evenly spaced points." data-ar="استخراج خمسة إطارات محلياً عند نقاط زمنية متباعدة بالتساوي.">Five frames sampled locally at evenly spaced points.</p><div id="frameGrid" class="actions"></div></div>
  <div class="note" data-en="Local prototype: JPEG EXIF fields and five video-frame samples are read on-device only. Results are indicative and do not prove authenticity." data-ar="يقرأ النموذج بعض حقول EXIF لصور JPEG ويستخرج محلياً خمس عينات من إطارات الفيديو. النتائج مؤشرات مساعدة ولا تثبت أصالة المحتوى.">JPEG EXIF fields and five evenly spaced video-frame samples are read locally on this device. Results are indicative only and do not prove authenticity.</div>
 </section>
@@ -164,7 +165,43 @@ async function sampleVideoFrames(video){
   try{video.currentTime=0;}catch{}
  }
 }
-document.getElementById("mediaFile").addEventListener("change",async e=>{const file=e.target.files?.[0];const info=document.getElementById("mediaInfo"),preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}if(!file){info.textContent="No file selected.";return;}objectUrl=URL.createObjectURL(file);info.textContent="Name: "+file.name+" | Type: "+(file.type||"unknown")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";if(file.type.startsWith("image/")){const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";img.onload=()=>{info.textContent+=" | Dimensions: "+img.naturalWidth+" × "+img.naturalHeight;};preview.appendChild(img);if(file.type==="image/jpeg"){exif.hidden=false;exif.textContent="Local EXIF review: "+readJpegExif(await file.arrayBuffer()).join(" | ");}else{exif.hidden=false;exif.textContent="EXIF reader currently supports JPEG files only.";}}else if(file.type.startsWith("video/")){const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);try{await sampleVideoFrames(video);}catch(err){info.textContent+=" | Frame sampling: "+err.message;}}else{info.textContent+=" | Unsupported preview type.";}});
+let selectedMediaFile=null;
+const mediaPicker=document.getElementById("mediaFile");
+const analyzeButton=document.getElementById("analyzeMedia");
+const mediaInfo=document.getElementById("mediaInfo");
+mediaPicker.addEventListener("change",()=>{
+ selectedMediaFile=mediaPicker.files?.[0]||null;
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ analyzeButton.disabled=!selectedMediaFile;
+ if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
+ mediaInfo.textContent="Selected: "+selectedMediaFile.name+" | Type: "+(selectedMediaFile.type||"unknown")+" | Size: "+(selectedMediaFile.size/1048576).toFixed(2)+" MB. Press Analyze to begin.";
+});
+analyzeButton.addEventListener("click",async()=>{
+ const file=selectedMediaFile;
+ if(!file)return;
+ analyzeButton.disabled=true;
+ analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ objectUrl=URL.createObjectURL(file);
+ mediaInfo.textContent="Name: "+file.name+" | Type: "+(file.type||"unknown")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";
+ try{
+  if(file.type.startsWith("image/")){
+   const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
+   mediaInfo.textContent+=" | Dimensions: "+img.naturalWidth+" × "+img.naturalHeight;preview.appendChild(img);
+   if(file.type==="image/jpeg"){exif.hidden=false;exif.textContent="Local EXIF review: "+readJpegExif(await file.arrayBuffer()).join(" | ");}
+   else{exif.hidden=false;exif.textContent="EXIF reader currently supports JPEG files only.";}
+  }else if(file.type.startsWith("video/")){
+   const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
+   await sampleVideoFrames(video);
+  }else{mediaInfo.textContent+=" | Unsupported preview type.";}
+ }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");}
+ finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
+});
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
 </script>
 </body></html>
