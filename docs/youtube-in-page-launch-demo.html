@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIRIFIXO — YouTube In-Page Launch Concept</title>
+<style>
+:root{color-scheme:dark;--bg:#0f0f0f;--surface:#181818;--surface2:#242424;--line:#303030;--muted:#aaa;--text:#f1f1f1;--red:#e62117;--blue:#8ab4f8;--green:#81c995}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,Helvetica,sans-serif}
+header{height:58px;display:flex;align-items:center;gap:18px;padding:0 24px;border-bottom:1px solid var(--line);background:#151515}
+.logo{font-weight:800;letter-spacing:.4px}.logo span{color:var(--red)}.demo-tag{font-size:11px;color:#ffd27a;border:1px solid #80652e;border-radius:20px;padding:3px 9px}
+main{max-width:1250px;margin:28px auto;padding:0 22px}.notice{padding:12px 15px;border:1px solid #80652e;background:#2a2418;color:#f4d89b;border-radius:10px;margin-bottom:22px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:24px}.player{aspect-ratio:16/9;background:linear-gradient(145deg,#252525,#090909);border-radius:13px;display:grid;place-items:center;position:relative;overflow:hidden}
+.play{width:72px;height:52px;border-radius:14px;background:var(--red);display:grid;place-items:center;font-size:25px}
+.video-title{font-size:20px;font-weight:700;margin:16px 0 7px}.channel{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.action{border:1px solid #444;background:#272727;color:white;border-radius:24px;padding:10px 16px;font-weight:700;cursor:pointer}.action.primary{background:#29202a;border-color:#8c5a92;color:#f5d9fa}.action:hover{filter:brightness(1.2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:390px}.panel h2{font-size:18px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px}.brand{font-weight:800;color:#e8b5ee;letter-spacing:.3px}
+.panel button{width:100%;margin-top:20px}.status{margin-top:18px;padding:12px;border-radius:9px;background:var(--surface2);font-size:13px}.result{display:none;margin-top:14px}.result.show{display:block}.row{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:13px}.row span:first-child{color:var(--muted)}.pill{color:var(--green);font-weight:700}
+footer{color:var(--muted);font-size:12px;margin:24px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.panel{min-height:0}}
+</style>
+</head>
+<body>
+<header><div class="logo"><span>▶</span> VIRIFIXO</div><div>Watch-page integration concept</div><div class="demo-tag">PROTOTYPE ONLY</div></header>
+<main>
+<div class="notice"><strong>Concept demonstration only.</strong> This is not YouTube's website and is not connected to YouTube. No real video is fetched or analyzed. The sample report below is simulated. Official in-page placement requires YouTube approval.</div>
+<div class="layout">
+<section>
+<div class="player"><div class="play">▶</div></div>
+<div class="video-title">Example video — contextual verification action</div>
+<div class="channel">Example Channel · Illustrative watch page</div>
+<div class="actions">
+<button class="action">Like</button><button class="action">Share</button><button class="action">Save</button>
+<button class="action primary" id="openPanel">◈ VIRIFIXO · Verify</button>
+</div>
+<footer>The proposed action is shown as a partner integration concept. Its final location and behavior would be determined with YouTube.</footer>
+</section>
+<aside class="panel" id="panel">
+<div class="brand">VIRIFIXO</div>
+<h2>Video verification</h2>
+<div class="sub">A compact review panel that stays beside the viewing experience.</div>
+<div class="status" id="status">Select <strong>Run demo</strong> to preview the interaction. This will display simulated findings only.</div>
+<button class="action primary" id="runDemo">Run demo</button>
+<div class="result" id="result">
+<div class="row"><span>Review mode</span><strong>Demo simulation</strong></div>
+<div class="row"><span>Video context</span><strong>Illustrative only</strong></div>
+<div class="row"><span>Public metadata</span><strong>Not queried</strong></div>
+<div class="row"><span>Media analysis</span><strong>Not performed</strong></div>
+<div class="row"><span>Conclusion</span><strong class="pill">No authenticity conclusion</strong></div>
+<div class="status">This prototype confirms only the panel interaction. A real report requires an approved YouTube handoff and a live VIRIFIXO review session.</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+const panel=document.getElementById('panel'),status=document.getElementById('status'),result=document.getElementById('result');
+document.getElementById('openPanel').addEventListener('click',()=>{panel.scrollIntoView({behavior:'smooth',block:'nearest'});status.textContent='VIRIFIXO panel opened. No video data has been accessed.';});
+document.getElementById('runDemo').addEventListener('click',()=>{result.classList.add('show');status.textContent='Demo completed. The rows below are simulated UI states, not findings about a real video.';});
+</script>
+</body>
+</html>
