@@ -95,7 +95,11 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(validUrlWithoutKey.status,503);
   assert.match((await validUrlWithoutKey.json()).error,/YOUTUBE_API_KEY/);
 
-  const afterBudget=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+  const forwardedAttempts=await Promise.all(Array.from({length:30},(_,i)=>
+   request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100."+i},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})})
+  ));
+  assert.ok(forwardedAttempts.some(r=>r.status===429),"changing forwarded headers must not create separate client buckets");
+  const afterBudget=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"203.0.113.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
   assert.equal(afterBudget.status,429,"forwarded-header changes must not reset the socket-peer budget");
   assert.ok(Number(afterBudget.headers.get("retry-after"))>0);
   assert.equal((await afterBudget.json()).ok,false);
