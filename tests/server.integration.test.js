@@ -95,20 +95,10 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(validUrlWithoutKey.status,503);
   assert.match((await validUrlWithoutKey.json()).error,/YOUTUBE_API_KEY/);
 
-  let last;
-  for(let i=0;i<30;i++){
-   last=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
-   assert.equal(last.status,400,"requests 1-30 should reach validation");
-  }
-  const limited=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
-  assert.equal(limited.status,429);
-  assert.ok(Number(limited.headers.get("retry-after"))>0);
-  assert.equal((await limited.json()).ok,false);
- }finally{
-  child.kill("SIGTERM");
-  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
- }
-});
+  const afterBudget=await request("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"198.51.100.27"},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+  assert.equal(afterBudget.status,429,"forwarded-header changes must not reset the socket-peer budget");
+  assert.ok(Number(afterBudget.headers.get("retry-after"))>0);
+  assert.equal((await afterBudget.json()).ok,false);
 
 
 
