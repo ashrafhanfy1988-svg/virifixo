@@ -12,7 +12,7 @@ Status: initial build scaffold; internal testing only. This is a separate Capaci
 - Android SDK Platform 37 (install through Android Studio SDK Manager)
 - Use the JDK bundled with Android Studio; CI uses Temurin JDK 21 pending confirmation against the generated Gradle wrapper.
 
-Capacitor 9 officially documents Node.js 24+, Android Studio 2026.1.4 minimum, and Android SDK API 26+; API 37 is the current stable platform listed in its setup guide. The Android project is generated from the pinned Capacitor packages rather than hand-maintaining Gradle files.
+Capacitor 9 officially documents Node.js 24+, Android Studio 2026.1.4 minimum, and Android SDK API 26+; API 36 is the stable platform target selected for this build. The Android project is generated from the pinned Capacitor packages rather than hand-maintaining Gradle files.
 
 ## Build locally
 
