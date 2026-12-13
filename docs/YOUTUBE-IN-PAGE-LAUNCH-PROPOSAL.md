@@ -106,4 +106,5 @@ The repository can prepare the UI concept, API contract, threat model, and stagi
 ## 9. Files
 
 - `docs/youtube-in-page-launch-demo.html` — interactive, local-only UI prototype with simulated results.
-- `docs/YOUTUBE-IN-PAGE-LAUNCH-PROPOSAL.md` — this integration proposal.
+- `docs/YOUTUBE-IN-PAGE-LAUNCH-PROPOSAL.md` — product and integration proposal.
+- `docs/YOUTUBE-LAUNCH-HANDOFF-CONTRACT.md` — proposed signed handoff, replay protection, privacy, and pre-implementation security test requirements. This contract is not an implemented API.
