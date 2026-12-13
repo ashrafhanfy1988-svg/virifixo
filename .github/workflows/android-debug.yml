@@ -27,7 +27,7 @@ jobs:
 
       - name: Validate bundled app JavaScript syntax
         working-directory: mobile
-        run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); for (const [label, pattern] of [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["local video frame sampler", /sampleVideoFrames\(video\)/]]) { if (!pattern.test(html)) throw new Error("Missing required media-analysis feature: " + label); } console.log("Inline JavaScript syntax and media-analysis UI assertions passed.");'
+        run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); for (const [label, pattern] of [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["local video frame sampler", /sampleVideoFrames\(video\)/]]) { if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); } console.log("Inline JavaScript syntax and media-analysis UI assertions passed.");'
 
       - name: Set up JDK
         uses: actions/setup-java@v6
