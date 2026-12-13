@@ -39,3 +39,6 @@ Expected debug APK: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 - No YouTube API key or production secret is bundled.
 
 A successful CI APK build is not a physical-device acceptance test. Install and test on at least one physical Android device before describing the app as device-validated. Do not publish, submit to Play Console, merge to `main`, change production services, or incur paid costs without explicit owner approval.
+
+
+CI note: the first run exposed an obsolete Android SDK setup action version; the workflow has been upgraded to setup-android v4 and refreshed GitHub Actions versions. A clean rerun is required before the debug APK can be considered built.
