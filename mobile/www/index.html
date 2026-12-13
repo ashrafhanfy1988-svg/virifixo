@@ -57,14 +57,16 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </section>
 <section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
- <p data-en="Paste a public YouTube video URL, validate it, then load the embedded player. Channel links can be checked later but cannot be played as a single video." data-ar="الصق رابط فيديو عام من YouTube، ثم تحقق منه وشغّل المشغل المضمّن. يمكن فحص روابط القنوات لاحقاً لكنها لا تشغّل فيديو منفرداً.">Paste a public YouTube video URL, validate it, then load the embedded player. Channel links can be checked later but cannot be played as a single video.</p>
- <label class="field" for="youtubeUrl" data-en="YouTube video URL" data-ar="رابط فيديو YouTube">YouTube video URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="url">
- <button class="primary" id="validateUrl" data-en="Validate video URL" data-ar="التحقق من رابط الفيديو">Validate video URL</button>
- <div class="status" id="youtubeStatus" aria-live="polite">No request has been sent.</div>
+ <p data-en="Check a public video or channel using the VIRIFIXO server and YouTube Data API. The API key stays on the server." data-ar="افحص فيديو أو قناة عامة عبر خادم VIRIFIXO وواجهة YouTube Data API. يظل مفتاح API على الخادم.">Check a public video or channel using the VIRIFIXO server and YouTube Data API. The API key stays on the server.</p>
+ <label class="field" for="youtubeType" data-en="What do you want to check?" data-ar="ما الذي تريد فحصه؟">What do you want to check?</label>
+ <select id="youtubeType" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"><option value="video">Video</option><option value="channel">Channel</option></select>
+ <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="url">
+ <button class="primary" id="verifyYoutube" type="button" data-en="Check with VIRIFIXO" data-ar="الفحص عبر VIRIFIXO">Check with VIRIFIXO</button>
+ <div class="status" id="youtubeStatus" aria-live="polite">Ready. No request has been sent.</div>
  <button class="secondary" id="loadYoutubePlayer" type="button" disabled data-en="Load YouTube player" data-ar="تشغيل مشغل YouTube">Load YouTube player</button>
- <div class="youtube-player-shell" id="youtubePlayerShell"><div class="youtube-player-placeholder" id="youtubePlayerPlaceholder" data-en="The YouTube player will appear here after you validate a video link and press Load YouTube player." data-ar="سيظهر مشغل YouTube هنا بعد التحقق من رابط فيديو والضغط على تشغيل مشغل YouTube.">The YouTube player will appear here after you validate a video link and press Load YouTube player.</div></div>
- <div class="video-meta" id="youtubeVideoInfo" aria-live="polite">Video ID and playback state will appear here. No title, channel, or status metadata has been fetched.</div>
- <div class="note" data-en="Player preview only: playback is provided by YouTube's embedded player. This prototype does not call YouTube Data API, fetch title/channel/status metadata, or produce a VIRIFIXO authenticity verdict. Playback may be restricted by the video owner, region, age settings, or Android WebView configuration." data-ar="معاينة المشغل فقط: يوفر YouTube التشغيل عبر المشغل المضمّن. لا يستدعي هذا النموذج YouTube Data API ولا يجلب العنوان أو القناة أو حالة الفيديو ولا يصدر حكماً على الأصالة. قد يقيّد مالك الفيديو أو المنطقة أو إعدادات العمر أو WebView تشغيل الفيديو.">Player preview only: playback is provided by YouTube's embedded player. This prototype does not call YouTube Data API, fetch title/channel/status metadata, or produce a VIRIFIXO authenticity verdict. Playback may be restricted by the video owner, region, age settings, or Android WebView configuration.</div>
+ <div class="youtube-player-shell" id="youtubePlayerShell"><div class="youtube-player-placeholder" id="youtubePlayerPlaceholder" data-en="For video links, load the embedded YouTube player here." data-ar="يمكن تشغيل الفيديو هنا عبر مشغل YouTube المضمّن.">For video links, load the embedded YouTube player here.</div></div>
+ <div class="status" id="youtubeResults" aria-live="polite">Verification results will appear here.</div>
+ <div class="note" data-en="VIRIFIXO retrieves public metadata through its server. Metadata and platform indicators do not prove that a video or channel is authentic. Playback is provided separately by YouTube's embedded player." data-ar="يجلب VIRIFIXO البيانات العامة عبر خادمه. لا تثبت بيانات المنصة أو المؤشرات وحدها أصالة الفيديو أو القناة. ويتم التشغيل بشكل منفصل عبر مشغل YouTube المضمّن.">VIRIFIXO retrieves public metadata through its server. Metadata and platform indicators do not prove that a video or channel is authentic. Playback is provided separately by YouTube's embedded player.</div>
 </section>
 <section class="screen" id="media" hidden>
  <div class="eyebrow" data-en="ON-DEVICE INSPECTION" data-ar="تحليل على الجهاز">ON-DEVICE INSPECTION</div><h1 data-en="Analyze local media" data-ar="تحليل الوسائط المحلية">Analyze local media</h1>
@@ -102,28 +104,63 @@ let lang="en",objectUrl=null;
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));window.scrollTo(0,0)}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
-let validatedYoutubeVideoId=null;
+const VIRIFIXO_API_BASE="https://virifixo-1.onrender.com";
+let validatedYoutubeVideoId=null,lastVerifiedType=null;
 function getYoutubeVideoId(raw){
- const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,"");
- if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");
+ const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\\./,"");
+ if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");
  let id=null;
  if(host==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||null;
  else if(u.pathname==="/watch")id=u.searchParams.get("v");
- else {const m=u.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:\/|$)/);if(m)id=m[1];}
+ else {const m=u.pathname.match(/^\\/(?:shorts|embed|live)\\/([A-Za-z0-9_-]{11})(?:\\/|$)/);if(m)id=m[1];}
  if(id&&!/^[A-Za-z0-9_-]{11}$/.test(id))throw new Error("The video ID in this URL is not valid.");
  return id;
 }
-document.getElementById("validateUrl").addEventListener("click",()=>{
- const raw=document.getElementById("youtubeUrl").value.trim(),out=document.getElementById("youtubeStatus"),load=document.getElementById("loadYoutubePlayer"),info=document.getElementById("youtubeVideoInfo");
- validatedYoutubeVideoId=null;load.disabled=true;document.getElementById("youtubePlayerShell").replaceChildren();
- const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";placeholder.textContent="Validate a video URL, then load the player.";document.getElementById("youtubePlayerShell").appendChild(placeholder);
+function validateChannelUrl(raw){
+ const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\\./,"");
+ if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com"].includes(host))throw new Error("Please enter a valid HTTPS YouTube channel URL.");
+ return /^\\/(?:channel\\/UC[A-Za-z0-9_-]{22}|@([A-Za-z0-9._-]{3,})|user\\/[A-Za-z0-9._-]+)\\/?$/.test(u.pathname);
+}
+function renderYoutubeResult(data){
+ const box=document.getElementById("youtubeResults");box.replaceChildren();
+ const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
+ add("Type",data.type);add("Title",data.title||data.channelTitle);add("Channel",data.channelTitle);add("Channel ID",data.channelId);add("Video ID",data.videoId);
+ const s=data.statistics||{};
+ if(data.type==="video"){add("Views",s.views);add("Likes",s.likes);add("Comments",s.comments);add("Duration (seconds)",s.durationSeconds);add("Published",s.publishDate);}
+ else{add("Subscribers",s.subscribers);add("Videos",s.videoCount);add("Total views",s.totalViews);add("Created",s.joinedDate);}
+ add("Source",data.source);add("Important note",data.note);
+ if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
+}
+document.getElementById("youtubeType").addEventListener("change",()=>{
+ const type=document.getElementById("youtubeType").value,url=document.getElementById("youtubeUrl");
+ url.placeholder=type==="video"?"https://www.youtube.com/watch?v=VIDEO_ID":"https://www.youtube.com/@channel";
+ validatedYoutubeVideoId=null;document.getElementById("loadYoutubePlayer").disabled=true;
+ document.getElementById("youtubeResults").textContent="Verification results will appear here.";
+});
+document.getElementById("verifyYoutube").addEventListener("click",async()=>{
+ const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
+ const status=document.getElementById("youtubeStatus"),button=document.getElementById("verifyYoutube"),player=document.getElementById("loadYoutubePlayer");
+ validatedYoutubeVideoId=null;lastVerifiedType=null;player.disabled=true;
+ document.getElementById("youtubeResults").textContent="No verification result yet.";
+ document.getElementById("youtubePlayerShell").replaceChildren();
+ const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";placeholder.textContent="The embedded player is available for video links.";document.getElementById("youtubePlayerShell").appendChild(placeholder);
  try{
-  const id=getYoutubeVideoId(raw);
-  if(!id){out.textContent="This is a valid YouTube URL, but it is not a single-video link. Paste a video URL to play it.";info.textContent="Channel URL recognized; video metadata has not been queried.";return;}
-  validatedYoutubeVideoId=id;load.disabled=false;
-  out.textContent="Video URL format looks valid. Player can be loaded. No YouTube Data API request was sent.";
-  info.textContent="Video ID: "+id+" | Playback has not started. Video title, channel, and availability metadata have not been fetched.";
- }catch(e){out.textContent=e.message||"Please enter a valid HTTPS YouTube video URL.";info.textContent="No video has been loaded.";}
+  if(type==="video"){validatedYoutubeVideoId=getYoutubeVideoId(raw);if(!validatedYoutubeVideoId)throw new Error("Please enter a single-video URL, not a channel URL.");player.disabled=false;}
+  else if(!validateChannelUrl(raw))throw new Error("Supported channel URLs: /@handle, /channel/UC…, or /user/username.");
+ }catch(e){status.textContent=e.message||"Please enter a valid YouTube URL.";return;}
+ button.disabled=true;button.textContent=lang==="ar"?"جارٍ الفحص…":"Checking…";
+ status.textContent="Connecting securely to the VIRIFIXO server. The first request may take longer while the server wakes up.";
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);
+ try{
+  const response=await fetch(VIRIFIXO_API_BASE+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,url:raw}),signal:controller.signal,mode:"cors",credentials:"omit"});
+  const data=await response.json().catch(()=>({ok:false,error:"The server returned an unreadable response."}));
+  if(!response.ok||!data.ok)throw new Error(data.error||("Verification failed (HTTP "+response.status+")."));
+  lastVerifiedType=type;renderYoutubeResult(data);status.textContent="Verification completed successfully using YouTube Data API v3. This is public metadata, not an authenticity verdict.";
+ }catch(e){
+  status.textContent=e.name==="AbortError"?"The request timed out. The server may be waking up; please try again.":(e.message||"Could not connect to the VIRIFIXO server.");
+ }finally{
+  clearTimeout(timer);button.disabled=false;button.textContent=lang==="ar"?"الفحص عبر VIRIFIXO":"Check with VIRIFIXO";
+ }
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  if(!validatedYoutubeVideoId)return;
@@ -134,7 +171,6 @@ document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
  frame.referrerPolicy="strict-origin-when-cross-origin";frame.allowFullscreen=true;
  shell.appendChild(frame);
- document.getElementById("youtubeVideoInfo").textContent="Video ID: "+validatedYoutubeVideoId+" | Player loaded. Actual playback and availability are controlled by YouTube; VIRIFIXO metadata verification has not run.";
 });
 function readJpegExif(buffer){
  const view=new DataView(buffer),has=(o,n)=>Number.isSafeInteger(o)&&Number.isSafeInteger(n)&&o>=0&&n>=0&&o+n<=view.byteLength;
