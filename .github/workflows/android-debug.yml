@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - android/google-play-prep
+      - android/exif-subifd-date-fix
     paths:
       - "mobile/**"
       - ".github/workflows/android-debug.yml"
@@ -27,7 +28,10 @@ jobs:
 
       - name: Validate bundled app JavaScript syntax
         working-directory: mobile
-        run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); const checks = [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["file selection handler", /mediaPicker\.addEventListener\("change"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["JPEG-only EXIF disclosure", /EXIF reader currently supports JPEG files only/], ["local video frame sampler", /sampleVideoFrames\(video\)/], ["five spaced video samples", /const times=\[1,2,3,4,5\]\.map\(n=>video\.duration\*n\/6\)/], ["video time reset", /video\.currentTime=0/], ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/], ["page-exit cleanup", /addEventListener\("pagehide"/], ["unsupported media handling", /Unsupported preview type/]]; for (const [label, pattern] of checks) if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); if (/\bfetch\s*\(|XMLHttpRequest|new\s+FormData\s*\(/.test(html)) throw new Error("Unexpected network upload primitive in local-media prototype"); console.log("Inline JavaScript syntax and 12 media-analysis/privacy assertions passed.");'
+        run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); const checks = [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["file selection handler", /mediaPicker\.addEventListener\("change"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["EXIF sub-IFD traversal", /tag===0x8769/], ["JPEG-only EXIF disclosure", /EXIF reader currently supports JPEG files only/], ["local video frame sampler", /sampleVideoFrames\(video\)/], ["five spaced video samples", /const times=\[1,2,3,4,5\]\.map\(n=>video\.duration\*n\/6\)/], ["video time reset", /video\.currentTime=0/], ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/], ["page-exit cleanup", /addEventListener\("pagehide"/], ["unsupported media handling", /Unsupported preview type/]]; for (const [label, pattern] of checks) if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); if (/\bfetch\s*\(|XMLHttpRequest|new\s+FormData\s*\(/.test(html)) throw new Error("Unexpected network upload primitive in local-media prototype"); console.log("Inline JavaScript syntax and 12 media-analysis/privacy assertions passed.");'
+
+      - name: Test JPEG EXIF parser with synthetic metadata fixture
+        run: node mobile/tests/exif-parser.test.js
 
       - name: Set up JDK
         uses: actions/setup-java@v6
