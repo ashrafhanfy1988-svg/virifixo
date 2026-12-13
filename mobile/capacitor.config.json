@@ -1,6 +1,6 @@
 {
-  "appId": "com.virifixo.mobile",
-  "appName": "VIRIFIXO",
+  "appId": "com.virifixo.mobile.preview",
+  "appName": "VIRIFIXO Preview",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
