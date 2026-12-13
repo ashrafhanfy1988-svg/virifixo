@@ -34,8 +34,11 @@ Expected debug APK: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 - Bundled bilingual UX shell; no remote website dependency.
 - YouTube input currently validates URL format only; it does not call the YouTube API.
-- Local file selection and preview are UX prototype behavior only; native content-URI/EXIF/video-frame integration is not yet implemented.
+- Local image/video selection and preview run inside the app's WebView using the device file picker; no upload is performed.
+- The current prototype reads a limited set of JPEG EXIF text fields (camera make/model, software, original date, and GPS-metadata presence). It is not a complete EXIF parser and does not validate metadata integrity.
+- The current prototype samples five evenly spaced video frames locally using browser media/canvas APIs. Frame sampling depends on the device's supported video decoder and available memory; it is not a forensic-grade decoder.
+- Native Android content-URI integration and broader image metadata support remain future work.
 - No login, account backend, subscriptions, Google Play Billing, upload, or live payment.
 - No YouTube API key or production secret is bundled.
 
-CI validation: the `Android debug build` workflow completed successfully and uploaded the `virifixo-android-debug` artifact. This confirms APK compilation and artifact upload only; it is not a physical-device acceptance test. Install and test on at least one physical Android device before describing the app as device-validated. Do not publish, submit to Play Console, merge to `main`, change production services, or incur paid costs without explicit owner approval.
+CI validation: Android debug build #7 completed successfully and uploaded the `virifixo-android-debug` artifact (about 4.18 MB; SHA-256 `65fce4d827ce1f1924e8300b7718a79374330692c71e52014d6bac5178042f57`). This confirms APK compilation and artifact upload only; it is not a physical-device acceptance test. The latest local EXIF/video-frame changes require a fresh CI build and device testing. Install and test on at least one physical Android device before describing the app as device-validated. Do not publish, submit to Play Console, merge to `main`, change production services, or incur paid costs without explicit owner approval.
