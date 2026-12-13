@@ -63,7 +63,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="url">
  <button class="primary" id="verifyYoutube" type="button" data-en="Check with VIRIFIXO" data-ar="الفحص عبر VIRIFIXO">Check with VIRIFIXO</button>
  <div class="status" id="youtubeStatus" aria-live="polite">Ready. No request has been sent.</div>
- <button class="secondary" id="loadYoutubePlayer" type="button" disabled data-en="Load YouTube player" data-ar="تشغيل مشغل YouTube">Load YouTube player</button>
+ <button class="secondary" id="loadYoutubePlayer" type="button" disabled data-en="Play YouTube video" data-ar="تشغيل فيديو YouTube">Play YouTube video</button>
  <div class="youtube-player-shell" id="youtubePlayerShell"><div class="youtube-player-placeholder" id="youtubePlayerPlaceholder" data-en="For video links, load the embedded YouTube player here." data-ar="يمكن تشغيل الفيديو هنا عبر مشغل YouTube المضمّن.">For video links, load the embedded YouTube player here.</div></div>
  <div class="status" id="youtubeResults" aria-live="polite">Verification results will appear here.</div>
  <div class="note" data-en="VIRIFIXO retrieves public metadata through its server. Metadata and platform indicators do not prove that a video or channel is authentic. Playback is provided separately by YouTube's embedded player." data-ar="يجلب VIRIFIXO البيانات العامة عبر خادمه. لا تثبت بيانات المنصة أو المؤشرات وحدها أصالة الفيديو أو القناة. ويتم التشغيل بشكل منفصل عبر مشغل YouTube المضمّن.">VIRIFIXO retrieves public metadata through its server. Metadata and platform indicators do not prove that a video or channel is authentic. Playback is provided separately by YouTube's embedded player.</div>
@@ -131,16 +131,24 @@ function renderYoutubeResult(data){
  add("Source",data.source);add("Important note",data.note);
  if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
 }
+function refreshYoutubePlayerAvailability(){
+ const type=document.getElementById("youtubeType").value,raw=document.getElementById("youtubeUrl").value.trim(),player=document.getElementById("loadYoutubePlayer");
+ validatedYoutubeVideoId=null;player.disabled=true;
+ if(type!=="video"||!raw)return;
+ try{const id=getYoutubeVideoId(raw);if(id){validatedYoutubeVideoId=id;player.disabled=false;}}
+ catch{}
+}
+document.getElementById("youtubeUrl").addEventListener("input",refreshYoutubePlayerAvailability);
 document.getElementById("youtubeType").addEventListener("change",()=>{
  const type=document.getElementById("youtubeType").value,url=document.getElementById("youtubeUrl");
  url.placeholder=type==="video"?"https://www.youtube.com/watch?v=VIDEO_ID":"https://www.youtube.com/@channel";
- validatedYoutubeVideoId=null;document.getElementById("loadYoutubePlayer").disabled=true;
  document.getElementById("youtubeResults").textContent="Verification results will appear here.";
+ refreshYoutubePlayerAvailability();
 });
 document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
  const status=document.getElementById("youtubeStatus"),button=document.getElementById("verifyYoutube"),player=document.getElementById("loadYoutubePlayer");
- validatedYoutubeVideoId=null;lastVerifiedType=null;player.disabled=true;
+ lastVerifiedType=null;refreshYoutubePlayerAvailability();
  document.getElementById("youtubeResults").textContent="No verification result yet.";
  document.getElementById("youtubePlayerShell").replaceChildren();
  const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";placeholder.textContent="The embedded player is available for video links.";document.getElementById("youtubePlayerShell").appendChild(placeholder);
