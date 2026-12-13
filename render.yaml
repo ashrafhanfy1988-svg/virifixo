@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: virifixo-staging
+    runtime: node
+    plan: free
+    region: oregon
+    branch: integration/unified-staging-rate-limit-review
+    buildCommand: npm ci --ignore-scripts --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: off
+    envVars:
+      - key: VIRIFIXO_ENVIRONMENT
+        value: staging
+      - key: TRUST_PROXY_HOPS
+        value: "0"
+      - key: VIRIFIXO_RATE_MAX_BUCKETS
+        value: "5000"
