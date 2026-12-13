@@ -115,20 +115,27 @@ function readJpegExif(buffer){
    const u16=o=>has(o,2)?view.getUint16(o,little):null;
    const u32=o=>has(o,4)?view.getUint32(o,little):null;
    if(u16(t+2)!==42)return ["EXIF TIFF marker is invalid."];
-   const offset=u32(t+4);
-   if(offset===null||offset>view.byteLength-t)return ["EXIF directory offset is invalid."];
-   const ifd=t+offset,count=u16(ifd);
-   if(count===null||!has(ifd+2,count*12))return ["EXIF directory is truncated."];
+   const firstOffset=u32(t+4);
+   if(firstOffset===null||firstOffset>view.byteLength-t)return ["EXIF directory offset is invalid."];
+   const directories=[{offset:t+firstOffset,kind:"IFD0"}],out=[];
    const tags={0x010f:"Camera make",0x0110:"Camera model",0x0131:"Software",0x9003:"Date/time original"};
-   const out=[];
-   for(let i=0;i<count;i++){
-    const e=ifd+2+i*12,tag=u16(e),type=u16(e+2),n=u32(e+4);
-    if(tag===0x8825){out.push("GPS metadata: present");continue;}
-    if(!tags[tag]||type!==2||n===null||n<1||n>=512)continue;
-    const valueOffset=u32(e+8),off=n<=4?e+8:(valueOffset===null||valueOffset>view.byteLength-t?-1:t+valueOffset);
-    if(off<0||!has(off,n))continue;
-    let value="";for(let j=0;j<n&&view.getUint8(off+j)!==0;j++)value+=String.fromCharCode(view.getUint8(off+j));
-    if(value)out.push(tags[tag]+": "+value);
+   for(let d=0;d<directories.length;d++){
+    const directory=directories[d],count=u16(directory.offset);
+    if(count===null||!has(directory.offset+2,count*12))return ["EXIF directory is truncated."];
+    for(let i=0;i<count;i++){
+     const e=directory.offset+2+i*12,tag=u16(e),type=u16(e+2),n=u32(e+4);
+     if(tag===0x8769&&type===4&&n===1&&directory.kind==="IFD0"){
+      const subOffset=u32(e+8);
+      if(subOffset!==null&&subOffset<=view.byteLength-t)directories.push({offset:t+subOffset,kind:"EXIF"});
+      continue;
+     }
+     if(tag===0x8825){out.push("GPS metadata: present");continue;}
+     if(!tags[tag]||type!==2||n===null||n<1||n>=512)continue;
+     const valueOffset=u32(e+8),off=n<=4?e+8:(valueOffset===null||valueOffset>view.byteLength-t?-1:t+valueOffset);
+     if(off<0||!has(off,n))continue;
+     let value="";for(let j=0;j<n&&view.getUint8(off+j)!==0;j++)value+=String.fromCharCode(view.getUint8(off+j));
+     if(value)out.push(tags[tag]+": "+value);
+    }
    }
    return out.length?out:["No supported EXIF fields found."];
   }
