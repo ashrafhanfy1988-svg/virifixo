@@ -60,3 +60,16 @@ Architecture implication:
 - First map the existing browser-side analysis functions and API calls, then select a maintainable Android approach (native Android or a supported hybrid shell) based on required device capabilities and Play policy review.
 - Subscription implementation requires a separate account/entitlement design and secure server-side Google Play purchase verification before any paid plan can be enabled.
 - Keep the existing YouTube-only API key on the server. Never embed it in an Android package.
+
+
+## Offline mobile UX prototype — 2026-12-13
+
+A standalone bilingual prototype is available at `android/prototype/index.html`.
+
+It demonstrates:
+- Home, YouTube URL-format check, local media, and plan screens.
+- English/Arabic switching and RTL layout.
+- Local image/video preview using browser object URLs.
+- No network calls, no YouTube API request, no media upload, no login, and no payment integration.
+
+The prototype is for UX review only. It does not perform actual YouTube verification, EXIF parsing, video frame extraction, authentication, or subscription billing. It is not an Android APK/AAB and is not published.
