@@ -99,6 +99,12 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(afterBudget.status,429,"forwarded-header changes must not reset the socket-peer budget");
   assert.ok(Number(afterBudget.headers.get("retry-after"))>0);
   assert.equal((await afterBudget.json()).ok,false);
+ }finally{
+  child.kill("SIGTERM");
+  await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
+ }
+});
+
 
 
 
