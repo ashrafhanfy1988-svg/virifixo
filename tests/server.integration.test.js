@@ -48,7 +48,7 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(root.headers.get("permissions-policy"),"camera=(), microphone=(), geolocation=()");
   assert.equal(root.headers.get("strict-transport-security"),null,"HSTS must not be sent over plain HTTP");
   const secureRoot=await request("/",{headers:{"X-Forwarded-Proto":"https"}});
-  assert.equal(secureRoot.headers.get("strict-transport-security"),"max-age=31536000");
+  assert.equal(secureRoot.headers.get("strict-transport-security"),null,"unverified forwarded proto must not be trusted by default");
 
   const health=await request("/health");
   assert.equal(health.status,503);
@@ -311,18 +311,18 @@ test("production API default remains configurable and report expiry is preserved
 });
 
 
-test("rate limiter preserves active buckets when its bounded store is full",async()=>{
+test("rate limiter ignores spoofed forwarding headers when identifying clients",async()=>{
  const port=await freePort();
  const child=spawn(process.execPath,["server.js"],{
   cwd:process.cwd(),
-  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",VIRIFIXO_RATE_MAX_BUCKETS:"2"},
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",VIRIFIXO_RATE_MAX_BUCKETS:"2",TRUST_PROXY_HOPS:"0"},
   stdio:["ignore","pipe","pipe"]
  });
  let logs="";
  child.stdout.on("data",x=>logs+=x.toString());
  child.stderr.on("data",x=>logs+=x.toString());
  const base="http://127.0.0.1:"+port;
- const post=ip=>fetch(base+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":ip},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
+ const post=ip=>fetch(base+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":ip,"CF-Connecting-IP":ip},body:JSON.stringify({type:"video",url:"https://example.com/watch?v=dQw4w9WgXcQ"})});
  try{
   let ready=false,lastError;
   for(let i=0;i<60;i++){
@@ -331,12 +331,9 @@ test("rate limiter preserves active buckets when its bounded store is full",asyn
    await new Promise(resolve=>setTimeout(resolve,150));
   }
   assert.equal(ready,true,"server should start"+(lastError?": "+lastError.message:""));
-  assert.equal((await post("198.51.100.1")).status,400);
-  assert.equal((await post("198.51.100.2")).status,400);
-  const saturated=await post("198.51.100.3");
-  assert.equal(saturated.status,429,"a new IP must be rejected when all active buckets are occupied");
-  assert.ok(Number(saturated.headers.get("retry-after"))>0);
-  assert.equal((await post("198.51.100.1")).status,400,"an existing active bucket must not be evicted to admit a new IP");
+  for(let i=0;i<30;i++)assert.equal((await post("198.51.100."+i)).status,400,"forwarded-header changes must not create new buckets");
+  const limited=await post("203.0.113.99");
+  assert.equal(limited.status,429,"a forged forwarding header must not bypass the socket-peer budget");
  }finally{
   child.kill("SIGTERM");
   await new Promise(resolve=>{if(child.exitCode!==null)return resolve();const timer=setTimeout(()=>{child.kill("SIGKILL");resolve();},2000);child.once("exit",()=>{clearTimeout(timer);resolve();});});
