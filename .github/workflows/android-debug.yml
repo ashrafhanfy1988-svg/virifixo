@@ -53,9 +53,24 @@ jobs:
         working-directory: mobile
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build debug APK (retry transient Maven rate limits)
         working-directory: mobile/android
-        run: ./gradlew --no-daemon assembleDebug
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt ${attempt}/4"
+            if ./gradlew --no-daemon --max-workers=2 assembleDebug; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 4 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed; retrying in ${delay}s. Gradle's downloaded dependency cache will be reused."
+              sleep "${delay}"
+            fi
+          done
+          echo "Gradle build failed after four attempts."
+          exit 1
 
       - name: Upload internal debug APK
         uses: actions/upload-artifact@v5
