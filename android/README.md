@@ -41,3 +41,22 @@ These are research placeholders only. Do not configure live products or collect 
 ## Current release decision
 
 Target decision date: 2026-12-31. If no official suitable YouTube offer has arrived by then, review readiness and costs with the project owner before deciding whether to publish.
+
+
+## Repository audit — 2026-12-13
+
+Reviewed the current `main` baseline files `package.json`, `public/index.html`, `index.html`, and `server.js`.
+
+Observed facts:
+- The current frontend is a responsive static HTML/CSS/JavaScript application; its mobile layout is a useful starting point.
+- The Render service is a small Node.js / Express application.
+- The current package manifest has Express as its only listed dependency and no Android build tooling.
+- The current API exposes health and public YouTube channel/video metadata verification endpoints.
+- The current backend does not implement user accounts, subscription products, purchase verification, usage quotas by account, or server-side entitlement management.
+- The public frontend performs local image/video preview and analysis; do not change its current privacy behavior or silently introduce file uploads.
+
+Architecture implication:
+- Do not ship the current website as a bare WebView wrapper and do not represent it as a completed Android app.
+- First map the existing browser-side analysis functions and API calls, then select a maintainable Android approach (native Android or a supported hybrid shell) based on required device capabilities and Play policy review.
+- Subscription implementation requires a separate account/entitlement design and secure server-side Google Play purchase verification before any paid plan can be enabled.
+- Keep the existing YouTube-only API key on the server. Never embed it in an Android package.
