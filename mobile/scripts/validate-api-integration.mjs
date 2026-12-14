@@ -26,6 +26,7 @@ assert.match(html, /document\.getElementById\("youtubeUrl"\)\.addEventListener\(
 assert.match(html, /function cancelYoutubeRequest\(\)\{youtubeRequestId\+\+;if\(activeYoutubeRequest\)\{activeYoutubeRequest\.abort\(\)/);
 assert.match(html, /if\(requestId!==youtubeRequestId\)return/);
 assert.match(html, /if\(requestId===youtubeRequestId\)status\.textContent/);
+assert.match(html, /cancelYoutubeRequest\(\);lastYoutubeResult=null;lastVerifiedType=null;refreshYoutubePlayerAvailability\(\)/);
 assert.match(html, /signal:controller\.signal,mode:"cors",credentials:"omit"/);
 assert.match(html, /validatedYoutubeVideoId=null;player\.disabled=true/);
 console.log("Android stale-response cancellation, request privacy, and player-reset assertions passed.");
