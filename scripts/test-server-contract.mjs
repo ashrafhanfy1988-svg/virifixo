@@ -54,6 +54,9 @@ try {
   assert.equal(allowed.status, 204, "Capacitor HTTPS origin must pass preflight");
   assert.equal(allowed.headers.get("access-control-allow-origin"), "https://localhost");
   assert.match(allowed.headers.get("access-control-allow-methods") || "", /POST/);
+  assert.match(allowed.headers.get("access-control-allow-headers") || "", /Content-Type/i);
+  assert.equal(allowed.headers.get("vary"), "Origin", "Allowed CORS responses must vary by Origin");
+  assert.equal(allowed.headers.get("access-control-allow-credentials"), null, "The API must not enable credentialed cross-origin requests");
 
   const blockedHttp = await fetch(base + "/api/verify", {
     method: "OPTIONS",
@@ -91,6 +94,19 @@ try {
   assert.equal(rootResponse.status, 200);
   assert.equal(rootResponse.headers.get("x-powered-by"), null, "Express signature must be disabled");
   assert.equal(rootResponse.headers.get("cache-control"), "no-store", "API responses must not be cached");
+  assert.equal(rootResponse.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(rootResponse.headers.get("x-frame-options"), "DENY");
+  assert.equal(rootResponse.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+
+  const healthResponse = await fetch(base + "/health");
+  assert.equal(healthResponse.status, 503, "Health must report missing API configuration without a server key");
+  const healthBody = await healthResponse.json();
+  assert.equal(healthBody.ok, false);
+  assert.equal(healthBody.status, "configuration_required");
+  assert.doesNotMatch(JSON.stringify(healthBody), /AIza[0-9A-Za-z_-]{20,}/);
+
+  const oversizedUrl = await post({ type: "video", url: "https://www.youtube.com/watch?v=" + "x".repeat(2050) });
+  assert.equal(oversizedUrl.status, 400, "URLs above the parser's 2048-character limit must be rejected");
 
   const lookalikeHost = await post({ type: "video", url: "https://youtube.com.attacker.example/watch?v=abcdefghijk" });
   assert.equal(lookalikeHost.status, 400, "Lookalike YouTube domains must be rejected");
@@ -103,6 +119,13 @@ try {
 
   const unsupportedChannelPath = await post({ type: "channel", url: "https://www.youtube.com/c/example" });
   assert.equal(unsupportedChannelPath.status, 400, "Unsupported channel URL forms must be rejected");
+
+  const blockedActualPost = await fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://attacker.example" },
+    body: JSON.stringify({ type: "video", url: "https://www.youtube.com/watch?v=abcdefghijk" })
+  });
+  assert.equal(blockedActualPost.headers.get("access-control-allow-origin"), null, "Unapproved origins must never receive CORS permission on actual responses");
 
   const badType = await post({ type: "playlist", url: "https://www.youtube.com/" });
   assert.equal(badType.status, 400);
@@ -132,7 +155,7 @@ try {
   assert.equal(missingKeyBody.ok, false);
   assert.doesNotMatch(JSON.stringify(missingKeyBody), /AIza[0-9A-Za-z_-]{20,}/);
 
-  console.log("VIRIFIXO server contract: HTTPS-only CORS, malformed/oversized JSON, video/channel URL validation, and safe configuration assertions passed.");
+  console.log("VIRIFIXO server contract: HTTPS-only CORS headers, security headers, health/configuration behavior, malformed/oversized JSON and URLs, video/channel validation, and secret-exposure assertions passed.");
 } finally {
   child.kill("SIGTERM");
   await new Promise(resolve => {
