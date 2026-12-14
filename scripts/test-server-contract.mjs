@@ -32,6 +32,14 @@ async function waitForServer() {
   throw new Error(`Server did not start: ${logs}`);
 }
 
+async function post(payload) {
+  return fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+    body: JSON.stringify(payload)
+  });
+}
+
 try {
   await waitForServer();
 
@@ -64,39 +72,35 @@ try {
   assert.equal(blocked.status, 403, "Unapproved origins must be rejected");
   assert.equal(blocked.headers.get("access-control-allow-origin"), null);
 
-  const badType = await fetch(base + "/api/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
-    body: JSON.stringify({ type: "playlist", url: "https://www.youtube.com/" })
-  });
+  const badType = await post({ type: "playlist", url: "https://www.youtube.com/" });
   assert.equal(badType.status, 400);
   assert.equal((await badType.json()).ok, false);
 
-  const badHost = await fetch(base + "/api/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
-    body: JSON.stringify({ type: "video", url: "https://attacker.example/watch?v=abcdefghijk" })
-  });
+  const badHost = await post({ type: "video", url: "https://attacker.example/watch?v=abcdefghijk" });
   assert.equal(badHost.status, 400, "Non-YouTube URLs must be rejected before API access");
 
-  const badId = await fetch(base + "/api/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
-    body: JSON.stringify({ type: "video", url: "https://www.youtube.com/watch?v=short" })
-  });
+  const badId = await post({ type: "video", url: "https://www.youtube.com/watch?v=short" });
   assert.equal(badId.status, 400, "Malformed video IDs must be rejected");
 
-  const validButUnconfigured = await fetch(base + "/api/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
-    body: JSON.stringify({ type: "video", url: "https://www.youtube.com/watch?v=abcdefghijk" })
-  });
-  assert.equal(validButUnconfigured.status, 503, "Valid requests must report missing server configuration clearly");
+  const badChannel = await post({ type: "channel", url: "https://www.youtube.com/@ab" });
+  assert.equal(badChannel.status, 400, "Malformed channel handles must be rejected");
+
+  const shortLinkAsChannel = await post({ type: "channel", url: "https://youtu.be/abcdefghijk" });
+  assert.equal(shortLinkAsChannel.status, 400, "Video short links must not be accepted as channel URLs");
+
+  const validChannelButUnconfigured = await post({ type: "channel", url: "https://www.youtube.com/@virifixo_test" });
+  assert.equal(validChannelButUnconfigured.status, 503, "Valid channel requests must reach the server configuration check");
+  const missingChannelKeyBody = await validChannelButUnconfigured.json();
+  assert.equal(missingChannelKeyBody.ok, false);
+  assert.doesNotMatch(JSON.stringify(missingChannelKeyBody), /AIza[0-9A-Za-z_-]{20,}/);
+
+  const validButUnconfigured = await post({ type: "video", url: "https://www.youtube.com/watch?v=abcdefghijk" });
+  assert.equal(validButUnconfigured.status, 503, "Valid video requests must report missing server configuration clearly");
   const missingKeyBody = await validButUnconfigured.json();
   assert.equal(missingKeyBody.ok, false);
   assert.doesNotMatch(JSON.stringify(missingKeyBody), /AIza[0-9A-Za-z_-]{20,}/);
 
-  console.log("VIRIFIXO server contract: HTTPS CORS, HTTP rejection, URL validation, and configuration assertions passed.");
+  console.log("VIRIFIXO server contract: HTTPS CORS, HTTP rejection, video/channel URL validation, and safe configuration assertions passed.");
 } finally {
   child.kill("SIGTERM");
   await new Promise(resolve => {
