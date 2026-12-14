@@ -47,12 +47,15 @@ try {
   assert.equal(allowed.headers.get("access-control-allow-origin"), "https://localhost");
   assert.match(allowed.headers.get("access-control-allow-methods") || "", /POST/);
 
-  const allowedHttp = await fetch(base + "/api/verify", {
+  const blockedHttp = await fetch(base + "/api/verify", {
     method: "OPTIONS",
-    headers: { Origin: "http://localhost" }
+    headers: {
+      Origin: "http://localhost",
+      "Access-Control-Request-Method": "POST"
+    }
   });
-  assert.equal(allowedHttp.status, 204, "Capacitor HTTP origin must pass preflight");
-  assert.equal(allowedHttp.headers.get("access-control-allow-origin"), "http://localhost");
+  assert.equal(blockedHttp.status, 403, "Plain HTTP localhost must remain blocked");
+  assert.equal(blockedHttp.headers.get("access-control-allow-origin"), null);
 
   const blocked = await fetch(base + "/api/verify", {
     method: "OPTIONS",
@@ -93,7 +96,7 @@ try {
   assert.equal(missingKeyBody.ok, false);
   assert.doesNotMatch(JSON.stringify(missingKeyBody), /AIza[0-9A-Za-z_-]{20,}/);
 
-  console.log("VIRIFIXO server contract: 8 CORS, validation, and configuration assertions passed.");
+  console.log("VIRIFIXO server contract: HTTPS CORS, HTTP rejection, URL validation, and configuration assertions passed.");
 } finally {
   child.kill("SIGTERM");
   await new Promise(resolve => {
