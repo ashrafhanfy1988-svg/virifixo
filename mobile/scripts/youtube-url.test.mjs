@@ -47,8 +47,10 @@ test("rejects unsupported or extended channel paths", () => {
   for (const url of [
     "https://youtube.com/@newsroom/videos",
     "https://youtube.com/channel/UC1234567890123456789012/featured",
-    "https://youtube.com.evil.example/@newsroom",
-    "http://youtube.com/@newsroom",
     "https://youtu.be/abcdefghijk"
   ]) assert.equal(parseChannel(url), false, url);
+  for (const url of [
+    "https://youtube.com.evil.example/@newsroom",
+    "http://youtube.com/@newsroom"
+  ]) assert.throws(() => parseChannel(url), undefined, url);
 });
