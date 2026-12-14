@@ -3,10 +3,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 const html = fs.readFileSync(new URL("../www/index.html", import.meta.url), "utf8");
-const videoSource = html.match(/function getYoutubeVideoId\\(raw\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
-const channelSource = html.match(/function validateChannelUrl\\(raw\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
-assert.ok(videoSource, "video URL parser must exist");
-assert.ok(channelSource, "channel URL parser must exist");
+const videoSource = "function getYoutubeVideoId(raw){" + html.split("function getYoutubeVideoId(raw){")[1].split("\nfunction validateChannelUrl(raw){")[0];
+const channelSource = "function validateChannelUrl(raw){" + html.split("function validateChannelUrl(raw){")[1].split("\nfunction renderYoutubeResult(data){")[0];
+assert.ok(videoSource.includes("return id;"), "video parser must return the validated ID");
+assert.ok(channelSource.includes("return /^"), "channel parser must return its exact path match");
+const parseVideo = new Function("raw", videoSource + "; return getYoutubeVideoId(raw);");
+const parseChannel = new Function("raw", channelSource + "; return validateChannelUrl(raw);");
+
 const parseVideo = new Function("raw", videoSource + "; return getYoutubeVideoId(raw);");
 const parseChannel = new Function("raw", channelSource + "; return validateChannelUrl(raw);");
 
