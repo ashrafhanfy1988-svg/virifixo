@@ -59,6 +59,13 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
   assert.equal(stagingOptions.status,204);
   assert.equal(stagingOptions.headers.get("access-control-allow-origin"),"https://virifixo-staging.pages.dev");
 
+  const androidOptions=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"https://localhost"}});
+  assert.equal(androidOptions.status,204);
+  assert.equal(androidOptions.headers.get("access-control-allow-origin"),"https://localhost");
+
+  const blockedAndroidHttp=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"http://localhost"}});
+  assert.equal(blockedAndroidHttp.status,403);
+
   const blockedOptions=await request("/api/verify",{method:"OPTIONS",headers:{Origin:"https://example.com"}});
   assert.equal(blockedOptions.status,403);
   const blockedSimpleRequest=await request("/",{headers:{Origin:"https://example.com"}});
