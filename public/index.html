@@ -859,7 +859,7 @@ $("verify").addEventListener("click", async () => {
         type: channel ? "channel" : "video",
         url: target
       }),
-      signal: AbortSignal.timeout(25000)
+      signal: AbortSignal.timeout(120000)
     });
 
     let data;
