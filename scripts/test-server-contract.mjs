@@ -72,6 +72,21 @@ try {
   assert.equal(blocked.status, 403, "Unapproved origins must be rejected");
   assert.equal(blocked.headers.get("access-control-allow-origin"), null);
 
+  const malformedJson = await fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+    body: "{not-json"
+  });
+  assert.equal(malformedJson.status, 400, "Malformed JSON must return a client error");
+
+  const oversized = await fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+    body: JSON.stringify({ type: "video", url: "x".repeat(11000) })
+  });
+  assert.equal(oversized.status, 413, "Bodies above the 10KB limit must return 413");
+  assert.equal((await oversized.json()).ok, false);
+
   const badType = await post({ type: "playlist", url: "https://www.youtube.com/" });
   assert.equal(badType.status, 400);
   assert.equal((await badType.json()).ok, false);
@@ -100,7 +115,7 @@ try {
   assert.equal(missingKeyBody.ok, false);
   assert.doesNotMatch(JSON.stringify(missingKeyBody), /AIza[0-9A-Za-z_-]{20,}/);
 
-  console.log("VIRIFIXO server contract: HTTPS CORS, HTTP rejection, video/channel URL validation, and safe configuration assertions passed.");
+  console.log("VIRIFIXO server contract: HTTPS-only CORS, malformed/oversized JSON, video/channel URL validation, and safe configuration assertions passed.");
 } finally {
   child.kill("SIGTERM");
   await new Promise(resolve => {
