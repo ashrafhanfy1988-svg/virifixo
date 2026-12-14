@@ -8,6 +8,7 @@ test("limits repeated verification requests per client and returns Retry-After",
   const script = String.raw`
     process.env.YOUTUBE_API_KEY = "isolated-test-key";
     process.env.VERIFY_RATE_LIMIT_MAX = "1";
+    const nativeFetch = global.fetch;
     global.fetch = async () => new Response(JSON.stringify({ items: [{
       snippet: { title: "Rate limit test", channelTitle: "Test channel", channelId: "UC123" },
       statistics: { viewCount: "1" },
@@ -17,7 +18,7 @@ test("limits repeated verification requests per client and returns Retry-After",
     const server = app.listen(0, "127.0.0.1", async () => {
       try {
         const origin = "http://127.0.0.1:" + server.address().port;
-        const send = url => fetch(origin + "/api/verify", {
+        const send = url => nativeFetch(origin + "/api/verify", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ type: "video", url })
