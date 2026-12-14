@@ -58,3 +58,10 @@ For every new test, record:
 
 ## Release boundary
 This file is documentation on a development branch. Do not merge to main, change the public site, or trigger a production release without the user's review and approval.
+
+## Static source-review finding (not an executed test)
+
+| ID | Finding | Evidence | Required follow-up |
+|---|---|---|---|
+| SRC-001 | The public page's preliminary URL allowlist includes `youtube-nocookie.com`, while the API parser currently accepts only `youtube.com`, `m.youtube.com`, and `youtu.be`. | Compared `public/index.html` URL validation with `server.js` host validation on 2026-12-14. | Align frontend and backend allowlists deliberately, then add a regression test. Until fixed, do not present youtube-nocookie.com as a supported input. This is a source-level mismatch, not a confirmed user-facing failure. |
+
