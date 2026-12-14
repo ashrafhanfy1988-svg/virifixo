@@ -1,0 +1,135 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const http = require("node:http");
+
+process.env.YOUTUBE_API_KEY = "test-key-only";
+const app = require("../server");
+let server;
+let base;
+const originalFetch = global.fetch;
+
+function request(method, path, body, origin) {
+  return new Promise((resolve, reject) => {
+    const data = body === undefined ? null : Buffer.from(JSON.stringify(body));
+    const req = http.request(base + path, {
+      method,
+      headers: {
+        ...(data ? { "content-type": "application/json", "content-length": data.length } : {}),
+        ...(origin ? { origin } : {})
+      }
+    }, res => {
+      let raw = "";
+      res.setEncoding("utf8");
+      res.on("data", chunk => raw += chunk);
+      res.on("end", () => {
+        let json;
+        try { json = raw ? JSON.parse(raw) : null; } catch { json = raw; }
+        resolve({ status: res.statusCode, headers: res.headers, body: json });
+      });
+    });
+    req.on("error", reject);
+    if (data) req.write(data);
+    req.end();
+  });
+}
+
+test.before(async () => {
+  server = app.listen(0, "127.0.0.1");
+  await new Promise(resolve => server.once("listening", resolve));
+  base = "http://127.0.0.1:" + server.address().port;
+});
+
+test.after(async () => {
+  global.fetch = originalFetch;
+  if (server) await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
+});
+
+test("health endpoint reports configured API key without exposing it", async () => {
+  const r = await request("GET", "/health");
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ok, true);
+  assert.equal(r.body.status, "ready");
+  assert.equal(JSON.stringify(r.body).includes("test-key-only"), false);
+});
+
+test("rejects invalid request types before calling YouTube", async () => {
+  let called = false;
+  global.fetch = async () => { called = true; throw Error("unexpected upstream call"); };
+  const r = await request("POST", "/api/verify", { type: "playlist", url: "https://youtube.com/watch?v=dQw4w9WgXcQ" });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.ok, false);
+  assert.equal(called, false);
+});
+
+test("rejects malformed video URL before calling YouTube", async () => {
+  let called = false;
+  global.fetch = async () => { called = true; throw Error("unexpected upstream call"); };
+  const r = await request("POST", "/api/verify", { type: "video", url: "https://example.com/not-youtube" });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.ok, false);
+  assert.equal(called, false);
+});
+
+test("maps YouTube video metadata and duration correctly", async () => {
+  let upstreamUrl;
+  global.fetch = async url => {
+    upstreamUrl = new URL(url);
+    return new Response(JSON.stringify({ items: [{
+      snippet: { title: "Test video", channelTitle: "Test channel", channelId: "UC123", publishedAt: "2026-01-02T03:04:05Z", thumbnails: { high: { url: "https://img.example/thumb.jpg" } } },
+      statistics: { viewCount: "123", likeCount: "7", commentCount: "2" },
+      contentDetails: { duration: "PT1H2M3S" }
+    }] }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.videoId, "dQw4w9WgXcQ");
+  assert.equal(r.body.title, "Test video");
+  assert.equal(r.body.statistics.durationSeconds, 3723);
+  assert.equal(r.body.statistics.views, "123");
+  assert.equal(r.body.source, "YouTube Data API v3");
+  assert.match(r.body.note, /لا تثبت أصالة المحتوى/);
+  assert.equal(upstreamUrl.pathname, "/youtube/v3/videos");
+  assert.equal(upstreamUrl.searchParams.get("key"), "test-key-only");
+});
+
+test("returns 404 when YouTube has no matching public video", async () => {
+  global.fetch = async () => new Response(JSON.stringify({ items: [] }), { status: 200 });
+  const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
+  assert.equal(r.status, 404);
+  assert.equal(r.body.ok, false);
+});
+
+test("maps channel handle lookup and nullable hidden statistics", async () => {
+  let upstreamUrl;
+  global.fetch = async url => {
+    upstreamUrl = new URL(url);
+    return new Response(JSON.stringify({ items: [{
+      id: "UC1234567890123456789012",
+      snippet: { title: "VIRIFIXO Test Channel", publishedAt: "2020-01-01T00:00:00Z" },
+      statistics: { videoCount: "9", viewCount: "900" }
+    }] }), { status: 200 });
+  };
+  const r = await request("POST", "/api/verify", { type: "channel", url: "https://youtube.com/@virifixo" });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.channelTitle, "VIRIFIXO Test Channel");
+  assert.equal(r.body.statistics.subscribers, null);
+  assert.equal(r.body.statistics.videoCount, "9");
+  assert.equal(upstreamUrl.searchParams.get("forHandle"), "virifixo");
+});
+
+test("translates YouTube quota errors into a clear API response", async () => {
+  global.fetch = async () => new Response(JSON.stringify({ error: { errors: [{ reason: "quotaExceeded" }], message: "quota" } }), { status: 403 });
+  const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
+  assert.equal(r.status, 502);
+  assert.match(r.body.error, /استنفاد حصة YouTube API/);
+});
+
+test("allows CORS only for the approved public origin", async () => {
+  const allowed = await request("OPTIONS", "/api/verify", undefined, "https://ashrafhanfy1988-svg.github.io");
+  const denied = await request("OPTIONS", "/api/verify", undefined, "https://untrusted.example");
+  assert.equal(allowed.status, 204);
+  assert.equal(allowed.headers["access-control-allow-origin"], "https://ashrafhanfy1988-svg.github.io");
+  assert.equal(denied.status, 403);
+});
