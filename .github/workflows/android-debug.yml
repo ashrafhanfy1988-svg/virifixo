@@ -8,6 +8,7 @@ on:
       - feature/android-youtube-player-preview
     paths:
       - "mobile/**"
+      - "server.js"
       - ".github/workflows/android-debug.yml"
 
 permissions:
