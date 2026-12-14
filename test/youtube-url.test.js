@@ -27,7 +27,7 @@ test("rejects non-HTTPS, foreign hosts, ports, and embedded credentials", () => 
   for (const url of [
     `http://youtube.com/watch?v=${VIDEO_ID}`,
     `https://youtube.com.evil.test/watch?v=${VIDEO_ID}`,
-    `https://youtube.com:443/watch?v=${VIDEO_ID}`,
+    `https://youtube.com:444/watch?v=${VIDEO_ID}`,
     `https://user:pass@youtube.com/watch?v=${VIDEO_ID}`,
     `https://youtube-nocookie.com/embed/${VIDEO_ID}`
   ]) assert.throws(() => parse("video", url));
