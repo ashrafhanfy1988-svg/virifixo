@@ -5,8 +5,8 @@ const html = fs.readFileSync("mobile/www/index.html", "utf8");
 const server = fs.readFileSync("server.js", "utf8");
 const config = JSON.parse(fs.readFileSync("mobile/capacitor.config.json", "utf8"));
 
-assert.equal(config.appId, "com.virifixo.mobile.apipreview");
-assert.equal(config.appName, "VIRIFIXO API Preview");
+assert.equal(config.appId, "com.virifixo.mobile.apipreview.connected");
+assert.equal(config.appName, "VIRIFIXO Connected Preview");
 assert.match(html, /const VIRIFIXO_API_BASE="https:\/\/virifixo-1\.onrender\.com"/);
 assert.match(html, /fetch\(VIRIFIXO_API_BASE\+"\/api\/verify"/);
 assert.match(html, /JSON\.stringify\(\{type,url:raw\}\)/);
