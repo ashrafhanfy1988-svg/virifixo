@@ -19,7 +19,7 @@ test("isolated HTTP integration checks for VIRIFIXO API",async()=>{
  const port=await freePort();
  const child=spawn(process.execPath,["server.js"],{
   cwd:process.cwd(),
-  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io,https://virifixo-staging.pages.dev"},
+  env:{...process.env,PORT:String(port),YOUTUBE_API_KEY:"",CORS_ALLOWED_ORIGINS:"https://ashrafhanfy1988-svg.github.io,https://virifixo-staging.pages.dev,https://localhost"},
   stdio:["ignore","pipe","pipe"]
  });
  let logs="";
