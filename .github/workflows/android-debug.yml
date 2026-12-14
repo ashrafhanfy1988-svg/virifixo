@@ -2,10 +2,16 @@ name: Android debug build
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "server.js"
+      - ".github/workflows/android-debug.yml"
   push:
     branches:
       - android/google-play-prep
       - feature/android-youtube-player-preview
+      - fix/android-exact-youtube-url-paths
     paths:
       - "mobile/**"
       - "server.js"
@@ -34,6 +40,9 @@ jobs:
 
       - name: Validate backend and Android API integration
         run: node --check server.js && node mobile/scripts/validate-api-integration.mjs
+
+      - name: Run Android URL parser regression tests
+        run: npm test --prefix mobile
 
       - name: Set up JDK
         uses: actions/setup-java@v6

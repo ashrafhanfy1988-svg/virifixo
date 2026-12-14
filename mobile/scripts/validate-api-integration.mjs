@@ -22,6 +22,7 @@ assert.doesNotMatch(html, /AIza[0-9A-Za-z_-]{20,}/);
 assert.doesNotMatch(html, /YOUTUBE_API_KEY/);
 assert.doesNotMatch(html, /XMLHttpRequest|new\s+FormData\s*\(/);
 console.log("Android API integration: 15 base assertions passed.");
+
 assert.match(html, /document\.getElementById\("youtubeUrl"\)\.addEventListener\("input",\(\)=>\{lastYoutubeResult=null;cancelYoutubeRequest\(\);refreshYoutubePlayerAvailability\(\);resetYoutubePlayer\(\);\}\)/);
 assert.match(html, /function cancelYoutubeRequest\(\)\{youtubeRequestId\+\+;if\(activeYoutubeRequest\)\{activeYoutubeRequest\.abort\(\)/);
 assert.match(html, /if\(requestId!==youtubeRequestId\)return/);
@@ -35,3 +36,18 @@ assert.match(html, /document\.getElementById\("youtubeType"\)\.addEventListener\
 assert.match(html, /mediaPicker\.disabled=true/);
 assert.match(html, /finally\{mediaPicker\.disabled=false;analyzeButton\.disabled=!selectedMediaFile/);
 console.log("YouTube type-switch stale-player and media-picker race guards passed.");
+
+// Local media must remain on-device: preview uses object URLs and EXIF reads the
+// selected File's ArrayBuffer. No media file is added to the API request body.
+assert.match(html, /URL\.createObjectURL\(file\)/);
+assert.match(html, /function readJpegExif\(buffer\)/);
+assert.match(html, /readJpegExif\(await file\.arrayBuffer\(\)\)/);
+assert.match(html, /function sampleVideoFrames\(video\)/);
+assert.match(html, /const times=\[1,2,3,4,5\]\.map\(n=>video\.duration\*n\/6\)/);
+assert.match(html, /context\.drawImage\(video,0,0,canvas\.width,canvas\.height\)/);
+assert.match(html, /canvas\.toDataURL\("image\/jpeg",0\.75\)/);
+assert.match(html, /frameGrid/);
+assert.match(html, /document\.getElementById\("loadYoutubePlayer"\)\.addEventListener\("click"/);
+assert.match(html, /frame\.src="https:\/\/www\.youtube-nocookie\.com\/embed\/"\+encodeURIComponent\(validatedYoutubeVideoId\)/);
+assert.doesNotMatch(html, /fetch\([^\n]*(?:mediaFile|selectedMediaFile|objectUrl|file\.name)/);
+console.log("On-device EXIF, five-frame sampling, local-only media handling, and independent YouTube playback assertions passed.");
