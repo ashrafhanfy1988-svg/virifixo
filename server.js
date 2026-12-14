@@ -2,8 +2,19 @@
 const express=require("express"),app=express();
 const {parse}=require("./lib/youtube-url");
 const PORT=Number(process.env.PORT)||10000,VERSION="5.5",API_KEY=process.env.YOUTUBE_API_KEY||"";
+const RATE_LIMIT_WINDOW_MS=60000,RATE_LIMIT_MAX=Math.max(1,Number(process.env.VERIFY_RATE_LIMIT_MAX)||30),rateLimitBuckets=new Map();
 const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io","https://localhost"]);
 app.disable("x-powered-by");
+// Render runs behind one trusted proxy; use the client IP for per-client throttling.
+app.set("trust proxy",1);
+function rateLimitExceeded(ip,now=Date.now()){
+ let bucket=rateLimitBuckets.get(ip);
+ if(!bucket||bucket.resetAt<=now){bucket={count:0,resetAt:now+RATE_LIMIT_WINDOW_MS};rateLimitBuckets.set(ip,bucket);}
+ if(bucket.count>=RATE_LIMIT_MAX)return Math.max(1,Math.ceil((bucket.resetAt-now)/1000));
+ bucket.count++;
+ if(rateLimitBuckets.size>5000){for(const [key,value] of rateLimitBuckets){if(value.resetAt<=now)rateLimitBuckets.delete(key);if(rateLimitBuckets.size<=4000)break;}}
+ return 0;
+}
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options","DENY");res.setHeader("Cache-Control","no-store");
@@ -52,7 +63,7 @@ async function channel(ref){
 app.post("/api/verify",async(q,s)=>{
  const b=q.body;if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
- try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
+ try{const r=parse(b.type,b.url);const retryAfter=rateLimitExceeded(q.ip||q.socket.remoteAddress||"unknown");if(retryAfter){s.setHeader("Retry-After",String(retryAfter));return s.status(429).json({ok:false,error:"تم تجاوز عدد طلبات الفحص المسموح مؤقتاً. انتظر قليلاً ثم حاول مجدداً."});}return s.json(b.type==="video"?await video(r.id):await channel(r));}
  catch(e){console.error("VIRIFIXO verification error:",e.message);return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
