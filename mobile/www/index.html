@@ -138,8 +138,17 @@ function refreshYoutubePlayerAvailability(){
  try{const id=getYoutubeVideoId(raw);if(id){validatedYoutubeVideoId=id;player.disabled=false;}}
  catch{}
 }
-document.getElementById("youtubeUrl").addEventListener("input",refreshYoutubePlayerAvailability);
+document.getElementById("youtubeUrl").addEventListener("input",()=>{refreshYoutubePlayerAvailability();resetYoutubePlayer();});
+function resetYoutubePlayer(){
+ const shell=document.getElementById("youtubePlayerShell");shell.replaceChildren();
+ const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";
+ placeholder.textContent=lang==="ar"?"يمكن تشغيل الفيديو هنا عبر مشغل YouTube المضمّن.":"Load the embedded YouTube player after confirming the video URL.";
+ shell.appendChild(placeholder);
+ document.getElementById("youtubeResults").textContent="Verification results will appear here.";
+ lastVerifiedType=null;
+}
 document.getElementById("youtubeType").addEventListener("change",()=>{
+ resetYoutubePlayer();
  const type=document.getElementById("youtubeType").value,url=document.getElementById("youtubeUrl");
  url.placeholder=type==="video"?"https://www.youtube.com/watch?v=VIDEO_ID":"https://www.youtube.com/@channel";
  document.getElementById("youtubeResults").textContent="Verification results will appear here.";
