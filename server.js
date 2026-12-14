@@ -46,7 +46,7 @@ async function api(resource,params,requestSignal){
   e.status=502;
   throw e;
  }
- if(!r.ok){const why=d?.error?.errors?.[0]?.reason||"",msg=why==="quotaExceeded"||why==="dailyLimitExceeded"?"تم استنفاد حصة YouTube API اليومية. حاول لاحقاً.":d?.error?.message||"تعذر الاتصال بواجهة YouTube Data API.";let e=Error(msg);e.status=r.status===403?502:r.status;throw e;}return d;
+ if(!r.ok){const why=d?.error?.errors?.[0]?.reason||"",msg=why==="quotaExceeded"||why==="dailyLimitExceeded"?"تم استنفاد حصة YouTube API اليومية. حاول لاحقاً.":"تعذر إكمال طلب YouTube Data API.";let e=Error(msg);e.status=r.status===403?502:r.status;throw e;}return d;
 }
 const thumb=t=>t?.maxres?.url||t?.high?.url||t?.medium?.url||t?.default?.url||"";
 const val=v=>v===undefined||v===null?null:v;
@@ -67,9 +67,9 @@ app.post("/api/verify",async(q,s)=>{
  const b=q.body;if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
  try{const r=parse(b.type,b.url);const retryAfter=rateLimitExceeded(q.ip||q.socket.remoteAddress||"unknown");if(retryAfter){s.setHeader("Retry-After",String(retryAfter));return s.status(429).json({ok:false,error:"تم تجاوز عدد طلبات الفحص المسموح مؤقتاً. انتظر قليلاً ثم حاول مجدداً."});}const controller=new AbortController();s.on("close",()=>{if(!s.writableEnded)controller.abort();});return s.json(b.type==="video"?await video(r.id,controller.signal):await channel(r,controller.signal));}
- catch(e){console.error("VIRIFIXO verification error:",e.message);return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
+ catch(e){console.error("VIRIFIXO verification request failed; status:",e.status||"internal");return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
-app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e?.type==="entity.too.large")return s.status(413).json({ok:false,error:"حجم الطلب أكبر من الحد المسموح (10KB)."});if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API error:",e.message);return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
+app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e?.type==="entity.too.large")return s.status(413).json({ok:false,error:"حجم الطلب أكبر من الحد المسموح (10KB)."});if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API middleware error; type:",e?.type||"internal");return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
 if(require.main===module){app.listen(PORT,"0.0.0.0",()=>console.log("VIRIFIXO API "+VERSION+" listening on port "+PORT));}
 module.exports=app;
