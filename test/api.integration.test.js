@@ -157,6 +157,43 @@ test("translates YouTube quota errors into a clear API response", async () => {
   assert.match(r.body.error, /استنفاد حصة YouTube API/);
 });
 
+test("does not expose upstream error details or secrets in responses and logs", async () => {
+  let logged = "";
+  const originalError = console.error;
+  global.fetch = async () => new Response(JSON.stringify({
+    error: { errors: [{ reason: "backendError" }], message: "request failed; key=test-key-only" }
+  }), { status: 500 });
+  console.error = (...args) => { logged += args.join(" "); };
+  try {
+    const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
+    assert.equal(r.status, 500);
+    assert.equal(JSON.stringify(r.body).includes("test-key-only"), false);
+    assert.equal(logged.includes("test-key-only"), false);
+    assert.equal(logged.includes("request failed"), false);
+  } finally {
+    console.error = originalError;
+  }
+});
+
+test("handles concurrent verification requests without corrupting responses", async () => {
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    await new Promise(resolve => setTimeout(resolve, 15));
+    return new Response(JSON.stringify({ items: [{
+      snippet: { title: "Concurrent test", channelTitle: "Test channel", channelId: "UC123" },
+      statistics: { viewCount: "5" },
+      contentDetails: { duration: "PT5S" }
+    }] }), { status: 200 });
+  };
+  const results = await Promise.all(Array.from({ length: 5 }, () =>
+    request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" })
+  ));
+  assert.equal(calls, 5);
+  assert.ok(results.every(r => r.status === 200 && r.body.ok === true));
+  assert.ok(results.every(r => r.body.title === "Concurrent test"));
+});
+
 test("maps upstream network failures to 502 instead of client errors", async () => {
   global.fetch = async () => { throw new TypeError("fetch failed"); };
   const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
