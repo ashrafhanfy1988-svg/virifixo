@@ -105,7 +105,7 @@ function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
 const VIRIFIXO_API_BASE="https://virifixo-1.onrender.com";
-let validatedYoutubeVideoId=null,lastVerifiedType=null;
+let validatedYoutubeVideoId=null,lastVerifiedType=null,activeYoutubeRequest=null,youtubeRequestId=0;
 function getYoutubeVideoId(raw){
  const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,"");
  if(u.protocol!=="https:"||u.username||u.password||u.port||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");
@@ -138,7 +138,8 @@ function refreshYoutubePlayerAvailability(){
  try{const id=getYoutubeVideoId(raw);if(id){validatedYoutubeVideoId=id;player.disabled=false;}}
  catch{}
 }
-document.getElementById("youtubeUrl").addEventListener("input",()=>{refreshYoutubePlayerAvailability();resetYoutubePlayer();});
+document.getElementById("youtubeUrl").addEventListener("input",()=>{cancelYoutubeRequest();refreshYoutubePlayerAvailability();resetYoutubePlayer();});
+function cancelYoutubeRequest(){youtubeRequestId++;if(activeYoutubeRequest){activeYoutubeRequest.abort();activeYoutubeRequest=null;}const button=document.getElementById("verifyYoutube");button.disabled=false;button.textContent=lang==="ar"?"الفحص عبر VIRIFIXO":"Check with VIRIFIXO";document.getElementById("youtubeStatus").textContent="Input changed. Previous verification was cancelled; check again to use the new URL.";}
 function resetYoutubePlayer(){
  const shell=document.getElementById("youtubePlayerShell");shell.replaceChildren();
  const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";
@@ -148,7 +149,7 @@ function resetYoutubePlayer(){
  lastVerifiedType=null;
 }
 document.getElementById("youtubeType").addEventListener("change",()=>{
- resetYoutubePlayer();
+ cancelYoutubeRequest();resetYoutubePlayer();
  const type=document.getElementById("youtubeType").value,url=document.getElementById("youtubeUrl");
  url.placeholder=type==="video"?"https://www.youtube.com/watch?v=VIDEO_ID":"https://www.youtube.com/@channel";
  document.getElementById("youtubeResults").textContent="Verification results will appear here.";
@@ -157,7 +158,7 @@ document.getElementById("youtubeType").addEventListener("change",()=>{
 document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
  const status=document.getElementById("youtubeStatus"),button=document.getElementById("verifyYoutube"),player=document.getElementById("loadYoutubePlayer");
- lastVerifiedType=null;refreshYoutubePlayerAvailability();
+ cancelYoutubeRequest();lastVerifiedType=null;refreshYoutubePlayerAvailability();
  document.getElementById("youtubeResults").textContent="No verification result yet.";
  document.getElementById("youtubePlayerShell").replaceChildren();
  const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";placeholder.textContent="The embedded player is available for video links.";document.getElementById("youtubePlayerShell").appendChild(placeholder);
@@ -167,16 +168,18 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  }catch(e){status.textContent=e.message||"Please enter a valid YouTube URL.";return;}
  button.disabled=true;button.textContent=lang==="ar"?"جارٍ الفحص…":"Checking…";
  status.textContent="Connecting securely to the VIRIFIXO server. The first request may take longer while the server wakes up.";
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),65000);
+ const requestId=++youtubeRequestId,controller=new AbortController();activeYoutubeRequest=controller;
+ const timer=setTimeout(()=>controller.abort(),65000);
  try{
   const response=await fetch(VIRIFIXO_API_BASE+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,url:raw}),signal:controller.signal,mode:"cors",credentials:"omit"});
   const data=await response.json().catch(()=>({ok:false,error:"The server returned an unreadable response."}));
+  if(requestId!==youtubeRequestId)return;
   if(!response.ok||!data.ok)throw new Error(data.error||("Verification failed (HTTP "+response.status+")."));
   lastVerifiedType=type;renderYoutubeResult(data);status.textContent="Verification completed successfully using YouTube Data API v3. This is public metadata, not an authenticity verdict.";
  }catch(e){
-  status.textContent=e.name==="AbortError"?"The request timed out. The server may be waking up; please try again.":(e.message||"Could not connect to the VIRIFIXO server.");
+  if(requestId===youtubeRequestId)status.textContent=e.name==="AbortError"?"The request timed out. The server may be waking up; please try again.":(e.message||"Could not connect to the VIRIFIXO server.");
  }finally{
-  clearTimeout(timer);button.disabled=false;button.textContent=lang==="ar"?"الفحص عبر VIRIFIXO":"Check with VIRIFIXO";
+  clearTimeout(timer);if(requestId===youtubeRequestId){activeYoutubeRequest=null;button.disabled=false;button.textContent=lang==="ar"?"الفحص عبر VIRIFIXO":"Check with VIRIFIXO";}
  }
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
