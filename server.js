@@ -16,7 +16,22 @@ app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"V
 async function api(resource,params){
  if(!API_KEY){let e=Error("يلزم إعداد YOUTUBE_API_KEY في Render لتفعيل YouTube Data API v3.");e.status=503;throw e;}
  const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries({...params,key:API_KEY}))if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,String(v));
- const r=await fetch(u,{signal:AbortSignal.timeout(15000)}),d=await r.json().catch(()=>({}));
+ let r;
+ try {
+  r=await fetch(u,{signal:AbortSignal.timeout(15000)});
+ } catch(cause) {
+  const timedOut=cause?.name==="TimeoutError"||cause?.name==="AbortError"||/timeout|aborted/i.test(cause?.message||"");
+  let e=Error(timedOut?"انتهت مهلة الاتصال بواجهة YouTube Data API. حاول لاحقاً.":"تعذر الاتصال بواجهة YouTube Data API. حاول لاحقاً.");
+  e.status=timedOut?504:502;
+  throw e;
+ }
+ let d;
+ try { d=await r.json(); }
+ catch {
+  let e=Error("أعادت واجهة YouTube Data API استجابة غير صالحة.");
+  e.status=502;
+  throw e;
+ }
  if(!r.ok){const why=d?.error?.errors?.[0]?.reason||"",msg=why==="quotaExceeded"||why==="dailyLimitExceeded"?"تم استنفاد حصة YouTube API اليومية. حاول لاحقاً.":d?.error?.message||"تعذر الاتصال بواجهة YouTube Data API.";let e=Error(msg);e.status=r.status===403?502:r.status;throw e;}return d;
 }
 const thumb=t=>t?.maxres?.url||t?.high?.url||t?.medium?.url||t?.default?.url||"";
