@@ -10,8 +10,7 @@ assert.ok(channelSource.includes("return /^"), "channel parser must return its e
 const parseVideo = new Function("raw", videoSource + "; return getYoutubeVideoId(raw);");
 const parseChannel = new Function("raw", channelSource + "; return validateChannelUrl(raw);");
 
-const parseVideo = new Function("raw", videoSource + "; return getYoutubeVideoId(raw);");
-const parseChannel = new Function("raw", channelSource + "; return validateChannelUrl(raw);");
+
 
 test("accepts canonical YouTube video URL forms", () => {
   for (const url of [
