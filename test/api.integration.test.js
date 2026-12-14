@@ -185,3 +185,40 @@ test("allows CORS only for the approved public origin", async () => {
   assert.equal(allowed.headers["access-control-allow-origin"], "https://ashrafhanfy1988-svg.github.io");
   assert.equal(denied.status, 403);
 });
+
+
+test("sets baseline security headers on API responses", async () => {
+  const r = await request("GET", "/health");
+  assert.equal(r.headers["x-content-type-options"], "nosniff");
+  assert.equal(r.headers["x-frame-options"], "DENY");
+  assert.equal(r.headers["referrer-policy"], "strict-origin-when-cross-origin");
+  assert.equal(r.headers["cache-control"], "no-store");
+  assert.equal(r.headers["x-powered-by"], undefined);
+});
+
+test("rejects request bodies larger than the configured 10KB limit with 413", async () => {
+  const payload = JSON.stringify({ type: "video", url: "x".repeat(11000) });
+  const r = await new Promise((resolve, reject) => {
+    const req = http.request(base + "/api/verify", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "content-length": Buffer.byteLength(payload)
+      }
+    }, res => {
+      let raw = "";
+      res.setEncoding("utf8");
+      res.on("data", chunk => raw += chunk);
+      res.on("end", () => {
+        let body;
+        try { body = JSON.parse(raw); } catch { body = raw; }
+        resolve({ status: res.statusCode, body });
+      });
+    });
+    req.on("error", reject);
+    req.end(payload);
+  });
+  assert.equal(r.status, 413);
+  assert.equal(r.body.ok, false);
+  assert.match(r.body.error, /10KB/);
+});
