@@ -65,3 +65,16 @@ This file is documentation on a development branch. Do not merge to main, change
 |---|---|---|---|
 | SRC-001 | The public page's preliminary URL allowlist includes `youtube-nocookie.com`, while the API parser currently accepts only `youtube.com`, `m.youtube.com`, and `youtu.be`. | Compared `public/index.html` URL validation with `server.js` host validation on 2026-12-14. | Align frontend and backend allowlists deliberately, then add a regression test. Until fixed, do not present youtube-nocookie.com as a supported input. This is a source-level mismatch, not a confirmed user-facing failure. |
 
+
+## Additional source-review findings (not executed tests)
+
+| ID | Finding | Evidence | Required follow-up |
+|---|---|---|---|
+| SRC-002 | The Android/browser frontend request timeout on main is 25 seconds, which may be shorter than a Render Free cold start. | `public/index.html` uses `AbortSignal.timeout(25000)`; reviewed 2026-12-14. | Draft PR #33 proposes 120 seconds. Verify on an actual Android device after review/merge; this is a tolerance improvement, not a guarantee of faster service. |
+| SRC-003 | The repository currently has no dedicated automated test script in `package.json`; it only defines the start command. | `package.json` reviewed 2026-12-14. | Add automated parser/API regression tests before treating URL validation as fully verified. |
+| SRC-004 | The frontend explicitly describes selected image/video processing as local and not uploaded by this page. | Public page copy and local object-URL processing reviewed 2026-12-14. | Confirm with network inspection during Android/browser testing; do not generalize this claim to other future app components without checking their network behavior. |
+
+## Development review links
+- PR #31 — test matrix documentation: https://github.com/ashrafhanfy1988-svg/virifixo/pull/31
+- PR #32 — align frontend and API YouTube host allowlists: https://github.com/ashrafhanfy1988-svg/virifixo/pull/32
+- PR #33 — increase browser timeout for Render cold starts: https://github.com/ashrafhanfy1988-svg/virifixo/pull/33
