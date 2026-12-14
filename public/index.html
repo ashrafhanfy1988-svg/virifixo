@@ -625,6 +625,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </footer>
 </div>
 
+<script src="video-seek.js"></script>
+<script src="video-frames.js"></script>
 <script>
 "use strict";
 
@@ -1167,7 +1169,9 @@ $("captureFrames").addEventListener("click", async () => {
   const video = $("videoPreview");
 
   if (!video.src || !Number.isFinite(video.duration) ||
-      video.duration <= 0) {
+      video.duration <= 0 || video.readyState < 2 ||
+      !Number.isFinite(video.videoWidth) || video.videoWidth <= 0 ||
+      !Number.isFinite(video.videoHeight) || video.videoHeight <= 0) {
     $("fileInfo").textContent = "Select a valid video first. | اختر فيديو صالحاً أولاً.";
     return;
   }
@@ -1184,82 +1188,40 @@ $("captureFrames").addEventListener("click", async () => {
   canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
 
   const context = canvas.getContext("2d");
+  if (!context) {
+    button.disabled = false;
+    button.textContent = "Extract Frames | استخراج الإطارات";
+    $("fileInfo").textContent = "Frame extraction is unavailable in this browser. | استخراج الإطارات غير متاح في هذا المتصفح.";
+    return;
+  }
   const originalTime = video.currentTime;
 
   $("frames").replaceChildren();
   extractedFrames = [];
 
   try {
-    for (let i = 1; i <= 5; i++) {
-      const time = video.duration * i / 6;
+    const frames = await captureVideoFrames(video, canvas, seekVideoTo);
+    extractedFrames = frames.map(frame => frame.image);
 
-      await new Promise((resolve, reject) => {
-        let settled = false;
-
-        const cleanup = () => {
-          clearTimeout(timeout);
-          video.removeEventListener("seeked", done);
-          video.removeEventListener("error", failed);
-        };
-
-        const finish = (error) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          if (error) reject(error);
-          else resolve();
-        };
-
-        const done = () => finish();
-        const failed = () => finish(new Error("Could not read a video frame. | تعذر قراءة إطار الفيديو."));
-        const timeout = setTimeout(
-          () => finish(new Error("Frame extraction timed out. | انتهت مهلة استخراج الإطار.")),
-          10000
-        );
-
-        // Register listeners before seeking so a fast seek cannot be missed.
-        video.addEventListener("seeked", done, {once:true});
-        video.addEventListener("error", failed, {once:true});
-
-        try {
-          video.currentTime = time;
-          if (Math.abs(video.currentTime - time) < 0.01 && !video.seeking) {
-            finish();
-          }
-        } catch (error) {
-          finish(error);
-        }
-      });
-
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      const image = canvas.toDataURL("image/jpeg", 0.85);
-      extractedFrames.push(image);
-
+    frames.forEach((frame, index) => {
       const card = document.createElement("div");
       card.className = "frame-card";
 
       const img = document.createElement("img");
-      img.src = image;
-      img.alt = "Video frame | إطار فيديو " + i;
+      img.src = frame.image;
+      img.alt = "Video frame | إطار فيديو " + (index + 1);
 
       const label = document.createElement("small");
-      label.textContent = "Frame " + i + " | الإطار " + i + " · " + time.toFixed(2) + " sec | ثانية";
+      label.textContent = "Frame " + (index + 1) + " | الإطار " + (index + 1) + " · " + frame.time.toFixed(2) + " sec | ثانية";
 
       card.append(img, label);
       $("frames").appendChild(card);
-    }
+    });
 
     $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.";
-
   } catch (error) {
     $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
   } finally {
-    try {
-      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
-    } catch (_) {
-      // Keep the extraction result even if restoring playback position fails.
-    }
     button.disabled = false;
     button.textContent = "Extract Frames | استخراج الإطارات";
   }

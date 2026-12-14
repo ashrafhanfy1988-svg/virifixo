@@ -27,6 +27,14 @@ VIRIFIXO is an independent media-verification support platform. It is not affili
 - Custom `/c/...` channel URLs are not resolved by the current implementation.
 - `/health` reports HTTP 503 when the API key is not configured.
 
+## Deployment and rate-limit evidence
+
+- The currently deployed Render API was last independently observed reporting version `5.5`. The `5.6` server code on this development branch is proposed code only; it is not evidence of a Production deployment.
+- The public interface currently labels itself version `6.0`. Frontend, development API, and deployed API version labels must be reported separately until a coordinated release is approved.
+- The development rate limiter currently keys requests by the direct socket peer and deliberately ignores caller-supplied forwarding headers. This is a conservative anti-spoofing choice, but behind a reverse proxy it can group multiple visitors under one proxy address. It must not be described as verified per-user or per-client enforcement.
+- Do not enable Express proxy trust or consume `X-Forwarded-For` / `CF-Connecting-IP` until the actual Render ingress topology, direct-origin reachability, and header overwrite behavior are verified. Then add tests proving spoofed client headers cannot bypass limits.
+- The current in-memory limiter is process-local. It does not provide a shared quota across multiple Render instances or survive process restarts.
+
 ## Development
 
 The `development/acquisition-readiness` branch is a separate development workspace. Changes on this branch are not production releases and must not be deployed or merged into `main` without explicit review and approval.
