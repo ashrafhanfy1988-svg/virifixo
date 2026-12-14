@@ -38,6 +38,19 @@ test("rejects insecure, deceptive, credentialed, and unsupported URLs", () => {
   }
 });
 
+test("rejects video URL paths with trailing segments or malformed IDs", () => {
+  for (const url of [
+    "https://youtu.be/abcdefghijk/extra",
+    "https://youtube.com/shorts/abcdefghijk/extra",
+    "https://youtube.com/embed/abcdefghijk/extra",
+    "https://youtube.com/live/abcdefghijk/extra",
+    "https://youtube.com/shorts/abcdefghij",
+    "https://youtube.com/watch?v=abcdefghij"
+  ]) {
+    assert.throws(() => parseYouTubeUrl("video", url));
+  }
+});
+
 test("rejects unknown request types and oversized input", () => {
   assert.throws(() => parseYouTubeUrl("playlist", "https://youtube.com/watch?v=abcdefghijk"));
   assert.throws(() => parseYouTubeUrl("video", "x".repeat(2049)));
