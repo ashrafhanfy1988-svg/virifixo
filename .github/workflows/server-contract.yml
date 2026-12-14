@@ -1,0 +1,35 @@
+name: Server contract tests
+
+on:
+  pull_request:
+    paths:
+      - "server.js"
+      - "scripts/test-server-contract.mjs"
+      - ".github/workflows/server-contract.yml"
+  push:
+    branches:
+      - main
+      - fix/render-capacitor-cors
+    paths:
+      - "server.js"
+      - "scripts/test-server-contract.mjs"
+      - ".github/workflows/server-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  server-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Check backend syntax
+        run: node --check server.js
+      - name: Test CORS and API request contract
+        run: node scripts/test-server-contract.mjs
