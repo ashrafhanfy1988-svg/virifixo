@@ -46,6 +46,37 @@ test.after(async () => {
   if (server) await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
 });
 
+
+test("returns a controlled JSON error for malformed request bodies", async () => {
+  const r = await new Promise((resolve, reject) => {
+    const req = http.request(base + "/api/verify", {
+      method: "POST",
+      headers: { "content-type": "application/json" }
+    }, res => {
+      let raw = "";
+      res.setEncoding("utf8");
+      res.on("data", chunk => raw += chunk);
+      res.on("end", () => {
+        let body;
+        try { body = JSON.parse(raw); } catch { body = raw; }
+        resolve({ status: res.statusCode, body });
+      });
+    });
+    req.on("error", reject);
+    req.end("{not-json");
+  });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.ok, false);
+  assert.match(r.body.error, /صيغة JSON غير صحيحة/);
+});
+
+test("returns a structured 404 for unknown API paths", async () => {
+  const r = await request("GET", "/missing");
+  assert.equal(r.status, 404);
+  assert.equal(r.body.ok, false);
+  assert.match(r.body.error, /المسار المطلوب غير موجود/);
+});
+
 test("health endpoint reports configured API key without exposing it", async () => {
   const r = await request("GET", "/health");
   assert.equal(r.status, 200);
