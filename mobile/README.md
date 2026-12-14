@@ -53,13 +53,14 @@ Expected output: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Latest verified CI build
 
-- Workflow run: [Android debug build #44](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49243701503)
-- Result: successful build and artifact upload.
-- Artifact: `virifixo-android-debug` (ZIP, 4,386,216 bytes; expires 2026-12-21).
+- Latest verified workflow: [Android debug build #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49248351916).
+- Result: successful build and artifact upload for the preceding Android preview source revision.
+- Artifact: `virifixo-android-debug` (ZIP, 4,386,211 bytes; expires 2026-12-21).
 - APK inside artifact: 4,757,968 bytes.
-- APK SHA-256: `58a823b500b073a70a63b263dee85d8768f503250c79049c6b9752a3fef2089c`.
+- APK SHA-256: `432139c486088f95b521fe6e7b68cca59b81c4d117dcea224f0316862b8006a3`.
+- A later commit changed only the HTML document title to “VIRIFIXO Android — API Preview”; that exact latest commit has not yet produced a new verified Android build.
 
-CI confirms source assertions, JavaScript syntax checks, Android project generation, APK compilation, and artifact upload. It does not confirm successful installation, live backend connectivity, playback, or operation on a physical phone. Test on a physical Android device before describing the app as device-validated.
+CI confirms source assertions, JavaScript syntax checks, Android project generation, APK compilation, and artifact upload for the tested revision. It does not confirm successful installation, live backend connectivity, playback, or operation on a physical phone. Test on a physical Android device before describing the app as device-validated.
 
 ## Release and production restrictions
 
