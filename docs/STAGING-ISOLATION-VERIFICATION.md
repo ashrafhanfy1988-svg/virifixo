@@ -22,7 +22,7 @@ No staging environment was deployed or contacted during this review. No Render s
 | `public/index.html` | Staging mode is selected by an explicit `ENVIRONMENT: "staging"` marker or, by default, any UI hostname other than the current Production GitHub Pages hostname (unless explicitly marked `ENVIRONMENT: "production"`). It then requires `API_BASE` and matching `API_HOST`; invalid or missing values disable YouTube requests rather than falling back to Production. |
 | `public/index.html` | Non-staging mode retains the existing configurable API base and Production fallback for compatibility. |
 | `server.js` | `CORS_ALLOWED_ORIGINS` accepts comma-separated exact HTTP(S) origins; malformed values fail startup and unapproved request origins receive HTTP 403. Default remains the existing Production GitHub Pages origin. |
-| `server.js` | `TRUST_PROXY_HOPS` is validated as an integer from 0 to 10; default remains 1 pending hosting topology validation. |
+| `server.js` | `TRUST_PROXY_HOPS` is validated as an integer from 0 to 10; default is 0 (no trusted proxy hops). Set a non-zero value only after hosting topology and forwarding-header sanitization are independently verified. |
 | `server.js` | Rate limiter is in-memory and per process/instance. |
 | `tests/server.integration.test.js` | Isolated HTTP tests include CORS checks, API key handling, rate-limit checks and frontend source assertions. |
 | `.github/workflows/isolated-api-checks.yml` | CI runs Node.js 20 and `npm test` with an empty YouTube API key. |
@@ -58,7 +58,7 @@ The actual staging host must be selected and verified before replacing the place
 
 ### B3 — Proxy trust assumption needs hosting-level validation
 
-**Source remediation added on the review branch:** `TRUST_PROXY_HOPS` is validated as an integer from 0 to 10 and passed to Express. The default remains `1` to avoid silently changing the current deployment assumption.
+**Source remediation added on the review branch:** `TRUST_PROXY_HOPS` is validated as an integer from 0 to 10 and passed to Express. The default is `0` (no trusted proxy hops). A non-zero value must not be configured until the hosting ingress topology and forwarding-header sanitization are independently verified.
 
 **Still required:** document the actual staging ingress/proxy topology, select the narrowest correct hop count, and validate effective client IP behavior using controlled requests through the real ingress. Local tests do not prove proxy security.
 
