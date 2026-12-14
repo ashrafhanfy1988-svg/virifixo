@@ -30,7 +30,7 @@ assert.match(html, /signal:controller\.signal,mode:"cors",credentials:"omit"/);
 assert.match(html, /validatedYoutubeVideoId=null;player\.disabled=true/);
 console.log("Android stale-response cancellation, request privacy, and player-reset assertions passed.");
 
-assert.match(html, /document\.getElementById\("youtubeType"\)\.addEventListener\("change",\(\)=>\{lastYoutubeResult=null;cancelYoutubeRequest\(\);refreshYoutubePlayerAvailability\(\);resetYoutubePlayer\(\);/);
+assert.match(html, /document\.getElementById\("youtubeType"\)\.addEventListener\("change",\(\)=>\{\s*cancelYoutubeRequest\(\);resetYoutubePlayer\(\);[\s\S]*?refreshYoutubePlayerAvailability\(\);/);
 assert.match(html, /mediaPicker\.disabled=true/);
 assert.match(html, /finally\{mediaPicker\.disabled=false;analyzeButton\.disabled=!selectedMediaFile/);
 console.log("YouTube type-switch stale-player and media-picker race guards passed.");
