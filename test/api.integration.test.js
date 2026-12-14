@@ -157,6 +157,27 @@ test("translates YouTube quota errors into a clear API response", async () => {
   assert.match(r.body.error, /استنفاد حصة YouTube API/);
 });
 
+test("maps upstream network failures to 502 instead of client errors", async () => {
+  global.fetch = async () => { throw new TypeError("fetch failed"); };
+  const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
+  assert.equal(r.status, 502);
+  assert.match(r.body.error, /تعذر الاتصال بواجهة YouTube Data API/);
+});
+
+test("maps upstream timeouts to 504", async () => {
+  global.fetch = async () => { throw new DOMException("The operation timed out", "TimeoutError"); };
+  const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
+  assert.equal(r.status, 504);
+  assert.match(r.body.error, /انتهت مهلة الاتصال/);
+});
+
+test("rejects malformed upstream JSON as a 502 response", async () => {
+  global.fetch = async () => new Response("this is not JSON", { status: 200 });
+  const r = await request("POST", "/api/verify", { type: "video", url: "https://youtu.be/dQw4w9WgXcQ" });
+  assert.equal(r.status, 502);
+  assert.match(r.body.error, /استجابة غير صالحة/);
+});
+
 test("allows CORS only for the approved public origin", async () => {
   const allowed = await request("OPTIONS", "/api/verify", undefined, "https://ashrafhanfy1988-svg.github.io");
   const denied = await request("OPTIONS", "/api/verify", undefined, "https://untrusted.example");
