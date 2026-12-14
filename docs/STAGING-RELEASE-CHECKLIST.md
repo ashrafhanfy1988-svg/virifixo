@@ -21,6 +21,12 @@ It is a preparation document only. It does not authorize merging, changing the p
 5. Keep staging access limited and use only public test video/channel URLs.
 6. Confirm the service is configured for one instance during the in-memory rate-limit test. Multiple instances require a shared rate-limit store. Keep `TRUST_PROXY_HOPS` unset (the application defaults to zero trusted hops) unless the complete ingress topology and forwarding-header sanitization have been verified.
 
+## Android-origin verification
+
+- The isolated API integration test now includes `https://localhost` in its explicit `CORS_ALLOWED_ORIGINS` fixture.
+- The test must verify HTTPS localhost preflight succeeds and `http://localhost` plus unrelated origins are rejected.
+- This is a configuration/test change only; it does not modify Render environment variables or deploy any service.
+
 ## Staging verification sequence
 
 1. Open `/` and confirm service name, API version `5.6`, and `configured: true`. Do not expose the key.
