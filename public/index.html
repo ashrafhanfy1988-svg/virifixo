@@ -1112,7 +1112,7 @@ $("file").addEventListener("change", async event => {
 });
 
 // تحليل EXIF
-async function analyzeExif(file) {
+async function analyzeExif(file, selectionGeneration) {
   const output = $("exifInfo");
   output.textContent = "Analyzing metadata... | جارٍ تحليل البيانات الوصفية...";
 
@@ -1122,6 +1122,7 @@ async function analyzeExif(file) {
     }
 
     const tags = await ExifReader.load(file, {expanded:true});
+    if (selectionGeneration !== fileSelectionGeneration || selectedImageFile !== file) return false;
     const data = tags.exif || {};
     const gps = tags.gps || {};
 
@@ -1175,6 +1176,7 @@ async function analyzeExif(file) {
     return true;
 
   } catch (error) {
+    if (selectionGeneration !== fileSelectionGeneration || selectedImageFile !== file) return false;
     output.textContent = "EXIF analysis failed | تعذر تحليل EXIF: " + error.message;
     return false;
   }
@@ -1226,7 +1228,7 @@ $("analyzeImage").addEventListener("click", async () => {
   button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
 
   try {
-    const ok = await analyzeExif(analyzedFile);
+    const ok = await analyzeExif(analyzedFile, selectionGeneration);
     if (selectionGeneration !== fileSelectionGeneration || selectedImageFile !== analyzedFile) return;
     if (ok) {
       buildImageVerificationReport(analyzedFile);
