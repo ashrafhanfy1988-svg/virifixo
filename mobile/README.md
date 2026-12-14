@@ -1,20 +1,41 @@
-# VIRIFIXO Android application shell
+# VIRIFIXO Android API Preview
 
-Status: debug APK build succeeded in CI; physical-device testing is pending. Internal testing only. This is a separate Capacitor application under `mobile/`; the existing `android/` folder remains engineering documentation and the UX prototype. The public website and production API are unchanged.
+Status: debug APK compilation and CI integration checks succeeded. Physical-device acceptance testing is still pending. Internal preview only; this branch is not a production release.
 
-## Pinned JavaScript toolchain
+The Android app is a separate Capacitor package under `mobile/`. It does not replace the public website or the existing backend. The public website and production service have not been changed by this branch.
 
-- Node.js 24.x (Capacitor 9 requirement)
-- `@capacitor/core` 9.2.0
-- `@capacitor/android` 9.2.0
-- `@capacitor/cli` 9.2.0
-- Android Studio 2026.1.4 or newer
-- Android SDK Platform 36 (install through Android Studio SDK Manager)
-- Use the JDK bundled with Android Studio; CI uses Temurin JDK 21 pending confirmation against the generated Gradle wrapper.
+## Current implemented features
 
-Capacitor 9 officially documents Node.js 24+, Android Studio 2026.1.4 minimum, and Android SDK API 26+; API 36 is the stable platform target selected for this build. The Android project is generated from the pinned Capacitor packages rather than hand-maintaining Gradle files. The CI build uses Android SDK Platform 36 and Temurin JDK 21.
+- Bilingual English/Arabic mobile interface.
+- Public YouTube video and channel URL validation.
+- YouTube metadata request through the VIRIFIXO backend endpoint `POST /api/verify`; the YouTube API key remains server-side and is not bundled in the APK.
+- Embedded YouTube playback through the privacy-enhanced `youtube-nocookie.com` player, separately from metadata verification.
+- Local image/video selection and preview within the app.
+- Limited JPEG EXIF text-field reading (camera make/model, software, original date, and GPS-metadata presence).
+- Five evenly spaced video-frame samples generated locally through browser media/canvas APIs.
+- Cancellation of an in-flight metadata request when the user changes the URL, and protection against stale responses overwriting a newer result.
 
-## Build locally
+## Privacy and scope limits
+
+- Selected local image/video files are processed in the app; the local-media flow does not upload them.
+- YouTube metadata requests send only the selected public URL and media type to the VIRIFIXO backend.
+- No YouTube API key, OAuth client secret, or production credential is bundled in the app.
+- No user login, account backend, subscriptions, Google Play Billing, live payment, or purchase flow is active.
+- Metadata and file properties are indicators only; they do not independently prove authenticity or manipulation.
+- EXIF support is limited and does not validate metadata integrity.
+- Frame sampling depends on the Android WebView's supported decoder and available memory; it is not a forensic-grade decoder.
+- Native Android content-URI integration and broader image metadata support remain future work.
+
+## Build environment
+
+- Node.js 24.x
+- Capacitor 9.2.0 (core, Android, and CLI)
+- JDK 21 in CI
+- Android SDK Platform 36
+
+The native Android project is generated in CI from the pinned Capacitor packages.
+
+## Reproduce the debug build
 
 From this directory:
 
@@ -28,19 +49,18 @@ cd android
 
 On Windows use `gradlew.bat assembleDebug`.
 
-Expected debug APK: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
+Expected output: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Current scope and limitations
+## Latest verified CI build
 
-- Bundled bilingual UX shell; no remote website dependency.
-- YouTube input currently validates URL format only; it does not call the YouTube API.
-- Local image/video selection and preview run inside the app's WebView using the device file picker; no upload is performed.
-- The current prototype reads a limited set of JPEG EXIF text fields (camera make/model, software, original date, and GPS-metadata presence). It is not a complete EXIF parser and does not validate metadata integrity.
-- The current prototype samples five evenly spaced video frames locally using browser media/canvas APIs. Frame sampling depends on the device's supported video decoder and available memory; it is not a forensic-grade decoder.
-- Native Android content-URI integration and broader image metadata support remain future work.
-- No login, account backend, subscriptions, Google Play Billing, upload, or live payment.
-- No YouTube API key or production secret is bundled.
+- Workflow run: [Android debug build #44](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49243701503)
+- Result: successful build and artifact upload.
+- Artifact: `virifixo-android-debug` (ZIP, 4,386,216 bytes; expires 2026-12-21).
+- APK inside artifact: 4,757,968 bytes.
+- APK SHA-256: `58a823b500b073a70a63b263dee85d8768f503250c79049c6b9752a3fef2089c`.
 
-CI validation: Android debug build #9 completed successfully on 2026-12-13 and uploaded the `virifixo-android-debug` artifact (about 4.38 MB; SHA-256 `22d62f65d1dcd1c30935f45f883435b0e9b92de67a38e21b904f9cca630c9171`). Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49083993136. This confirms APK compilation and artifact upload only; it is not a physical-device acceptance test. Install and test on at least one physical Android device before describing the app as device-validated. Do not publish, submit to Play Console, merge to `main`, change production services, or incur paid costs without explicit owner approval.
+CI confirms source assertions, JavaScript syntax checks, Android project generation, APK compilation, and artifact upload. It does not confirm successful installation, live backend connectivity, playback, or operation on a physical phone. Test on a physical Android device before describing the app as device-validated.
 
-Android debug build #10 also completed successfully on 2026-12-13. Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49084191288. Artifact: `virifixo-android-debug` (4,380,900 bytes; SHA-256 `57cb9a5056a18fc258333f3232607dfc0643f43a00d7f2c843e07ccb01ee87a6`). This is a separate internal debug artifact and still requires physical-device installation and acceptance testing. Artifact retention expires 2026-12-20.
+## Release and production restrictions
+
+This is an internal debug preview, not a signed release build. Do not publish it to Google Play, merge it into `main`, deploy backend changes, change production services, or incur paid costs without the project owner's separate explicit approval. The existing public website and production API must remain unchanged while this preview is reviewed.
