@@ -53,7 +53,7 @@ Expected output: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Latest verified CI build
 
-- Latest verified workflow: [Android debug build #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49248351916).
+- Latest verified workflow: [Android debug build #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49245784305).
 - Result: successful build and artifact upload for the preceding Android preview source revision.
 - Artifact: `virifixo-android-debug` (ZIP, 4,386,211 bytes; expires 2026-12-21).
 - APK inside artifact: 4,757,968 bytes.
