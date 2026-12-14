@@ -51,3 +51,12 @@ assert.match(html, /document\.getElementById\("loadYoutubePlayer"\)\.addEventLis
 assert.match(html, /frame\.src="https:\/\/www\.youtube-nocookie\.com\/embed\/"\+encodeURIComponent\(validatedYoutubeVideoId\)/);
 assert.doesNotMatch(html, /fetch\([^\n]*(?:mediaFile|selectedMediaFile|objectUrl|file\.name)/);
 console.log("On-device EXIF, five-frame sampling, local-only media handling, and independent YouTube playback assertions passed.");
+
+assert.match(html, /const MAX_LOCAL_MEDIA_BYTES=100\*1024\*1024/);
+assert.match(html, /function getLocalMediaKind\(file\)/);
+assert.match(html, /\["jpg","jpeg","png","gif","webp","avif","bmp"\]/);
+assert.match(html, /\["mp4","m4v","mov","webm","3gp","3gpp"\]/);
+assert.match(html, /size>MAX_LOCAL_MEDIA_BYTES/);
+assert.match(html, /img\.naturalWidth\*img\.naturalHeight>40000000/);
+assert.match(html, /detected by extension/);
+console.log("Local media size/type guardrails and image-dimension limits passed.");

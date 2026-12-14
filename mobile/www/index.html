@@ -272,6 +272,16 @@ async function sampleVideoFrames(video){
   try{video.currentTime=0;}catch{}
  }
 }
+const MAX_LOCAL_MEDIA_BYTES=100*1024*1024;
+function getLocalMediaKind(file){
+ const type=(file.type||"").toLowerCase();
+ if(type.startsWith("image/"))return "image";
+ if(type.startsWith("video/"))return "video";
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(["jpg","jpeg","png","gif","webp","avif","bmp"].includes(ext))return "image";
+ if(["mp4","m4v","mov","webm","3gp","3gpp"].includes(ext))return "video";
+ return null;
+}
 let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
@@ -281,13 +291,28 @@ mediaPicker.addEventListener("change",()=>{
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
  preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
- analyzeButton.disabled=!selectedMediaFile;
- if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
- mediaInfo.textContent="Selected: "+selectedMediaFile.name+" | Type: "+(selectedMediaFile.type||"unknown")+" | Size: "+(selectedMediaFile.size/1048576).toFixed(2)+" MB. Press Analyze to begin.";
+ if(!selectedMediaFile){analyzeButton.disabled=true;mediaInfo.textContent="No file selected.";return;}
+ const kind=getLocalMediaKind(selectedMediaFile),size=selectedMediaFile.size;
+ const invalidSize=size<=0||size>MAX_LOCAL_MEDIA_BYTES;
+ analyzeButton.disabled=!kind||invalidSize;
+ if(invalidSize){
+  mediaInfo.textContent=size<=0?tr("The selected file is empty.","الملف المحدد فارغ."):tr("This preview supports files up to 100 MB. Choose a smaller file; nothing was uploaded.","تدعم هذه المعاينة ملفات حتى 100 ميجابايت. اختر ملفاً أصغر؛ لم يتم رفع أي ملف.");
+  return;
+ }
+ if(!kind){
+  mediaInfo.textContent=tr("Unsupported file type. Choose a supported image or video.","نوع الملف غير مدعوم. اختر صورة أو فيديو بصيغة مدعومة.");
+  return;
+ }
+ mediaInfo.textContent=tr("Selected: ","تم اختيار: ")+selectedMediaFile.name+" | "+tr("Type: ","النوع: ")+(selectedMediaFile.type||kind+" (detected by extension)")+" | "+tr("Size: ","الحجم: ")+(size/1048576).toFixed(2)+" MB. "+tr("Press Analyze to begin.","اضغط تحليل للبدء.");
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;
  if(!file)return;
+ const kind=getLocalMediaKind(file);
+ if(!kind||file.size<=0||file.size>MAX_LOCAL_MEDIA_BYTES){
+  mediaInfo.textContent=tr("Choose a supported, non-empty file no larger than 100 MB.","اختر ملفاً مدعوماً وغير فارغ ولا يتجاوز 100 ميجابايت.");
+  analyzeButton.disabled=true;return;
+ }
  analyzeButton.disabled=true;
  mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
@@ -295,20 +320,21 @@ analyzeButton.addEventListener("click",async()=>{
  preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  objectUrl=URL.createObjectURL(file);
- mediaInfo.textContent="Name: "+file.name+" | Type: "+(file.type||"unknown")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";
+ mediaInfo.textContent="Name: "+file.name+" | Type: "+(file.type||kind+" (detected by extension)")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";
  try{
-  if(file.type.startsWith("image/")){
+  if(kind==="image"){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
+   if(img.naturalWidth*img.naturalHeight>40000000)throw new Error(tr("Image dimensions exceed the 40-megapixel preview limit.","أبعاد الصورة تتجاوز حد المعاينة البالغ 40 ميجابكسل."));
    mediaInfo.textContent+=" | Dimensions: "+img.naturalWidth+" × "+img.naturalHeight;preview.appendChild(img);
-   if(file.type==="image/jpeg"){exif.hidden=false;exif.textContent="Local EXIF review: "+readJpegExif(await file.arrayBuffer()).join(" | ");}
-   else{exif.hidden=false;exif.textContent="EXIF reader currently supports JPEG files only.";}
-  }else if(file.type.startsWith("video/")){
+   if(file.type.toLowerCase()==="image/jpeg"||/\.jpe?g$/i.test(file.name)){exif.hidden=false;exif.textContent="Local EXIF review: "+readJpegExif(await file.arrayBuffer()).join(" | ");}
+   else{exif.hidden=false;exif.textContent=tr("EXIF reader currently supports JPEG files only.","قارئ EXIF يدعم حالياً ملفات JPEG فقط.");}
+  }else if(kind==="video"){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
    await sampleVideoFrames(video);
-  }else{mediaInfo.textContent+=" | Unsupported preview type.";}
+  }
  }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");}
- finally{mediaPicker.disabled=false;analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
+ finally{mediaPicker.disabled=false;analyzeButton.disabled=!selectedMediaFile||!getLocalMediaKind(selectedMediaFile)||selectedMediaFile.size<=0||selectedMediaFile.size>MAX_LOCAL_MEDIA_BYTES;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
 </script>
