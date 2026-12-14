@@ -12,6 +12,7 @@ on:
       - android/google-play-prep
       - feature/android-youtube-player-preview
       - fix/android-exact-youtube-url-paths
+      - fix/android-connected-preview-install
     paths:
       - "mobile/**"
       - "server.js"
