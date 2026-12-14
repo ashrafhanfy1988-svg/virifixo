@@ -87,6 +87,23 @@ try {
   assert.equal(oversized.status, 413, "Bodies above the 10KB limit must return 413");
   assert.equal((await oversized.json()).ok, false);
 
+  const rootResponse = await fetch(base + "/");
+  assert.equal(rootResponse.status, 200);
+  assert.equal(rootResponse.headers.get("x-powered-by"), null, "Express signature must be disabled");
+  assert.equal(rootResponse.headers.get("cache-control"), "no-store", "API responses must not be cached");
+
+  const lookalikeHost = await post({ type: "video", url: "https://youtube.com.attacker.example/watch?v=abcdefghijk" });
+  assert.equal(lookalikeHost.status, 400, "Lookalike YouTube domains must be rejected");
+
+  const insecureYoutube = await post({ type: "video", url: "http://www.youtube.com/watch?v=abcdefghijk" });
+  assert.equal(insecureYoutube.status, 400, "Insecure HTTP YouTube URLs must be rejected");
+
+  const credentialedYoutube = await post({ type: "video", url: "https://user:pass@www.youtube.com/watch?v=abcdefghijk" });
+  assert.equal(credentialedYoutube.status, 400, "URLs containing credentials must be rejected");
+
+  const unsupportedChannelPath = await post({ type: "channel", url: "https://www.youtube.com/c/example" });
+  assert.equal(unsupportedChannelPath.status, 400, "Unsupported channel URL forms must be rejected");
+
   const badType = await post({ type: "playlist", url: "https://www.youtube.com/" });
   assert.equal(badType.status, 400);
   assert.equal((await badType.json()).ok, false);
