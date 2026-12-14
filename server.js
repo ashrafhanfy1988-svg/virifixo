@@ -1,7 +1,7 @@
 "use strict";
 const express=require("express"),app=express();
 const PORT=Number(process.env.PORT)||10000,VERSION="5.5",API_KEY=process.env.YOUTUBE_API_KEY||"";
-const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io","https://localhost","http://localhost"]);
+const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io","https://localhost"]);
 app.disable("x-powered-by");
 app.use((req,res,next)=>{
   res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
