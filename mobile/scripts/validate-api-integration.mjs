@@ -21,4 +21,12 @@ assert.match(server, /http:\/\/localhost/);
 assert.doesNotMatch(html, /AIza[0-9A-Za-z_-]{20,}/);
 assert.doesNotMatch(html, /YOUTUBE_API_KEY/);
 assert.doesNotMatch(html, /XMLHttpRequest|new\s+FormData\s*\(/);
-console.log("Android API integration: 15 assertions passed.");
+console.log("Android API integration: 15 base assertions passed.");
+assert.match(html, /addEventListener\("input",\(\)=>\{cancelYoutubeRequest\(\)/);
+assert.match(html, /function cancelYoutubeRequest\(\)\{youtubeRequestId\+\+;if\(activeYoutubeRequest\)\{activeYoutubeRequest\.abort\(\)/);
+assert.match(html, /if\(requestId!==youtubeRequestId\)return/);
+assert.match(html, /if\(requestId===youtubeRequestId\)status\.textContent/);
+assert.match(html, /signal:controller\.signal,mode:"cors",credentials:"omit"/);
+assert.match(html, /validatedYoutubeVideoId=null;player\.disabled=true/);
+console.log("Android stale-response cancellation, request privacy, and player-reset assertions passed.");
+
