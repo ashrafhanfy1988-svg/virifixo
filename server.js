@@ -12,7 +12,7 @@ function rateLimitExceeded(ip,now=Date.now()){
  if(!bucket||bucket.resetAt<=now){bucket={count:0,resetAt:now+RATE_LIMIT_WINDOW_MS};rateLimitBuckets.set(ip,bucket);}
  if(bucket.count>=RATE_LIMIT_MAX)return Math.max(1,Math.ceil((bucket.resetAt-now)/1000));
  bucket.count++;
- if(rateLimitBuckets.size>5000){for(const [key,value] of rateLimitBuckets){if(value.resetAt<=now)rateLimitBuckets.delete(key);if(rateLimitBuckets.size<=4000)break;}}
+ if(rateLimitBuckets.size>5000){for(const [key,value] of rateLimitBuckets){if(value.resetAt<=now)rateLimitBuckets.delete(key);}while(rateLimitBuckets.size>4000){rateLimitBuckets.delete(rateLimitBuckets.keys().next().value);}}
  return 0;
 }
 app.use((req,res,next)=>{
