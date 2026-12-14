@@ -10,8 +10,6 @@ assert.ok(channelSource.includes("return /^"), "channel parser must return its e
 const parseVideo = new Function("raw", videoSource + "; return getYoutubeVideoId(raw);");
 const parseChannel = new Function("raw", channelSource + "; return validateChannelUrl(raw);");
 
-
-
 test("accepts canonical YouTube video URL forms", () => {
   for (const url of [
     "https://youtu.be/abcdefghijk",
@@ -35,6 +33,16 @@ test("rejects extra path segments and malformed video IDs", () => {
   ]) assert.throws(() => parseVideo(url), undefined, url);
 });
 
+test("rejects credentials, custom ports, and non-YouTube hosts", () => {
+  for (const url of [
+    "https://user:pass@youtube.com/watch?v=abcdefghijk",
+    "https://youtube.com:8443/watch?v=abcdefghijk",
+    "https://notyoutube.com/watch?v=abcdefghijk",
+    "https://youtube.com@evil.example/watch?v=abcdefghijk",
+    "https://m.youtube.com.evil.example/watch?v=abcdefghijk"
+  ]) assert.throws(() => parseVideo(url), undefined, url);
+});
+
 test("accepts supported exact channel URL forms", () => {
   for (const url of [
     "https://www.youtube.com/@newsroom",
@@ -51,6 +59,8 @@ test("rejects unsupported or extended channel paths", () => {
   for (const url of [
     "https://youtube.com.evil.example/@newsroom",
     "http://youtube.com/@newsroom",
-    "https://youtu.be/abcdefghijk"
+    "https://youtu.be/abcdefghijk",
+    "https://user:pass@youtube.com/@newsroom",
+    "https://youtube.com:8443/@newsroom"
   ]) assert.throws(() => parseChannel(url), undefined, url);
 });
