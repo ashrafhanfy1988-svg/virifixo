@@ -10,6 +10,7 @@
 <title>VIRIFIXO 6.0 | Bilingual Media Verification</title>
 
 <script src="thumbnail-url.js"></script>
+<script src="report-expiry.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
 
 <style>
@@ -738,13 +739,22 @@ function expireYoutubeReportIfNeeded() {
   return true;
 }
 
+function scheduleYoutubeReportExpiry() {
+  const remaining = YOUTUBE_REPORT_MAX_AGE_MS - (Date.now() - youtubeReportCreatedAt);
+  if (remaining <= 0) {
+    expireYoutubeReportIfNeeded();
+    return;
+  }
+  youtubeReportExpiryTimer = setTimeout(() => {
+    youtubeReportExpiryTimer = null;
+    if (!expireYoutubeReportIfNeeded()) scheduleYoutubeReportExpiry();
+  }, window.VIRIFIXO.getSafeExpiryDelay(remaining));
+}
+
 function report(title, data, thumbnailUrl) {
   if (youtubeReportExpiryTimer !== null) clearTimeout(youtubeReportExpiryTimer);
   youtubeReportCreatedAt = Date.now();
-  youtubeReportExpiryTimer = setTimeout(() => {
-    expireYoutubeReportIfNeeded();
-    youtubeReportExpiryTimer = null;
-  }, YOUTUBE_REPORT_MAX_AGE_MS);
+  scheduleYoutubeReportExpiry();
   $("result").style.display = "block";
   $("report").replaceChildren();
 
