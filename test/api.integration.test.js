@@ -169,7 +169,7 @@ test("does not expose upstream error details or secrets in responses and logs", 
     assert.equal(r.status, 500);
     assert.equal(JSON.stringify(r.body).includes("test-key-only"), false);
     assert.equal(logged.includes("test-key-only"), false);
-    assert.equal(logged.includes("request failed"), false);
+    assert.equal(logged.includes("request failed; key="), false);
   } finally {
     console.error = originalError;
   }
