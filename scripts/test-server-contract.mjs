@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import net from "node:net";
+
+const reserve = net.createServer();
+await new Promise((resolve, reject) => {
+  reserve.once("error", reject);
+  reserve.listen(0, "127.0.0.1", resolve);
+});
+const { port } = reserve.address();
+await new Promise((resolve, reject) => reserve.close(error => error ? reject(error) : resolve()));
+
+const child = spawn(process.execPath, ["server.js"], {
+  env: { ...process.env, PORT: String(port), YOUTUBE_API_KEY: "" },
+  stdio: ["ignore", "pipe", "pipe"]
+});
+let logs = "";
+child.stdout.on("data", chunk => { logs += chunk.toString(); });
+child.stderr.on("data", chunk => { logs += chunk.toString(); });
+const base = `http://127.0.0.1:${port}`;
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    if (child.exitCode !== null) throw new Error(`Server exited early: ${logs}`);
+    try {
+      await fetch(base + "/");
+      return;
+    } catch {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }
+  throw new Error(`Server did not start: ${logs}`);
+}
+
+try {
+  await waitForServer();
+
+  const allowed = await fetch(base + "/api/verify", {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://localhost",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type"
+    }
+  });
+  assert.equal(allowed.status, 204, "Capacitor HTTPS origin must pass preflight");
+  assert.equal(allowed.headers.get("access-control-allow-origin"), "https://localhost");
+  assert.match(allowed.headers.get("access-control-allow-methods") || "", /POST/);
+
+  const allowedHttp = await fetch(base + "/api/verify", {
+    method: "OPTIONS",
+    headers: { Origin: "http://localhost" }
+  });
+  assert.equal(allowedHttp.status, 204, "Capacitor HTTP origin must pass preflight");
+  assert.equal(allowedHttp.headers.get("access-control-allow-origin"), "http://localhost");
+
+  const blocked = await fetch(base + "/api/verify", {
+    method: "OPTIONS",
+    headers: { Origin: "https://attacker.example" }
+  });
+  assert.equal(blocked.status, 403, "Unapproved origins must be rejected");
+  assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+
+  const badType = await fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+    body: JSON.stringify({ type: "playlist", url: "https://www.youtube.com/" })
+  });
+  assert.equal(badType.status, 400);
+  assert.equal((await badType.json()).ok, false);
+
+  const badHost = await fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+    body: JSON.stringify({ type: "video", url: "https://attacker.example/watch?v=abcdefghijk" })
+  });
+  assert.equal(badHost.status, 400, "Non-YouTube URLs must be rejected before API access");
+
+  const badId = await fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+    body: JSON.stringify({ type: "video", url: "https://www.youtube.com/watch?v=short" })
+  });
+  assert.equal(badId.status, 400, "Malformed video IDs must be rejected");
+
+  const validButUnconfigured = await fetch(base + "/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://localhost" },
+    body: JSON.stringify({ type: "video", url: "https://www.youtube.com/watch?v=abcdefghijk" })
+  });
+  assert.equal(validButUnconfigured.status, 503, "Valid requests must report missing server configuration clearly");
+  const missingKeyBody = await validButUnconfigured.json();
+  assert.equal(missingKeyBody.ok, false);
+  assert.doesNotMatch(JSON.stringify(missingKeyBody), /AIza[0-9A-Za-z_-]{20,}/);
+
+  console.log("VIRIFIXO server contract: 8 CORS, validation, and configuration assertions passed.");
+} finally {
+  child.kill("SIGTERM");
+  await new Promise(resolve => {
+    if (child.exitCode !== null) return resolve();
+    child.once("exit", resolve);
+    setTimeout(() => { child.kill("SIGKILL"); resolve(); }, 2000).unref();
+  });
+}
