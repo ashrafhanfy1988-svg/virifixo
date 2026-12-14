@@ -48,6 +48,6 @@ assert.match(html, /context\.drawImage\(video,0,0,canvas\.width,canvas\.height\)
 assert.match(html, /canvas\.toDataURL\("image\/jpeg",0\.75\)/);
 assert.match(html, /frameGrid/);
 assert.match(html, /document\.getElementById\("loadYoutubePlayer"\)\.addEventListener\("click"/);
-assert.match(html, /frame\.src="https:\/\/www\.youtube-nocookie\.com\/embed\/"+encodeURIComponent\(validatedYoutubeVideoId\)/);
+assert.match(html, /frame\.src="https:\/\/www\.youtube-nocookie\.com\/embed\/"\+encodeURIComponent\(validatedYoutubeVideoId\)/);
 assert.doesNotMatch(html, /fetch\([^\n]*(?:mediaFile|selectedMediaFile|objectUrl|file\.name)/);
 console.log("On-device EXIF, five-frame sampling, local-only media handling, and independent YouTube playback assertions passed.");
