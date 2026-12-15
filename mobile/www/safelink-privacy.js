@@ -8,7 +8,11 @@
   const SENSITIVE_PARAMETER_NAMES = new Set([
     "token", "access_token", "refresh_token", "id_token", "session",
     "sessionid", "auth", "auth_token", "code", "key", "api_key",
-    "apikey", "client_secret", "password", "secret", "jwt"
+    "apikey", "client_secret", "password", "secret", "jwt",
+    "sig", "signature", "x-amz-signature", "x-amz-credential",
+    "x-amz-security-token", "code_verifier", "state", "nonce",
+    "session_token", "oauth_token", "private_key", "client_assertion",
+    "assertion", "samlresponse", "saml_request"
   ]);
 
   function redactParameterString(value) {
