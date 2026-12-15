@@ -67,8 +67,8 @@
 
 ## Current known status (2026-12-15)
 
-- A browser-safe, local-only SafeLink URL-analysis module has been added at `mobile/www/safelink.js` and connected to a bilingual SafeLink screen in `mobile/www/index.html`.
-- Mobile-specific unit tests are in `test/safelink-mobile.test.js` and are now part of the Android workflow. The latest workflow has passed the JavaScript syntax and SafeLink unit-test steps; the full APK build is still running at the time of this update.
-- SafeLink remains a limited heuristic review: it does not fetch destinations, follow redirects, perform malware scanning, or query reputation services. Its UI explicitly warns that a low-indicator result does not prove safety.
-- QR Shield is still not integrated into the Android app. The web implementation depends on `BarcodeDetector`, whose availability in Android WebView is not guaranteed; do not enable a QR feature until a pinned, offline-capable decoder is selected and tested on the target Android version.
-- The separate web/staging PR's tests do not count as Android integration or device acceptance. Physical-device testing on the Samsung Galaxy A16 / Android 16 remains outstanding.
+- A browser-safe, local-only SafeLink URL-analysis module is present at `mobile/www/safelink.js` and connected to a bilingual SafeLink screen in `mobile/www/index.html`.
+- QR Shield now has an Android screen, local QR image decoder adapter (`mobile/www/qr-image.js`), and local payload analyzer (`mobile/www/qr-shield.js`). The Android workflow pins `jsqr` 1.4.0 and bundles its browser distribution and license into the app assets; image processing is performed with an on-device bitmap/canvas and does not use upload/network APIs.
+- Mobile-specific unit tests cover SafeLink, QR image bounds/cleanup, and QR payload analysis. Android workflow run #96 passed JavaScript syntax validation, all mobile unit tests, and local-only/script-order assertions; the complete APK build is still in progress as of this update.
+- SafeLink and QR Shield remain limited heuristic tools: they do not contact destinations, follow redirects, scan malware, or query reputation services. Their results do not guarantee safety. QR Shield does not automatically open links, join Wi-Fi, send messages, or save contacts.
+- Automated tests do not prove successful QR recognition on every camera/photo format or Android device. Physical-device acceptance on the Samsung Galaxy A16 / Android 16 remains outstanding.
