@@ -1,0 +1,76 @@
+# VIRIFIXO — Technical Due-Diligence Index
+
+**Purpose:** Internal preparation for an independent technical evaluation, partnership discussion, or potential acquisition review.  
+**Status:** Preparation document only. It is not an offer, valuation, warranty, or claim of endorsement by YouTube or Google.
+
+## Product summary
+
+VIRIFIXO is an independently developed media-verification project. Its current product direction combines:
+- YouTube video/channel metadata checks through a server-side YouTube Data API integration.
+- Local image/video inspection concepts, including available metadata and sampled video frames.
+- An Android application track intended to package verification workflows for mobile use.
+
+VIRIFIXO is not affiliated with, endorsed by, or approved by YouTube or Google.
+
+## Capability status — distinguish implemented from proposed
+
+### Existing project evidence
+- Public web application and supporting Node.js API exist.
+- API health endpoint and YouTube Data API v3 integration have been exercised previously.
+- The Android work branch contains a Capacitor-based application shell and local security-tool modules.
+- Automated CI checks have previously passed for JavaScript syntax, API integration, URL parser tests, EXIF parsing, and a debug APK build.
+- PR #57 remains a draft and is not merged into the production branch.
+
+### Android security-tool limitations
+- SafeLink is a local URL-pattern heuristic, not an antivirus or live reputation scanner.
+- QR Shield parses QR content locally and avoids automatically opening extracted links.
+- Neither tool guarantees a URL or file is safe.
+- Physical-device validation of the new SafeLink/QR Shield flow remains outstanding.
+
+### Proposed capabilities — not to be represented as currently available
+- AI-based manipulation detection and confidence reporting.
+- Reverse-origin/source tracing.
+- Broader platform input such as TikTok.
+- Threat-intelligence reputation lookups and file malware scanning.
+- Accounts, subscriptions, paid plans, and enterprise administration.
+
+## Evidence package to assemble
+
+| Area | Evidence required | Current status |
+|---|---|---|
+| Source control | Repository ownership, branches, PR history, release tags | Repository available; ownership/legal review pending |
+| Build | Reproducible clean build, toolchain versions, signed artifact hashes | CI debug build evidence exists; reproducibility and persistent signing pending |
+| Android identity | Package IDs, version codes, signing certificate fingerprints | Preview package ID identified; all installed variants still need inventory |
+| Testing | Automated tests plus physical-device test matrix | Automated evidence exists; new security tools need device tests |
+| API | Endpoint contract, quota behavior, key isolation, error handling | Existing API integration; policy review and continued operational evidence needed |
+| YouTube policy | Current API Services compliance and review outcome | Review outcome pending; do not claim approval |
+| Privacy | Actual data-flow map, retention/deletion behavior, privacy/terms consistency | Documentation exists; independent verification pending |
+| Security | Dependency audit, SBOM, secret scan, threat model, vulnerability review | Not yet complete |
+| IP and licensing | Contributor/assignment history, dependency licenses, trademark/domain rights | Legal/IP diligence pending |
+| Commercial | Cost model, support obligations, roadmap estimates, transfer inventory | Not yet prepared |
+
+## Required technical diligence before any buyer-facing readiness claim
+
+1. Rebuild from a clean checkout and preserve logs, commit SHA, toolchain versions, and artifact hashes.
+2. Inventory every Android application ID, version code, version name, and signing-certificate fingerprint.
+3. Confirm no YouTube API key, private token, keystore, or service-account credential is packaged in the app or repository history.
+4. Generate a software bill of materials and review dependency licenses and known vulnerabilities.
+5. Map all network requests and confirm local media files are not uploaded in the current mobile workflow.
+6. Verify retention, deletion, and YouTube-specific data display restrictions against the actual implementation and applicable policies.
+7. Complete physical-device testing on supported Android versions, including Arabic/RTL and offline behavior.
+8. Document all known defects, limitations, third-party dependencies, operating costs, and outstanding review items.
+9. Prepare a transfer inventory covering source repositories, domains, hosting, API configuration, documentation, trademarks, and third-party licenses.
+10. Obtain appropriate legal review of IP ownership, privacy obligations, and any proposed transaction terms.
+
+## Transaction-readiness principles
+
+- Do not quote a valuation until technical, legal, operating-cost, and market diligence are available.
+- Do not imply a buyer has expressed interest unless there is a documented communication.
+- Do not describe YouTube or Google as a partner, customer, endorser, or acquirer.
+- Do not send source code, credentials, personal data, or confidential materials to a prospective buyer without an approved process.
+- Keep production services and the YouTube API review environment unchanged during the current review.
+- Any outreach or disclosure to a company requires the owner's explicit instruction.
+
+## Current release decision
+
+The Android branch is for internal preparation. It is not approved for public release, Google Play submission, subscription sales, or production deployment. A successful CI build is not equivalent to device validation or release approval.
