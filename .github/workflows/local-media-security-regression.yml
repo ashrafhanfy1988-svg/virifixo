@@ -1,0 +1,43 @@
+name: Local media security regression tests
+
+on:
+  push:
+    branches:
+      - security/local-media-resource-guard-tests
+  pull_request:
+    branches:
+      - integration/safelink-current-staging
+    paths:
+      - "public/app.js"
+      - "public/qr-image.js"
+      - "test/local-media-security.test.js"
+      - "docs/LOCAL-MEDIA-SECURITY-BOUNDARIES.md"
+      - "package.json"
+      - ".github/workflows/local-media-security-regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  local-media-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run full regression suite
+        run: npm test
+      - name: Check media runtime JavaScript syntax
+        run: node --check public/app.js && node --check public/qr-image.js
