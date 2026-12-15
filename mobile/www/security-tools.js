@@ -71,7 +71,7 @@
    }
    if(!decoded.payloads.length){setText(qrStatus,"No QR codes found in this image. | لم يتم العثور على رموز QR في الصورة.");return;}
    const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;margin-top:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px";
-   decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — "+payload.slice(0,80);select.appendChild(option);});
+   decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — payload hidden for privacy | تم إخفاء المحتوى للخصوصية";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
    review.addEventListener("click",()=>{$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
    qrResult.append(select,review);qrResult.hidden=false;
