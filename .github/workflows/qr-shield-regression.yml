@@ -1,0 +1,44 @@
+name: QR Shield regression tests
+
+on:
+  push:
+    branches:
+      - security/qr-image-input-allowlist
+  pull_request:
+    branches:
+      - integration/safelink-current-staging
+    paths:
+      - "public/index.html"
+      - "public/qr-image.js"
+      - "public/qr-shield.js"
+      - "test/qr-image-input.test.js"
+      - "test/qr-*.test.js"
+      - "package.json"
+      - ".github/workflows/qr-shield-regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  qr-shield-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run full regression suite
+        run: npm test
+      - name: Check QR runtime JavaScript syntax
+        run: node --check public/qr-image.js && node --check public/qr-shield.js
