@@ -72,3 +72,14 @@
 - Mobile-specific unit tests cover SafeLink, QR image bounds/cleanup, and QR payload analysis. Android workflow run #96 passed JavaScript syntax validation, all mobile unit tests, and local-only/script-order assertions; the complete APK build is still in progress as of this update.
 - SafeLink and QR Shield remain limited heuristic tools: they do not contact destinations, follow redirects, scan malware, or query reputation services. Their results do not guarantee safety. QR Shield does not automatically open links, join Wi-Fi, send messages, or save contacts.
 - Automated tests do not prove successful QR recognition on every camera/photo format or Android device. Physical-device acceptance on the Samsung Galaxy A16 / Android 16 remains outstanding.
+
+
+## Build artifact and static verification — 2026-12-15
+
+- Android workflow run #96 completed successfully for commit `e556c4922220147c62e2aabe06a1205524f45923`. The debug APK artifact is `virifixo-android-debug.zip` (APK size 4,839,843 bytes; SHA-256 `4cbb15e84ec9d24467f7e3554923e003df07da1deba87d9efbf63aaecf54caec`).
+- Inspected the APK archive: it contains `assets/public/safelink.js`, `assets/public/qr-image.js`, `assets/public/qr-shield.js`, `assets/public/vendor/jsQR.js`, and the jsQR Apache-2.0 license file.
+- Ran the exact bundled jsQR browser build against a generated QR image in a local host-side test. It decoded the expected HTTPS URL successfully. This is a decoder smoke test, not an Android WebView/device test.
+- Ran the bundled QR payload analyzer against a sample URL containing a token; it classified it as sensitive and did not echo the token value. SafeLink redacted the token in its normalized URL output.
+- Inspected the merged Android manifest: INTERNET permission is present for the app's existing network/API functionality; no CAMERA or broad storage/media permission is present. `allowBackup=false` and `usesCleartextTraffic=false`. The APK is debuggable, as expected for an internal debug artifact, and is not a Play-ready release build.
+- Device acceptance is still required on Samsung Galaxy A16 / Android 16: install, launch, choose a real QR image from the picker, verify correct local decoding and review, verify SafeLink UI, and confirm no unwanted external app launches. Also assess Android WebView support for `createImageBitmap` with the actual file-picker URI.
+- Do not distribute this debug APK publicly. It is an internal test artifact only.
