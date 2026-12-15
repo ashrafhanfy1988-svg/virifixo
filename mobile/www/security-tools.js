@@ -1,41 +1,28 @@
 "use strict";
 (() => {
  const $ = id => document.getElementById(id);
- const API_BASE = "https://virifixo-1.onrender.com";
  const safeStatus = $("safeLinkStatus"), safeResult = $("safeLinkResult");
- function setText(el, text){ el.textContent=text; }
- function addLine(parent, label, value){
-  const p=document.createElement("p"); const b=document.createElement("strong");
-  b.textContent=label+": "; p.append(b,document.createTextNode(String(value))); parent.appendChild(p);
+ function setText(el,text){el.textContent=text;}
+ function addLine(parent,label,value){
+  const p=document.createElement("p"),b=document.createElement("strong");
+  b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));parent.appendChild(p);
  }
- $("safeLinkAnalyze").addEventListener("click", async () => {
-  safeResult.replaceChildren(); safeResult.hidden=true;
-  const raw=$("safeLinkUrl").value.trim();
+ $("safeLinkAnalyze").addEventListener("click",()=>{
+  safeResult.replaceChildren();safeResult.hidden=true;
+  const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
   if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");return;}
-  if(!$("safeLinkConsent").checked){setText(safeStatus,"Consent is required. No request was sent. | يلزم التأكيد. لم يتم إرسال أي طلب.");return;}
-  const privacy=window.VIRIFIXOSafeLinkPrivacy;
-  if(!privacy){setText(safeStatus,"Privacy helper unavailable. No request was sent. | حماية الخصوصية غير متاحة. لم يتم الإرسال.");return;}
-  const sanitized=privacy.redactSensitiveUrl(raw);
-  if(!sanitized.ok){setText(safeStatus,"URL rejected: credentials or invalid URL. No request was sent. | تم رفض الرابط لاحتوائه بيانات دخول أو لصيغته غير الصحيحة. لم يتم الإرسال.");return;}
-  let url;
-  try{url=new URL(sanitized.url);if(!["https:","http:"].includes(url.protocol))throw new Error();}
-  catch{setText(safeStatus,"Only HTTP/HTTPS URLs are supported. No request was sent. | يسمح فقط بروابط HTTP وHTTPS. لم يتم الإرسال.");return;}
-  const button=$("safeLinkAnalyze");button.disabled=true;
-  setText(safeStatus,sanitized.redacted?"Sensitive values redacted. Sending only after your consent… | تم إخفاء القيم الحساسة. جارٍ الإرسال بعد موافقتك…":"Sending URL for limited analysis… | جارٍ إرسال الرابط للتحليل المحدود…");
+  if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");return;}
   try{
-   const response=await fetch(API_BASE+"/api/safelink/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:sanitized.url}),credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15000)});
-   const data=await response.json().catch(()=>({ok:false,error:"Unreadable API response"}));
-   if(!response.ok||!data.ok)throw new Error(data.error||("HTTP "+response.status));
-   const h=document.createElement("h2");h.textContent="Preliminary result | النتيجة الأولية";safeResult.appendChild(h);
-   addLine(safeResult,"Verdict | التقييم",data.verdict||"REVIEW");
-   addLine(safeResult,"Indicator score (not probability) | درجة المؤشرات وليست احتمالاً",String(data.score??"—")+"/100");
-   addLine(safeResult,"Host | النطاق",data.hostname||"—");
-   if(data.message)addLine(safeResult,"Summary | الملخص",data.message);
-   for(const flag of Array.isArray(data.flags)?data.flags:[])addLine(safeResult,(flag.severity||"review")+" · "+(flag.code||"indicator"),flag.detail||"");
-   for(const limitation of Array.isArray(data.limitations)?data.limitations:[])addLine(safeResult,"Limitation | حد الفحص",limitation);
-   safeResult.hidden=false;setText(safeStatus,"Analysis complete. Not an antivirus verdict or safety guarantee. | اكتمل التحليل؛ ليست النتيجة حكماً مضاداً للفيروسات أو ضماناً للسلامة.");
-  }catch(e){setText(safeStatus,"Analysis unavailable: "+(e.message||"network error")+" | تعذر التحليل حالياً.");}
-  finally{button.disabled=false;}
+   const data=analyzer.analyze(raw);
+   const h=document.createElement("h2");h.textContent="Local result | النتيجة المحلية";safeResult.appendChild(h);
+   addLine(safeResult,"Verdict | التقييم",data.verdict);
+   addLine(safeResult,"Indicator score (not probability) | درجة المؤشرات وليست احتمالاً",data.score+"/100");
+   addLine(safeResult,"Host | النطاق",data.hostname);
+   addLine(safeResult,"Summary | الملخص",data.message);
+   for(const flag of data.flags)addLine(safeResult,flag.severity+" · "+flag.code,flag.detail);
+   for(const limitation of data.limitations)addLine(safeResult,"Limitation | حد الفحص",limitation);
+   safeResult.hidden=false;setText(safeStatus,"Completed locally. No URL was sent and no link was opened. | اكتمل الفحص محلياً دون إرسال الرابط أو فتحه.");
+  }catch(e){setText(safeStatus,"URL rejected: "+(e.message||"invalid URL")+" | تم رفض الرابط.");}
  });
  const qrStatus=$("qrStatus"), qrResult=$("qrResult");
  function renderQr(data){
@@ -80,3 +67,4 @@
   finally{button.disabled=false;}
  });
 })();
+
