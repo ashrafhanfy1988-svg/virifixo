@@ -1,5 +1,6 @@
 "use strict";
 const express=require("express"),app=express();
+const { analyzeSafeLink } = require("./safelink");
 const PORT=Number(process.env.PORT)||10000,VERSION="5.5",API_KEY=process.env.YOUTUBE_API_KEY||"";
 const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io","https://localhost"]);
 app.disable("x-powered-by");
@@ -50,6 +51,15 @@ app.post("/api/verify",async(q,s)=>{
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
  catch(e){console.error("VIRIFIXO verification error:",e.message);return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
+});
+
+app.post("/api/safelink/analyze",(q,s)=>{
+ const b=q.body;
+ if(!b||typeof b!=="object"||Array.isArray(b)||typeof b.url!=="string"){
+  return s.status(400).json({ok:false,error:"A URL string is required."});
+ }
+ try{return s.json(analyzeSafeLink(b.url));}
+ catch(e){return s.status(e.status||400).json({ok:false,error:e.message||"Unable to analyze this URL."});}
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
 app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API error:",e.message);return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
