@@ -120,6 +120,26 @@ jobs:
         working-directory: mobile
         run: npx cap sync android
 
+      - name: Configure repeatable debug signing when private key is available
+        id: signing
+        shell: bash
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_DEBUG_KEYSTORE_BASE64:-}" ]; then
+            install -d -m 700 "$HOME/.android"
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+            chmod 600 "$HOME/.android/debug.keystore"
+            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+            echo "mode=stable-debug" >> "$GITHUB_OUTPUT"
+            echo "Persistent debug signing key restored; repeat builds can update the same installation."
+            keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -E 'SHA256:|SHA256 fingerprint' || true
+          else
+            echo "mode=ephemeral-debug" >> "$GITHUB_OUTPUT"
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE_BASE64 secret is configured. This APK uses a runner-generated key and is not guaranteed to update an APK from another workflow run."
+          fi
+
       - name: Build debug APK (retry transient Maven rate limits)
         working-directory: mobile/android
         shell: bash
@@ -163,7 +183,7 @@ jobs:
       - name: Upload internal debug APK
         uses: actions/upload-artifact@v5
         with:
-          name: virifixo-android-debug
+          name: virifixo-android-debug-${{ steps.signing.outputs.mode }}
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
