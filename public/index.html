@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VIRIFIXO">
 <meta name="description" content="VIRIFIXO is an independent media verification platform for reviewing public YouTube sources and analyzing image and video files locally.">
 <meta name="robots" content="index,follow">
 <meta name="color-scheme" content="dark">
@@ -377,6 +381,16 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .file-picker-group > label { margin:0 0 7px; }
 .file-picker-group input[type="file"] { display:block; }
 .bilingual-note { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+
+/* Simple, optional app installation panel. */
+.install-panel{max-width:760px;margin:0 auto 24px;padding:18px 20px;border:1px solid #35577d;border-radius:14px;background:linear-gradient(120deg,#142b45,#151f37);text-align:center}
+.install-panel h2{margin:0 0 6px;color:#eaf4ff}
+.install-panel p{margin:7px 0;color:#c1d1e5;font-size:14px;line-height:1.8}
+.install-panel .install-button{min-width:190px;margin-top:8px}
+.install-help{font-size:12px!important;color:#9fb3cc!important}
+.install-status{min-height:1.5em;color:#9fe6c0!important}
+@media(max-width:600px){.install-panel{margin:0 0 18px;padding:16px 12px}.install-panel .install-button{width:100%}}
+
 </style>
 </head>
 
@@ -408,6 +422,13 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
     <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
   </div>
+<section class="install-panel" id="install-app" aria-labelledby="install-title">
+  <h2 id="install-title">Install VIRIFIXO | تثبيت VIRIFIXO على الهاتف</h2>
+  <p>Use VIRIFIXO like an app, with its own home-screen icon. No APK file, unknown-source setting, or phone modification is required. | استخدم VIRIFIXO كتطبيق بأيقونة مستقلة على شاشة الهاتف، دون ملفات APK أو تفعيل مصادر مجهولة أو تعديل الهاتف.</p>
+  <button class="install-button" id="installVIRIFIXO" type="button" hidden>Install VIRIFIXO | تثبيت التطبيق</button>
+  <p class="install-help" id="installHelp">On Android: open this page in Chrome or Samsung Internet, then use the browser menu ⋮ and choose “Install app” or “Add to Home screen”. | على أندرويد: افتح الصفحة في Chrome أو Samsung Internet، ثم من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+  <p class="install-status" id="installStatus" role="status" aria-live="polite"></p>
+</section>
 
 <section class="investment" id="about-project" aria-labelledby="project-title">
   <div class="section-intro">
@@ -775,7 +796,8 @@ function openVerificationReport() {
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
 </style>
 </head>
-<body><main id="standaloneReport"></main></body>
+<body><main id="standaloneReport"></main><script src="pwa-install.js" defer></script>
+</body>
 </html>`);
   previewWindow.document.close();
   const clone = previewWindow.document.importNode(reportSection, true);
