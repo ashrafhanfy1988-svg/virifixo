@@ -34,4 +34,7 @@ test("Android UI exposes separate SafeLink and QR Shield screens with bilingual 
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  for(const id of ["safelink","qr","safeLinkConsent","qrPayload","qrImage","safeLinkAnalyze","qrAnalyze","qrScanImage"])assert.match(html,new RegExp('id="'+id+'"'));
  assert.match(html,/data-ar="فحص QR محلي"/);assert.match(html,/data-ar="تحليل الرابط"/);
+ const tools=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
+ assert.match(tools,/payload hidden for privacy/);
+ assert.doesNotMatch(tools,/payload\.slice\(0,80\)/);
 });
