@@ -10,6 +10,10 @@ test("rejects malformed, non-web, credential-bearing, and local/private destinat
   assert.equal(isPrivateHost("172.16.0.1"), true);
   assert.equal(isPrivateHost("172.32.0.1"), false);
   assert.equal(isPrivateHost("169.254.169.254"), true);
+  assert.equal(isPrivateHost("::1"), true);
+  assert.equal(isPrivateHost("fc00::1"), true);
+  assert.equal(isPrivateHost("::ffff:127.0.0.1"), true);
+  assert.equal(isPrivateHost("::ffff:7f00:1"), true);
   assert.equal(isPrivateHost("8.8.8.8"), false);
 });
 
