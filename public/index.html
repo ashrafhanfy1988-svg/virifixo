@@ -171,8 +171,8 @@
   <h2 id="qrShieldTitle">📱 QR Shield · QR Payload Review | مراجعة محتوى رمز QR</h2>
   <p class="muted">Select a QR image for local decoding in a supported browser, or paste text decoded by a trusted QR reader. The image and decoded content stay in this browser; no camera or server upload is used. | اختر صورة QR لقراءتها محلياً في متصفح مدعوم، أو الصق النص المقروء مسبقاً. تبقى الصورة والمحتوى داخل المتصفح دون استخدام الكاميرا أو الرفع إلى الخادم.</p>
   <label for="qrShieldImage">QR image file | صورة رمز QR</label>
-  <input id="qrShieldImage" type="file" accept="image/*" aria-describedby="qrShieldImageHelp">
-  <p class="muted" id="qrShieldImageHelp">Image decoding requires browser support for the native Barcode Detection API. If unavailable, paste decoded text below. | تتطلب قراءة الصورة دعم المتصفح لواجهة Barcode Detection الأصلية؛ إذا لم تتوفر، الصق النص المقروء أدناه.</p>
+  <input id="qrShieldImage" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="qrShieldImageHelp">
+  <p class="muted" id="qrShieldImageHelp">Supported image formats: JPEG, PNG, and WebP. Decoding requires browser support for the native Barcode Detection API; if unavailable, paste decoded text below. | الصيغ المدعومة: JPEG وPNG وWebP. تتطلب القراءة دعم المتصفح لواجهة Barcode Detection الأصلية؛ إذا لم تتوفر، الصق النص المقروء أدناه.</p>
   <button class="primary" id="qrShieldScanImage" type="button">Decode QR Image Locally | قراءة صورة QR محلياً</button>
   <label for="qrShieldDetectedCode">Detected QR codes | رموز QR المكتشفة</label>
   <select id="qrShieldDetectedCode" hidden aria-label="Choose a detected QR code | اختر رمز QR المكتشف"></select>
