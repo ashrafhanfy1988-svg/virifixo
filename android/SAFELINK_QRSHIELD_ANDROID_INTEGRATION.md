@@ -65,6 +65,10 @@
 | Offline behavior | Both features operate in airplane mode |
 | Android UX | Physical-device evidence for picker, Arabic RTL, accessibility, lifecycle, and error states |
 
-## Current known status
+## Current known status (2026-12-15)
 
-The Android debug APK currently contains the media-analysis prototype only. SafeLink and QR Shield are not yet present in the Android bundle. A separate web/staging pull request has automated tests for its own implementation; those results do not count as Android integration or device acceptance.
+- A browser-safe, local-only SafeLink URL-analysis module has been added at `mobile/www/safelink.js` and connected to a bilingual SafeLink screen in `mobile/www/index.html`.
+- Mobile-specific unit tests are in `test/safelink-mobile.test.js` and are now part of the Android workflow. The latest workflow has passed the JavaScript syntax and SafeLink unit-test steps; the full APK build is still running at the time of this update.
+- SafeLink remains a limited heuristic review: it does not fetch destinations, follow redirects, perform malware scanning, or query reputation services. Its UI explicitly warns that a low-indicator result does not prove safety.
+- QR Shield is still not integrated into the Android app. The web implementation depends on `BarcodeDetector`, whose availability in Android WebView is not guaranteed; do not enable a QR feature until a pinned, offline-capable decoder is selected and tested on the target Android version.
+- The separate web/staging PR's tests do not count as Android integration or device acceptance. Physical-device testing on the Samsung Galaxy A16 / Android 16 remains outstanding.
