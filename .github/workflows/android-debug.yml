@@ -39,7 +39,7 @@ jobs:
 
 
       - name: Validate backend and Android API integration
-        run: node --check server.js && node mobile/scripts/validate-api-integration.mjs
+        run: node --check server.js && node --check mobile/www/safelink-privacy.js && node --check mobile/www/qr-shield.js && node --check mobile/www/qr-image.js && node --check mobile/www/security-tools.js && node mobile/scripts/validate-api-integration.mjs
 
       - name: Run Android URL parser regression tests
         run: npm test --prefix mobile
@@ -70,6 +70,31 @@ jobs:
       - name: Sync bundled app assets
         working-directory: mobile
         run: npx cap sync android
+
+      - name: Configure persistent debug signing when repository secrets are available
+        working-directory: mobile
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/virifixo-debug.keystore"
+            chmod 600 "$RUNNER_TEMP/virifixo-debug.keystore"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/virifixo-debug.keystore"
+              echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            node scripts/configure-persistent-debug-signing.mjs
+            echo "Persistent debug signing is enabled for this build."
+          else
+            echo "::warning::Persistent signing secrets are not fully configured; this APK will use the runner's temporary debug key and may not update an existing installation."
+          fi
 
       - name: Build debug APK (retry transient Maven rate limits)
         working-directory: mobile/android
