@@ -24,7 +24,12 @@ const PRIVATE_DESTINATION_VECTORS = [
   ["IPv6 unique-local", "http://[fd12:3456::1]/"],
   ["IPv6 link-local", "http://[fe80::1]/"],
   ["IPv4-mapped IPv6 loopback", "http://[::ffff:127.0.0.1]/"],
-  ["IPv4-mapped IPv6 private", "http://[::ffff:192.168.1.2]/"]
+  ["IPv4-mapped IPv6 private", "http://[::ffff:192.168.1.2]/"],
+  // WHATWG URL parsing canonicalizes these legacy numeric forms to 127.0.0.1.
+  ["IPv4 octal notation", "http://0177.0.0.1/"],
+  ["IPv4 hexadecimal integer", "http://0x7f000001/"],
+  ["IPv4 decimal integer", "http://2130706433/"],
+  ["Unicode full-stop separators", "http://127。0。0。1/"]
 ];
 
 test("QR Shield and SafeLink both block the shared private-destination vectors", () => {
