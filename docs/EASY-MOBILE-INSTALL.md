@@ -33,5 +33,20 @@ These checks validate manifest structure, declared icon files, page wiring, and 
 - After a reviewed and approved deployment, validate installation from Chrome and Samsung Internet on Android, plus desktop Chromium.
 - Browser installation UI differs by browser and device. Where the browser does not provide an in-page prompt, users use its Install app / Add to Home screen menu.
 
+## Manual Android acceptance checklist
+
+After the approved HTTPS deployment, test on the Samsung Galaxy A16:
+
+1. Open the VIRIFIXO public page in Chrome.
+2. If the in-page Install VIRIFIXO button appears, tap it and accept the browser's own confirmation.
+3. If the button does not appear, open the browser menu and choose Install app / Add to Home screen.
+4. Confirm that one VIRIFIXO icon appears on the launcher.
+5. Open the icon and confirm that the app opens in standalone mode and reaches the verification workspace.
+6. Run one public YouTube URL check and confirm the existing result fields and disclaimer still work.
+7. Open the same HTTPS page in Samsung Internet and verify its Add to Home screen flow.
+8. Remove the test installation and repeat once to check a clean first-install experience.
+
+Do not ask users to disable Play Protect, allow unknown sources, use ADB, or change device security settings. Do not count a successful browser shortcut as a Google Play release.
+
 ## Important limitation
-A PWA installation creates an app-like launcher entry; it is not the same as a Google Play listing. Google Play distribution remains a separate release track requiring a signed Android App Bundle, store listing, policy review, and Play Console setup.
+A PWA installation creates an app-like launcher entry that still needs an internet connection for the hosted VIRIFIXO site and API; offline verification is not promised. It is not the same as a Google Play listing. Google Play distribution remains a separate release track requiring a signed Android App Bundle, store listing, policy review, and Play Console setup.
