@@ -106,8 +106,10 @@ SafeLink and QR Shield are separate prototypes and use heuristic URL indicators;
 
 1. Add a committed lockfile and switch Android CI from `npm install` to `npm ci`.
 2. Preserve a generated native Android project as a review artifact on the preparation branch, then inspect the merged manifest and release/debug WebView settings.
-3. Add an automated APK scan for known secret patterns and inspect permissions/components.
-4. Perform a device network-capture test proving local media bytes are not transmitted.
-5. Keep all work on the Android preparation branch. No production deployment, Play Console submission, live billing, or paid service is authorized by this review.
+3. The Android CI workflow has now been extended to upload the generated source and merged manifests plus Gradle configuration as a separate short-lived review artifact. This is committed, but the new workflow run and artifact have not yet been inspected; no result is claimed.
+4. After that artifact is available, inspect permissions/components and WebView/network/backup settings, then add a complete APK/AAB secret and component scan.
+5. Perform a device network-capture test proving local media bytes are not transmitted.
+6. Add a genuine committed lockfile before switching CI to `npm ci`; do not fabricate transitive dependency records.
+7. Keep all work on the Android preparation branch. No production deployment, Play Console submission, live billing, or paid service is authorized by this review.
 
 **Conclusion:** the source shows a sensible local-first prototype and no observed client-side YouTube secret or media-upload primitive. It is not yet sufficient evidence to call the Android app security-reviewed or release-ready.
