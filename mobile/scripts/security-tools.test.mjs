@@ -38,3 +38,52 @@ test("Android UI exposes separate SafeLink and QR Shield screens with bilingual 
  for(const id of ["safelink","qr","safeLinkConsent","qrPayload","qrImage","safeLinkAnalyze","qrAnalyze","qrScanImage"])assert.match(html,new RegExp('id="'+id+'"'));
  assert.match(html,/data-ar="فحص QR محلي"/);assert.match(html,/data-ar="تحليل الرابط"/);
 });
+
+
+test("SafeLink redacts OAuth tokens in query strings and hash fragments",()=>{
+ const cases=[
+  "https://example.com/callback?access_token=query-secret&state=ok",
+  "https://example.com/callback#access_token=fragment-secret&state=ok",
+  "https://example.com/callback#id_token=jwt-secret",
+  "https://example.com/callback#/finish?refresh_token=refresh-secret"
+ ];
+ for(const input of cases){
+  const result=privacy.redactSensitiveUrl(input);
+  assert.equal(result.ok,true);
+  assert.equal(result.redacted,true);
+  assert.doesNotMatch(result.url,/query-secret|fragment-secret|jwt-secret|refresh-secret/);
+  assert.match(result.url,/\[REDACTED\]/);
+ }
+});
+
+test("SafeLink rejects embedded credentials and preserves non-sensitive URL data",()=>{
+ const rejected=privacy.redactSensitiveUrl("https://user:password@example.com/path");
+ assert.equal(rejected.ok,false);
+ const clean=privacy.redactSensitiveUrl("https://example.com/path?campaign=spring#section");
+ assert.equal(clean.ok,true);
+ assert.equal(clean.redacted,false);
+ assert.equal(clean.url,"https://example.com/path?campaign=spring#section");
+});
+
+test("QR Shield flags private hosts, brand look-alikes, redirect destinations and tokenized URLs",()=>{
+ const privateHost=qr.analyzePayload("http://127.0.0.1/admin");
+ assert.equal(privateHost.verdict,"BLOCK");
+ const lookalike=qr.analyzePayload("https://paypa1.example/login");
+ assert.equal(lookalike.verdict,"HIGH_RISK");
+ const redirect=qr.analyzePayload("https://trusted.example/continue?next=https%3A%2F%2Fevil.example%2Flogin");
+ assert.equal(redirect.verdict,"HIGH_RISK");
+ assert.ok(redirect.indicators.some(item=>/redirect-style parameter/i.test(item)));
+ const tokenized=qr.analyzePayload("https://example.com/callback#access_token=do-not-display");
+ assert.equal(tokenized.sensitive,true);
+ assert.ok(tokenized.indicators.some(item=>/access\/session token/i.test(item)));
+ assert.doesNotMatch(JSON.stringify(tokenized),/do-not-display/);
+});
+
+test("QR Shield treats punycode and plain HTTP as caution indicators",()=>{
+ const punycode=qr.analyzePayload("https://xn--pple-43d.example/");
+ assert.equal(punycode.verdict,"CAUTION");
+ assert.ok(punycode.indicators.some(item=>/punycode/i.test(item)));
+ const insecure=qr.analyzePayload("http://example.com/");
+ assert.equal(insecure.verdict,"CAUTION");
+ assert.ok(insecure.indicators.some(item=>/unencrypted HTTP/i.test(item)));
+});
