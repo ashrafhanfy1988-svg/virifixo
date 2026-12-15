@@ -39,7 +39,7 @@ jobs:
 
 
       - name: Validate backend and Android API integration
-        run: node --check server.js && node mobile/scripts/validate-api-integration.mjs
+        run: node --check server.js && node --check mobile/www/safelink-privacy.js && node --check mobile/www/qr-shield.js && node --check mobile/www/qr-image.js && node --check mobile/www/security-tools.js && node mobile/scripts/validate-api-integration.mjs
 
       - name: Run Android URL parser regression tests
         run: npm test --prefix mobile
