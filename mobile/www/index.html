@@ -83,11 +83,10 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <p data-en="Review URL structure and known warning patterns. No destination page is opened and redirects are not followed." data-ar="راجع بنية الرابط ومؤشرات التحذير المعروفة. لا يتم فتح صفحة الوجهة ولا تتبع التحويلات.">Review URL structure and known warning patterns. No destination page is opened and redirects are not followed.</p>
  <label class="field" for="safeLinkUrl" data-en="Paste a URL" data-ar="ألصق الرابط">Paste a URL</label>
  <input id="safeLinkUrl" type="url" maxlength="2048" placeholder="https://example.com" autocomplete="off" inputmode="url">
- <label class="field"><input id="safeLinkConsent" type="checkbox"> <span data-en="I agree to send the URL after sensitive values are redacted to the VIRIFIXO SafeLink analysis API." data-ar="أوافق على إرسال الرابط بعد إخفاء القيم الحساسة إلى واجهة تحليل SafeLink في VIRIFIXO.">I agree to send the URL after sensitive values are redacted to the VIRIFIXO SafeLink analysis API.</span></label>
- <button class="primary" id="safeLinkAnalyze" type="button" data-en="Analyze URL" data-ar="تحليل الرابط">Analyze URL</button>
- <div class="status" id="safeLinkStatus" aria-live="polite">No request has been sent.</div>
+  <button class="primary" id="safeLinkAnalyze" type="button" data-en="Analyze URL" data-ar="تحليل الرابط">Analyze URL</button>
+ <div class="status" id="safeLinkStatus" aria-live="polite">Ready for local analysis. No request will be sent.</div>
  <div class="status" id="safeLinkResult" aria-live="polite" hidden></div>
- <div class="note" data-en="Explicit consent is required before sending. Only the redacted URL is sent. This is a limited heuristic review, not antivirus or a guarantee of safety. Reputation lookup, page scanning and redirect checks are not connected." data-ar="يلزم تأكيد صريح قبل الإرسال. يتم إرسال الرابط بعد إخفاء القيم الحساسة فقط. هذا فحص استدلالي محدود وليس مضاد فيروسات أو ضماناً للسلامة. فحص السمعة ومحتوى الصفحة والتحويلات غير متصل.">Explicit consent is required before sending. Only the redacted URL is sent. This is a limited heuristic review, not antivirus or a guarantee of safety.</div>
+ <div class="note" data-en="All checks run locally on this device. The URL is not sent to a server. This is a limited heuristic review, not antivirus or a guarantee of safety; reputation lookup, page scanning and redirect checks are not connected." data-ar="تُجرى الفحوص محلياً على هذا الجهاز ولا يتم إرسال الرابط إلى خادم. هذا فحص استدلالي محدود وليس مضاد فيروسات أو ضماناً للسلامة؛ فحص السمعة ومحتوى الصفحة والتحويلات غير متصل.">All checks run locally on this device. The URL is not sent to a server. This is a limited heuristic review, not antivirus or a guarantee of safety.</div>
 </section>
 <section class="screen" id="qr" hidden>
  <div class="eyebrow" data-en="LOCAL QR REVIEW" data-ar="فحص QR محلي">LOCAL QR REVIEW</div>
@@ -348,7 +347,7 @@ analyzeButton.addEventListener("click",async()=>{
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
 </script>
-<script src="safelink-privacy.js"></script>
+<script src="safelink-analyzer.js"></script>
 <script src="qr-shield.js"></script>
 <script src="qr-image.js"></script>
 <script src="security-tools.js"></script>
