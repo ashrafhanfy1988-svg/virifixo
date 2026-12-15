@@ -30,7 +30,34 @@ jobs:
         run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); const checks = [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["file selection handler", /mediaPicker\.addEventListener\("change"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["JPEG-only EXIF disclosure", /EXIF reader currently supports JPEG files only/], ["local video frame sampler", /sampleVideoFrames\(video\)/], ["five spaced video samples", /const times=\[1,2,3,4,5\]\.map\(n=>video\.duration\*n\/6\)/], ["video time reset", /video\.currentTime=0/], ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/], ["page-exit cleanup", /addEventListener\("pagehide"/], ["unsupported media handling", /Unsupported preview type/]]; for (const [label, pattern] of checks) if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); if (/\bfetch\s*\(|XMLHttpRequest|new\s+FormData\s*\(/.test(html)) throw new Error("Unexpected network upload primitive in local-media prototype"); console.log("Inline JavaScript syntax and 12 media-analysis/privacy assertions passed.");'
 
       - name: Run SafeLink and QR Shield mobile unit tests
-        run: node --test test/safelink-mobile.test.js test/qr-image-mobile.test.js
+        run: node --test test/safelink-mobile.test.js test/qr-image-mobile.test.js test/qr-shield-mobile.test.js
+
+      - name: Verify SafeLink and QR Shield stay local and scripts load in order
+        working-directory: mobile
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("www/index.html", "utf8");
+          const qr = fs.readFileSync("www/qr-image.js", "utf8");
+          const shield = fs.readFileSync("www/qr-shield.js", "utf8");
+          const safe = fs.readFileSync("www/safelink.js", "utf8");
+          for (const [label, source] of [["QR image decoder", qr], ["QR payload analyzer", shield], ["SafeLink", safe]]) {
+            for (const pattern of [/\bfetch\s*\(/, /XMLHttpRequest/, /FormData/, /sendBeacon/, /WebSocket/]) {
+              if (pattern.test(source)) throw new Error(label + " unexpectedly uses a network/upload API");
+            }
+          }
+          const order = ["vendor/jsQR.js", "qr-shield.js", "qr-image.js", "safelink.js"];
+          let previous = -1;
+          for (const file of order) {
+            const index = html.indexOf('src="' + file + '"');
+            if (index <= previous) throw new Error("Incorrect script load order: " + file);
+            previous = index;
+          }
+          for (const id of ["qrImageInput", "scanQrImage", "qrStatus", "qrResults"]) {
+            if (!html.includes('id="' + id + '"')) throw new Error("Missing QR Shield UI control: " + id);
+          }
+          console.log("Local-only source and QR UI assertions passed.");
+          NODE
 
       - name: Set up JDK
         uses: actions/setup-java@v6
