@@ -15,10 +15,15 @@ test("PWA manifest is valid and declares a standalone VIRIFIXO app", () => {
   assert.equal(manifest.scope, "./");
   assert.ok(manifest.start_url.startsWith("./"));
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
+  assert.equal(manifest.prefer_related_applications, false);
+  assert.ok(manifest.name && manifest.description);
 });
 
-test("manifest icon paths exist and match their declared SVG media type", () => {
+test("manifest declares required icon sizes and every icon file exists", () => {
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
+  const sizes = new Set(manifest.icons.map((icon) => icon.sizes));
+  assert.ok(sizes.has("192x192"), "192x192 app icon must be declared");
+  assert.ok(sizes.has("512x512"), "512x512 app icon must be declared");
   for (const icon of manifest.icons) {
     assert.equal(icon.type, "image/svg+xml");
     assert.ok(fs.existsSync(path.join(root, "public", icon.src.replace(/^\.\//, ""))));
@@ -42,4 +47,11 @@ test("installer waits for an explicit user click and never attempts silent insta
   assert.ok(clickHandlerIndex >= 0 && promptIndex > clickHandlerIndex,
     "browser install prompt must only be invoked from the user's click handler");
   assert.doesNotMatch(js, /serviceWorker\.register/);
+});
+
+test("installer detects an already-installed standalone app", () => {
+  const js = read("public/pwa-install.js");
+  assert.match(js, /display-mode:\s*standalone/);
+  assert.match(js, /navigator\.standalone\s*===\s*true/);
+  assert.match(js, /appinstalled/);
 });
