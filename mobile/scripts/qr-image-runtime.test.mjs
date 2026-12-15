@@ -62,3 +62,28 @@ test("QR image decoder fails closed when bitmap decoding throws",async()=>{
   const result=await image.decodeQrImageFile(png,env);
   assert.deepEqual(result,{ok:false,error:"DECODE_FAILED"});
 });
+
+
+test("QR image decoder rejects unsupported MIME types and oversized files before bitmap allocation",async()=>{
+  let allocations=0;
+  const env={BarcodeDetector:class{},async createImageBitmap(){allocations++;return {width:1,height:1,close(){}};}};
+  assert.deepEqual(await image.decodeQrImageFile({type:"image/gif",size:100},env),{ok:false,error:"UNSUPPORTED_TYPE"});
+  assert.deepEqual(await image.decodeQrImageFile({type:"image/png",size:image.MAX_IMAGE_BYTES+1},env),{ok:false,error:"INVALID_SIZE"});
+  assert.equal(allocations,0);
+});
+
+test("QR image decoder fails closed when BarcodeDetector is unavailable",async()=>{
+  const result=await image.decodeQrImageFile(png,{createImageBitmap:async()=>({width:1,height:1,close(){}})});
+  assert.deepEqual(result,{ok:false,error:"UNSUPPORTED_BROWSER"});
+});
+
+test("QR image decoder releases bitmap when QR detection throws",async()=>{
+  let closed=0;
+  const env={
+    BarcodeDetector:class{async detect(){throw new Error("detector failure");}},
+    async createImageBitmap(){return {width:320,height:240,close(){closed++;}};}
+  };
+  const result=await image.decodeQrImageFile(png,env);
+  assert.deepEqual(result,{ok:false,error:"DECODE_FAILED"});
+  assert.equal(closed,1);
+});
