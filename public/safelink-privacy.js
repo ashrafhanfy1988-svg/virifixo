@@ -28,6 +28,11 @@
     try { url = new URL(input); }
     catch { return { ok:false, url:null, redacted:false }; }
 
+    // Never forward URLs that embed HTTP Basic credentials.
+    if (url.username || url.password) {
+      return { ok:false, url:null, redacted:false };
+    }
+
     let redacted = false;
     for (const key of [...url.searchParams.keys()]) {
       if (SENSITIVE_PARAMETER_NAMES.has(key.toLowerCase())) {
