@@ -16,7 +16,7 @@ test("local media file size is checked before object URL creation",()=>{
 
 test("video frame extraction bounds canvas size and each seek operation",()=>{
  assert.match(app,/const maxDimension = 480/);
- assert.match(app,/setTimeout\([\s\S]{0,300}10000\)/);
+ assert.match(app,/setTimeout\([\s\S]{0,300}10000\s*\)/);
  assert.match(app,/for \(let i = 1; i <= 5; i\+\+\)/);
 });
 
