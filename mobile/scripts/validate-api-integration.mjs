@@ -14,6 +14,8 @@ assert.match(html, /youtube-nocookie\.com\/embed\//);
 assert.match(html, /function getYoutubeVideoId/);
 assert.match(html, /function validateChannelUrl/);
 assert.match(server, /app\.post\("\/api\/verify"/);
+assert.match(server, /app\.post\("\/api\/safelink\/analyze"/);
+assert.match(server, /require\("\.\/safelink"\)/);
 assert.match(server, /\["video","channel"\]/);
 assert.match(server, /YOUTUBE_API_KEY/);
 assert.match(server, /https:\/\/localhost/);
