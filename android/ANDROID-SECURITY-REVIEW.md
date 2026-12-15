@@ -33,6 +33,22 @@ No authentication, account service, subscription, purchase, malware scanner, or 
 
 **Current assessment:** local-first design is present in source; runtime no-upload behavior remains to be independently verified on the built APK.
 
+
+
+### 3A. Static inspection of an available debug APK (2026-12-15)
+
+An available GitHub Actions artifact was downloaded and inspected:
+- Workflow run: [49095201084](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49095201084)
+- Source commit: `ff90305af57db74e4495299af555923e491e1a35` (2026-12-13)
+- Artifact: `virifixo-android-debug` (4,381,673 bytes ZIP)
+- Extracted APK: 4,754,220 bytes; SHA-256 `f5baa56c5d05d12d500b4bc0336ee42cbd8b3bd22a925dcd2abe8b4f4a24e3e7`
+- APK package identifier observed in the archive: `com.virifixo.mobile`
+- Capacitor config declares app name `VIRIFIXO` and HTTPS Android scheme.
+- Bundled `assets/public/index.html` matches the local-media prototype: local EXIF and video-frame code are present; URL validation explicitly says no YouTube API request was sent.
+- Static string checks found no YouTube API key pattern, no Render/API endpoint string, and no `fetch()`, `XMLHttpRequest`, or `FormData` upload primitive in the bundled page.
+
+**Important limitation:** this artifact is tied to the 2026-12-13 source commit and is not proof that it is the exact newer APK the owner later tested successfully on the phone. The static scan is not a complete secret scan, does not decode the binary Android manifest, does not inspect runtime traffic, and does not prove the absence of native/plugin network behavior. It must not be used as release approval.
+
 ### 3. Capacitor and Android native configuration — not yet verified
 
 The Android project is generated during CI using pinned Capacitor packages; native Gradle and manifest files are not checked into this branch. Therefore this source review cannot yet confirm:
