@@ -15,6 +15,15 @@ The Android app is a separate Capacitor package under `mobile/`. It does not rep
 - Five evenly spaced video-frame samples generated locally through browser media/canvas APIs.
 - Cancellation of an in-flight metadata request when the user changes the URL, and protection against stale responses overwriting a newer result.
 
+## Security preview: SafeLink and QR Shield
+
+- SafeLink sends a user-approved URL string to the VIRIFIXO API for limited URL-text indicator analysis. It does not visit the destination, follow redirects, expand short links, or perform DNS, certificate, reputation, or malware scanning.
+- QR Shield analyzes decoded QR payloads locally in the app. Image decoding uses the Android WebView Barcode Detection API when available; unsupported WebViews fail closed and ask the user to provide decoded text instead. QR images are not uploaded.
+- QR payloads are not opened automatically. Sensitive token-like content is not displayed in the results; QR image payloads are not copied into the visible text input.
+- This is a limited warning tool, not an antivirus, malware scanner, or guarantee that a link is safe.
+
+**Integration status:** the Android SafeLink screen currently targets `POST /api/safelink/analyze`, but that route exists only on the isolated backend development branch and is not present on the current production service. SafeLink server analysis therefore cannot be treated as live in the APK until a separately approved backend integration and deployment. The current branch does not change production.
+
 ## Privacy and scope limits
 
 - Selected local image/video files are processed in the app; the local-media flow does not upload them.

@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - android/google-play-prep
+      - feat/android-safelink-qr-shield-ui-2026-12-15
       - feature/android-youtube-player-preview
       - fix/android-exact-youtube-url-paths
     paths:
