@@ -1,0 +1,30 @@
+name: SafeLink API unit tests
+
+on:
+  push:
+    branches:
+      - feat/safelink-analysis-api-isolated-2026-12-15
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "safelink.js"
+      - "safelink.test.js"
+      - ".github/workflows/safelink-api-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  safelink-tests:
+    name: SafeLink URL analysis tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run SafeLink tests
+        run: node --test safelink.test.js
