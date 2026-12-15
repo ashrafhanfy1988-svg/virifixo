@@ -54,13 +54,13 @@ console.log("On-device EXIF, five-frame sampling, local-only media handling, and
 
 const safeLinkClient = fs.readFileSync("mobile/www/security-tools.js", "utf8");
 const safeLinkAnalyzer = fs.readFileSync("safelink-analyzer.js", "utf8");
-assert.match(server, /app\\.post\\("\/api\/safelink\/analyze"/);
-assert.match(server, /analyzeSafeLink\\(value\\)/);
-assert.match(safeLinkClient, /fetch\\(API_BASE\+"\/api\/safelink\/analyze"/);
-assert.match(safeLinkClient, /JSON\\.stringify\\(\\{url:sanitized\\.url\\}\\)/);
+assert.match(server, /app\.post\("\/api\/safelink\/analyze"/);
+assert.match(server, /analyzeSafeLink\(value\)/);
+assert.match(safeLinkClient, /fetch\(API_BASE\+"\/api\/safelink\/analyze"/);
+assert.match(safeLinkClient, /JSON\.stringify\(\{url:sanitized\.url\}\)/);
 assert.match(safeLinkAnalyzer, /mode: "offline_heuristic"/);
 assert.match(safeLinkAnalyzer, /not_checked:/);
 assert.match(safeLinkAnalyzer, /private_or_local_ip/);
 assert.match(safeLinkAnalyzer, /punycode_hostname/);
-assert.doesNotMatch(safeLinkAnalyzer, /fetch\\s*\\(/);
+assert.doesNotMatch(safeLinkAnalyzer, /fetch\s*\(/);
 console.log("SafeLink API route, client contract, offline-only analysis, and no-outbound-fetch assertions passed.");
