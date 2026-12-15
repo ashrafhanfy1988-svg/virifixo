@@ -42,18 +42,18 @@
   }
 
   function isPrivateHost(host) {
-    const value = normalizeHost(host).replace(/^\\[|\\]$/g, "");
+    const value = normalizeHost(host).replace(/^\[|\]$/g, "");
     if (value === "localhost" || value.endsWith(".localhost") ||
         value.endsWith(".local") || value.endsWith(".internal") ||
         value === "metadata.google.internal") return true;
 
     // WHATWG URL parsing canonicalizes shorthand, octal, and hexadecimal IPv4.
-    if (/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(value) && isPrivateIpv4(value)) return true;
+    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(value) && isPrivateIpv4(value)) return true;
 
     // IPv4-mapped IPv6: classify the embedded IPv4 address, not the wrapper.
     if (value.startsWith("::ffff:")) {
       const embedded = value.slice("::ffff:".length);
-      if (/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(embedded)) return isPrivateIpv4(embedded);
+      if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(embedded)) return isPrivateIpv4(embedded);
       const words = embedded.split(":");
       if (words.length === 2 && words.every(part => /^[0-9a-f]{1,4}$/i.test(part))) {
         const high = Number.parseInt(words[0], 16);
