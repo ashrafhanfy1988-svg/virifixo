@@ -53,3 +53,12 @@ assert.match(html, /document\.getElementById\("loadYoutubePlayer"\)\.addEventLis
 assert.match(html, /frame\.src="https:\/\/www\.youtube-nocookie\.com\/embed\/"\+encodeURIComponent\(validatedYoutubeVideoId\)/);
 assert.doesNotMatch(html, /fetch\([^\n]*(?:mediaFile|selectedMediaFile|objectUrl|file\.name)/);
 console.log("On-device EXIF, five-frame sampling, local-only media handling, and independent YouTube playback assertions passed.");
+
+const localAnalyzer = fs.readFileSync("mobile/www/safelink-analyzer.js", "utf8");
+const securityTools = fs.readFileSync("mobile/www/security-tools.js", "utf8");
+assert.match(html, /<script src="safelink-analyzer\.js"><\/script>/);
+assert.doesNotMatch(html, /safeLinkConsent|safelink-privacy\.js/);
+assert.match(localAnalyzer, /function analyze\(/);
+assert.match(securityTools, /VIRIFIXOSafeLinkAnalyzer/);
+assert.doesNotMatch(securityTools, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
+console.log("SafeLink is bundled for local-only URL-text analysis; Android does not transmit submitted URLs.");
