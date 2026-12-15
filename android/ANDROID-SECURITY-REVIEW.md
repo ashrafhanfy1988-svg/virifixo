@@ -112,4 +112,22 @@ SafeLink and QR Shield are separate prototypes and use heuristic URL indicators;
 6. Add a genuine committed lockfile before switching CI to `npm ci`; do not fabricate transitive dependency records.
 7. Keep all work on the Android preparation branch. No production deployment, Play Console submission, live billing, or paid service is authorized by this review.
 
+
+### 3B. Generated Android native configuration inspected (2026-12-15)
+
+A separate native-review artifact was produced by the corrected Android CI run:
+- Workflow run: [49460230428](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49460230428)
+- Source commit: `65f2e7da4bea21b3f23f3c0e494ddba882158684`
+- Artifact: `virifixo-android-native-review` (6,311 bytes ZIP; SHA-256 `db075debb872836f786d7ebd5fa1a66d58be060b7cfed8017050e80981cd0d47`)
+- The merged debug manifest declares package `com.virifixo.mobile`, min SDK 26, target SDK 37, and `INTERNET` as the only app-requested permission in the manifest.
+- The launcher activity is exported, as required for the launcher intent; the AndroidX ProfileInstallReceiver is exported but protected by `android.permission.DUMP`. The FileProvider is not exported and grants URI permissions.
+- No camera, microphone, location, contacts, storage, or notification permission appeared in the merged manifest.
+- The debug manifest reports `android:debuggable="true"`, expected for a debug build; release build behavior still needs a release variant inspection.
+- The app Gradle file has `minifyEnabled true` in the release build type. No release APK/AAB was produced in this workflow.
+- The manifest currently has `android:allowBackup="true"`. This is a privacy hardening item: before handling accounts, tokens, reports, or sensitive user data, explicitly disable backup or define and verify narrowly scoped backup/data-extraction rules. Reassess this before any public release.
+- No `usesCleartextTraffic="true"` declaration was found in the captured manifest. This alone is not a complete proof of all network policy; inspect Network Security Config and runtime behavior before release.
+
+**Assessment:** generated debug native configuration is now partially inspected. The minimal permission set is encouraging, but backup policy needs hardening, and release-manifest/WebView/runtime network behavior remain unverified. The debug APK is not approved for public release.
+
+
 **Conclusion:** the source shows a sensible local-first prototype and no observed client-side YouTube secret or media-upload primitive. It is not yet sufficient evidence to call the Android app security-reviewed or release-ready.
