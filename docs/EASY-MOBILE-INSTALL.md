@@ -17,6 +17,16 @@ Offer an installable Progressive Web App (PWA) so Android users can add VIRIFIXO
 - YouTube verification requests, Render API behavior, and local media processing are unchanged.
 - No production deployment, DNS change, API change, or paid service is part of this pull request.
 
+## Automated checks
+
+Run the focused static regression tests from the repository root with:
+
+```sh
+node --test test/pwa-install.test.js
+```
+
+These checks validate manifest structure, declared icon files, page wiring, and the explicit user-gesture install flow. They do not replace browser/device installation tests.
+
 ## Deployment requirements
 - The PWA must be served over HTTPS.
 - The manifest and icon files must be reachable at the same origin and within the declared scope.
