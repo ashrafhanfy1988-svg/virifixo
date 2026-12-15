@@ -77,8 +77,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p android-review
-          find mobile/android/app/src/main -name AndroidManifest.xml -type f -print -exec cp --parents {} android-review/ \\;
-          find mobile/android/app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml -type f -print -exec cp --parents {} android-review/ \\;
+          find mobile/android/app/src/main -name AndroidManifest.xml -type f -print -exec cp --parents {} android-review/ \;
+          find mobile/android/app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml -type f -print -exec cp --parents {} android-review/ \;
           for file in mobile/android/build.gradle mobile/android/settings.gradle mobile/android/gradle.properties mobile/android/app/build.gradle mobile/android/app/capacitor.build.gradle; do
             if [ -f "$file" ]; then cp --parents "$file" android-review/; fi
           done
