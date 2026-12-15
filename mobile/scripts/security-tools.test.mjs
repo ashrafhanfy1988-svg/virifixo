@@ -13,6 +13,9 @@ const image=require("../www/qr-image.js");
 test("SafeLink requires caller consent before API request and redacts URL secrets",()=>{
  const safe=privacy.redactSensitiveUrl("https://example.com/path?access_token=private123");
  assert.equal(safe.ok,true);assert.equal(safe.redacted,true);assert.equal(safe.url.includes("private123"),false);
+ const signed=privacy.redactSensitiveUrl("https://example.com/file?X-Amz-Signature=aws-secret&code_verifier=oauth-secret&state=csrf-secret");
+ assert.equal(signed.ok,true);assert.equal(signed.redacted,true);
+ for(const secret of ["aws-secret","oauth-secret","csrf-secret"])assert.equal(signed.url.includes(secret),false);
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
  assert.match(html,/id="safeLinkConsent"/);assert.match(js,/if\(!\$\("safeLinkConsent"\)\.checked\)/);
