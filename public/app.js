@@ -334,7 +334,7 @@ $("safeLinkAnalyze").addEventListener("click", async () => {
     return;
   }
 
-  if (!("safeLinkConsent" in window.document && $("safeLinkConsent").checked)) {
+  if (!$("safeLinkConsent").checked) {
     statusElement.textContent = "Please confirm that the redacted URL will be sent to the VIRIFIXO analysis API before continuing. No request was sent. | يرجى تأكيد إرسال الرابط بعد إخفاء القيم الحساسة إلى واجهة تحليل VIRIFIXO قبل المتابعة. لم يُرسل أي طلب.";
     statusElement.className = "status error";
     return;
