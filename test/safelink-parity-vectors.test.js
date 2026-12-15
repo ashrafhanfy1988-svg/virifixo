@@ -29,6 +29,9 @@ const PRIVATE_DESTINATION_VECTORS = [
   ["IPv4 octal notation", "http://0177.0.0.1/"],
   ["IPv4 hexadecimal integer", "http://0x7f000001/"],
   ["IPv4 decimal integer", "http://2130706433/"],
+  ["IPv4 shortened loopback", "http://127.1/"],
+  ["IPv4 hexadecimal shortened loopback", "http://0x7f.1/"],
+  ["IPv4 backslash authority parsing", "http:\\\\127.0.0.1\\admin"],
   ["Unicode full-stop separators", "http://127。0。0。1/"]
 ];
 
