@@ -44,6 +44,9 @@ jobs:
       - name: Run Android URL parser regression tests
         run: npm test --prefix mobile
 
+      - name: Test JPEG EXIF sub-IFD parser
+        run: node mobile/tests/exif-parser.test.js
+
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
