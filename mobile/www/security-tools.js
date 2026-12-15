@@ -51,8 +51,12 @@
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
   if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
-  const result=analyzer.analyzePayload(payload);renderQr(result);
-  setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");
+  const result=analyzer.analyzePayload(payload);
+  if(result.sensitive) $("qrPayload").value="";
+  renderQr(result);
+  setText(qrStatus,result.sensitive
+   ?"Sensitive QR content detected and cleared from the input. Review stayed local; nothing was sent. | تم اكتشاف محتوى حساس ومسحه من الحقل؛ الفحص محلي ولم يتم إرسال شيء."
+   :"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");
  });
  $("qrScanImage").addEventListener("click",async()=>{
   qrResult.replaceChildren();qrResult.hidden=true;
@@ -71,9 +75,18 @@
    }
    if(!decoded.payloads.length){setText(qrStatus,"No QR codes found in this image. | لم يتم العثور على رموز QR في الصورة.");return;}
    const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;margin-top:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px";
-   decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — "+payload.slice(0,80);select.appendChild(option);});
+   decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — Select to inspect locally | اختر للفحص المحلي";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
-   review.addEventListener("click",()=>{$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
+   review.addEventListener("click",()=>{
+    const payload=decoded.payloads[Number(select.value)];
+    const analyzer=window.VIRIFIXOQrShield;
+    if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
+    const result=analyzer.analyzePayload(payload);
+    renderQr(result);
+    setText(qrStatus,result.sensitive
+     ?"Sensitive QR content detected. It stayed local and was not displayed or transmitted. | تم اكتشاف محتوى حساس؛ بقي محلياً ولم يُعرض أو يُرسل."
+     :"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");
+   });
    qrResult.append(select,review);qrResult.hidden=false;
    setText(qrStatus,"Decoded locally: "+decoded.payloads.length+" code(s). Nothing was uploaded. | تمت القراءة محلياً؛ لم يتم رفع أي بيانات.");
   }catch(e){setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");}
