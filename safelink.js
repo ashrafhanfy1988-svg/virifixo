@@ -11,7 +11,17 @@ function isPrivateHost(host) {
   const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
   if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") ||
       h.endsWith(".internal") || h === "metadata.google.internal") return true;
-  if (h === "::" || h === "::1" || /^f[cd]/i.test(h) || /^fe[89ab]/i.test(h)) return true;
+  if (h === "::" || h === "::1" || /^f[cd]/i.test(h) || /^fe[89ab]/i.test(h) ||
+      /^ff/i.test(h) || h.startsWith("2001:db8:")) return true;
+  if (h.startsWith("::ffff:")) {
+    const mapped = h.slice("::ffff:".length);
+    if (mapped.includes(".")) return isPrivateHost(mapped);
+    const parts = mapped.split(":");
+    if (parts.length === 2 && parts.every(part => /^[0-9a-f]{1,4}$/i.test(part))) {
+      const [hi, lo] = parts.map(part => parseInt(part, 16));
+      return isPrivateHost([hi >> 8, hi & 255, lo >> 8, lo & 255].join("."));
+    }
+  }
   const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (!m) return false;
   const [a,b,c,d] = m.slice(1).map(Number);
@@ -19,7 +29,9 @@ function isPrivateHost(host) {
   return a === 0 || a === 10 || a === 127 || a >= 224 ||
     (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) ||
-    (a === 192 && b === 0 && c === 0) || (a === 198 && (b === 18 || b === 19));
+    (a === 192 && (b === 0 || b === 2)) ||
+    (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+    (a === 203 && b === 0 && c === 113);
 }
 
 function analyzeSafeLink(input) {
