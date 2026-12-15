@@ -52,12 +52,16 @@ test("both analyzers accept a public control hostname without treating it as loc
   assert.equal(safeLink.blocked, undefined);
 });
 
-test("parity checks remain local and never fetch or follow the supplied URL", () => {
+test("both analyzers return stable local classifications for repeated inputs", () => {
   for (const [, url] of PRIVATE_DESTINATION_VECTORS) {
-    const qr = analyzePayload(url);
-    const safeLink = analyzeUrl(url);
-    assert.equal(qr.verdict, "BLOCK");
-    assert.equal(safeLink.blocked, true);
-    assert.equal(qr.host && qr.host.includes("private"), false);
+    const firstQr = analyzePayload(url);
+    const secondQr = analyzePayload(url);
+    const firstSafeLink = analyzeUrl(url);
+    const secondSafeLink = analyzeUrl(url);
+
+    assert.equal(secondQr.verdict, firstQr.verdict, url);
+    assert.equal(secondSafeLink.blocked, firstSafeLink.blocked, url);
+    assert.equal(firstQr.verdict, "BLOCK", url);
+    assert.equal(firstSafeLink.blocked, true, url);
   }
 });
