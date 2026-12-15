@@ -20,3 +20,14 @@ test("QR image UI does not advertise unsupported formats as accepted input",()=>
  assert.match(html,/Supported image formats: JPEG, PNG, and WebP/);
  assert.doesNotMatch(html,/QR image file[\s\S]{0,160}accept="image\/\*"/);
 });
+
+
+test("QR Shield analysis modules do not fetch destinations or navigate automatically",()=>{
+ const qr = fs.readFileSync(path.join(root,"public/qr-shield.js"),"utf8");
+ const image = fs.readFileSync(path.join(root,"public/qr-image.js"),"utf8");
+ for (const [name,source] of [["QR payload analyzer",qr],["QR image decoder",image]]) {
+  assert.doesNotMatch(source,/\\bfetch\\s*\\(/,name+" must not fetch network resources");
+  assert.doesNotMatch(source,/window\\.open\\s*\\(/,name+" must not open windows");
+  assert.doesNotMatch(source,/location\\.(?:assign|replace)\\s*\\(/,name+" must not navigate");
+ }
+});
