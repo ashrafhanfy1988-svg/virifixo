@@ -28,5 +28,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run API validation regression tests
         run: node --test test/api-validation.test.js
