@@ -30,7 +30,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .youtube-player-shell iframe{width:100%;height:100%;border:0;display:block}
 .youtube-player-placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:18px;color:var(--muted)}
 .video-meta{font-size:13px;color:var(--muted);margin-top:9px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
 nav button{background:transparent;border:0;padding:7px 2px;font-size:11px;color:var(--muted)}
 nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius:9px}
 .screen[hidden]{display:none}
@@ -75,6 +75,33 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="analyzeMedia" type="button" disabled data-en="Analyze selected media" data-ar="تحليل الملف المحدد">Analyze selected media</button>
  <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div><div id="videoFrames" class="card" hidden><h2 data-en="Video frame samples" data-ar="عينات إطارات الفيديو">Video frame samples</h2><p data-en="Five frames sampled locally at evenly spaced points." data-ar="استخراج خمسة إطارات محلياً عند نقاط زمنية متباعدة بالتساوي.">Five frames sampled locally at evenly spaced points.</p><div id="frameGrid" class="actions"></div></div>
  <div class="note" data-en="Local prototype: JPEG EXIF fields and five video-frame samples are read on-device only. Results are indicative and do not prove authenticity." data-ar="يقرأ النموذج بعض حقول EXIF لصور JPEG ويستخرج محلياً خمس عينات من إطارات الفيديو. النتائج مؤشرات مساعدة ولا تثبت أصالة المحتوى.">JPEG EXIF fields and five evenly spaced video-frame samples are read locally on this device. Results are indicative only and do not prove authenticity.</div>
+
+</section>
+<section class="screen" id="safelink" hidden>
+ <div class="eyebrow" data-en="LINK RISK REVIEW" data-ar="مراجعة مخاطر الروابط">LINK RISK REVIEW</div>
+ <h1 data-en="SafeLink" data-ar="SafeLink — فحص الروابط">SafeLink</h1>
+ <p data-en="Review URL structure and known warning patterns. No destination page is opened and redirects are not followed." data-ar="راجع بنية الرابط ومؤشرات التحذير المعروفة. لا يتم فتح صفحة الوجهة ولا تتبع التحويلات.">Review URL structure and known warning patterns. No destination page is opened and redirects are not followed.</p>
+ <label class="field" for="safeLinkUrl" data-en="Paste a URL" data-ar="ألصق الرابط">Paste a URL</label>
+ <input id="safeLinkUrl" type="url" maxlength="2048" placeholder="https://example.com" autocomplete="off" inputmode="url">
+ <label class="field"><input id="safeLinkConsent" type="checkbox"> <span data-en="I agree to send the URL after sensitive values are redacted to the VIRIFIXO SafeLink analysis API." data-ar="أوافق على إرسال الرابط بعد إخفاء القيم الحساسة إلى واجهة تحليل SafeLink في VIRIFIXO.">I agree to send the URL after sensitive values are redacted to the VIRIFIXO SafeLink analysis API.</span></label>
+ <button class="primary" id="safeLinkAnalyze" type="button" data-en="Analyze URL" data-ar="تحليل الرابط">Analyze URL</button>
+ <div class="status" id="safeLinkStatus" aria-live="polite">No request has been sent.</div>
+ <div class="status" id="safeLinkResult" aria-live="polite" hidden></div>
+ <div class="note" data-en="Explicit consent is required before sending. Only the redacted URL is sent. This is a limited heuristic review, not antivirus or a guarantee of safety. Reputation lookup, page scanning and redirect checks are not connected." data-ar="يلزم تأكيد صريح قبل الإرسال. يتم إرسال الرابط بعد إخفاء القيم الحساسة فقط. هذا فحص استدلالي محدود وليس مضاد فيروسات أو ضماناً للسلامة. فحص السمعة ومحتوى الصفحة والتحويلات غير متصل.">Explicit consent is required before sending. Only the redacted URL is sent. This is a limited heuristic review, not antivirus or a guarantee of safety.</div>
+</section>
+<section class="screen" id="qr" hidden>
+ <div class="eyebrow" data-en="LOCAL QR REVIEW" data-ar="فحص QR محلي">LOCAL QR REVIEW</div>
+ <h1 data-en="QR Shield" data-ar="QR Shield — حماية رموز QR">QR Shield</h1>
+ <p data-en="Paste decoded QR text for on-device review, or choose an image for local decoding where Android WebView supports Barcode Detection." data-ar="ألصق نص QR لفحصه على الجهاز، أو اختر صورة لفك الرمز محلياً إذا كان Android WebView يدعم Barcode Detection.">Paste decoded QR text for on-device review, or choose an image for local decoding where Android WebView supports Barcode Detection.</p>
+ <label class="field" for="qrPayload" data-en="QR content (text)" data-ar="محتوى QR (نص)">QR content (text)</label>
+ <textarea id="qrPayload" rows="3" maxlength="4096" placeholder="Paste QR text here" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"></textarea>
+ <button class="primary" id="qrAnalyze" type="button" data-en="Review QR text locally" data-ar="فحص نص QR محلياً">Review QR text locally</button>
+ <label class="field" for="qrImage" data-en="Or choose a QR image (JPEG, PNG, WebP; up to 10 MB)" data-ar="أو اختر صورة QR (JPEG أو PNG أو WebP حتى 10 ميجابايت)">Or choose a QR image (JPEG, PNG, WebP; up to 10 MB)</label>
+ <input id="qrImage" type="file" accept="image/jpeg,image/png,image/webp">
+ <button class="primary" id="qrScanImage" type="button" data-en="Decode image locally" data-ar="قراءة الصورة محلياً">Decode image locally</button>
+ <div class="status" id="qrStatus" aria-live="polite">No QR content has been analyzed.</div>
+ <div class="status" id="qrResult" aria-live="polite" hidden></div>
+ <div class="note" data-en="QR image bytes and decoded text are not uploaded. No decoded URL is opened automatically. If this WebView does not support Barcode Detection, image decoding is unavailable; paste the QR text instead. This is not antivirus." data-ar="لا يتم رفع صورة QR أو النص المفكوك. لا يتم فتح أي رابط تلقائياً. إذا لم يدعم WebView خاصية Barcode Detection فلن تتوفر قراءة الصور؛ يمكنك لصق نص QR بدلاً من ذلك. هذه الأداة ليست مضاد فيروسات.">QR image bytes and decoded text are not uploaded. No decoded URL is opened automatically.</div>
 </section>
 <section class="screen" id="account" hidden>
  <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
@@ -95,6 +122,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button data-go="home" aria-current="page">⌂<br><span data-en="Home" data-ar="الرئيسية">Home</span></button>
  <button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
  <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
+ <button data-go="safelink">⌕<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button>
+ <button data-go="qr">▦<br><span data-en="QR Shield" data-ar="رمز QR">QR Shield</span></button>
  <button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
 </nav>
 <script>
@@ -104,7 +133,7 @@ let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));window.scrollTo(0,0)}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);if(lastYoutubeResult)renderYoutubeResult(lastYoutubeResult);});
+document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>{if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.textContent=el.dataset[lang];});if(lastYoutubeResult)renderYoutubeResult(lastYoutubeResult);});
 const VIRIFIXO_API_BASE="https://virifixo-1.onrender.com";
 let validatedYoutubeVideoId=null,lastVerifiedType=null,activeYoutubeRequest=null,youtubeRequestId=0;
 function getYoutubeVideoId(raw){
@@ -319,4 +348,8 @@ analyzeButton.addEventListener("click",async()=>{
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
 </script>
+<script src="safelink-privacy.js"></script>
+<script src="qr-shield.js"></script>
+<script src="qr-image.js"></script>
+<script src="security-tools.js"></script>
 </body></html>
