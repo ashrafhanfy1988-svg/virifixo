@@ -52,7 +52,7 @@ test("SafeLink redacts OAuth tokens in query strings and hash fragments",()=>{
   assert.equal(result.ok,true);
   assert.equal(result.redacted,true);
   assert.doesNotMatch(result.url,/query-secret|fragment-secret|jwt-secret|refresh-secret/);
-  assert.match(result.url,/\[REDACTED\]/);
+  assert.match(decodeURIComponent(result.url),/\[REDACTED\]/);
  }
 });
 
