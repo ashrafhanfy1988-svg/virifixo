@@ -2,7 +2,7 @@
 (function attachQrImage(root,factory){
  const api=factory();
  if(typeof module==="object"&&module.exports)module.exports=api;
- if(root)root.VIRIFIXOQrImage=api;
+ if(root){if(!root.VIRIFIXOJsQR&&root.jsQR)root.VIRIFIXOJsQR=root.jsQR;root.VIRIFIXOQrImage=api;}
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
  const MAX_IMAGE_BYTES=10*1024*1024,MAX_PIXELS=40000000,MAX_PAYLOAD=4096,MAX_CODES=20;
  const TYPES=new Set(["image/jpeg","image/png","image/webp"]);
