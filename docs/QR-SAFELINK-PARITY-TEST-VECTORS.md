@@ -1,6 +1,6 @@
 # QR Shield / SafeLink URL Classification Parity Test Vectors
 
-**Status:** Regression specification on an isolated development branch. The current automated suite covers 23 shared local/private destination vectors plus a public-host control and repeatability checks. This is a partial parity check, not completion of the full acceptance gate below.
+**Status:** Regression specification on an isolated development branch. The current automated suite covers 23 shared local/private destination vectors plus a public-host control and repeatability checks. A browser-like Node VM smoke test also instruments common network/navigation APIs during classification. This is a partial parity check, not completion of the full acceptance gate.
 
 **Scope:** Compare browser-side QR Shield URL classification with backend SafeLink URL classification. The current prototype does not fetch, resolve, or open submitted destinations. Keep all tests offline and assert that parsing/classification causes no network request or navigation.
 
@@ -61,9 +61,11 @@ The current browser QR Shield and backend SafeLink use separate host/IP classifi
 
 ## Current test coverage and remaining acceptance gate
 
-The current PR test file asserts shared blocking for 23 local/private URL representations, a public-host control, and stable repeat results. It does not yet assert every row in the matrix, browser-level zero-network/zero-navigation behavior, or parity for all special-use/reserved ranges.
+The current PR test file asserts shared blocking for 23 local/private URL representations, a public-host control, and stable repeat results. A separate Node VM test loads the browser-targeted QR Shield script into a browser-like global context, instruments common APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `window.open`, location setters, and `navigator.sendBeacon`), and verifies that representative classification calls trigger none of them.
 
-This specification is not complete evidence by itself. Mark the parity gate passed only after automated browser and backend tests consume the same vectors, all expected outcomes pass, and a browser-level test confirms zero navigation and zero network activity during QR decoding/classification. Record the CI run URL and commit SHA in the implementation PR.
+The VM test is a useful side-effect smoke test, **not a real browser automation test**. It does not prove behavior involving every DOM API, browser extension, native QR scanner, or actual browser navigation/network stack. It does not yet assert every row in the matrix or parity for all special-use/reserved ranges.
+
+This specification is not complete evidence by itself. Mark the parity gate passed only after automated browser and backend tests consume the same vectors, all expected outcomes pass, and a real browser-level test confirms zero navigation and zero network activity during QR decoding/classification. Record the CI run URL and commit SHA in the implementation PR.
 
 ## Release boundary
 
