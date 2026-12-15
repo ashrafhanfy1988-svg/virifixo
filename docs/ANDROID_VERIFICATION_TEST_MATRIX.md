@@ -78,3 +78,26 @@ This file is documentation on a development branch. Do not merge to main, change
 - PR #31 — test matrix documentation: https://github.com/ashrafhanfy1988-svg/virifixo/pull/31
 - PR #32 — align frontend and API YouTube host allowlists: https://github.com/ashrafhanfy1988-svg/virifixo/pull/32
 - PR #33 — increase browser timeout for Render cold starts: https://github.com/ashrafhanfy1988-svg/virifixo/pull/33
+
+
+## CyberShield security acceptance tests (pending)
+
+These are planned acceptance checks, not claims that the security features are already released or certified. QR Shield and SafeLink remain separate development workstreams until a shared integration build passes.
+
+| ID | Area | Test | Expected observation | Status |
+|---|---|---|---|---|
+| CSH-001 | SafeLink | Review ordinary HTTPS URLs, malformed URLs, deceptive/lookalike hosts, credentials in URLs, and unsupported schemes | Structural warnings are accurate; no destination is opened or fetched | PENDING |
+| CSH-002 | SafeLink / QR Shield | Compare local/private IPv4, IPv6, mapped IPv4, shorthand numeric IPv4, and special-use/reserved ranges on one shared integration commit | Both modules return the same documented classification for every agreed test vector | PENDING — separate PR test runs are not integrated proof |
+| CSH-003 | QR Shield | Decode a QR image containing a normal URL, a private-network URL, and a text-only payload | Payload is shown for user review; no automatic navigation, DNS lookup, or network request occurs | PENDING |
+| CSH-004 | QR Shield | Inspect QR results containing Wi-Fi credentials or URL-embedded credentials | Secrets are not echoed into logs, analytics, or unrelated UI; sensitive values are masked where displayed | PENDING |
+| CSH-005 | Browser security | Use real-browser automation and the Network panel while scanning QR codes and analyzing local media | No unexpected navigation, DNS/reputation lookup, or upload of local image/video/QR bytes | PENDING — VM smoke test is not browser-level proof |
+| CSH-006 | Error handling | Feed malformed, oversized, and unsupported QR/image inputs | Safe bounded error; no crash, unbounded memory use, or sensitive stack trace | PENDING |
+| CSH-007 | Android privacy | Review app permissions and repeat local-media/QR flows on a physical Android device | Only necessary permissions are requested; local processing remains local unless a future feature clearly obtains informed consent | PENDING |
+| CSH-008 | Malware/reputation | Evaluate any future reputation or file-scanning provider before integration | Provider coverage, false positives, retention, region, licensing, cost, and explicit file-upload consent are documented and approved first | BLOCKED — no provider selected or authorized |
+
+### Security capability wording
+- SafeLink is a preliminary structural URL review, not a malware scan or guarantee that a destination is safe.
+- QR Shield reviews decoded QR payloads; it does not certify the destination or detect every phishing page.
+- Current prototypes do not provide antivirus, spyware detection/removal, comprehensive device scanning, or prevention of all hacking attempts.
+- Any future cloud file scan must be an explicit opt-in, disclose what is uploaded and to whom, and be separately reviewed for privacy, cost, and security.
+- Passing automated tests is not a penetration-test report or security certification.
