@@ -49,6 +49,34 @@ jobs:
         working-directory: mobile
         run: npx cap add android
 
+      - name: Apply conservative Android manifest privacy defaults
+        working-directory: mobile/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s, n1 = re.subn(r'android:allowBackup="true"', 'android:allowBackup="false"', s, count=1)
+          if n1 != 1:
+              raise SystemExit("Expected one allowBackup=true attribute in generated manifest")
+          app_tag = re.search(r'<application\\b[^>]*>', s)
+          if not app_tag:
+              raise SystemExit("Generated application element not found")
+          tag = app_tag.group(0)
+          if "android:usesCleartextTraffic=" in tag:
+              s = re.sub(r'android:usesCleartextTraffic="[^"]*"', 'android:usesCleartextTraffic="false"', s, count=1)
+          else:
+              s = s[:app_tag.end()-1] + ' android:usesCleartextTraffic="false"' + s[app_tag.end()-1:]
+          p.write_text(s)
+          check = p.read_text()
+          if 'android:allowBackup="false"' not in check or 'android:usesCleartextTraffic="false"' not in check:
+              raise SystemExit("Manifest hardening assertions failed")
+          print("Backup disabled and cleartext traffic explicitly disabled.")
+          PY
+
       - name: Sync bundled app assets
         working-directory: mobile
         run: npx cap sync android
