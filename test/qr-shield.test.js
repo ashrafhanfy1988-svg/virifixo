@@ -126,7 +126,7 @@ test("QR Shield detects phishing-style sign-in and payment lures as warnings, no
 });
 
 test("QR Shield flags direct IP destinations",()=>{
- const result=analyzePayload("https://203.0.113.10/login");
+ const result=analyzePayload("https://8.8.8.8/login");
  assert.equal(result.verdict,"CAUTION");
  assert.ok(result.indicators.some(x=>x.includes("IP address")));
 });
