@@ -27,3 +27,13 @@ test("SafeLink privacy helper redacts fragment secrets before transmission",()=>
 test("SafeLink privacy helper rejects malformed input without returning it",()=>{
  assert.deepEqual(redactSensitiveUrl("not a url"),{ok:false,url:null,redacted:false});
 });
+
+test("SafeLink privacy helper rejects embedded URL username and password",()=>{
+ for(const input of [
+  "https://alice:password-secret@example.org/path",
+  "https://alice@example.org/path",
+  "https://:password-secret@example.org/path"
+ ]){
+  assert.deepEqual(redactSensitiveUrl(input),{ok:false,url:null,redacted:false},input);
+ }
+});
