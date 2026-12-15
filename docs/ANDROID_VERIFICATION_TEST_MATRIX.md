@@ -1,5 +1,5 @@
 # VIRIFIXO Verification Test Matrix
-Date: 2026-12-14
+Date: 2026-12-15
 Status: Working test record — not a release certification.
 
 ## Evidence rules
@@ -17,6 +17,7 @@ Status: Working test record — not a release certification.
 | AND-002 | Android app | Play a selected video in the app | PASS (user-observed) | User reported that the video played. |
 | YT-001 | YouTube video | Submit a public YouTube video and display returned metadata | PASS (user-observed) | User confirmed type, title, channel, channel ID, video ID, views, likes, comments, duration, publish date, and source were displayed. |
 | API-001 | Hosting | Deploy Capacitor HTTPS localhost CORS support to Render service virifixo-1 | PASS (deployment record) | Render deploy dep-dcfttam7bikc73av91s0 is Live, commit f265bef3d97ad2218ec3fae7ac61d86d0aff8fbe. Deployment status is not a substitute for an end-to-end device test. |
+| AND-003 | Android/API | Repeat YouTube video lookup on the installed connected Android app | PASS (user-observed, 2026-12-14) | Owner reported a successful live lookup on Samsung Galaxy A16 / Android 16: video type, title, channel, channel ID, video ID, views, likes, comments, duration, publication date, and source were displayed. The separate Play YouTube Video action also opened and played the video. Exact installed APK hash/build was not captured; this is owner-reported manual evidence, not independently reproduced. |
 
 ## Pending end-to-end tests
 
@@ -30,7 +31,6 @@ Status: Working test record — not a release certification.
 | IMG-003 | EXIF | Inspect an image with no EXIF metadata | Clear message that metadata is absent/unavailable; no authenticity claim. |
 | VID-001 | Local video | Select and play a supported local video | Preview plays and does not require uploading the file. |
 | VID-002 | Frame extraction | Extract the five configured sample frames | Each frame appears with its actual sample time; failures are reported rather than silently omitted. |
-| AND-003 | Android | Repeat YouTube video lookup on the installed Android app after the CORS deployment | Metadata is returned from the live API; record device/browser version and timestamp. |
 | AND-004 | Android | Repeat channel lookup and local image/video checks on Android | Each flow completes or reports a specific limitation. |
 | AND-005 | Android | Test back navigation, rotate/resize, keyboard, and repeated submissions | No stuck loading state, lost result, or unusable layout. |
 | API-002 | API errors | Test missing/invalid URL, unknown video/channel, quota/network error paths where safely reproducible | Correct HTTP/error message; no secrets exposed. |
@@ -63,7 +63,7 @@ This file is documentation on a development branch. Do not merge to main, change
 
 | ID | Finding | Evidence | Required follow-up |
 |---|---|---|---|
-| SRC-001 | The public page's preliminary URL allowlist includes `youtube-nocookie.com`, while the API parser currently accepts only `youtube.com`, `m.youtube.com`, and `youtu.be`. | Compared `public/index.html` URL validation with `server.js` host validation on 2026-12-14. | Align frontend and backend allowlists deliberately, then add a regression test. Until fixed, do not present youtube-nocookie.com as a supported input. This is a source-level mismatch, not a confirmed user-facing failure. |
+| SRC-001 | The public-page input allowlist previously included `youtube-nocookie.com`, while the API parser rejected that host. | Compared `public/index.html` URL validation with `server.js` on 2026-12-14. | Draft PR #32 removes `youtube-nocookie.com` from the input allowlist to align with the API. The correction is branch-only and still needs regression tests/review; the separate privacy-enhanced player embed must remain functional. |
 
 
 ## Additional source-review findings (not executed tests)
