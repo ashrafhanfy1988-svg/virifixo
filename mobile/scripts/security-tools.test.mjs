@@ -23,6 +23,9 @@ test("QR Shield analyzes text locally without opening links or network APIs",()=
  assert.equal(result.verdict,"HIGH_RISK");
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
  assert.doesNotMatch(js,/window\.open|location\.href|window\.location|XMLHttpRequest|sendBeacon|WebSocket/);
+ assert.doesNotMatch(js,/payload\.slice\(0,80\)/,"decoded QR payloads must not be previewed in UI");
+ assert.match(js,/if\(result\.sensitive\) \$\("qrPayload"\)\.value="";/,"sensitive manually pasted QR data should be cleared after review");
+ assert.doesNotMatch(js,/\$\("qrPayload"\)\.value=decoded\.payloads/,"image-decoded QR data should not be copied into a visible text field");
 });
 test("QR image decoder enforces type and byte limits and fails closed without BarcodeDetector",async()=>{
  assert.equal(image.validateQrImageFile({type:"image/png",size:1024}),null);
