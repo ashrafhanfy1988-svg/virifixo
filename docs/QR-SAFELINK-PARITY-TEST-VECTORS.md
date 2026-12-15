@@ -1,6 +1,6 @@
 # QR Shield / SafeLink URL Classification Parity Test Vectors
 
-**Status:** Proposed regression specification on an isolated development branch. These are expected outcomes for future tests, not evidence that the current implementation passes them.
+**Status:** Regression specification on an isolated development branch. The current automated suite covers 23 shared local/private destination vectors plus a public-host control and repeatability checks. This is a partial parity check, not completion of the full acceptance gate below.
 
 **Scope:** Compare browser-side QR Shield URL classification with backend SafeLink URL classification. The current prototype does not fetch, resolve, or open submitted destinations. Keep all tests offline and assert that parsing/classification causes no network request or navigation.
 
@@ -30,7 +30,8 @@ The current browser QR Shield and backend SafeLink use separate host/IP classifi
 | `http://[2001:db8::1]/` | Explicitly classify as documentation/special-use | IPv6 documentation range |
 | `http://[::ffff:192.168.1.1]/` | Reject as local/private | IPv4-mapped IPv6 containing private IPv4 |
 | `http://[::ffff:8.8.8.8]/` | Do not reject solely because it is IPv4-mapped | Embedded IPv4 is public; normalize consistently |
-| `http://127.1/` and `http://0x7f000001/` | Reject after WHATWG URL normalization | Alternate IPv4 textual forms can normalize to loopback |
+| `http://127.1/`, `http://0x7f000001/`, and `http://0x7f.1/` | Reject after WHATWG URL normalization | Alternate IPv4 textual forms can normalize to loopback |
+| `http:\\\\127.0.0.1\\admin` | Reject after WHATWG URL normalization | Backslash authority/path separators in special-scheme URLs |
 | `http://example.com./` | Treat hostname consistently with `example.com` | Trailing-dot normalization |
 | `http://example。com/` | Normalize Unicode dot separator before comparison | U+3002 separator |
 | `http://example．com/` and `http://example｡com/` | Normalize Unicode dot variants before comparison | U+FF0E and U+FF61 separators |
@@ -58,7 +59,9 @@ The current browser QR Shield and backend SafeLink use separate host/IP classifi
 - Keep unknown or unsupported classifications as **unknown / unable to assess**, never as safe.
 - Any future server-side fetch capability requires a separate security design and approval; these tests do not authorize one.
 
-## Acceptance gate
+## Current test coverage and remaining acceptance gate
+
+The current PR test file asserts shared blocking for 23 local/private URL representations, a public-host control, and stable repeat results. It does not yet assert every row in the matrix, browser-level zero-network/zero-navigation behavior, or parity for all special-use/reserved ranges.
 
 This specification is not complete evidence by itself. Mark the parity gate passed only after automated browser and backend tests consume the same vectors, all expected outcomes pass, and a browser-level test confirms zero navigation and zero network activity during QR decoding/classification. Record the CI run URL and commit SHA in the implementation PR.
 
