@@ -62,7 +62,7 @@ jobs:
           s, n1 = re.subn(r'android:allowBackup="true"', 'android:allowBackup="false"', s, count=1)
           if n1 != 1:
               raise SystemExit("Expected one allowBackup=true attribute in generated manifest")
-          app_tag = re.search(r'<application\\b[^>]*>', s)
+          app_tag = re.search(r'<application\b[^>]*>', s)
           if not app_tag:
               raise SystemExit("Generated application element not found")
           tag = app_tag.group(0)
