@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/safelink-current-staging
+      - test/qr-shield-special-ip-regressions
   pull_request:
     branches:
       - review/staging-api-isolation
