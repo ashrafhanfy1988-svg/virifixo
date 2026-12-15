@@ -321,6 +321,10 @@ body{padding:0;background:radial-gradient(ellipse at 50% -15%,#1d3a61 0%,#0b1220
 .site-nav nav{display:flex;gap:20px;flex-wrap:wrap}
 .site-nav a{color:var(--muted);text-decoration:none;font-size:13px}
 .site-nav a:hover{color:var(--cyan)}
+/* Official YouTube attribution mark: cropped from Google's unmodified logo sprite. */
+.youtube-brand-logo{display:inline-block;flex:0 0 auto;width:151px;height:34px;background-color:#242424;background-image:url("https://developers.google.com/static/youtube/images/youtube-logos-2x.png");background-repeat:no-repeat;background-size:205px 307.5px;background-position:-27.5px -217.5px;border-radius:4px;vertical-align:middle}
+.youtube-attribution{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;color:var(--muted);font-size:12px}
+.youtube-attribution a{display:inline-flex;align-items:center}
 header{padding:48px 20px 36px;margin:0 auto 20px;max-width:900px}
 .logo{font-size:clamp(42px,7vw,68px);letter-spacing:5px;background:linear-gradient(90deg,#9bd5ff,#4d9cff,#a9a6ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .subtitle{font-size:clamp(16px,2vw,20px);margin-top:10px}
@@ -480,6 +484,10 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
 
 <section class="panel" id="workspace">
+  <div class="youtube-attribution">
+    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit YouTube" title="YouTube"><span class="youtube-brand-logo" aria-hidden="true"></span></a>
+    <span>YouTube source data is retrieved through YouTube Data API v3. | تُجلب بيانات المصدر عبر YouTube Data API v3.</span>
+  </div>
   <h2>🔎 YouTube Channel or Video Check | فحص قناة أو فيديو YouTube</h2>
 
   <div class="url-field">
