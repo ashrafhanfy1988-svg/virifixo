@@ -265,6 +265,8 @@ async function sampleVideoFrames(video){
  if(video.readyState<1)await waitForVideoEvent(video,"loadedmetadata","Video metadata could not be read.");
  if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error("Video duration is unavailable.");
  if(!video.videoWidth||!video.videoHeight)throw new Error("Video dimensions are unavailable or unsupported.");
+ if(video.videoWidth>8192||video.videoHeight>8192||video.videoWidth*video.videoHeight>40000000)throw new Error("Video dimensions exceed the local preview safety limit (8192 px per side / 40 MP).");
+ if(video.duration>1800)throw new Error("Videos longer than 30 minutes are not supported by this preview.");
  const times=[1,2,3,4,5].map(n=>video.duration*n/6);
  try{
   for(let i=0;i<times.length;i++){
@@ -279,6 +281,8 @@ async function sampleVideoFrames(video){
   try{video.currentTime=0;}catch{}
  }
 }
+const MAX_LOCAL_FILE_BYTES=100*1024*1024;
+const ALLOWED_LOCAL_TYPES=new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"]);
 let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
@@ -290,6 +294,8 @@ mediaPicker.addEventListener("change",()=>{
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  analyzeButton.disabled=!selectedMediaFile;
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
+ if(!ALLOWED_LOCAL_TYPES.has(selectedMediaFile.type)){analyzeButton.disabled=true;mediaInfo.textContent="Unsupported file type. Choose JPEG, PNG, WebP, GIF, MP4, WebM, or QuickTime video.";return;}
+ if(selectedMediaFile.size>MAX_LOCAL_FILE_BYTES){analyzeButton.disabled=true;mediaInfo.textContent="File exceeds the 100 MB local-preview limit. Choose a smaller file.";return;}
  mediaInfo.textContent="Selected: "+selectedMediaFile.name+" | Type: "+(selectedMediaFile.type||"unknown")+" | Size: "+(selectedMediaFile.size/1048576).toFixed(2)+" MB. Press Analyze to begin.";
 });
 analyzeButton.addEventListener("click",async()=>{
@@ -307,6 +313,7 @@ analyzeButton.addEventListener("click",async()=>{
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
+   if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth>12000||img.naturalHeight>12000||img.naturalWidth*img.naturalHeight>40000000)throw new Error("Image dimensions exceed the local preview safety limit (12000 px per side / 40 MP).");
    mediaInfo.textContent+=" | Dimensions: "+img.naturalWidth+" × "+img.naturalHeight;preview.appendChild(img);
    if(file.type==="image/jpeg"){exif.hidden=false;exif.textContent="Local EXIF review: "+readJpegExif(await file.arrayBuffer()).join(" | ");}
    else{exif.hidden=false;exif.textContent="EXIF reader currently supports JPEG files only.";}
