@@ -156,6 +156,7 @@
     <input id="safeLinkUrl" type="url" maxlength="2048" autocomplete="url" placeholder="https://example.com/page" aria-describedby="safeLinkPrivacyNote">
   </div>
   <p class="muted" id="safeLinkPrivacyNote">Do not submit private invitation links, password-reset links, session URLs, or URLs containing access tokens. | لا ترسل روابط دعوات خاصة أو إعادة تعيين كلمات المرور أو الجلسات أو روابط تحتوي رموز وصول.</p>
+  <label class="consent-note" for="safeLinkConsent"><input id="safeLinkConsent" type="checkbox"> I understand that the URL, after sensitive query/fragment values are redacted, will be sent to the VIRIFIXO analysis API hosted on Render for processing. QR Shield image and payload review remains local. | أفهم أن الرابط، بعد إخفاء القيم الحساسة في معاملات الرابط والجزء اللاحق له، سيُرسل إلى واجهة تحليل VIRIFIXO المستضافة على Render لمعالجته. أما مراجعة صورة ومحتوى QR فتظل محلية.</label>
   <button class="primary" id="safeLinkAnalyze" type="button">Analyze URL | تحليل الرابط</button>
   <div class="status" id="safeLinkStatus" role="status" aria-live="polite">SafeLink is ready. | SafeLink جاهز.</div>
   <div class="safe-link-result" id="safeLinkResult" aria-live="polite">
