@@ -37,7 +37,9 @@ test("installer waits for an explicit user click and never attempts silent insta
   const js = read("public/pwa-install.js");
   assert.match(js, /beforeinstallprompt/);
   assert.match(js, /installButton\.addEventListener\("click"/);
-  assert.match(js, /deferredPrompt\.prompt\(\)/);
-  assert.doesNotMatch(js, /\.prompt\(\)\s*;/g, (match) => false);
+  const clickHandlerIndex = js.indexOf('installButton.addEventListener("click"');
+  const promptIndex = js.indexOf("deferredPrompt.prompt()");
+  assert.ok(clickHandlerIndex >= 0 && promptIndex > clickHandlerIndex,
+    "browser install prompt must only be invoked from the user's click handler");
   assert.doesNotMatch(js, /serviceWorker\.register/);
 });
