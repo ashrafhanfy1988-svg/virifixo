@@ -1,0 +1,32 @@
+name: API validation regression tests
+
+on:
+  push:
+    branches:
+      - test/api-validation-suite-dec-2026
+  pull_request:
+    paths:
+      - "server.js"
+      - "test/api-validation.test.js"
+      - "package.json"
+      - ".github/workflows/api-validation-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  api-validation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run API validation regression tests
+        run: node --test test/api-validation.test.js
