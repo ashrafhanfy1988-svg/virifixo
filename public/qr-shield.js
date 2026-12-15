@@ -28,30 +28,44 @@
       .replace(/\.$/, "");
   }
 
+  function isPrivateIpv4(address) {
+    const parts = address.split(".").map(Number);
+    if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+    const [a,b,c] = parts;
+    return a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && (b === 168 || (b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99))) ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+      (a === 203 && b === 0 && c === 113);
+  }
+
   function isPrivateHost(host) {
-    const value = normalizeHost(host).replace(/^\[|\]$/g, "");
+    const value = normalizeHost(host).replace(/^\\[|\\]$/g, "");
     if (value === "localhost" || value.endsWith(".localhost") ||
         value.endsWith(".local") || value.endsWith(".internal") ||
         value === "metadata.google.internal") return true;
-    if (/^127\./.test(value) || /^10\./.test(value) || /^192\.168\./.test(value) ||
-        /^169\.254\./.test(value) || /^0\./.test(value)) return true;
-    const match = value.match(/^172\.(\d+)\./);
-    if (match && Number(match[1]) >= 16 && Number(match[1]) <= 31) return true;
-    if (value === "::1" || value === "::" || /^f[cd]/i.test(value) || /^fe[89ab]/i.test(value)) return true;
-    const mapped = value.match(/^::ffff:(?:(\d{1,3}\.){3}\d{1,3}|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/i);
-    if (mapped) {
-      let ipv4 = value.slice("::ffff:".length);
-      if (ipv4.includes(":")) {
-        const [high, low] = ipv4.split(":").map(part => parseInt(part || "0", 16));
-        ipv4 = [high >> 8, high & 255, low >> 8, low & 255].join(".");
-      }
-      const octets = ipv4.split(".").map(Number);
-      if (octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) {
-        const [a,b] = octets;
-        if (a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||
-            (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return true;
+
+    // WHATWG URL parsing canonicalizes shorthand, octal, and hexadecimal IPv4.
+    if (/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(value) && isPrivateIpv4(value)) return true;
+
+    // IPv4-mapped IPv6: classify the embedded IPv4 address, not the wrapper.
+    if (value.startsWith("::ffff:")) {
+      const embedded = value.slice("::ffff:".length);
+      if (/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(embedded)) return isPrivateIpv4(embedded);
+      const words = embedded.split(":");
+      if (words.length === 2 && words.every(part => /^[0-9a-f]{1,4}$/i.test(part))) {
+        const high = Number.parseInt(words[0], 16);
+        const low = Number.parseInt(words[1], 16);
+        return isPrivateIpv4([high >> 8, high & 255, low >> 8, low & 255].join("."));
       }
     }
+
+    // Match SafeLink's IPv6 local and special-use ranges.
+    if (value === "::" || value === "::1" ||
+        /^f[cd]/i.test(value) || /^fe[89ab]/i.test(value) ||
+        /^2001:db8:/i.test(value) || /^2001:2:/i.test(value)) return true;
     return false;
   }
 
