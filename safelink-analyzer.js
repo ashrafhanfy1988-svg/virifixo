@@ -77,7 +77,7 @@ function analyzeSafeLink(input) {
   };
 
   if (url.protocol === "http:") add("unencrypted_http", "medium", 15, "The connection does not use HTTPS.");
-  if (asciiHost !== host) add("internationalized_domain", "medium", 20, "The hostname contains internationalized characters; check for lookalike characters.");
+  if (/[^\\x00-\\x7F]/.test(input) || asciiHost !== host) add("internationalized_domain", "medium", 20, "The hostname contains internationalized characters; check for lookalike characters.");
   if (asciiHost.includes("xn--")) add("punycode_hostname", "medium", 20, "The hostname contains a punycode label.");
   if (isIP(host)) {
     add("ip_address_host", "medium", 20, "The URL uses an IP address instead of a domain name.");
