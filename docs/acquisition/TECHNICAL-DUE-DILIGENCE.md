@@ -108,7 +108,7 @@ These are isolated Android preview features, not current production security ser
 - Does not automatically open decoded links or upload QR image/payload data.
 - QR Shield and SafeLink are heuristic review aids, not antivirus or malware detection.
 
-The latest draft branch adds expanded private/special-purpose address tests and QR secret-redaction tests. Those changes require a fresh successful CI run and physical Galaxy A16 acceptance before being described as verified.
+The latest draft branch (PR #57, head `b546b125cac7a0fafcf4c35e89786359d38631ee`) adds expanded private/special-purpose address tests, QR secret-redaction tests, successful QR image decoding coverage, bounded/deduplicated payload handling, and bitmap cleanup checks. GitHub Actions run #146 passed on 16 December 2026: 18/18 Android Node tests passed, EXIF parser tests passed, and the debug APK built and uploaded. This is CI evidence only. The artifact used a temporary runner signing key because all four persistent signing secrets were empty; it is not established as update-compatible with the installed app. Physical Galaxy A16 acceptance remains pending.
 
 ## 6. Explicit non-claims
 
