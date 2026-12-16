@@ -122,6 +122,7 @@ jobs:
         env:
           ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
           ANDROID_KEYSTORE_PASSWORD: ${{ env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           apk="app/build/outputs/apk/debug/app-debug.apk"
@@ -129,7 +130,13 @@ jobs:
             echo "::warning::No persistent keystore is configured; signer comparison was skipped for this temporary debug build."
             exit 0
           fi
-          expected="$(openssl pkcs12 -in "$ANDROID_KEYSTORE_PATH" -clcerts -nokeys -passin env:ANDROID_KEYSTORE_PASSWORD 2>/dev/null | openssl x509 -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          if [ -z "${ANDROID_KEY_ALIAS:-}" ]; then
+            echo "Persistent keystore alias is missing; refusing to approve this APK."
+            exit 1
+          fi
+          # Export the certificate for the exact alias Gradle used, rather than
+          # assuming the first certificate in a PKCS12 container is the signer.
+          expected="$(keytool -exportcert -alias "$ANDROID_KEY_ALIAS" -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | openssl dgst -sha256 | awk '{print tolower($NF)}')"
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           if [ -z "$apksigner" ]; then
             echo "apksigner was not found in the installed Android build-tools."
@@ -137,11 +144,11 @@ jobs:
           fi
           actual="$("$apksigner" verify --print-certs "$apk" | awk '/Signer #1 certificate SHA-256 digest:/ {print tolower($NF); exit}')"
           if [ -z "$expected" ] || [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
-            echo "APK signer does not match the configured persistent keystore certificate."
+            echo "APK signer does not match the configured persistent keystore alias certificate."
             exit 1
           fi
           echo "APK signer SHA-256: $actual"
-          echo "APK signer matches the configured persistent keystore certificate."
+          echo "APK signer matches the configured persistent keystore alias certificate."
 
       - name: Upload internal debug APK
         uses: actions/upload-artifact@v5
