@@ -116,6 +116,11 @@ jobs:
           echo "Gradle build failed after six attempts."
           exit 1
 
+      - name: Print effective Android debug signing report
+        if: env.ANDROID_KEYSTORE_PATH != ''
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon :app:signingReport
+
       - name: Verify APK signer matches persistent keystore
         working-directory: mobile/android
         shell: bash
@@ -143,11 +148,12 @@ jobs:
             exit 1
           fi
           actual="$("$apksigner" verify --print-certs "$apk" | awk '/Signer #1 certificate SHA-256 digest:/ {print tolower($NF); exit}')"
+          echo "Configured keystore certificate SHA-256: $expected"
+          echo "Built APK signer certificate SHA-256: $actual"
           if [ -z "$expected" ] || [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
             echo "APK signer does not match the configured persistent keystore alias certificate."
             exit 1
           fi
-          echo "APK signer SHA-256: $actual"
           echo "APK signer matches the configured persistent keystore alias certificate."
 
       - name: Upload internal debug APK
