@@ -21,7 +21,7 @@ Entry point: https://ashrafhanfy1988-svg.github.io/virifixo/public/
 - The page explains that public metadata does not prove the authenticity of a video or channel.
 - Image files are inspected in the browser. EXIF fields are displayed when present and readable.
 - Video files can be previewed locally and sampled at five points across the duration.
-- The current public frontend does not upload the selected image/video bytes to the VIRIFIXO API.
+- Static source inspection of the current public frontend shows local object-URL, EXIF, video-element, and canvas handling, with no selected-file upload call to the VIRIFIXO API. This is not yet a live browser Network-panel verification; third-party CDN and hosting requests remain separate.
 
 ### Backend API
 
@@ -79,13 +79,14 @@ The public frontend is hosted on GitHub Pages. The API is hosted separately on R
 - Express JSON parsing is limited to 10 KB.
 - The API sets security-related response headers including `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Cache-Control: no-store`.
 - The frontend does not send selected local image/video bytes to the verification endpoint.
-- The public privacy page describes the current no-account/no-persistent-result-storage model and notes that hosting providers may retain technical logs under their own policies.
+- The published policy under public/privacy-policy.html describes YouTube response data being processed in memory, cleared on page reload/close, and removed from display no later than 30 days if a report remains open; it says there is no persistent database/localStorage/sessionStorage storage or complete YouTube-results download/export. It also identifies the project contact email and third-party infrastructure logs. Older 14 November policy drafts in the Library are historical and must not be used as the current policy.
 
 **Important distinction:** the current public `main` backend still constructs the Google API request with the key in the server-to-server query string. An isolated draft hardening PR proposes moving it to the `X-Goog-Api-Key` header, rejecting redirects, and normalizing upstream errors. That proposal has passed its isolated automated test suite but has not been merged or deployed.
 
 **Open security work:**
 - Per-client rate limiting has not been enabled. The Render ingress/client-address trust chain and instance topology must be verified before implementing it safely.
 - No independent penetration test or external security certification is claimed.
+- The published public/terms-of-service.html still calls itself a general template and requests legal review; it is not represented as counsel-reviewed.
 - No malware scanning or antivirus engine is present in the current product.
 - No enterprise SSO, tenant isolation, immutable audit store, or encrypted evidence vault is present.
 
@@ -130,7 +131,7 @@ The Evidence Vault, advanced forensic detectors, reputation/threat-intelligence 
 2. **Abuse controls:** verify Render proxy headers, client identity, and instance topology before selecting a rate-limiting design.
 3. **Dependency security:** run a fresh dependency audit and review third-party licenses before buyer handoff.
 4. **Operational reliability:** repeat health and real API checks, record cold-start latency, upstream quota behavior, and error rates.
-5. **Android signing:** a persistent internal debug signing setup is prepared, but repository signing secrets must be configured before an update-compatible test build can be guaranteed. No release-signed Play Store artifact exists.
+5. **Android signing:** the latest CI artifact used the runner's temporary debug key because the four repository signing secrets were empty. It must not be installed as an update over an existing app. A persistent internal debug signing setup exists locally, but the secrets must be configured before an update-compatible build can be guaranteed. No release-signed Play Store artifact exists.
 6. **Device acceptance:** repeat YouTube video/channel, playback, Arabic/English, offline, media, SafeLink, and QR tests on the exact APK hash selected for evaluation.
 7. **IP and legal review:** verify authorship, assignment, third-party library licenses, branding rights, and any transfer restrictions before a sale agreement.
 
@@ -141,3 +142,13 @@ The preferred transaction objective is a full acquisition/transfer of the VIRIFI
 Potential evaluation audiences include Google/YouTube, OpenAI, Microsoft, Meta, Adobe, and relevant media, cybersecurity, and intelligence technology organizations. No new outreach or offer is authorized by this document.
 
 A buyer should evaluate the working public demo and source code first, then inspect the isolated preview branches and test evidence. Proposed roadmap features must remain clearly separated from delivered functionality.
+
+## 9. Additional due-diligence blockers discovered during repository reconciliation
+
+- **Canonical demo URL:** the buyer demo is https://ashrafhanfy1988-svg.github.io/virifixo/public/ (presentation 6.0 / demo engine 5.5). The root README.md still links to https://ashrafhanfy1988-svg.github.io/virifixo/, whose root index.html is an older 5.5 page. Use the explicit /public/ URL for evaluation and reconcile the README later under a separately approved change.
+- **YouTube host validation mismatch:** the public frontend accepts youtube-nocookie.com, while the current main/server.js rejects it. The isolated backend PR adds support only for a valid /embed/{11-character-video-id} video URL and rejects it for channel checks; the new tests and CI are pending. Do not claim this is fixed in production.
+- **Dependency reproducibility:** no package-lock.json is present on current main. The isolated backend PR now adds a lockfile, switches CI to npm ci, and runs a production dependency audit; these changes are not merged or deployed.
+- **Canonical legal pages:** the current public demo links to public/privacy-policy.html and public/terms-of-service.html. Older root-level legal files and historical Library drafts are not the canonical public pages. The published Terms still contains a general-template/legal-review disclaimer.
+- **Network proof:** source inspection supports local file handling, but a browser Network-panel capture on the deployed /public/ site is still required before making a definitive external statement that no media bytes leave the device.
+- **YouTube review:** the owner reports that YouTube acknowledged the compliance clarification on 10 December 2026 and the review remained pending as of this snapshot. An acknowledgement is not an approval.
+- **Ownership and data room:** no signed contributor/IP assignment register or complete controlled buyer data room has been verified. The Markdown pack in this branch is a working index and demonstration guide, not a complete legal or technical data room.
