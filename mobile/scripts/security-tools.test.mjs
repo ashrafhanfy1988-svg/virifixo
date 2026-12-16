@@ -76,6 +76,12 @@ test("QR Shield detects nested private redirects and never echoes sensitive quer
   const sensitive = qr.analyzePayload("https://example.com/callback?access_token=very-secret#session=another-secret");
   assert.equal(sensitive.sensitive, true);
   assert.doesNotMatch(JSON.stringify(sensitive), /very-secret|another-secret/);
+  const encoded = qr.analyzePayload("https://example.com/go?next=https%253A%252F%252F192.168.1.1%252F");
+  assert.equal(encoded.verdict, "HIGH_RISK");
+  assert.ok(encoded.indicators.some(item => item.includes("local, private, or device-metadata")));
+  const wifi = qr.analyzePayload("WIFI:T:WPA;S:TestNetwork;P:do-not-disclose-this;;");
+  assert.equal(wifi.verdict, "SENSITIVE");
+  assert.doesNotMatch(JSON.stringify(wifi), /TestNetwork|do-not-disclose-this/);
 });
 
 test("QR image decoder enforces type and byte limits and fails closed without BarcodeDetector",async()=>{
