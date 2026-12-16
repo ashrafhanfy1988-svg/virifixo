@@ -40,9 +40,9 @@
     if(!REDIRECTS.has(key.toLowerCase())||!raw||raw.length>2048)continue;
     let candidate=raw;
     for(let pass=0;pass<3;pass++){
-     try{const decoded=decodeURIComponent(candidate.replace(/\\+/g,"%20"));if(decoded===candidate)break;candidate=decoded;}catch{break;}
+     try{const decoded=decodeURIComponent(candidate.replace(/\+/g,"%20"));if(decoded===candidate)break;candidate=decoded;}catch{break;}
     }
-    if(!/^https?:\\/\\//i.test(candidate))continue;
+    if(!/^https?:\/\//i.test(candidate))continue;
     try{
      const nested=new URL(candidate);
      if(nested.origin!==current.origin)nestedExternal=true;
