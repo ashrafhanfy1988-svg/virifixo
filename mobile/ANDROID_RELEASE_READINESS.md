@@ -86,3 +86,13 @@ The latest PR #57 head (`2fea13da6c07f2247edad632dae8d5f1cb559b8c`) completed Gi
 - APK Signing Block v2 was parsed and a signer certificate was present; certificate SHA-256 fingerprint: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
 - The certificate fingerprint is recorded as the candidate APK signer identity. It has not yet been independently compared with the fingerprint of the owner's local keystore or any app currently installed on the Galaxy A16. Do not install as an update until that comparison is made.
 - A successful internal debug build is not a Google Play production signing setup, Play policy approval, or real-device test. The Android package ID in the Capacitor configuration remains `com.virifixo.mobile.apipreview`.
+
+### APK manifest inspection (Run #157 artifact)
+The downloaded APK's binary Android manifest was parsed independently:
+- Application ID: `com.virifixo.mobile.apipreview`.
+- Version name/code: `1.0` / `1`.
+- minSdkVersion: 26; targetSdkVersion: 35; compileSdkVersion: 35.
+- Declared platform permission: `android.permission.INTERNET`, required for the app's remote VIRIFIXO metadata API and YouTube-related network functionality.
+- No camera, microphone, contacts, location, SMS, or broad external-storage permission was present in this APK manifest.
+- Capacitor/AndroidX also declares its internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; this is not a user-granted sensitive runtime permission.
+- The debug manifest has `debuggable=true` and `allowBackup=true` (framework default). These are debug-build properties; the release variant must explicitly review debuggability and backup/data-extraction policy before any public distribution. Do not treat this debug APK as a release build.
