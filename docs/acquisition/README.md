@@ -19,6 +19,8 @@
 
 The health URL is provided for a fresh check at the time of evaluation; this document does not claim that the endpoint was independently reachable from every network on the snapshot date.
 
+**Important:** This is a working dossier index, not a completed or access-controlled buyer data room. The public demo link above is the canonical /public/ page; the repository root README currently points to an older 5.5 page.
+
 ## Accuracy rule
 
 This pack deliberately separates:
