@@ -16,8 +16,8 @@
 
 | Evidence | Location | Status | What it proves |
 |---|---|---|---|
-| Isolated backend hardening PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/59 | Draft; not merged/deployed | Proposed server-side API key header, redirect rejection, safer upstream errors, strict URL parser |
-| Backend CI | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734127041 | Success on Node.js 20 and 22 | 25 automated tests passed on each runtime for the PR branch |
+| Isolated backend hardening PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/59 | Draft; not merged/deployed | Proposed server-side API key header, redirect rejection, safer upstream errors, strict URL parser, privacy-enhanced embed URL alignment, npm lockfile and production dependency audit |
+| Backend CI (initial suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734127041 | Success on Node.js 20 and 22 | 25 automated tests passed on each runtime for the earlier PR branch commit |
 | Main backend version | `server.js` on `main` | 5.5 | Current public backend source; do not attribute PR #59 changes to production |
 
 ## C. Android preview and physical device
@@ -27,7 +27,7 @@
 | Android API Preview PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/22 | Draft | Separate Android app using the existing `/api/verify` backend |
 | Distinct connected preview PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/30 | Draft | Separate package identity to avoid app-name/package collision |
 | Local SafeLink + QR Shield PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/57 | Draft; physical tests pending | Local URL-text and QR review prototype; not production security scanning |
-| Latest SafeLink/QR CI build | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734562313 | CI run #141 was in progress at snapshot creation; update this row only after final result | Source tests and Android APK build, if all jobs complete successfully |
+| Latest SafeLink/QR CI build | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734562313 | Run #141 passed; artifact is from code commit 670174d37bdde952fb08d30302b38be5322ff240 | Android JS/API/URL/EXIF tests and Gradle debug APK build passed. Artifact ZIP SHA-256: 484913b7a0491292c810eb8478761ad665ff2fc6a16858d89422d380335a4995; 4,401,451 bytes; expires 23 Dec 2026. It used a temporary runner signing key, not the persistent keystore. |
 | Owner-reported Galaxy A16 checks | Recorded in the project conversation, 14–15 Dec 2026 | Owner-reported | Three installed app variants opened; connected/API Preview returned YouTube metadata and playback worked |
 | SafeLink / QR physical test | Not yet recorded | Pending | No device-level acceptance claim is made |
 | Stable internal APK signing | `mobile/ANDROID_PERSISTENT_SIGNING.md` on the Android preview branch | Prepared locally; GitHub repository secrets were not yet confirmed | Existing APK update compatibility remains unverified |
@@ -55,3 +55,12 @@
 - Confirm IP ownership and transferability of all code, assets, domains, and third-party components.
 
 **Do not mark an item PASS merely because a branch exists or CI compiled an APK.**
+
+## F. Additional reconciliation findings
+
+- Public UI at /public/ is version 6.0; its current demo engine and Render API are version 5.5. The repository root README still points to the older root 5.5 page.
+- Current public frontend accepts youtube-nocookie.com but current main/server.js does not. PR #59 proposes an embed-only alignment; pending CI and not deployed.
+- Current main has no dependency lockfile. PR #59 adds package-lock.json, npm ci, and an npm production dependency audit; pending CI and not deployed.
+- Published public/privacy-policy.html describes in-memory response handling, page-close/reload clearing, a maximum 30-day display period for an open report, and no complete YouTube results download/export. Older privacy drafts are stale.
+- Published public/terms-of-service.html still says it is a general template requiring legal review.
+- Browser Network-panel proof of local media handling, live deployment SHA parity, IP/contributor ownership, dependency license inventory, and a populated controlled data room remain open.
