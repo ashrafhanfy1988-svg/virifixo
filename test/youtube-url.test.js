@@ -51,5 +51,6 @@ test("accepts privacy-enhanced embed URLs only for video checks", () => {
   );
   assert.throws(() => parseYouTubeUrl("video", "https://youtube-nocookie.com/watch?v=abcdefghijk"));
   assert.throws(() => parseYouTubeUrl("video", "https://youtube-nocookie.com/embed/abcdefghijk/extra"));
+  assert.deepEqual(parseYouTubeUrl("video", "https://www.youtube-nocookie.com/embed/abcdefghijk/"), { id: "abcdefghijk" });
   assert.throws(() => parseYouTubeUrl("channel", "https://youtube-nocookie.com/@example"));
 });
