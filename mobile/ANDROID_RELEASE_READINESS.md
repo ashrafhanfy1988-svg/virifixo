@@ -11,13 +11,14 @@ This document records what is and is not established by the current Android deve
 
 ## Evidence currently available
 
-The latest recorded CI run for PR #57 is run #144 (16 December 2026), and completed successfully:
-- The complete Android workflow job passed, including JavaScript validation, API integration assertions, Android security-tool regression tests, EXIF parser tests, Gradle debug APK build, and artifact upload.
-- The expanded security regressions cover alternate numeric IPv4 / IPv4-mapped IPv6 private destinations and bitmap cleanup when oversized QR images are rejected.
-- Artifact ZIP: `virifixo-android-debug`; SHA-256: `3dd12e8702e24df7d3b982d3187f83a328388d7ba74c2c3d1509b6e07d1cb74a`; 4,401,446 bytes; expires 23 December 2026 06:49:50 UTC.
-- Run #144 logs explicitly show that all four persistent signing secrets were empty. The workflow warned that the APK uses a temporary GitHub runner debug key and may not update an existing installation.
-- Run evidence: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49738021502
-- This proves CI compilation and automated tests only; it does not prove physical-device behavior or Play release readiness.
+The latest recorded CI run for PR #57 is run #147 (16 December 2026), and completed successfully:
+- The complete Android workflow job passed: bundled JavaScript validation, 15 API integration assertions, 18 Android security-tool regression tests, EXIF parser tests, native Android project generation, Gradle debug APK build, and artifact upload.
+- The security regressions cover local-only SafeLink behavior, malformed and credential-bearing URL rejection, private/special IPv4 and IPv6 destinations (including alternate numeric forms and mapped IPv6), redirect indicators, query/fragment/Wi-Fi secret redaction, QR image type/size limits, bounded unique QR payloads, unsupported decoder handling, and bitmap cleanup on success and failure.
+- Artifact ZIP: `virifixo-android-debug`; SHA-256: `86c587115e56b79186c0aa6c734b009179ff2530b52f333b064bd5b45d2265c6`; 4,401,458 bytes; artifact ID `16980123487`; expires after 7 days.
+- Run #147 logs explicitly show all four persistent signing secrets were empty. The workflow warned that this APK uses a temporary GitHub runner debug key and may not update an existing installation.
+- Run evidence: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49761388558
+- This proves CI compilation and automated tests only; it does not prove physical-device behavior, stable signing, update compatibility, or Play release readiness.
+- The local PKCS12 keystore already exists with alias `virifixo-debug`; do not generate a replacement. Repository secret values must be entered by the owner directly in GitHub Settings and must never be pasted into chat, commits, PRs, or logs.
 
 These are CI results only. They do not establish real-device behavior, production readiness, Play policy compliance, malware protection, or update compatibility.
 
