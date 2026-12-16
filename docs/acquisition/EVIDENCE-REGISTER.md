@@ -61,8 +61,8 @@
 ## F. Additional reconciliation findings
 
 - Public UI at /public/ is version 6.0; its current demo engine and Render API are version 5.5. The repository root README still points to the older root 5.5 page.
-- Current public frontend accepts youtube-nocookie.com but current main/server.js does not. PR #59 proposes an embed-only alignment; pending CI and not deployed.
-- Current main has no dependency lockfile. PR #59 adds package-lock.json, npm ci, and an npm production dependency audit; pending CI and not deployed.
+- Current public frontend accepts youtube-nocookie.com but current main/server.js does not. PR #59 proposes an embed-only alignment; its Node.js CI matrix passed on 16 December 2026, but the change remains unmerged and not deployed.
+- Current main has no dependency lockfile. PR #59 adds package-lock.json, npm ci, and an npm production dependency audit; its Node.js CI matrix passed on 16 December 2026 with zero reported production dependency vulnerabilities, but the change remains unmerged and not deployed.
 - Published public/privacy-policy.html describes in-memory response handling, page-close/reload clearing, a maximum 30-day display period for an open report, and no complete YouTube results download/export. Older privacy drafts are stale.
 - Published public/terms-of-service.html still says it is a general template requiring legal review.
 - Browser Network-panel proof of local media handling, live deployment SHA parity, IP/contributor ownership, dependency license inventory, and a populated controlled data room remain open.
