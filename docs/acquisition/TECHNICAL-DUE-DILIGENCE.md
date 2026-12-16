@@ -170,3 +170,18 @@ The exact PR #59 head commit `1b23cd1ef707a66716bf424c606b48fff21dd17e` has now 
 All four Node.js matrix jobs (20, 22, 24, 26) completed successfully, including `npm ci`, production dependency audit, syntax validation, and automated test execution. The new real HTTP 302 redirect-rejection test passed in all four jobs. Node 24 and 26 logs explicitly report 27 tests passed and 0 failed; Node 20 and 22 logs also show the redirect test passed and the test step completed successfully. The production dependency audit reported zero vulnerabilities in each job.
 
 This result verifies the isolated branch only. It does not establish live YouTube API behavior, Render deployment health, penetration-test certification, or production acceptance. No merge or deployment was performed.
+
+
+## 12. Android CI follow-up — 16 December 2026
+
+PR #57 validation run #147 completed successfully: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49761388558
+
+- 18 Android Node tests passed.
+- 15 base API integration assertions passed, including stale-response cancellation, request privacy, player reset, and media workflow checks.
+- EXIF parser tests passed.
+- Native Android project generation, Gradle debug APK build, and artifact upload succeeded.
+- Artifact `virifixo-android-debug`, ID `16980123487`, ZIP SHA-256 `86c587115e56b79186c0aa6c734b009179ff2530b52f333b064bd5b45d2265c6`, size 4,401,458 bytes.
+- Persistent signing secrets remained empty; the build used a temporary runner debug key and is not approved as an update for existing installations.
+- No physical Galaxy A16 test is established. Non-blocking SDK Manager, Gradle, and GitHub artifact-action runtime deprecation warnings remain.
+
+This is CI build/test evidence only. PR #57 remains draft, unmerged, and undeployed.
