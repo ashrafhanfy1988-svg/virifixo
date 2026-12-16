@@ -29,7 +29,7 @@
   }
 
   function isNonPublicIpv4(host) {
-    const match = String(host).match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);
+    const match = String(host).match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
     if (!match) return false;
     const [a,b,c,d] = match.slice(1).map(Number);
     if ([a,b,c,d].some(value => !Number.isInteger(value) || value < 0 || value > 255)) return true;
@@ -43,7 +43,7 @@
   }
 
   function isPrivateHost(host) {
-    const value = normalizeHost(host).replace(/^\\[|\\]$/g, "");
+    const value = normalizeHost(host).replace(/^\[|\]$/g, "");
     if (value === "localhost" || value.endsWith(".localhost") ||
         value.endsWith(".local") || value.endsWith(".internal") ||
         value === "metadata.google.internal") return true;
