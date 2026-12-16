@@ -11,11 +11,13 @@ This document records what is and is not established by the current Android deve
 
 ## Evidence currently available
 
-The CI run recorded for PR #57 completed successfully:
-- Node automated tests passed (12 tests, as recorded in the CI run).
-- API integration checks passed.
+The latest recorded CI run for PR #57 is run #142 (16 December 2026), and completed successfully:
+- 14/14 Android security-tool tests passed.
+- 15 API integration assertions passed.
 - EXIF parser tests passed.
-- Android Gradle debug APK build and artifact upload passed.
+- JavaScript checks and Android Gradle debug APK build passed.
+- Artifact ZIP SHA-256: `238db2e85efbb040f946a2e43571aa1e823e0b8f18f8d70a8f94a0eb76234f13`; 4,401,447 bytes; expires 23 December 2026.
+- The build used an ephemeral GitHub runner debug signing key because persistent signing secrets are not configured. It is not update-compatible with existing installs unless the signing certificate matches.
 
 These are CI results only. They do not establish real-device behavior, production readiness, Play policy compliance, malware protection, or update compatibility.
 
