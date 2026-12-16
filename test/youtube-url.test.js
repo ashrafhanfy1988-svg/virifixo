@@ -13,7 +13,8 @@ test("parses youtu.be, Shorts, embed, and live video URLs", () => {
     "https://youtu.be/abcdefghijk",
     "https://youtube.com/shorts/abcdefghijk",
     "https://youtube.com/embed/abcdefghijk",
-    "https://youtube.com/live/abcdefghijk"
+    "https://youtube.com/live/abcdefghijk",
+    "https://www.youtube-nocookie.com/embed/abcdefghijk"
   ]) {
     assert.deepEqual(parseYouTubeUrl("video", url), { id: "abcdefghijk" });
   }
@@ -41,4 +42,13 @@ test("rejects insecure, deceptive, credentialed, and unsupported URLs", () => {
 test("rejects unknown request types and oversized input", () => {
   assert.throws(() => parseYouTubeUrl("playlist", "https://youtube.com/watch?v=abcdefghijk"));
   assert.throws(() => parseYouTubeUrl("video", "x".repeat(2049)));
+});
+
+test("accepts privacy-enhanced embed URLs only for video checks", () => {
+  assert.deepEqual(
+    parseYouTubeUrl("video", "https://www.youtube-nocookie.com/embed/abcdefghijk"),
+    { id: "abcdefghijk" }
+  );
+  assert.throws(() => parseYouTubeUrl("video", "https://youtube-nocookie.com/watch?v=abcdefghijk"));
+  assert.throws(() => parseYouTubeUrl("channel", "https://youtube-nocookie.com/@example"));
 });
