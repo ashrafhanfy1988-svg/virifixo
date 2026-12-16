@@ -74,3 +74,25 @@ VIRIFIXO is not affiliated with, endorsed by, or approved by YouTube or Google.
 ## Current release decision
 
 The Android branch is for internal preparation. It is not approved for public release, Google Play submission, subscription sales, or production deployment. A successful CI build is not equivalent to device validation or release approval.
+
+## Android PR #57 — security review update (16 December 2026)
+
+### CI evidence inspected
+- PR #57 remains open and draft; its base is the isolated Android API-preview branch, not `main`. No merge or production deployment was performed.
+- GitHub Actions Android debug build run #147 completed successfully: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49761388558
+- The workflow log was inspected directly: 18/18 Node regression tests passed; 15 base API integration assertions passed; stale-response cancellation, request-privacy, player-reset, YouTube type-switch race guards, and local-media assertions passed; EXIF parser tests passed; native project generation, Gradle debug build, and artifact upload passed.
+- The run used ephemeral runner signing because the four persistent signing secrets were empty. Its APK is not approved as an update to any existing phone installation.
+- Android application ID in `mobile/capacitor.config.json`: `com.virifixo.mobile.apipreview`; display name: `VIRIFIXO API Preview`.
+
+### Source-level security observations
+- `mobile/www/security-tools.js` renders user-controlled analysis output with `textContent`, `createTextNode`, and DOM element creation rather than injecting user strings as HTML.
+- SafeLink's current analyzer parses URL text locally, rejects unsupported schemes, embedded credentials, and identified private/special destinations, and returns limited heuristic indicators. Its UI handler does not call network APIs or open the destination.
+- QR Shield analyzes decoded payload text locally, does not automatically launch extracted URLs, avoids returning Wi-Fi credentials or URL query/fragment token values, and inspects nested redirect parameters without following them.
+- QR image decoding validates MIME type and file size, caps image dimensions, payload length, and number of returned codes, and closes decoded image bitmaps in a `finally` block.
+- The Android UI handles unavailable `BarcodeDetector` by asking the user to paste decoded QR text; it does not fall back to uploading the image.
+
+### Limitations and remaining gates
+- These are source-review observations and automated CI results, not a penetration test, malware scan, reputation lookup, or proof of real-device behavior.
+- SafeLink and QR Shield remain heuristic inspection tools. They do not establish that a destination or file is safe and must not be marketed as antivirus or endpoint protection.
+- Physical Galaxy A16 validation remains outstanding: installation identity, certificate comparison, SafeLink and QR scenarios, QR image decoder support, airplane-mode behavior, Arabic/RTL rendering, app relaunch, and resource handling.
+- Stable signing, package/certificate compatibility, dependency and license review, SBOM, secret scanning, privacy review, and Play policy review remain release gates.
