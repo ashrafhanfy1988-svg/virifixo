@@ -28,6 +28,9 @@ test("SafeLink returns limited indicators for risky-looking URL text without con
  assert.ok(result.limitations.some(item=>item.includes("not sent")));
  const redirect=analyzer.analyze("https://example.com/go?next=https%3A%2F%2Fother.example%2Flogin");
  assert.ok(redirect.flags.some(flag=>flag.code==="EXTERNAL_REDIRECT_PARAMETER"));
+ const nestedPrivate=analyzer.analyze("https://example.com/go?next=https%253A%252F%252F127.0.0.1%252F");
+ assert.ok(nestedPrivate.flags.some(flag=>flag.code==="PRIVATE_REDIRECT_DESTINATION"));
+ assert.ok(nestedPrivate.flags.some(flag=>flag.code==="EXTERNAL_REDIRECT_PARAMETER"));
 });
 test("SafeLink output never echoes query secrets and rejects oversized input",()=>{
  const result=analyzer.analyze("https://example.com/path?token=secret-value#session=another-secret");
