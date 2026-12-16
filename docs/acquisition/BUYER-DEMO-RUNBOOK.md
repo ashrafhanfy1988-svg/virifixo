@@ -6,7 +6,7 @@
 
 ## Before the session
 
-- Open https://ashrafhanfy1988-svg.github.io/virifixo/public/
+- Open the canonical demo: https://ashrafhanfy1988-svg.github.io/virifixo/public/ (the repository root README still points to an older 5.5 page).
 - Confirm the page loads and note the displayed version.
 - Open https://virifixo-1.onrender.com/health in a separate tab. Record the response and time. If the service is waking up or unavailable, state that clearly; do not imply the check passed.
 - Prepare one public YouTube video URL and one public channel URL.
@@ -45,6 +45,7 @@ Record whether the API returned a successful response, the response time, and an
 3. Start the image analysis.
 4. Inspect the fields actually present, such as camera make/model, capture time, software, or GPS metadata.
 5. Explain that metadata can be absent, edited, stripped, or misleading; its presence does not authenticate an image.
+6. If the buyer asks for proof that the file never leaves the device, capture the browser Network panel during this test. Source inspection alone is not a complete live network verification.
 
 ### 5. Local video sampling (2 minutes)
 
@@ -100,3 +101,10 @@ Stop and document the limitation if:
 - the test requires a production deployment, paid service, new credential, or change to YouTube review configuration.
 
 Never uninstall an existing working app to force an update until the signing certificate comparison and data-preservation decision are complete.
+
+
+## Legal and version notes
+
+- The public demo's privacy page is public/privacy-policy.html; its current policy describes in-memory YouTube response processing, page reload/close clearing, and a maximum 30-day display period for an open report.
+- The public Terms page contains a general-template disclaimer and requires legal review before a transaction or commercial launch.
+- The public presentation is version 6.0; the current demo engine/API is 5.5. State both versions explicitly.
