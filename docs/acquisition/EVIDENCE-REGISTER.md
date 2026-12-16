@@ -19,6 +19,7 @@
 | Isolated backend hardening PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/59 | Draft; not merged/deployed | Proposed server-side API key header, redirect rejection, safer upstream errors, strict URL parser, privacy-enhanced embed URL alignment, npm lockfile and production dependency audit |
 | Backend CI (initial suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734127041 | Success on Node.js 20 and 22 | 25 automated tests passed on each runtime for the earlier PR branch commit |
 | Backend CI (lockfile + audit suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735301538 | Success on Node.js 20 and 22 | 26/26 tests passed on each runtime; npm audit reported 0 production vulnerabilities |
+| Backend CI (final four-runtime suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735770330 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities on each job |
 | Main backend version | `server.js` on `main` | 5.5 | Current public backend source; do not attribute PR #59 changes to production |
 
 ## C. Android preview and physical device
