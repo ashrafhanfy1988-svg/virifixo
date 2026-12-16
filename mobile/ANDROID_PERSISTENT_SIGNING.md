@@ -36,6 +36,14 @@ In the VIRIFIXO repository, open **Settings → Secrets and variables → Action
 
 Never put these values in a commit, issue, pull request, chat message, or workflow log. Do not ask anyone to send the secret values to ChatGPT.
 
+## Current CI signing status — 16 December 2026
+
+The four repository Actions secrets are now present: the latest successful build (run #157) completed the persistent debug signing configuration and produced a signed APK. The APK signer certificate SHA-256 extracted from that artifact is:
+
+`01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`
+
+A follow-up workflow change adds an automated comparison between the certificate exported from the configured PKCS12 keystore and the certificate embedded in the generated APK. That verification is pending its first completed CI run (#160 at the time of writing). Until it passes, regard the fingerprint as observed in the APK, not yet as independently proven identical to the local keystore. Do not install it over either phone app until the local-keystore and installed-app certificate comparisons are complete.
+
 ## Mandatory compatibility gate
 
 Earlier certificate comparison found that none of the inspected APKs matched this persistent local keystore fingerprint. Therefore, a build signed with this key is **not currently proven compatible** with the apps installed on the owner's phone.
