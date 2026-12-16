@@ -10,6 +10,7 @@ on:
       - "lib/**"
       - "test/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/backend-checks.yml"
 
 permissions:
@@ -30,7 +31,9 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - name: Install dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
       - name: Check backend syntax
         run: node --check server.js
       - name: Run automated backend tests
