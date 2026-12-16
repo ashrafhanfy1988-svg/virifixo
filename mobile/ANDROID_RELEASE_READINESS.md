@@ -73,3 +73,16 @@ Do not call the Android app release-ready until:
 - the physical-device test matrix is completed and evidence recorded;
 - privacy, permissions, data handling, accessibility, and Play policy reviews are complete;
 - the app's security claims accurately describe its actual capabilities.
+
+## New CI evidence — 16 December 2026 (Run #157)
+
+The latest PR #57 head (`2fea13da6c07f2247edad632dae8d5f1cb559b8c`) completed GitHub Actions run #157 successfully:
+- Workflow run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49777218725
+- Automated Android security tests: 18 passed, 0 failed.
+- Persistent debug signing configuration step succeeded. The CI log confirms the signing secrets were available and masked; no secret values were copied into source or documentation.
+- Gradle completed `assembleDebug` with `BUILD SUCCESSFUL`.
+- Artifact `virifixo-android-debug`, ID `16987099301`, size 4,402,079 bytes; ZIP SHA-256: `6ab05fbbb27ddda14775918f660e3e8110e62b7b1736baba2304fecaf94212d2`.
+- Downloaded artifact ZIP was inspected and contained `app-debug.apk` (4,774,403 bytes). APK SHA-256: `2905f516e5b036a55e988ca44a8a0eeee60bab1d516d846fbc7b781367bd9e2e`.
+- APK Signing Block v2 was parsed and a signer certificate was present; certificate SHA-256 fingerprint: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
+- The certificate fingerprint is recorded as the candidate APK signer identity. It has not yet been independently compared with the fingerprint of the owner's local keystore or any app currently installed on the Galaxy A16. Do not install as an update until that comparison is made.
+- A successful internal debug build is not a Google Play production signing setup, Play policy approval, or real-device test. The Android package ID in the Capacitor configuration remains `com.virifixo.mobile.apipreview`.
