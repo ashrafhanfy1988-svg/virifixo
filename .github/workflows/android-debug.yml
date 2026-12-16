@@ -84,8 +84,9 @@ jobs:
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/virifixo-debug.keystore"
             chmod 600 "$RUNNER_TEMP/virifixo-debug.keystore"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/virifixo-debug.keystore"
             {
-              echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/virifixo-debug.keystore"
+              echo "ANDROID_KEYSTORE_PATH=$ANDROID_KEYSTORE_PATH"
               echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
               echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
               echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
