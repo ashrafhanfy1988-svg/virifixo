@@ -18,6 +18,7 @@
 |---|---|---|---|
 | Isolated backend hardening PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/59 | Draft; not merged/deployed | Proposed server-side API key header, redirect rejection, safer upstream errors, strict URL parser, privacy-enhanced embed URL alignment, npm lockfile and production dependency audit |
 | Backend CI (initial suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734127041 | Success on Node.js 20 and 22 | 25 automated tests passed on each runtime for the earlier PR branch commit |
+| Backend CI (lockfile + audit suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735301538 | Success on Node.js 20 and 22 | 26/26 tests passed on each runtime; npm audit reported 0 production vulnerabilities |
 | Main backend version | `server.js` on `main` | 5.5 | Current public backend source; do not attribute PR #59 changes to production |
 
 ## C. Android preview and physical device
@@ -27,7 +28,7 @@
 | Android API Preview PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/22 | Draft | Separate Android app using the existing `/api/verify` backend |
 | Distinct connected preview PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/30 | Draft | Separate package identity to avoid app-name/package collision |
 | Local SafeLink + QR Shield PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/57 | Draft; physical tests pending | Local URL-text and QR review prototype; not production security scanning |
-| Latest SafeLink/QR CI build | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734562313 | Run #141 passed; artifact is from code commit 670174d37bdde952fb08d30302b38be5322ff240 | Android JS/API/URL/EXIF tests and Gradle debug APK build passed. Artifact ZIP SHA-256: 484913b7a0491292c810eb8478761ad665ff2fc6a16858d89422d380335a4995; 4,401,451 bytes; expires 23 Dec 2026. It used a temporary runner signing key, not the persistent keystore. |
+| Latest SafeLink/QR CI build | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734716637 | Run #142 passed on head commit f897225f67e5dd5528ff63c47c06ee1a6e60ef58 | 14 Android tests, 15 API integration assertions, EXIF parser tests, JavaScript checks, and Gradle debug APK build passed. Artifact ZIP SHA-256: 238db2e85efbb040f946a2e43571aa1e823e0b8f18f8d70a8f94a0eb76234f13; 4,401,447 bytes; expires 23 Dec 2026. It used a temporary runner signing key, not the persistent keystore. |
 | Owner-reported Galaxy A16 checks | Recorded in the project conversation, 14–15 Dec 2026 | Owner-reported | Three installed app variants opened; connected/API Preview returned YouTube metadata and playback worked |
 | SafeLink / QR physical test | Not yet recorded | Pending | No device-level acceptance claim is made |
 | Stable internal APK signing | `mobile/ANDROID_PERSISTENT_SIGNING.md` on the Android preview branch | Prepared locally; GitHub repository secrets were not yet confirmed | Existing APK update compatibility remains unverified |
@@ -64,3 +65,10 @@
 - Published public/privacy-policy.html describes in-memory response handling, page-close/reload clearing, a maximum 30-day display period for an open report, and no complete YouTube results download/export. Older privacy drafts are stale.
 - Published public/terms-of-service.html still says it is a general template requiring legal review.
 - Browser Network-panel proof of local media handling, live deployment SHA parity, IP/contributor ownership, dependency license inventory, and a populated controlled data room remain open.
+## G. Correspondence status (checked 16 December 2026)
+
+- **YouTube API Services review:** the latest received message in the existing review thread is dated 10 December 2026, 17:14 UTC. YouTube said it would conduct the review based on the information provided and notify the owner if further information is needed or when the review is complete. No later YouTube response was found in the mailbox search. This is an acknowledgement, not approval.
+- **Meta acquisition routing:** the owner sent an initial routing inquiry on 6 December and a follow-up on 14 December. No incoming Meta reply was found as of this check.
+- **Other acquisition inquiries sent by the owner on 9 December:** ByteDance, SRMG, Sensika, Atheeb Group, Elm Investor Relations, sirar by stc, and SITE. No incoming company replies were found for these inquiries as of this check.
+- **Adobe Content Authenticity Summit (separate from acquisition):** the organizer replied on 15 December that travel sponsorship was unavailable and provided an attendance form. The owner replied on 16 December asking about remote participation or a fully funded alternative. This is an event response, not an acquisition response.
+- No new acquisition offer or outreach email was sent by the assistant. Continue monitoring only unless the owner explicitly approves new outreach.
