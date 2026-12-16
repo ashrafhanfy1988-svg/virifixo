@@ -155,6 +155,18 @@ A buyer should evaluate the working public demo and source code first, then insp
 
 ## 10. Verification updates — 16 December 2026
 
-- **Backend redirect behavior:** PR #59 adds a local HTTP 302 integration regression test in commit `1b23cd1ef707a66716bf424c606b48fff21dd17e`. It uses Node's native fetch and asserts that the redirect target is not followed, the API returns a controlled 502, and test credentials / redirect details are not exposed. No Actions result is recorded for this exact commit yet. The previously reported 26/26 four-runtime CI suite belongs to the preceding commit and must not be attributed to this new test.
+- **Backend redirect behavior:** PR #59 adds a local HTTP 302 integration regression test in commit `1b23cd1ef707a66716bf424c606b48fff21dd17e`. It uses Node's native fetch and asserts that the redirect target is not followed, the API returns a controlled 502, and test credentials / redirect details are not exposed. Both push run #23 (`49761059572`) and pull-request run #24 (`49761070997`) passed across Node.js 20, 22, 24, and 26. The redirect regression passed in all four jobs; Node 24/26 report 27 tests passed and 0 failed, and Node 20/22 test steps also passed. Production dependency audit reported 0 vulnerabilities in each job. This remains isolated CI evidence; PR #59 is draft and not deployed.
 - **Android local keystore:** the owner already created and verified the local PKCS12 signing keystore, alias `virifixo-debug`. Its private certificate fingerprint is retained in the owner's local records; it is not reproduced here. Four GitHub Actions signing secrets are still unconfigured. Earlier APK comparisons found no match to this keystore, so update compatibility is not established.
 - **Android SafeLink/QR:** PR #57 run #146 passed 18/18 Node tests and built/uploaded a debug APK, but used an ephemeral runner key. This is automated CI evidence, not physical Galaxy A16 acceptance or an installable update guarantee.
+
+
+## 11. Backend regression CI result — 16 December 2026
+
+The exact PR #59 head commit `1b23cd1ef707a66716bf424c606b48fff21dd17e` has now passed two independent GitHub Actions triggers:
+
+- Push run #23: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49761059572
+- Pull-request run #24: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49761070997
+
+All four Node.js matrix jobs (20, 22, 24, 26) completed successfully, including `npm ci`, production dependency audit, syntax validation, and automated test execution. The new real HTTP 302 redirect-rejection test passed in all four jobs. Node 24 and 26 logs explicitly report 27 tests passed and 0 failed; Node 20 and 22 logs also show the redirect test passed and the test step completed successfully. The production dependency audit reported zero vulnerabilities in each job.
+
+This result verifies the isolated branch only. It does not establish live YouTube API behavior, Render deployment health, penetration-test certification, or production acceptance. No merge or deployment was performed.
