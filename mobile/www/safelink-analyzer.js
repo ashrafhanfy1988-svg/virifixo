@@ -31,9 +31,29 @@
   if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host))add("IP_LITERAL_HOST","The URL uses an IP address instead of a recognizable domain name.",15);
   if(url.port&&![ "80","443" ].includes(url.port))add("UNCOMMON_PORT","The URL uses a non-standard web port.",10);
   if(host.split(".").length>=5)add("MANY_SUBDOMAINS","The domain has an unusually large number of subdomain labels.",8);
-  let nestedExternal=false;
-  for(const [key,raw] of url.searchParams.entries()){if(!REDIRECTS.has(key.toLowerCase())||raw.length>2048)continue;try{const nested=new URL(raw);if(["http:","https:"].includes(nested.protocol)&&nested.origin!==url.origin)nestedExternal=true;}catch{}}
-  if(nestedExternal)add("EXTERNAL_REDIRECT_PARAMETER","A redirect-style parameter contains a different web destination; the redirect was not followed.",15);
+  let nestedExternal=false,nestedPrivate=false;
+  const visited=new Set();
+  function inspectRedirect(current,depth){
+   if(depth>3||visited.has(current.href))return;
+   visited.add(current.href);
+   for(const [key,raw] of current.searchParams.entries()){
+    if(!REDIRECTS.has(key.toLowerCase())||!raw||raw.length>2048)continue;
+    let candidate=raw;
+    for(let pass=0;pass<3;pass++){
+     try{const decoded=decodeURIComponent(candidate.replace(/\\+/g,"%20"));if(decoded===candidate)break;candidate=decoded;}catch{break;}
+    }
+    if(!/^https?:\\/\\//i.test(candidate))continue;
+    try{
+     const nested=new URL(candidate);
+     if(nested.origin!==current.origin)nestedExternal=true;
+     if(privateHost(nested.hostname))nestedPrivate=true;
+     if(depth<3)inspectRedirect(nested,depth+1);
+    }catch{}
+   }
+  }
+  inspectRedirect(url,0);
+  if(nestedExternal)add("EXTERNAL_REDIRECT_PARAMETER","A redirect-style parameter contains a different web destination; nested destinations were inspected as URL text only and no redirect was followed.",15);
+  if(nestedPrivate)add("PRIVATE_REDIRECT_DESTINATION","A nested redirect parameter points to a local, private, or special-purpose host. Do not open this URL.",25);
   const score=Math.min(100,flags.reduce((sum,f)=>sum+f.weight,0)),verdict=score>=40?"HIGH_RISK":score>=15?"REVIEW":"NO_OBVIOUS_FLAGS";
   return {ok:true,verdict,score,hostname:host,flags:flags.map(({weight,...f})=>f),message:verdict==="NO_OBVIOUS_FLAGS"?"No obvious indicators were found by this limited URL-text check.":"One or more URL indicators need review. This is not a determination that the site is malicious.",limitations:["Analysis was performed locally on this device; the URL was not sent to a server.","No DNS, reputation, malware, certificate, page-content, or antivirus check was performed.","Redirects were not followed and shortened URLs were not expanded.","A low indicator score does not prove a link is safe; a high score does not prove fraud."]};
  }
