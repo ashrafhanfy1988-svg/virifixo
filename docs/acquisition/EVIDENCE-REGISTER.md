@@ -18,7 +18,7 @@
 |---|---|---|---|
 | Isolated backend hardening PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/59 | Draft; not merged/deployed | Proposed server-side API key header, redirect rejection, safer upstream errors, strict URL parser, privacy-enhanced embed URL alignment, npm lockfile and production dependency audit |
 | Backend CI (initial suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734127041 | Success on Node.js 20 and 22 | 25 automated tests passed on each runtime for the earlier PR branch commit |
-| Backend CI (final four-runtime suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735770330 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities in all four jobs. Draft PR #59 head: defae3fddadadc704eb7076ba63432b774742ce5. |
+| Backend CI (latest hardened URL parser) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49737137642 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities in all four jobs. Head: 0253595f6a9256b4982499711c4f3c359db736c0. Added exact-path rejection tests for youtu.be, Shorts, embed and live URLs. |
 | Backend CI (final four-runtime suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735770330 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities on each job |
 | Main backend version | `server.js` on `main` | 5.5 | Current public backend source; do not attribute PR #59 changes to production |
 
@@ -74,4 +74,4 @@
 - **Adobe Content Authenticity Summit (separate from acquisition):** the organizer replied on 15 December that travel sponsorship was unavailable and provided an attendance form. The owner replied on 16 December asking about remote participation or a fully funded alternative. This is an event response, not an acquisition response.
 - No new acquisition offer or outreach email was sent by the assistant. Continue monitoring only unless the owner explicitly approves new outreach.
 
-- Final backend CI verification on 16 December: all four Node.js matrix jobs completed successfully; 26 tests passed and 0 failed in each job; production dependency audit returned zero vulnerabilities. These results apply only to the isolated draft PR branch, not current production main or Render deployment.
+- Final backend CI verification on 16 December: all four Node.js matrix jobs completed successfully on the latest PR #59 head (0253595f6a9256b4982499711c4f3c359db736c0); 26 tests passed and 0 failed in each job; production dependency audit returned zero vulnerabilities. Additional strict-path regression tests reject video URLs with extra path segments. These results apply only to the isolated draft PR branch, not current production main or Render deployment.
