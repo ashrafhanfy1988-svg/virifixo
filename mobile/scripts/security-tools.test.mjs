@@ -50,6 +50,34 @@ test("QR Shield analyzes text locally without opening links or network APIs",()=
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
  assert.doesNotMatch(js,/window\.open|location\.href|window\.location|XMLHttpRequest|sendBeacon|WebSocket|fetch\(/);
 });
+test("QR Shield blocks non-public IPv4 and IPv6 destinations but does not block ordinary public IPs", () => {
+  const blocked = [
+    "0.0.0.1", "10.0.0.1", "100.64.0.1", "100.127.255.254",
+    "127.0.0.1", "169.254.169.254", "172.16.0.1", "172.31.255.254",
+    "192.0.2.1", "192.168.1.1", "198.18.0.1", "198.51.100.2",
+    "203.0.113.5", "224.0.0.1", "240.0.0.1",
+    "[::]", "[::1]", "[fc00::1]", "[fe80::1]", "[ff02::1]",
+    "[2001:db8::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]"
+  ];
+  for (const host of blocked) {
+    const result = qr.analyzePayload("https://" + host + "/");
+    assert.equal(result.verdict, "BLOCK", host + " should be blocked");
+  }
+  for (const host of ["8.8.8.8", "1.1.1.1", "172.15.0.1", "172.32.0.1", "100.63.255.255", "100.128.0.1", "198.20.0.1"]) {
+    const result = qr.analyzePayload("https://" + host + "/");
+    assert.notEqual(result.verdict, "BLOCK", host + " should not be classified as private");
+  }
+});
+
+test("QR Shield detects nested private redirects and never echoes sensitive query or fragment values", () => {
+  const redirect = qr.analyzePayload("https://example.com/go?next=https%3A%2F%2F127.0.0.1%2F");
+  assert.equal(redirect.verdict, "HIGH_RISK");
+  assert.ok(redirect.indicators.some(item => item.includes("local, private, or device-metadata")));
+  const sensitive = qr.analyzePayload("https://example.com/callback?access_token=very-secret#session=another-secret");
+  assert.equal(sensitive.sensitive, true);
+  assert.doesNotMatch(JSON.stringify(sensitive), /very-secret|another-secret/);
+});
+
 test("QR image decoder enforces type and byte limits and fails closed without BarcodeDetector",async()=>{
  assert.equal(image.validateQrImageFile({type:"image/png",size:1024}),null);
  assert.equal(image.validateQrImageFile({type:"image/svg+xml",size:1024}),"UNSUPPORTED_TYPE");
