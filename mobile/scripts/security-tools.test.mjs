@@ -91,6 +91,32 @@ test("QR image decoder enforces type and byte limits and fails closed without Ba
  const result=await image.decodeQrImageFile({type:"image/png",size:100},{});
  assert.equal(result.error,"UNSUPPORTED_BROWSER");
 });
+test("SafeLink and QR Shield normalize alternate numeric IPv4 and mapped IPv6 before private-host checks",()=>{
+ const privateUrls=[
+  "https://2130706433/",
+  "https://0x7f000001/",
+  "https://0177.0.0.1/",
+  "https://127.1/",
+  "https://[::ffff:7f00:1]/"
+ ];
+ for(const value of privateUrls){
+  assert.throws(()=>analyzer.analyze(value),value+" must be rejected by SafeLink");
+  assert.equal(qr.analyzePayload(value).verdict,"BLOCK",value+" must be blocked by QR Shield");
+ }
+});
+
+test("QR image decoder closes an oversized decoded bitmap after rejecting its dimensions",async()=>{
+ let closed=false;
+ class BarcodeDetector { async detect(){return [];} }
+ const result=await image.decodeQrImageFile({type:"image/png",size:1024},{
+  BarcodeDetector,
+  createImageBitmap:async()=>({width:10000,height:5000,close(){closed=true;}})
+ });
+ assert.equal(result.ok,false);
+ assert.equal(result.error,"IMAGE_DIMENSIONS_TOO_LARGE");
+ assert.equal(closed,true);
+});
+
 test("Android UI exposes separate SafeLink and QR Shield screens with bilingual labels",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  for(const id of ["safelink","qr","safeLinkUrl","qrPayload","qrImage","safeLinkAnalyze","qrAnalyze","qrScanImage"])assert.match(html,new RegExp('id="'+id+'"'));
