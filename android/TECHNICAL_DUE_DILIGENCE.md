@@ -96,3 +96,6 @@ The Android branch is for internal preparation. It is not approved for public re
 - SafeLink and QR Shield remain heuristic inspection tools. They do not establish that a destination or file is safe and must not be marketed as antivirus or endpoint protection.
 - Physical Galaxy A16 validation remains outstanding: installation identity, certificate comparison, SafeLink and QR scenarios, QR image decoder support, airplane-mode behavior, Arabic/RTL rendering, app relaunch, and resource handling.
 - Stable signing, package/certificate compatibility, dependency and license review, SBOM, secret scanning, privacy review, and Play policy review remain release gates.
+
+- Follow-up hardening: SafeLink now recursively inspects URL-valued redirect parameters up to a bounded depth, decodes nested URL text a limited number of times, and flags nested private/special-purpose destinations without contacting them. Regression coverage was added for a double-encoded loopback destination. This change is pending the newly triggered PR CI run and must not be described as passed until that run completes.
+- Content Security Policy: no CSP meta/header was found in the Android WebView HTML. Evaluate a restrictive policy that still permits the required local scripts, Render API request, YouTube player frames, and local media blob URLs; validate it on-device before adoption.
