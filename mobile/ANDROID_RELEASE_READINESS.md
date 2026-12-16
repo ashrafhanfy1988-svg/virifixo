@@ -11,13 +11,13 @@ This document records what is and is not established by the current Android deve
 
 ## Evidence currently available
 
-The latest recorded CI run for PR #57 is run #142 (16 December 2026), and completed successfully:
-- 14/14 Android security-tool tests passed.
-- 15 API integration assertions passed.
-- EXIF parser tests passed.
-- JavaScript checks and Android Gradle debug APK build passed.
-- Artifact ZIP SHA-256: `238db2e85efbb040f946a2e43571aa1e823e0b8f18f8d70a8f94a0eb76234f13`; 4,401,447 bytes; expires 23 December 2026.
-- The build used an ephemeral GitHub runner debug signing key because persistent signing secrets are not configured. It is not update-compatible with existing installs unless the signing certificate matches.
+The latest recorded CI run for PR #57 is run #144 (16 December 2026), and completed successfully:
+- The complete Android workflow job passed, including JavaScript validation, API integration assertions, Android security-tool regression tests, EXIF parser tests, Gradle debug APK build, and artifact upload.
+- The expanded security regressions cover alternate numeric IPv4 / IPv4-mapped IPv6 private destinations and bitmap cleanup when oversized QR images are rejected.
+- Artifact ZIP: `virifixo-android-debug`; SHA-256: `3dd12e8702e24df7d3b982d3187f83a328388d7ba74c2c3d1509b6e07d1cb74a`; 4,401,446 bytes; expires 23 December 2026 06:49:50 UTC.
+- Run #144 logs explicitly show that all four persistent signing secrets were empty. The workflow warned that the APK uses a temporary GitHub runner debug key and may not update an existing installation.
+- Run evidence: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49738021502
+- This proves CI compilation and automated tests only; it does not prove physical-device behavior or Play release readiness.
 
 These are CI results only. They do not establish real-device behavior, production readiness, Play policy compliance, malware protection, or update compatibility.
 
