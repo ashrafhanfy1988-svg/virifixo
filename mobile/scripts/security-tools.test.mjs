@@ -122,3 +122,53 @@ test("Android UI exposes separate SafeLink and QR Shield screens with bilingual 
  for(const id of ["safelink","qr","safeLinkUrl","qrPayload","qrImage","safeLinkAnalyze","qrAnalyze","qrScanImage"])assert.match(html,new RegExp('id="'+id+'"'));
  assert.match(html,/data-ar="فحص QR محلي"/);assert.match(html,/data-ar="تحليل الرابط"/);
 });
+
+test("QR image decoder returns unique bounded payloads and closes a successfully decoded bitmap", async () => {
+  const first = "https://first.example/path";
+  const payloads = [first, first, "x".repeat(image.MAX_PAYLOAD_LENGTH + 1)];
+  for (let index = 0; index < 22; index++) payloads.push("https://qr-" + index + ".example/");
+  let closed = false;
+  let requestedFormats;
+  class BarcodeDetector {
+    constructor(options) { requestedFormats = options.formats; }
+    async detect(bitmap) {
+      assert.equal(bitmap.width, 320);
+      assert.equal(bitmap.height, 240);
+      return payloads.map(rawValue => ({ rawValue }));
+    }
+  }
+  const result = await image.decodeQrImageFile({ type: "image/jpeg", size: 2048 }, {
+    BarcodeDetector,
+    createImageBitmap: async () => ({
+      width: 320,
+      height: 240,
+      close() { closed = true; }
+    })
+  });
+  assert.deepEqual(requestedFormats, ["qr_code"]);
+  assert.equal(result.ok, true);
+  assert.equal(result.payloads.length, image.MAX_CODES);
+  assert.equal(result.payloads[0], first);
+  assert.equal(new Set(result.payloads).size, result.payloads.length);
+  assert.equal(result.oversizedCount, 1);
+  assert.equal(result.skippedCount, 3);
+  assert.equal(result.truncated, true);
+  assert.equal(closed, true);
+});
+
+test("QR image decoder closes the bitmap when native QR detection throws", async () => {
+  let closed = false;
+  class BarcodeDetector {
+    async detect() { throw new Error("simulated decoder failure"); }
+  }
+  const result = await image.decodeQrImageFile({ type: "image/webp", size: 512 }, {
+    BarcodeDetector,
+    createImageBitmap: async () => ({
+      width: 64,
+      height: 64,
+      close() { closed = true; }
+    })
+  });
+  assert.deepEqual(result, { ok: false, error: "DECODE_FAILED" });
+  assert.equal(closed, true);
+});
