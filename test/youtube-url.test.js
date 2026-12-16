@@ -33,6 +33,10 @@ test("rejects insecure, deceptive, credentialed, and unsupported URLs", () => {
     "https://user:pass@youtube.com/watch?v=abcdefghijk",
     "https://youtube.com:8443/watch?v=abcdefghijk",
     "https://youtu.be/not-a-video-id",
+    "https://youtu.be/abcdefghijk/extra",
+    "https://youtube.com/shorts/abcdefghijk/extra",
+    "https://youtube.com/embed/abcdefghijk/extra",
+    "https://youtube.com/live/abcdefghijk/extra",
     "https://youtube.com/c/custom-channel"
   ]) {
     assert.throws(() => parseYouTubeUrl(url.includes("custom-channel") ? "channel" : "video", url));
