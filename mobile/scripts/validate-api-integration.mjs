@@ -62,6 +62,7 @@ assert.doesNotMatch(securityTools, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/
 console.log("SafeLink is bundled for local-only URL-text analysis; Android does not transmit submitted URLs.");
 
 assert.match(html, /id="preplaySafetyReport"/);
+assert.ok(html.indexOf('id="preplaySafetyReport"') < html.indexOf('id="loadYoutubePlayer"'), "The playback action must appear after the pre-playback report.");
 assert.match(html, /function renderPreplaySafetyReport\(raw,metadata\)/);
 assert.match(html, /Malware \/ virus scan/);
 assert.match(html, /NOT CHECKED — no antivirus scan is connected/);
