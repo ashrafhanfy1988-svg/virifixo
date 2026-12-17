@@ -75,6 +75,21 @@ jobs:
         working-directory: mobile
         run: npm install --no-audit --no-fund
 
+      - name: Preserve generated npm lockfile for review
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          test -s package-lock.json
+          echo "Generated npm lockfile is present; it will be reviewed before being committed."
+
+      - name: Upload generated npm lockfile for review
+        uses: actions/upload-artifact@v5
+        with:
+          name: virifixo-mobile-package-lock-review
+          path: mobile/package-lock.json
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Bundle pinned offline QR decoder and license
         working-directory: mobile
         run: |
