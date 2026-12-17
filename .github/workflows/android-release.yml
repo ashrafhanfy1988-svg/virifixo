@@ -151,8 +151,12 @@ jobs:
           chmod 600 "$KEYSTORE"
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
 
-          if ! keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null; then
-            echo "::error::Keystore validation failed. Check that the stored keystore file, store password, and alias are the matching values from the local upload keystore."
+          if ! keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "::error::The decoded keystore could not be opened with ANDROID_KEYSTORE_PASSWORD. Check the GitHub store-password secret against the local upload keystore password."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore opened successfully, but ANDROID_KEY_ALIAS was not found. Confirm the alias secret is exactly virifixo-upload."
             exit 1
           fi
 
