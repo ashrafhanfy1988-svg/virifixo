@@ -175,3 +175,12 @@ test("QR image decoder closes the bitmap when native QR detection throws", async
   assert.deepEqual(result, { ok: false, error: "DECODE_FAILED" });
   assert.equal(closed, true);
 });
+
+test("Local SafeLink and QR warnings use a review state, not a confirmed-threat verdict",()=>{
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
+ assert.match(html,/\.risk-review\{border:1px solid/);
+ assert.match(js,/Review indicators — not a confirmed threat/);
+ assert.match(js,/Local QR indicators only; not a confirmed threat or antivirus verdict/);
+ assert.match(html,/for\(const flag of urlFlags\)add/);
+});
