@@ -70,8 +70,8 @@ assert.match(html, /Channel or account compromise/);
 assert.match(html, /NOT VERIFIED — public metadata cannot establish account security/);
 assert.match(html, /AI-generated or manipulated media/);
 assert.match(html, /NOT CHECKED — no AI-origin detector is connected/);
-assert.ok(html.includes('player.disabled=!(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult)'));
-assert.ok(html.includes('if(!validatedYoutubeVideoId||lastVerifiedType!=="video"||verifiedYoutubeVideoId!==validatedYoutubeVideoId||!lastYoutubeResult)'));
+assert.ok(html.includes('player.disabled=!(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult&&document.getElementById("verifiedThreatWarning").hidden)'), "Playback stays disabled when a confirmed threat warning is visible.");
+assert.ok(html.includes('if(!validatedYoutubeVideoId||lastVerifiedType!=="video"||verifiedYoutubeVideoId!==validatedYoutubeVideoId||!lastYoutubeResult||!document.getElementById("verifiedThreatWarning").hidden)'), "Playback handler independently enforces the confirmed-threat gate.");
 assert.ok(html.includes('data.type!=="video"||data.videoId!==validatedYoutubeVideoId'));
 assert.match(html, /new Date\(\)\.toLocaleString\(\)/);
 assert.match(html, /URL text only; no DNS, reputation, destination-page, redirect-following, or antivirus check/);
@@ -90,6 +90,11 @@ assert.match(html, /Confirmed phishing indicator/);
 assert.match(html, /Confirmed fraud indicator/);
 assert.match(html, /does not prove that a YouTube-hosted video file contains a virus/);
 assert.match(html, /renderVerifiedThreatWarning\(metadata.verifiedThreatFinding\)/);
+assert.match(html, /function appendInvestigatorHeader\(box,state\)/);
+assert.match(html, /VIRIFIXO Digital Investigator/);
+assert.match(html, /Reviewing evidence — not making assumptions/);
+assert.match(html, /حالة تحذير مدعومة بالدليل/);
+assert.match(html, /investigator-header\.warning/);
 console.log("Verified threat warning requires provider evidence, timestamp, and a recognized threat category.");
 
 
