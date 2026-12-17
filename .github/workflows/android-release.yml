@@ -1,6 +1,13 @@
 name: Android release bundle (internal verification only)
 
 on:
+  push:
+    branches:
+      - android/google-play-prep
+    paths:
+      - '.github/workflows/android-release.yml'
+      - 'mobile/**'
+      - 'test/**'
   workflow_dispatch:
     inputs:
       confirm_build:
@@ -18,7 +25,7 @@ concurrency:
 
 jobs:
   build-release-aab:
-    if: inputs.confirm_build == true
+    if: github.event_name == 'push' || inputs.confirm_build == true
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
