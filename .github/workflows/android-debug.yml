@@ -84,6 +84,18 @@ jobs:
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/virifixo-debug.keystore"
             chmod 600 "$RUNNER_TEMP/virifixo-debug.keystore"
+            # Validate both keystore and private-key passwords before Gradle.
+            # Never print secret values or retry deterministic signing failures.
+            if ! keytool -list -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::Android keystore preflight failed. Check the Base64 keystore, ANDROID_KEYSTORE_PASSWORD, and ANDROID_KEY_ALIAS repository secrets."
+              exit 1
+            fi
+            if ! keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -file "$RUNNER_TEMP/virifixo-signing-preflight.csr" >/dev/null 2>&1; then
+              rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
+              echo "::error::Android private-key preflight failed. Check ANDROID_KEY_PASSWORD and the selected alias in repository Actions secrets."
+              exit 1
+            fi
+            rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
             export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/virifixo-debug.keystore"
             {
               echo "ANDROID_KEYSTORE_PATH=$ANDROID_KEYSTORE_PATH"
