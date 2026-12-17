@@ -73,7 +73,7 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK Platform 36
-        run: sdkmanager "platform-tools" "platforms;android-36"
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install pinned Capacitor dependencies
         working-directory: mobile
@@ -243,6 +243,24 @@ jobs:
           fi
           echo "AAB signature is valid and matches the expected VIRIFIXO upload certificate."
           sha256sum "$AAB"
+
+      - name: Verify Release APK signature and certificate
+        working-directory: mobile/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/virifixo-apk-signature.txt"
+          actual="$(sed -n 's/.*certificate SHA-256 digest: //Ip' "$RUNNER_TEMP/virifixo-apk-signature.txt" | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          expected="01EFC3A7426F361C7C1E880D26BEB98E22E77F627E4E7C05B792C0834C5823D1"
+          if [ -z "$actual" ] || [ "$actual" != "$expected" ]; then
+            echo "::error::APK signer fingerprint does not match the verified VIRIFIXO upload certificate."
+            exit 1
+          fi
+          echo "APK signature is valid and matches the expected VIRIFIXO upload certificate."
+          sha256sum "$APK"
 
       - name: Upload internal Release AAB artifact
         uses: actions/upload-artifact@v5
