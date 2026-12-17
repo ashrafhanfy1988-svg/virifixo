@@ -180,7 +180,10 @@ function renderPreplaySafetyReport(raw,metadata){
  const analyzer=window.VIRIFIXOSafeLinkAnalyzer;
  if(analyzer){try{const result=analyzer.analyze(raw);urlCheck=result.verdict==="NO_OBVIOUS_FLAGS"?tr("Completed: no obvious URL-text indicators found (not proof of safety)","اكتمل: لم تظهر مؤشرات واضحة في نص الرابط (وهذا لا يثبت الأمان)"):tr("Completed: URL-text indicators require review","اكتمل: توجد مؤشرات في نص الرابط تستدعي المراجعة");if(result.flags.length)urlCheck+=" — "+result.flags.map(f=>f.code).join(", ");}catch{urlCheck=tr("Could not analyze this URL locally","تعذر تحليل الرابط محلياً");}}
  add(tr("YouTube public metadata","بيانات YouTube العامة"),tr("Completed","مكتمل"));
+ add(tr("Metadata source","مصدر البيانات"),metadata.source||"YouTube Data API v3");
+ add(tr("Checked at","وقت الفحص"),new Date().toLocaleString());
  add(tr("Local URL structure review","مراجعة بنية الرابط محلياً"),urlCheck);
+ add(tr("URL review limitation","حدود مراجعة الرابط"),tr("URL text only; no DNS, reputation, destination-page, redirect-following, or antivirus check.","نص الرابط فقط؛ لا يوجد فحص DNS أو السمعة أو صفحة الوجهة أو تتبع التحويلات أو مضاد فيروسات."));
  add(tr("Malware / virus scan","فحص الفيروسات والبرمجيات الضارة"),tr("NOT CHECKED — no antivirus scan is connected","لم يُفحص — لا توجد أداة مضاد فيروسات متصلة"));
  add(tr("Channel or account compromise","اختراق القناة أو الحساب"),tr("NOT VERIFIED — public metadata cannot establish account security","لم يتم التحقق — البيانات العامة لا تثبت سلامة الحساب"));
  add(tr("AI-generated or manipulated media","المحتوى المولّد أو المعدّل بالذكاء الاصطناعي"),tr("NOT CHECKED — no AI-origin detector is connected","لم يُفحص — لا توجد أداة كشف منشأ الذكاء الاصطناعي متصلة"));
@@ -232,7 +235,7 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
   const data=await response.json().catch(()=>({ok:false,error:"The server returned an unreadable response."}));
   if(requestId!==youtubeRequestId)return;
   if(!response.ok||!data.ok)throw new Error(data.error||("Verification failed (HTTP "+response.status+")."));
-  if(type==="video"&&data.videoId&&data.videoId!==validatedYoutubeVideoId)throw new Error("The returned video ID does not match the submitted URL.");
+  if(type==="video"&&(data.type!=="video"||data.videoId!==validatedYoutubeVideoId))throw new Error("The returned video ID does not match the submitted URL.");
   lastVerifiedType=type;verifiedYoutubeVideoId=type==="video"?validatedYoutubeVideoId:null;renderYoutubeResult(data);renderPreplaySafetyReport(raw,data);refreshYoutubePlayerAvailability();status.textContent=tr("YouTube metadata retrieved. The report below lists what was and was not checked; it is not a malware or authenticity clearance.","تم جلب بيانات YouTube. يوضح التقرير أدناه ما تم فحصه وما لم يتم؛ ولا يُعد تصريحاً بخلو المحتوى من البرمجيات الضارة أو إثباتاً لأصالته.");
  }catch(e){
   if(requestId===youtubeRequestId)status.textContent=e.name==="AbortError"?tr("The request timed out. The server may be waking up; please try again.","انتهت مهلة الطلب. قد يكون الخادم قيد التشغيل؛ حاول مرة أخرى."): (e.message||tr("Could not connect to the VIRIFIXO server.","تعذر الاتصال بخادم VIRIFIXO."));
