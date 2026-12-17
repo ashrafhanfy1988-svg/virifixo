@@ -14,7 +14,8 @@
   if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");return;}
   try{
    const data=analyzer.analyze(raw);
-   const h=document.createElement("h2");h.textContent="Local result | النتيجة المحلية";safeResult.appendChild(h);
+   safeResult.className=data.flags.length?"status risk-review":"status";
+   const h=document.createElement("h2");h.textContent=data.flags.length?"Review indicators — not a confirmed threat | مؤشرات تستدعي المراجعة وليست تهديداً مؤكداً":"Local result — limited URL-text check | نتيجة محلية — فحص محدود لنص الرابط";safeResult.appendChild(h);
    addLine(safeResult,"Verdict | التقييم",data.verdict);
    addLine(safeResult,"Indicator score (not probability) | درجة المؤشرات وليست احتمالاً",data.score+"/100");
    addLine(safeResult,"Host | النطاق",data.hostname);
@@ -27,6 +28,8 @@
  const qrStatus=$("qrStatus"), qrResult=$("qrResult");
  function renderQr(data){
   qrResult.replaceChildren();qrResult.hidden=false;
+  qrResult.className=Array.isArray(data.indicators)&&data.indicators.length?"status risk-review":"status";
+  addLine(qrResult,"Interpretation | التفسير","Local QR indicators only; not a confirmed threat or antivirus verdict. | مؤشرات محلية فقط؛ وليست تأكيداً لتهديد أو نتيجة مضاد فيروسات.");
   addLine(qrResult,"Type | النوع",data.type||"UNKNOWN");
   addLine(qrResult,"Verdict | التقييم",data.verdict||"REVIEW");
   if(data.host)addLine(qrResult,"Host | النطاق",data.host);
