@@ -221,8 +221,9 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon --max-workers=2 bundleRelease
+          ./gradlew --no-daemon --max-workers=2 bundleRelease assembleRelease
           test -s app/build/outputs/bundle/release/app-release.aab
+          test -s app/build/outputs/apk/release/app-release.apk
 
       - name: Verify AAB signature and certificate
         working-directory: mobile/android
@@ -248,5 +249,13 @@ jobs:
         with:
           name: virifixo-internal-release-aab
           path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload internally signed Release APK for device verification
+        uses: actions/upload-artifact@v5
+        with:
+          name: virifixo-internal-release-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
