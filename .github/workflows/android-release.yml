@@ -133,17 +133,39 @@ jobs:
           set -euo pipefail
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
             if [ -z "${!name:-}" ]; then
-              echo "::error::Required repository secret is missing: ${name}"
+              echo "::error::Required repository secret is missing or empty: ${name}"
               exit 1
             fi
           done
+
           install -d -m 700 "$RUNNER_TEMP/virifixo-signing"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks"
-          chmod 600 "$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks" >> "$GITHUB_ENV"
-          keytool -list -keystore "$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
-          actual="$(keytool -list -v -keystore "$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          KEYSTORE="$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks"
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 could not be decoded. Re-copy the Base64 value from the verified upload keystore file."
+            exit 1
+          fi
+          if [ ! -s "$KEYSTORE" ]; then
+            echo "::error::Decoded upload keystore is empty."
+            exit 1
+          fi
+          chmod 600 "$KEYSTORE"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+
+          if ! keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null; then
+            echo "::error::Keystore validation failed. Check that the stored keystore file, store password, and alias are the matching values from the local upload keystore."
+            exit 1
+          fi
+
+          if ! keytool -list -v -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" > "$RUNNER_TEMP/virifixo-signing/keytool-details.txt"; then
+            echo "::error::Could not read upload certificate details from the decoded keystore."
+            exit 1
+          fi
+          actual="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/virifixo-signing/keytool-details.txt" | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
           expected="01EFC3A7426F361C7C1E880D26BEB98E22E77F627E4E7C05B792C0834C5823D1"
+          if [ -z "$actual" ]; then
+            echo "::error::No SHA256 certificate fingerprint was found in keytool output."
+            exit 1
+          fi
           if [ "$actual" != "$expected" ]; then
             echo "::error::Upload certificate fingerprint mismatch. Actual SHA256: ${actual}; expected SHA256: ${expected}."
             exit 1
