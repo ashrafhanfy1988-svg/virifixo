@@ -101,3 +101,13 @@ console.log("Verified threat warning requires provider evidence, timestamp, and 
 // A confirmed red threat warning must keep playback disabled, including the click-time guard.
 assert.match(html, /player\.disabled=!*\(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult&&document\.getElementById\("verifiedThreatWarning"\)\.hidden\)/);
 assert.match(html, /verifiedYoutubeVideoId!==validatedYoutubeVideoId\|\|!lastYoutubeResult\|\|!document\.getElementById\("verifiedThreatWarning"\)\.hidden/);
+
+// A red warning must be tied to an explicitly reviewed provider ID and a fresh ISO timestamp.
+assert.match(html, /const TRUSTED_THREAT_PROVIDER_IDS=new Set\(\[\]\)/);
+assert.match(html, /finding\.providerId/);
+assert.match(html, /TRUSTED_THREAT_PROVIDER_IDS\.has\(finding\.providerId\)/);
+assert.match(html, /function isFreshThreatTimestamp\(value\)/);
+assert.match(html, /age<=24\*60\*60\*1000/);
+assert.match(html, /age>=-5\*60\*1000/);
+assert.match(html, /finding\.evidence\.length>1200/);
+console.log("Red warning provider allowlist, ISO timestamp freshness, and bounded evidence checks passed.");
