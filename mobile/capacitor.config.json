@@ -1,6 +1,6 @@
 {
-  "appId": "com.virifixo.mobile",
-  "appName": "VIRIFIXO",
+  "appId": "com.virifixo.mobile.releasecheck",
+  "appName": "VIRIFIXO Release Test",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
