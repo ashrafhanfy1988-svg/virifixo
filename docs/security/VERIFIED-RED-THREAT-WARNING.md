@@ -15,7 +15,7 @@ The red warning is rendered only when all are present:
 - non-empty evidence description;
 - non-empty check timestamp.
 
-Missing, malformed, stale, unavailable, or heuristic-only findings must not trigger the red warning. The current URL-text heuristic is not threat intelligence and must never be promoted to a confirmed malware/phishing verdict. It may trigger a review/amber state only.
+Missing, malformed, stale, unallowlisted, unavailable, or heuristic-only findings must not trigger the red warning. Adding a provider ID requires a code-reviewed change after provider terms, provenance, false-positive handling, privacy, and server-side response validation are reviewed. The current URL-text heuristic is not threat intelligence and must never be promoted to a confirmed malware/phishing verdict. It may trigger a review/amber state only.
 
 ## Wording and technical boundaries
 
