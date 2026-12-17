@@ -1,6 +1,6 @@
 # VIRIFIXO — Evidence Register
 
-**Snapshot date:** 16 December 2026  
+**Snapshot date:** 17 December 2026  
 **Rule:** Distinguish automated CI, source inspection, live service checks, and owner-reported physical-device results. They are not interchangeable.
 
 ## A. Current public product
@@ -90,3 +90,6 @@
 
 
 - **Android SafeLink/QR follow-up CI run #147 (16 December 2026):** PR #57 validation run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49761388558 completed successfully after the persistent-signing documentation update. The workflow reports 18 Android Node tests passed, 15 base API integration assertions plus stale-response/privacy/player-reset checks passed, EXIF parser tests passed, and native Android generation / Gradle debug APK build / artifact upload succeeded. Artifact `virifixo-android-debug`, ID `16980123487`, ZIP size 4,401,458 bytes, SHA-256 `86c587115e56b79186c0aa6c734b009179ff2530b52f333b064bd5b45d2265c6`. The log confirms all persistent signing secrets remain empty; this APK uses a temporary runner key and must not be installed over existing apps. No physical Galaxy A16 acceptance is established. Non-blocking SDK Manager, Gradle, and GitHub artifact-action runtime deprecation warnings were recorded. PR #57 remains draft and undeployed.
+
+
+- **Physical-device basic app acceptance (17 December 2026):** the owner connected a Samsung Galaxy A16 (SM-A165F, Android 16) through ADB and confirmed that the installed primary VIRIFIXO app opened and its tested functions worked as expected. The ADB device was reported as `R58Y90JJDHM device`. This is owner-reported hands-on device evidence, not an independently captured test log. The exact installed APK filename, SHA-256, package signing-certificate fingerprint, and a step-by-step test matrix were not recorded in this evidence entry; therefore this does **not** establish release-signing continuity, Play Store readiness, SafeLink/QR acceptance, or compatibility of a newly built APK. Preserve the working installation; do not uninstall or overwrite it. No public site, production API, Render/Cloudflare configuration, Google Cloud project, or YouTube review setting was changed during this device check.
