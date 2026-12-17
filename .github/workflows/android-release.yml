@@ -145,7 +145,7 @@ jobs:
           actual="$(keytool -list -v -keystore "$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
           expected="01EFC3A7426F361C7C1E880D26BEB98E22E77F627E4E7C05B792C0834C5823D1"
           if [ "$actual" != "$expected" ]; then
-            echo "::error::Upload certificate fingerprint does not match the locally verified VIRIFIXO upload certificate."
+            echo "::error::Upload certificate fingerprint mismatch. Actual SHA256: ${actual}; expected SHA256: ${expected}."
             exit 1
           fi
           echo "Upload keystore, alias, password, and expected certificate fingerprint verified."
