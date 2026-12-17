@@ -24,6 +24,7 @@ p{margin:7px 0;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.4px;c
 .field{display:block;margin:14px 0 6px;font-weight:700}
 input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
 .note{border-left:3px solid var(--gold);background:#3b321d;padding:12px;border-radius:8px;color:#ffe4a0;font-size:13px;margin-top:14px}
+.threat-warning{background:#3b1015;border:2px solid #ef4444;border-radius:14px;padding:16px;margin:13px 0;color:#fff}.threat-warning h2{color:#fecaca}.threat-warning p{color:#fee2e2}.threat-warning strong{color:#fff}.threat-warning .threat-label{display:inline-block;background:#7f1d1d;border:1px solid #fca5a5;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;margin:4px 0 10px}
 .status{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
 .preview{max-width:100%;max-height:270px;display:block;margin:12px auto;border-radius:10px}
 .youtube-player-shell{width:100%;aspect-ratio:16/9;background:#050b14;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
@@ -64,6 +65,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="verifyYoutube" type="button" data-en="Check with VIRIFIXO" data-ar="الفحص عبر VIRIFIXO">Check with VIRIFIXO</button>
  <div class="status" id="youtubeStatus" aria-live="polite">Ready. No request has been sent.</div>
  <div class="status" id="youtubeResults" aria-live="polite">Verification results will appear here.</div>
+ <div class="threat-warning" id="verifiedThreatWarning" role="alert" aria-live="assertive" hidden></div>
  <div class="card" id="preplaySafetyReport" aria-live="polite" hidden></div>
  <button class="secondary" id="loadYoutubePlayer" type="button" disabled data-en="Play YouTube video" data-ar="تشغيل فيديو YouTube">Play YouTube video</button>
  <div class="youtube-player-shell" id="youtubePlayerShell"><div class="youtube-player-placeholder" id="youtubePlayerPlaceholder" data-en="For video links, load the embedded YouTube player here." data-ar="يمكن تشغيل الفيديو هنا عبر مشغل YouTube المضمّن.">For video links, load the embedded YouTube player here.</div></div>
@@ -170,8 +172,23 @@ function renderYoutubeResult(data){
  add(tr("Source","المصدر"),data.source);add(tr("Important note","ملاحظة مهمة"),data.note);
  if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
 }
+function renderVerifiedThreatWarning(finding){
+ const box=document.getElementById("verifiedThreatWarning");
+ box.replaceChildren();box.hidden=true;
+ if(!finding||finding.confirmed!==true||typeof finding.provider!=="string"||!finding.provider.trim()||typeof finding.evidence!=="string"||!finding.evidence.trim()||typeof finding.checkedAt!=="string"||!finding.checkedAt.trim())return false;
+ const labels={phishing:tr("Confirmed phishing indicator","تم تأكيد مؤشر تصيّد احتيالي"),malware:tr("Malware threat indicator","تم تأكيد مؤشر برمجية ضارة"),impersonation:tr("Confirmed impersonation indicator","تم تأكيد مؤشر انتحال هوية"),fraud:tr("Confirmed fraud indicator","تم تأكيد مؤشر احتيال")};
+ const label=labels[finding.category];if(!label)return false;
+ const heading=document.createElement("h2");heading.textContent=tr("SECURITY WARNING — DO NOT OPEN","تحذير أمني — لا تفتح الرابط");box.appendChild(heading);
+ const tag=document.createElement("div");tag.className="threat-label";tag.textContent=label;box.appendChild(tag);
+ const evidence=document.createElement("p");evidence.textContent=tr("Evidence: ","الدليل: ")+finding.evidence;box.appendChild(evidence);
+ const source=document.createElement("p");source.textContent=tr("Threat intelligence source: ","مصدر معلومات التهديد: ")+finding.provider;box.appendChild(source);
+ const time=document.createElement("p");time.textContent=tr("Checked at: ","وقت الفحص: ")+finding.checkedAt;box.appendChild(time);
+ const note=document.createElement("p");note.textContent=tr("This warning applies to the specific indicator and evidence shown. It does not prove that a YouTube-hosted video file contains a virus or that the channel owner is a criminal.","ينطبق التحذير على المؤشر والدليل المحددين فقط. ولا يثبت أن ملف فيديو مستضافاً على YouTube يحتوي على فيروس أو أن صاحب القناة مجرم.");box.appendChild(note);
+ box.hidden=false;return true;
+}
 function renderPreplaySafetyReport(raw,metadata){
  lastPreplayReport={raw,metadata};
+ renderVerifiedThreatWarning(metadata.verifiedThreatFinding);
  const box=document.getElementById("preplaySafetyReport");box.replaceChildren();box.hidden=false;
  const heading=document.createElement("h2");heading.textContent=tr("Pre-playback review — partial","مراجعة ما قبل التشغيل — جزئية");box.appendChild(heading);
  const intro=document.createElement("p");intro.textContent=tr("This is not a virus-free certificate. The submitted YouTube URL was sent to the VIRIFIXO server for public metadata lookup; the URL-text heuristic below runs locally on this device.","هذا ليس شهادة بخلو الفيديو من الفيروسات. تم إرسال رابط YouTube إلى خادم VIRIFIXO لجلب البيانات العامة؛ أما التحليل الاستدلالي لنص الرابط فيعمل محلياً على الجهاز.");box.appendChild(intro);
