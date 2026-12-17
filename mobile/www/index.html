@@ -210,7 +210,7 @@ function refreshYoutubePlayerAvailability(){
  const type=document.getElementById("youtubeType").value,raw=document.getElementById("youtubeUrl").value.trim(),player=document.getElementById("loadYoutubePlayer");
  validatedYoutubeVideoId=null;player.disabled=true;
  if(type!=="video"||!raw)return;
- try{validatedYoutubeVideoId=getYoutubeVideoId(raw);player.disabled=!(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult);}
+ try{validatedYoutubeVideoId=getYoutubeVideoId(raw);player.disabled=!(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult&&document.getElementById("verifiedThreatWarning").hidden);}
  catch{}
 }
 document.getElementById("youtubeUrl").addEventListener("input",()=>{lastYoutubeResult=null;cancelYoutubeRequest();refreshYoutubePlayerAvailability();resetYoutubePlayer();});
@@ -261,7 +261,7 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  }
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
- if(!validatedYoutubeVideoId||lastVerifiedType!=="video"||verifiedYoutubeVideoId!==validatedYoutubeVideoId||!lastYoutubeResult){document.getElementById("youtubeStatus").textContent=tr("Complete the YouTube check and review its report before playback.","أكمل فحص YouTube وراجع التقرير قبل التشغيل.");return;}
+ if(!validatedYoutubeVideoId||lastVerifiedType!=="video"||verifiedYoutubeVideoId!==validatedYoutubeVideoId||!lastYoutubeResult||!document.getElementById("verifiedThreatWarning").hidden){document.getElementById("youtubeStatus").textContent=tr("Complete the YouTube check and review its report before playback.","أكمل فحص YouTube وراجع التقرير قبل التشغيل.");return;}
  const shell=document.getElementById("youtubePlayerShell");shell.replaceChildren();
  const frame=document.createElement("iframe");
  frame.title="YouTube video player";
