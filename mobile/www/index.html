@@ -173,10 +173,18 @@ function renderYoutubeResult(data){
  add(tr("Source","المصدر"),data.source);add(tr("Important note","ملاحظة مهمة"),data.note);
  if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
 }
+// No provider is trusted by default. A provider may be added only after its terms,
+// provenance, false-positive handling, privacy, and server-side verification are reviewed.
+const TRUSTED_THREAT_PROVIDER_IDS=new Set([]);
+function isFreshThreatTimestamp(value){
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value))return false;
+ const time=Date.parse(value);if(!Number.isFinite(time))return false;
+ const age=Date.now()-time;return age>=-5*60*1000&&age<=24*60*60*1000;
+}
 function renderVerifiedThreatWarning(finding){
  const box=document.getElementById("verifiedThreatWarning");
  box.replaceChildren();box.hidden=true;
- if(!finding||finding.confirmed!==true||typeof finding.provider!=="string"||!finding.provider.trim()||typeof finding.evidence!=="string"||!finding.evidence.trim()||typeof finding.checkedAt!=="string"||!finding.checkedAt.trim())return false;
+ if(!finding||finding.confirmed!==true||typeof finding.providerId!=="string"||!TRUSTED_THREAT_PROVIDER_IDS.has(finding.providerId)||typeof finding.provider!=="string"||!finding.provider.trim()||finding.provider.length>100||typeof finding.evidence!=="string"||!finding.evidence.trim()||finding.evidence.length>1200||!isFreshThreatTimestamp(finding.checkedAt))return false;
  const labels={phishing:tr("Confirmed phishing indicator","تم تأكيد مؤشر تصيّد احتيالي"),malware:tr("Malware threat indicator","تم تأكيد مؤشر برمجية ضارة"),impersonation:tr("Confirmed impersonation indicator","تم تأكيد مؤشر انتحال هوية"),fraud:tr("Confirmed fraud indicator","تم تأكيد مؤشر احتيال")};
  const label=labels[finding.category];if(!label)return false;
  const heading=document.createElement("h2");heading.textContent=tr("SECURITY WARNING — DO NOT OPEN","تحذير أمني — لا تفتح الرابط");box.appendChild(heading);
