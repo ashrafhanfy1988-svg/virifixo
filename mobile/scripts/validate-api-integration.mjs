@@ -60,3 +60,18 @@ assert.match(localAnalyzer, /function analyze\(/);
 assert.match(securityTools, /VIRIFIXOSafeLinkAnalyzer/);
 assert.doesNotMatch(securityTools, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
 console.log("SafeLink is bundled for local-only URL-text analysis; Android does not transmit submitted URLs.");
+
+assert.match(html, /id="preplaySafetyReport"/);
+assert.match(html, /function renderPreplaySafetyReport\(raw,metadata\)/);
+assert.match(html, /Malware \/ virus scan/);
+assert.match(html, /NOT CHECKED — no antivirus scan is connected/);
+assert.match(html, /Channel or account compromise/);
+assert.match(html, /NOT VERIFIED — public metadata cannot establish account security/);
+assert.match(html, /AI-generated or manipulated media/);
+assert.match(html, /NOT CHECKED — no AI-origin detector is connected/);
+assert.match(html, /player\.disabled=!(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult)/);
+assert.match(html, /if\(!validatedYoutubeVideoId\|\|lastVerifiedType!=="video"\|\|verifiedYoutubeVideoId!==validatedYoutubeVideoId\|\|!lastYoutubeResult\)/);
+assert.match(html, /data\.videoId&&data\.videoId!==validatedYoutubeVideoId/);
+assert.match(html, /renderPreplaySafetyReport\(raw,data\)/);
+assert.match(html, /The submitted YouTube URL was sent to the VIRIFIXO server for public metadata lookup/);
+console.log("Pre-playback report disclosure and verification-before-playback gate assertions passed.");
