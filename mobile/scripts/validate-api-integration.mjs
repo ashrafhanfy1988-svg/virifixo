@@ -91,3 +91,8 @@ assert.match(html, /Confirmed fraud indicator/);
 assert.match(html, /does not prove that a YouTube-hosted video file contains a virus/);
 assert.match(html, /renderVerifiedThreatWarning\(metadata.verifiedThreatFinding\)/);
 console.log("Verified threat warning requires provider evidence, timestamp, and a recognized threat category.");
+
+
+// A confirmed red threat warning must keep playback disabled, including the click-time guard.
+assert.match(html, /player\.disabled=!*\(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult&&document\.getElementById\("verifiedThreatWarning"\)\.hidden\)/);
+assert.match(html, /verifiedYoutubeVideoId!==validatedYoutubeVideoId\|\|!lastYoutubeResult\|\|!document\.getElementById\("verifiedThreatWarning"\)\.hidden/);
