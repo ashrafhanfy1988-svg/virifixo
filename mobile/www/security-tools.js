@@ -64,7 +64,11 @@
    decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — payload hidden for privacy | تم إخفاء المحتوى للخصوصية";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
    review.addEventListener("click",()=>{$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
-   qrResult.append(select,review);qrResult.hidden=false;
+   qrResult.append(select,review);
+   if(decoded.oversizedCount||decoded.skippedCount||decoded.truncated){
+    const note=document.createElement("p");note.textContent="Coverage note: "+(decoded.oversizedCount||0)+" oversized code(s) were excluded; "+(decoded.skippedCount||0)+" additional code(s) were skipped by the review limit. Inspect the original image again in smaller sections if needed. | ملاحظة التغطية: تم استبعاد "+(decoded.oversizedCount||0)+" رمزاً لتجاوز الحجم، وتخطي "+(decoded.skippedCount||0)+" رمز إضافي بسبب حد الفحص. افحص الصورة الأصلية على أجزاء أصغر عند الحاجة.";qrResult.appendChild(note);
+   }
+   qrResult.hidden=false;
    setText(qrStatus,"Decoded locally: "+decoded.payloads.length+" code(s). Nothing was uploaded. | تمت القراءة محلياً؛ لم يتم رفع أي بيانات.");
   }catch(e){setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");}
   finally{button.disabled=false;}
