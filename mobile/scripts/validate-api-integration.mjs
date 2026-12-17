@@ -78,3 +78,16 @@ assert.match(html, /URL text only; no DNS, reputation, destination-page, redirec
 assert.match(html, /renderPreplaySafetyReport\(raw,data\)/);
 assert.match(html, /The submitted YouTube URL was sent to the VIRIFIXO server for public metadata lookup/);
 console.log("Pre-playback report disclosure and verification-before-playback gate assertions passed.");
+
+
+// A red warning is reserved for an explicitly confirmed, source-attributed threat finding.
+assert.match(html, /function renderVerifiedThreatWarning\(finding\)/);
+assert.match(html, /finding.confirmed!==true/);
+assert.match(html, /finding.provider/);
+assert.match(html, /finding.evidence/);
+assert.match(html, /finding.checkedAt/);
+assert.match(html, /Confirmed phishing indicator/);
+assert.match(html, /Confirmed fraud indicator/);
+assert.match(html, /does not prove that a YouTube-hosted video file contains a virus/);
+assert.match(html, /renderVerifiedThreatWarning\(metadata.verifiedThreatFinding\)/);
+console.log("Verified threat warning requires provider evidence, timestamp, and a recognized threat category.");
