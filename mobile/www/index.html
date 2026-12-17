@@ -218,6 +218,7 @@ function cancelYoutubeRequest(){youtubeRequestId++;if(activeYoutubeRequest){acti
 function resetYoutubePlayer(){
  lastYoutubeResult=null;lastPreplayReport=null;verifiedYoutubeVideoId=null;
  const report=document.getElementById("preplaySafetyReport");report.replaceChildren();report.hidden=true;
+ const threatWarning=document.getElementById("verifiedThreatWarning");threatWarning.replaceChildren();threatWarning.hidden=true;
  const shell=document.getElementById("youtubePlayerShell");shell.replaceChildren();
  const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";
  placeholder.textContent=lang==="ar"?"يمكن تشغيل الفيديو هنا عبر مشغل YouTube المضمّن.":"Load the embedded YouTube player after confirming the video URL.";
