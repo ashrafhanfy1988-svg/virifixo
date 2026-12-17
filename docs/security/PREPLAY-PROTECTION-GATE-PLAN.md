@@ -95,3 +95,22 @@ Never label a video "virus-free", "safe 100%", "hacked", "AI-generated", or "aut
 - SafeLink currently performs local URL-text heuristics only; its own UI states that reputation lookup, page scanning, redirect following, and antivirus are not connected.
 - Local media tools read limited JPEG EXIF fields and sample five video frames; they are not forensic-grade or AI-origin detection.
 - QR Shield performs local payload checks; it is not antivirus.
+
+
+## Provider due diligence — 17 December 2026
+
+No external threat-intelligence provider is connected or approved. The following official terms/pricing were reviewed before selecting an integration:
+
+| Candidate | Scope and commercial boundary | Current decision |
+|---|---|---|
+| Google Safe Browsing API | Google documents the API as non-commercial only; commercial or revenue-generating products should use Web Risk. See https://developers.google.com/safe-browsing/reference/rpc and https://developers.google.com/safe-browsing/reference/Appropriate.Usage | Do not use for a future paid VIRIFIXO subscription unless Google grants a separate agreement. |
+| Google Web Risk Lookup API | Google currently lists up to 100,000 URI lookup calls/month at no charge, then USD $0.50 per 1,000 calls. Other cloud resources, billing setup, quotas, and policy obligations still need review. See https://cloud.google.com/web-risk/pricing | Strong candidate for a commercial product evaluation, but do not enable billing, create credentials, or make requests without explicit owner approval. |
+| URLhaus Community API | Free under fair-use principles; its documentation says company/commercial or for-profit use may require the paid enhanced commercial API. Requires an Auth-Key. It focuses on URLs directly distributing malware, not a universal phishing or antivirus verdict. See https://urlhaus.abuse.ch/api/ | Potential supplementary malware-URL feed only after written confirmation of permitted commercial use and coverage; not a stand-alone all-purpose scanner. |
+
+### Integration safeguards
+
+- Do not submit complete user URLs containing query strings, fragments, access tokens, or personal identifiers. Prefer a privacy-reviewed normalized host/domain lookup where the provider's API supports it.
+- Disclose the provider, transmitted fields, purpose, retention, and limitations before any external lookup; obtain consent where required.
+- A provider match is a provider-attributed indicator, not proof that a YouTube-hosted video file contains a virus or that a creator is a criminal.
+- Require provider ID allowlisting, a valid fresh timestamp, bounded evidence, and a reviewed server-side response schema before the red warning can be enabled.
+- No account creation, billing activation, key generation, paid plan, production configuration, or third-party data transfer is authorized by this research note.
