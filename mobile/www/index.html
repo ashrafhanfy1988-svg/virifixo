@@ -177,7 +177,10 @@ function renderYoutubeResult(data){
  lastYoutubeResult=data;
  const box=document.getElementById("youtubeResults");box.replaceChildren();
  const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
- add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);add(tr("Title","العنوان"),data.title||data.channelTitle);add(tr("Channel","القناة"),data.channelTitle);add(tr("Channel ID","معرّف القناة"),data.channelId);add(tr("Video ID","معرّف الفيديو"),data.videoId);
+ add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);add(tr("Title","العنوان"),data.title||data.channelTitle);add(tr("Channel","القناة"),data.channelTitle);add(tr("Channel ID","معرّف القناة"),data.channelId);
+ if(typeof data.channelId==="string"&&/^UC[A-Za-z0-9_-]{22}$/.test(data.channelId)){const row=document.createElement("p"),link=document.createElement("a");link.href="https://www.youtube.com/channel/"+encodeURIComponent(data.channelId);link.target="_blank";link.rel="noopener noreferrer";link.textContent=tr("Open public YouTube channel","فتح قناة YouTube العامة");row.appendChild(link);box.appendChild(row);}
+ add(tr("Video ID","معرّف الفيديو"),data.videoId);
+ if(typeof data.description==="string"&&data.description.trim()){const details=document.createElement("details"),summary=document.createElement("summary"),description=document.createElement("p");summary.textContent=tr("Show video description","عرض وصف الفيديو");description.textContent=data.description;details.append(summary,description);box.appendChild(details);}
  const s=data.statistics||{};
  if(data.type==="video"){add(tr("Views","المشاهدات"),s.views);add(tr("Likes","الإعجابات"),s.likes);add(tr("Comments","التعليقات"),s.comments);add(tr("Duration (seconds)","المدة (بالثواني)"),s.durationSeconds);add(tr("Published","تاريخ النشر"),s.publishDate);}
  else{add(tr("Subscribers","المشتركون"),s.subscribers);add(tr("Videos","الفيديوهات"),s.videoCount);add(tr("Total views","إجمالي المشاهدات"),s.totalViews);add(tr("Created","تاريخ الإنشاء"),s.joinedDate);}
@@ -305,11 +308,11 @@ function buildCheckReportText(){
   "",
   "VIDEO DETAILS",
   "Title: "+(data.title||"NOT RETURNED"),
-  "Channel: "+(data.channelTitle||"NOT RETURNED"),
+  "Channel: "+(data.channelTitle||"NOT RETURNED"),\n  "Channel URL: "+(data.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(data.channelId)?"https://www.youtube.com/channel/"+data.channelId:"NOT RETURNED"),
   "Channel ID: "+(data.channelId||"NOT RETURNED"),
   "Video ID: "+data.videoId,
   "URL: "+raw,
-  "Published: "+(s.publishDate||"NOT RETURNED"),
+  "Published: "+(s.publishDate||"NOT RETURNED"),\n  "Description: "+(data.description||"NOT RETURNED"),
   "Duration (seconds): "+(s.durationSeconds??"NOT RETURNED"),
   "Views: "+(s.views??"NOT RETURNED"),
   "Likes: "+(s.likes??"NOT RETURNED"),
