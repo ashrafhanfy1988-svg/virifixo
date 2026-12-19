@@ -8,8 +8,8 @@ new Function(appJs);
 const server = fs.readFileSync("server.js", "utf8");
 const config = JSON.parse(fs.readFileSync("mobile/capacitor.config.json", "utf8"));
 
-assert.equal(config.appId, "com.virifixo.mobile.apipreview");
-assert.equal(config.appName, "VIRIFIXO API Preview");
+assert.equal(config.appId, "com.virifixo.mobile.safetytest");
+assert.equal(config.appName, "VIRIFIXO Safety Test");
 assert.equal(config.server.cleartext, false);
 assert.equal(config.android.allowMixedContent, false);
 assert.match(html, /const VIRIFIXO_API_BASE="https:\/\/virifixo-1\.onrender\.com"/);
