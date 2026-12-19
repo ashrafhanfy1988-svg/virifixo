@@ -10,6 +10,8 @@ const config = JSON.parse(fs.readFileSync("mobile/capacitor.config.json", "utf8"
 
 assert.equal(config.appId, "com.virifixo.mobile.apipreview");
 assert.equal(config.appName, "VIRIFIXO API Preview");
+assert.equal(config.server.cleartext, false);
+assert.equal(config.android.allowMixedContent, false);
 assert.match(html, /const VIRIFIXO_API_BASE="https:\/\/virifixo-1\.onrender\.com"/);
 assert.match(html, /fetch\(VIRIFIXO_API_BASE\+"\/api\/verify"/);
 assert.match(html, /JSON\.stringify\(\{type,url:raw\}\)/);
