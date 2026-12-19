@@ -87,14 +87,14 @@
     for (const [brand, domains] of Object.entries(BRAND_DOMAINS)) {
       const official = domains.some(domain => host === domain || host.endsWith("." + domain));
       if (official) continue;
-      const containsBrand = brand.length >= 4 && labels.some(label =>
-        label === brand || label.startsWith(brand + "-") || label.endsWith("-" + brand) ||
-        label.includes("-" + brand + "-") || label.startsWith(brand + "_") ||
-        label.endsWith("_" + brand) || label.includes("_" + brand + "_"));
-      const closeLookalike = labels.some(label => {
-        const ascii = label.replace(/^xn--/, "").replace(/[0]/g, "o").replace(/[1|!]/g, "l").replace(/[3]/g, "e").replace(/[5]/g, "s").replace(/[7]/g, "t");
-        return ascii.length >= 4 && editDistanceAtMostOne(ascii, brand);
-      });
+      const brandTokens = labels.flatMap(label => label.split(/[-_]/));
+      const normalizedTokens = brandTokens.map(token =>
+        token.toLowerCase().replace(/^xn--/, "").replace(/[0]/g, "o")
+          .replace(/[1|!]/g, "l").replace(/[3]/g, "e")
+          .replace(/[5]/g, "s").replace(/[7]/g, "t"));
+      const containsBrand = brand.length >= 4 && normalizedTokens.some(token => token === brand);
+      const closeLookalike = normalizedTokens.some(token =>
+        token.length >= 4 && editDistanceAtMostOne(token, brand));
       if (containsBrand || closeLookalike) {
         findings.push("The domain contains a brand name or a close look-alike without being an identified official domain (" + brand + "). Verify the exact registered domain independently. | يحتوي النطاق اسماً تجارياً أو اسماً قريباً منه دون أن يكون نطاقاً رسمياً معروفاً؛ تحقق من النطاق المسجل بشكل مستقل.");
       }
