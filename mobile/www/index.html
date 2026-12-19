@@ -30,7 +30,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .youtube-player-shell iframe{width:100%;height:100%;border:0;display:block}
 .youtube-player-placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:18px;color:var(--muted)}
 .video-meta{font-size:13px;color:var(--muted);margin-top:9px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
 nav button{background:transparent;border:0;padding:7px 2px;font-size:11px;color:var(--muted)}
 nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius:9px}
 .screen[hidden]{display:none}
@@ -42,7 +42,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">VIRIFIXO</div><button class="lang" id="language" type="button">العربية</button></header>
+<header><div class="brand">VIRIFIXO</div><div style="display:flex;gap:7px"><button class="lang" id="settingsShortcut" type="button" aria-label="Settings" title="Settings">⚙</button><button class="lang" id="language" type="button">العربية</button></div></header>
 <main>
 <section class="screen" id="home">
  <div class="eyebrow" data-en="INDEPENDENT MEDIA VERIFICATION" data-ar="منصة مستقلة لمراجعة الوسائط">INDEPENDENT MEDIA VERIFICATION</div>
@@ -110,6 +110,31 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
 </section>
+<section class="screen" id="settings" hidden>
+ <div class="eyebrow" data-en="APP CONTROL CENTER" data-ar="مركز التحكم في التطبيق">APP CONTROL CENTER</div>
+ <h1 data-en="Settings & security" data-ar="الضبط والأمان">Settings & security</h1>
+ <p data-en="Manage how VIRIFIXO behaves on this device." data-ar="تحكم في طريقة عمل VIRIFIXO على هذا الجهاز.">Manage how VIRIFIXO behaves on this device.</p>
+ <div class="card">
+  <h2 data-en="App preferences" data-ar="تفضيلات التطبيق">App preferences</h2>
+  <div class="plan"><div><strong data-en="Language" data-ar="اللغة">Language</strong><p data-en="Choose Arabic or English using the language button above." data-ar="اختر العربية أو الإنجليزية من زر اللغة بالأعلى.">Choose Arabic or English using the language button above.</p></div><span class="tag" data-en="Arabic / English" data-ar="عربي / إنجليزي">Arabic / English</span></div>
+  <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0">
+   <span><strong data-en="Confirm before playing YouTube" data-ar="التأكيد قبل تشغيل YouTube">Confirm before playing YouTube</strong><p data-en="Ask before loading the embedded YouTube player." data-ar="اطلب التأكيد قبل تحميل مشغل YouTube المضمّن.">Ask before loading the embedded YouTube player.</p></span>
+   <input id="confirmPlayback" type="checkbox" checked style="width:22px;height:22px;accent-color:var(--blue)">
+  </label>
+ </div>
+ <div class="card">
+  <h2 data-en="Privacy & device protection" data-ar="الخصوصية وحماية الجهاز">Privacy & device protection</h2>
+  <p data-en="Local image and video inspection stays on this device. VIRIFIXO does not currently perform a full antivirus scan, inspect other apps, or monitor the device in the background." data-ar="يظل تحليل الصور والفيديو محلياً على هذا الجهاز. لا ينفذ VIRIFIXO حالياً فحصاً شاملاً بمضاد فيروسات، ولا يفحص التطبيقات الأخرى أو يراقب الجهاز في الخلفية.">Local image and video inspection stays on this device. VIRIFIXO does not currently perform a full antivirus scan, inspect other apps, or monitor the device in the background.</p>
+  <p data-en="YouTube checks retrieve public metadata through the VIRIFIXO server. Never enter passwords, verification codes, or private account details into a video or link." data-ar="تسترجع فحوص YouTube البيانات العامة عبر خادم VIRIFIXO. لا تدخل كلمات المرور أو رموز التحقق أو بيانات الحساب الخاصة في أي فيديو أو رابط.">YouTube checks retrieve public metadata through the VIRIFIXO server. Never enter passwords, verification codes, or private account details into a video or link.</p>
+ </div>
+ <div class="card">
+  <h2 data-en="Report management" data-ar="إدارة التقارير">Report management</h2>
+  <p data-en="Clear the report snapshot stored in this open app session. This does not delete original files from your device." data-ar="امسح نسخة التقرير المحفوظة في جلسة التطبيق الحالية. لا يؤدي ذلك إلى حذف الملفات الأصلية من جهازك.">Clear the report snapshot stored in this open app session. This does not delete original files from your device.</p>
+  <button class="primary" id="clearReportSnapshot" type="button" data-en="Clear current report" data-ar="مسح التقرير الحالي">Clear current report</button>
+  <div id="settingsStatus" class="status" aria-live="polite" data-en="Settings apply to this app on this device." data-ar="تُطبق الإعدادات على هذا التطبيق في هذا الجهاز.">Settings apply to this app on this device.</div>
+ </div>
+ <div class="note" data-en="VIRIFIXO is an independent product and is not affiliated with or endorsed by Google or YouTube. Security indicators are not a guarantee that content or a device is safe." data-ar="VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما. مؤشرات الأمان لا تضمن خلو المحتوى أو الجهاز من المخاطر.">VIRIFIXO is an independent product and is not affiliated with or endorsed by Google or YouTube. Security indicators are not a guarantee that content or a device is safe.</div>
+</section>
 <section class="screen" id="account" hidden>
  <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
  <p data-en="These are discussion placeholders, not purchasable subscriptions." data-ar="هذه أسعار افتراضية للنقاش وليست اشتراكات متاحة للشراء.">These are discussion placeholders, not purchasable subscriptions.</p>
@@ -132,6 +157,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button data-go="safelink">⌕<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button>
  <button data-go="qr">▦<br><span data-en="QR Shield" data-ar="رمز QR">QR Shield</span></button>
  <button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
+ <button data-go="settings">⚙<br><span data-en="Settings" data-ar="الضبط">Settings</span></button>
 </nav>
 <script>
 "use strict";
@@ -160,6 +186,15 @@ function renderReport(){
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
+document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
+const confirmPlayback=document.getElementById("confirmPlayback");
+try{confirmPlayback.checked=localStorage.getItem("virifixo.confirmPlayback")!=="false";}catch(_){confirmPlayback.checked=true;}
+confirmPlayback.addEventListener("change",()=>{try{localStorage.setItem("virifixo.confirmPlayback",String(confirmPlayback.checked));}catch(_){}});
+document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
+ reportData.youtube=null;reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
+ lastYoutubeResult=null;renderReport();
+ document.getElementById("settingsStatus").textContent=tr("Current report snapshot cleared. Run checks again to create a new report.","تم مسح نسخة التقرير الحالية. أعد الفحوص لإنشاء تقرير جديد.");
+});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>{if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.textContent=el.dataset[lang];});if(lastYoutubeResult)renderYoutubeResult(lastYoutubeResult);});
 const VIRIFIXO_API_BASE="https://virifixo-1.onrender.com";
@@ -253,6 +288,7 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  if(!validatedYoutubeVideoId)return;
+ if(document.getElementById("confirmPlayback").checked&&!window.confirm(tr("Continue to load the YouTube embedded player? YouTube content and links are provided by YouTube.","هل تريد متابعة تحميل مشغل YouTube المضمّن؟ يتم توفير محتوى YouTube وروابطه بواسطة YouTube.")))return;
  const shell=document.getElementById("youtubePlayerShell");shell.replaceChildren();
  const frame=document.createElement("iframe");
  frame.title="YouTube video player";
