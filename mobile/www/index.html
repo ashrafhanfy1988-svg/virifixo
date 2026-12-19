@@ -45,7 +45,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <h1 data-en="Review media evidence with care." data-ar="راجع أدلة الوسائط بعناية.">Review media evidence with care.</h1>
  <p data-en="Check public YouTube metadata or inspect image and video files locally on your device." data-ar="افحص البيانات العامة لقنوات وفيديوهات YouTube أو حلّل الصور والفيديو محلياً على جهازك.">Check public YouTube metadata or inspect image and video files locally on your device.</p>
  <div class="actions">
-  <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube check" data-ar="فحص YouTube">YouTube check</strong><small data-en="Channel or video URL" data-ar="رابط قناة أو فيديو">Channel or video URL</small></button>
+  <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube check" data-ar="فحص YouTube">YouTube check</strong><small data-en="Channel or video URL" data-ar="رابط قناة أو فيديو">Channel or video URL</small></button><button class="action" data-go="report"><span class="ico">▤</span><strong data-en="Report" data-ar="تقرير">Report</strong><small data-en="Combined safety findings" data-ar="تقرير شامل عن نتائج الفحص">Combined safety findings</small></button>
   <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="تحليل ملف محلي">Local media</strong><small data-en="Image, video, EXIF" data-ar="صورة وفيديو وبيانات EXIF">Image, video, EXIF</small></button><button class="action" data-go="safelink"><span class="ico">⌁</span><strong data-en="SafeLink" data-ar="فحص الروابط">SafeLink</strong><small data-en="Local URL indicators" data-ar="مؤشرات الرابط محلياً">Local URL indicators</small></button><button class="action" data-go="qrshield"><span class="ico">▦</span><strong data-en="QR Shield" data-ar="حماية QR">QR Shield</strong><small data-en="Offline image scan" data-ar="فحص الصور دون إنترنت">Offline image scan</small></button>
  </div>
  <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="مؤشرات وليست أحكاماً">Evidence, not assumptions</h2><p data-en="Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated." data-ar="بيانات المنصة وخصائص الملفات مؤشرات مساعدة، ولا تثبت بمفردها أصالة المحتوى أو التلاعب به.">Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated.</p></div>
@@ -74,6 +74,14 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div><div id="videoFrames" class="card" hidden><h2 data-en="Video frame samples" data-ar="عينات إطارات الفيديو">Video frame samples</h2><p data-en="Five frames sampled locally at evenly spaced points." data-ar="استخراج خمسة إطارات محلياً عند نقاط زمنية متباعدة بالتساوي.">Five frames sampled locally at evenly spaced points.</p><div id="frameGrid" class="actions"></div></div>
  <div class="note" data-en="Local prototype: JPEG EXIF fields and five video-frame samples are read on-device only. Results are indicative and do not prove authenticity." data-ar="يقرأ النموذج بعض حقول EXIF لصور JPEG ويستخرج محلياً خمس عينات من إطارات الفيديو. النتائج مؤشرات مساعدة ولا تثبت أصالة المحتوى.">JPEG EXIF fields and five evenly spaced video-frame samples are read locally on this device. Results are indicative only and do not prove authenticity.</div>
 </section>
+<section class="screen" id="report" hidden>
+ <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
+ <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
+ <p data-en="A combined summary of the latest checks performed in this app on this device." data-ar="ملخص موحد لآخر الفحوص التي أجراها التطبيق على هذا الجهاز.">A combined summary of the latest checks performed in this app on this device.</p>
+ <div class="note" data-en="A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked." data-ar="يحدد التقرير المؤشرات ولا يثبت أن شخصاً مخترق أو أن الفيديو يحتوي برمجية ضارة. ستظهر العناصر التي لم تُفحص بوضوح.">A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked.</div>
+ <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div>
+ <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
+</section>
 <section class="screen" id="account" hidden>
  <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
  <p data-en="These are discussion placeholders, not purchasable subscriptions." data-ar="هذه أسعار افتراضية للنقاش وليست اشتراكات متاحة للشراء.">These are discussion placeholders, not purchasable subscriptions.</p>
@@ -100,20 +108,34 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null;
-function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));window.scrollTo(0,0)}
+const reportData={youtube:null,media:null,safeLink:null,qr:[]};
+function renderReport(){
+ const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
+ const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null].filter(Boolean).length;
+ summary.textContent=lang==="ar"?"الفحوص ذات النتائج: "+done+" من 4. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Checks with results: "+done+" of 4. This report shows indicators and does not guarantee safety.";
+ function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
+ add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
+ add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
+ add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
+ add("QR Shield",reportData.qr.length?reportData.qr:[lang==="ar"?"لم يتم فحص صورة QR.":"No QR image has been scanned."]);
+ const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات وعينات الإطارات فقط. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics, file properties and sampled frames only. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
+}
+function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
+document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  const result=window.VIRIFIXOSafeLink.analyzeUrl(document.getElementById("safeLinkInput").value);
  const out=document.getElementById("safeLinkStatus");
- if(!result.ok){out.textContent=result.error;return;}
+ if(!result.ok){out.textContent=result.error;reportData.safeLink={lines:["Review failed: "+result.error]};return;}
  const reasons=result.flags.map(f=>"• "+f.code+": "+f.detail).join("\n");
  out.textContent=(lang==="ar"?"النتيجة: ":"Result: ")+result.verdict+" — "+(lang==="ar"?"المضيف: ":"Host: ")+result.hostname+"\n"+(reasons||(lang==="ar"?"لم تظهر مؤشرات ضمن الفحوص المحدودة.":"No indicators found by the limited checks."))+"\n"+result.message+"\n"+result.normalizedUrl;
+ reportData.safeLink={lines:["Verdict: "+result.verdict,"Host: "+result.hostname,...result.flags.map(f=>f.code+": "+f.detail),result.message]};
 });
 document.getElementById("scanQrImage").addEventListener("click",async()=>{
  const file=document.getElementById("qrImageInput").files?.[0];
  const out=document.getElementById("qrStatus"),results=document.getElementById("qrResults");
- results.replaceChildren();
+ results.replaceChildren();reportData.qr=[];
  if(!file){out.textContent=lang==="ar"?"اختر صورة أولاً.":"Choose an image first.";return;}
  const button=document.getElementById("scanQrImage");
  button.disabled=true;
@@ -129,6 +151,7 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
    card.className="status";
    head.textContent=(lang==="ar"?"الرمز ":"Code ")+(index+1)+" — "+review.type+" / "+review.verdict;
    body.textContent=(review.indicators||[]).join("\n");
+   reportData.qr.push(review.type+" / "+review.verdict+" — "+(review.indicators||[]).join(" | "));
    card.append(head,body);results.appendChild(card);
   });
   if(decoded.oversizedCount)out.textContent+=" "+decoded.oversizedCount+" oversized payload(s) skipped.";
@@ -137,7 +160,8 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
   out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";
  }finally{button.disabled=false;}
 });
-document.getElementById("validateUrl").addEventListener("click",()=>{const raw=document.getElementById("youtubeUrl").value.trim();const out=document.getElementById("youtubeStatus");try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");out.textContent="URL format looks valid. Demo only — no YouTube API request was sent.";}catch(e){out.textContent=e.message||"Please enter a valid URL."; }});
+document.getElementById("validateUrl").addEventListener("click",()=>{const raw=document.getElementById("youtubeUrl").value.trim();const out=document.getElementById("youtubeStatus");try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");out.textContent="URL format looks valid. Demo only — no YouTube API request was sent.";
+ reportData.youtube={input:raw,status:"URL format valid",api:"YouTube metadata/API check was not performed; no claim about video safety, channel owner, hackers, or malware can be made."};}catch(e){out.textContent=e.message||"Please enter a valid URL.";reportData.youtube={input:raw,status:"Invalid or unsupported URL",api:"No YouTube API request was sent."}; }});
 function readJpegExif(buffer){
  const view=new DataView(buffer),has=(o,n)=>Number.isSafeInteger(o)&&Number.isSafeInteger(n)&&o>=0&&n>=0&&o+n<=view.byteLength;
  if(!has(0,4)||view.getUint16(0)!==0xffd8)return ["Not a readable JPEG file."];
@@ -212,7 +236,7 @@ const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 mediaPicker.addEventListener("change",()=>{
- selectedMediaFile=mediaPicker.files?.[0]||null;
+ selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
  preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
@@ -223,6 +247,7 @@ mediaPicker.addEventListener("change",()=>{
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;
  if(!file)return;
+ reportData.media={lines:["Analysis started: "+file.name]};
  analyzeButton.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
@@ -235,13 +260,16 @@ analyzeButton.addEventListener("click",async()=>{
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
    mediaInfo.textContent+=" | Dimensions: "+img.naturalWidth+" × "+img.naturalHeight;preview.appendChild(img);
-   if(file.type==="image/jpeg"){exif.hidden=false;exif.textContent="Local EXIF review: "+readJpegExif(await file.arrayBuffer()).join(" | ");}
-   else{exif.hidden=false;exif.textContent="EXIF reader currently supports JPEG files only.";}
+   let exifLines=[];
+   if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
+   else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB","Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
    await sampleVideoFrames(video);
-  }else{mediaInfo.textContent+=" | Unsupported preview type.";}
- }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");}
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB","Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+  }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.","Malware scan: NOT PERFORMED"]};}
+ }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),"Malware scan: NOT PERFORMED"]};}
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
