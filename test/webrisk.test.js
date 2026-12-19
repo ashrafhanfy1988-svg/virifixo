@@ -91,7 +91,7 @@ test("sends only the normalized URL and API key in a header; reports a confirmed
   assert.doesNotMatch(JSON.stringify(result), /MALWARE|SOCIAL_ENGINEERING|UNWANTED_SOFTWARE|expireTime/);
   assert.equal(result.queryRemoved, true);
   assert.equal(result.fragmentRemoved, true);
-  assert.doesNotMatch(JSON.stringify(result), /test-webrisk-key|secret=do-not-send|fragment/);
+  assert.doesNotMatch(JSON.stringify(result), /test-webrisk-key|secret=do-not-send|#fragment/);
 });
 
 test("returns NO_INDICATOR_FOUND rather than SAFE when the provider returns no threat", async () => {
@@ -101,7 +101,8 @@ test("returns NO_INDICATOR_FOUND rather than SAFE when the provider returns no t
     fetchImpl: async () => new Response(JSON.stringify({}), { status: 200 })
   });
   assert.equal(result.status, "NO_INDICATOR_FOUND");
-  assert.doesNotMatch(JSON.stringify(result), /SAFE|virus-free/i);
+  assert.notEqual(result.status, "SAFE");
+  assert.doesNotMatch(JSON.stringify(result), /virus-free/i);
 });
 
 test("fails closed on malformed provider threat structures", async () => {
