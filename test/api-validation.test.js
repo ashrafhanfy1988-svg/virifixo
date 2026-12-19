@@ -11,7 +11,7 @@ let server;
 before(async () => {
   server = spawn(process.execPath, ["server.js"], {
     cwd: process.cwd(),
-    env: { ...process.env, PORT: String(port), YOUTUBE_API_KEY: "test-key-not-real" },
+    env: { ...process.env, PORT: String(port), YOUTUBE_API_KEY: "test-key-not-real", GOOGLE_WEBRISK_API_KEY: "" },
     stdio: ["ignore", "ignore", "pipe"]
   });
   let lastError;
@@ -38,6 +38,42 @@ test("health endpoint reports readiness without exposing the API key", async () 
   assert.equal(JSON.stringify(body).includes("test-key-not-real"), false);
 });
 
+test("Web Risk lookup requires explicit user consent", async () => {
+  const response = await fetch(base + "/api/safelink/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "https://example.com/path", consent: false })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.status, "NOT_CHECKED");
+  assert.equal(body.code, "consent_required");
+});
+
+test("Web Risk lookup stays NOT_CHECKED when no provider key is configured", async () => {
+  const response = await fetch(base + "/api/safelink/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "https://example.com/path", consent: true })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.status, "NOT_CHECKED");
+  assert.equal(body.code, "provider_not_configured");
+  assert.equal(body.provider, "Google Web Risk Lookup API");
+});
+
+test("Web Risk lookup rejects local hosts before any provider call", async () => {
+  const response = await fetch(base + "/api/safelink/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "http://localhost/admin", consent: true })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.status, "NOT_CHECKED");
+  assert.equal(body.code, "non_public_host");
+});
 test("security headers are present", async () => {
   const response = await fetch(`${base}/health`);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");

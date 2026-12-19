@@ -1,6 +1,6 @@
 "use strict";
 const express=require("express"),app=express();
-const PORT=Number(process.env.PORT)||10000,VERSION="5.6",API_KEY=process.env.YOUTUBE_API_KEY||"";
+const PORT=Number(process.env.PORT)||10000,VERSION="5.7",API_KEY=process.env.YOUTUBE_API_KEY||"",WEBRISK_API_KEY=process.env.GOOGLE_WEBRISK_API_KEY||"";
 const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io","https://localhost"]);
 app.disable("x-powered-by");
 app.use((req,res,next)=>{
@@ -13,6 +13,8 @@ app.use(express.json({limit:"10kb",strict:true}));
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
 const { parseYouTubeUrl: parse } = require("./lib/youtube-url");
+const { normalizeWebRiskUrl, lookupWebRisk, createLookupRateLimiter } = require("./lib/webrisk");
+const allowWebRiskLookup = createLookupRateLimiter();
 async function api(resource,params){
  if(!API_KEY){const e=Error("يلزم إعداد YOUTUBE_API_KEY في Render لتفعيل YouTube Data API v3.");e.status=503;e.code="api_key_missing";throw e;}
  const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries(params))if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,String(v));
@@ -56,6 +58,25 @@ app.post("/api/verify",async(q,s)=>{
   const safeCode=e.code||(timeout?"upstream_timeout":"upstream_connection_error");
   console.warn("VIRIFIXO verification request failed:",status,safeCode);
   return s.status(status).json({ok:false,error:safeMessage});
+ }
+});
+app.post("/api/safelink/check",async(q,s)=>{
+ const b=q.body;
+ if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,status:"NOT_CHECKED",error:"أرسل طلب JSON صحيحاً."});
+ if(b.consent!==true)return s.status(400).json({ok:false,status:"NOT_CHECKED",code:"consent_required",error:"يلزم موافقة صريحة قبل إرسال الرابط لخدمة السمعة الخارجية."});
+ let normalized;
+ try{normalized=normalizeWebRiskUrl(b.url)}catch(e){
+  return s.status(400).json({ok:false,status:"NOT_CHECKED",code:e.code||"invalid_url",error:e.message});
+ }
+ if(!WEBRISK_API_KEY)return s.status(503).json({ok:false,status:"NOT_CHECKED",provider:"Google Web Risk Lookup API",code:"provider_not_configured",error:"فحص السمعة عبر الإنترنت غير مهيأ؛ الفحص المحلي فقط متاح حالياً."});
+ if(!allowWebRiskLookup())return s.status(429).json({ok:false,status:"UNAVAILABLE",provider:"Google Web Risk Lookup API",code:"local_rate_limited",error:"تم بلوغ حد فحوص الروابط المؤقت. حاول لاحقاً."});
+ try{
+  return s.json(await lookupWebRisk(normalized,{apiKey:WEBRISK_API_KEY}));
+ }catch(e){
+  const status=e.status||502,code=e.code||"provider_unavailable";
+  console.warn("VIRIFIXO URL reputation lookup failed:",status,code);
+  const error=status===504?"انتهت مهلة فحص السمعة عبر الإنترنت.":status===503?"خدمة السمعة غير متاحة أو لم تقبل الطلب حالياً.":"تعذر إكمال فحص السمعة عبر الإنترنت.";
+  return s.status(status).json({ok:false,status:"UNAVAILABLE",provider:"Google Web Risk Lookup API",code,error});
  }
 });
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
