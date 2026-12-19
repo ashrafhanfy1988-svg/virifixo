@@ -217,9 +217,11 @@ test("Local SafeLink and QR warnings use a review state, not a confirmed-threat 
 test("A global Report shortcut is available from every Android screen",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
- const header=html.match(/<header>[\\s\\S]*?<\\/header>/)?.[0]||"";
- assert.match(header,/data-go="report"/);
- assert.match(header,/data-en="Report" data-ar="التقرير"/);
- assert.match(html,/id="report"/);
- assert.match(app,/document\\.querySelectorAll\\("\\[data-go\\]"\\)\\.forEach\\(b=>b\\.addEventListener\\("click",\\(\\)=>go\\(b\\.dataset\\.go\\)\\)\\)/);
+ const headerStart=html.indexOf("<header>");
+ const headerEnd=html.indexOf("</header>",headerStart);
+ const header=headerStart>=0&&headerEnd>=0?html.slice(headerStart,headerEnd+9):"";
+ assert.ok(header.includes('data-go="report"'));
+ assert.ok(header.includes('data-en="Report" data-ar="التقرير"'));
+ assert.ok(html.includes('id="report"'));
+ assert.ok(app.includes('document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)))'));
 });
