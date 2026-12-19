@@ -4,7 +4,7 @@
 
 ## User experience
 
-When an actual check returns a confirmed threat, show a high-visibility red screen before playback with the heading **SECURITY WARNING — DO NOT OPEN / تحذير أمني — لا تفتح الرابط**. Display the specific finding, evidence, provider, and check time. Categories currently allowed by the UI contract: phishing, malware, impersonation, and fraud.
+When an actual check returns a confirmed threat, show a high-visibility warning panel with the heading **SECURITY WARNING — REVIEW BEFORE OPENING / تحذير أمني — راجع قبل الفتح**. Display the specific finding, evidence, provider, and check time. Categories currently allowed by the UI contract: phishing, malware, impersonation, and fraud.
 
 ## Trigger requirements
 
@@ -22,12 +22,12 @@ Missing, malformed, stale, unallowlisted, unavailable, or heuristic-only finding
 - Say **confirmed phishing indicator**, **malware threat indicator**, **impersonation indicator**, or **fraud indicator**—not “this person is a hacker/scammer.”
 - Say “malware threat indicator” only when the source actually identifies malware; a suspicious URL alone is not proof that a YouTube video contains a virus.
 - A channel-name mismatch is not proof that the account is hacked.
-- Keep the playback gate closed while a confirmed red warning is active. The user should not be nudged to override a severe warning.
+- Display the warning prominently, but never disable or gate the official YouTube player. YouTube policy requires that access to a video not be conditioned on a non-play action. The user remains responsible for deciding whether to proceed.
 - A warning is scoped to the specific evidence and provider result; it is not a criminal accusation or a universal judgment about all content from that creator.
 
 ## Current implementation boundary
 
-The Android preview contains a guarded red-warning renderer and a reserved alert panel. The current app does not supply `metadata.verifiedThreatFinding`; therefore the panel remains hidden. No live antivirus, malware scan, domain reputation, or channel-compromise provider is connected. This is a UI contract, not a claim that threat detection is operational.
+The Android preview contains a guarded red-warning renderer and a reserved alert panel. The warning is advisory and does not block YouTube playback. The current app does not supply `metadata.verifiedThreatFinding`; therefore the panel remains hidden. No live antivirus, malware scan, domain reputation, or channel-compromise provider is connected. This is a UI contract, not a claim that threat detection is operational.
 
 ## Acceptance tests
 
