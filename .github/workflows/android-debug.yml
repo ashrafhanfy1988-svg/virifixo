@@ -164,7 +164,10 @@ jobs:
             exit 1
           fi
           signer_report="$("$apksigner" verify --print-certs "$apk" 2>&1)"
-          actual="$(printf "%s\n" "$signer_report" | awk '/certificate SHA-256 digest:/ {digest=$NF; gsub(/:/, "", digest); print tolower(digest); exit}')"
+          printf '%s\n' "$signer_report"
+          # Normalize digest formatting across Android build-tools versions.
+          actual="$(printf '%s\n' "$signer_report" | sed -nE 's/.*SHA-256 digest:[[:space:]]*([[:xdigit:]:]+).*/\1/ip' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected="$(printf '%s' "$expected" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           echo "Configured keystore certificate SHA-256: $expected"
           echo "Built APK signer certificate SHA-256: $actual"
           if [ -z "$expected" ] || [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
