@@ -2,7 +2,18 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { normalizeWebRiskUrl, lookupWebRisk, THREAT_TYPES } = require("../lib/webrisk");
+const { normalizeWebRiskUrl, lookupWebRisk, THREAT_TYPES, createLookupRateLimiter } = require("../lib/webrisk");
+
+test("global rate limiter caps Web Risk lookups per minute and per day", () => {
+  let now = 1_000_000;
+  const allow = createLookupRateLimiter({ maxPerMinute: 2, maxPerDay: 3, now: () => now });
+  assert.equal(allow(), true);
+  assert.equal(allow(), true);
+  assert.equal(allow(), false);
+  now += 60_001;
+  assert.equal(allow(), true);
+  assert.equal(allow(), false);
+});
 
 test("normalizes a public URL and strips query and fragment before provider sharing", () => {
   const result = normalizeWebRiskUrl("https://Example.com/path?q=private-token#section");
