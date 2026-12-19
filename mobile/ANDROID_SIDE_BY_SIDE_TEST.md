@@ -9,8 +9,8 @@
 
 ## Latest CI-verified APK — 19 December 2026
 
-- Workflow run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50468108555
-- Artifact ID: 17301333350; ZIP SHA-256: `f435e3e573743a66d32a1c704274076143df5e6f8cc2b3b0a68adea74bd4c65c`; expires 26 December 2026.
+- Workflow run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50468387121
+- Artifact ID: 17301519801; ZIP SHA-256: `cf46ea8c71f079a44837451fc420b2002b084ab1a9f5bd19ea41c133225c459c`; expires 26 December 2026.
 - APK size: 4,786,957 bytes; package ID: `com.virifixo.mobile.safetytest`; label: `VIRIFIXO Safety Test`.
 - APK SHA-256: `3c950ce3e9b5188f148322d88e3ad090795fc3b1f3fc4789927553c13d89ed72`.
 - Signer certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
