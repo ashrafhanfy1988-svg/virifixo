@@ -52,13 +52,15 @@
 - [ ] No APK, source code, keys, user data, or confidential technical details sent in first contact.
 
 ## Current evidence snapshot (19 December 2026)
-- Android integration PR #63: draft, open, latest GitHub Actions workflow successful; APK artifact uploaded.
+- Android integration PR #63: draft, open; GitHub Actions run #50465412594 passed tests, APK build, manifest/package check, signer comparison, and artifact upload. Standard preview artifact #17300691775 is internal only.
+- Side-by-side phone-test PR #64: draft, open; GitHub Actions run #50465791276 passed and produced package `com.virifixo.mobile.safetytest` (`VIRIFIXO Safety Test`). Artifact #17300802717 is intended to install alongside the existing app without replacing it.
+- Backend Web Risk adapter PR #65: draft, open; run #50466380262 passed **59/59 tests**. Adapter is disabled without `GOOGLE_WEBRISK_API_KEY`; no live provider call, billing, or deployment occurred. Consent UI and privacy disclosure are not yet built.
 - Base SafeLink PR #57: draft, open, CI successful.
-- OpenAI TrustCheck strategy PR #62: draft, open; documentation and schema only.
+- OpenAI TrustCheck and acquisition strategy PR #62: draft, open; docs/schema and internal English outreach drafts only.
 - The Android APK contains the optional pre-playback report UI and share/copy/save controls in its bundled web assets. This is a build-content check, not a physical-device acceptance test.
 - YouTube playback is available for a valid video URL without requiring a report, warning acknowledgement, or additional confirmation; the report is optional and advisory.
-- The APK signer matches the configured CI keystore. This does not prove it matches the app already installed on the owner's phone.
-- No current production endpoint for antivirus, malware reputation, account compromise, or universal AI-media detection is connected.
+- The APK signer matches the configured CI keystore. The separate test package ID avoids replacing the existing app, but the physical-device installation and workflow have not yet been performed.
+- No full antivirus, file malware scanning, account-compromise detection, or universal AI-media detection is connected.
 - No physical-device acceptance test for the newly added report has been completed.
 - No external outreach has been sent.
 - English first-contact drafts and an official contact-route register are prepared in PR #62; no form or email has been submitted.
