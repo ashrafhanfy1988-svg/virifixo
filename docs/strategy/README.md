@@ -8,5 +8,7 @@ This folder contains internal, evidence-led strategy documents. They are not pub
 - [Strategic target map and buyer/partner routes](STRATEGIC-TARGET-MAP.md)
 - [English outreach email drafts — not sent](OUTREACH-EMAIL-DRAFTS-EN.md)
 - [Commercial readiness gates](COMMERCIAL-READINESS-GATES.md)
+- [Non-confidential acquisition overview](ONE-PAGE-ACQUISITION-BRIEF.md)
+- [Buyer / partner demo script](BUYER-DEMO-SCRIPT.md)
 
 **Current status:** research and architecture specification only. No OpenAI API integration, external file upload, malware-reputation provider, or production endpoint is enabled.
