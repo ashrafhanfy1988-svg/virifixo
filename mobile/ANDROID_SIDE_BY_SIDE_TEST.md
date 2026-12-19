@@ -9,6 +9,8 @@
 
 ## Latest CI-verified APK — 19 December 2026
 
+**Rebuild required before device acceptance:** the QR Shield segmented-brand detection implementation and regression assertions were updated after the artifact below was built. A new CI run must pass and produce a matching artifact before installing it. Do not use the older artifact for final acceptance of the latest code.
+
 - Workflow run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50468387121
 - Artifact ID: 17301519801; ZIP SHA-256: `cf46ea8c71f079a44837451fc420b2002b084ab1a9f5bd19ea41c133225c459c`; expires 26 December 2026.
 - APK size: 4,786,957 bytes; package ID: `com.virifixo.mobile.safetytest`; label: `VIRIFIXO Safety Test`.
