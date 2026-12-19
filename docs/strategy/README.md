@@ -10,6 +10,7 @@ This folder contains internal, evidence-led strategy documents. They are not pub
 - [Commercial readiness gates](COMMERCIAL-READINESS-GATES.md)
 - [Non-confidential acquisition overview](ONE-PAGE-ACQUISITION-BRIEF.md)
 - [Founder profile draft (English, internal)](FOUNDER-PROFILE-DRAFT-EN.md)
+- [One-page founder CV draft (English, internal)](FOUNDER-CV-ONE-PAGE-EN.md)
 - [Buyer / partner demo script](BUYER-DEMO-SCRIPT.md)
 - [Verified official company contact routes](VERIFIED-COMPANY-CONTACT-ROUTES.md)
 - [Acquisition and partnership transaction structures](TRANSACTION-STRUCTURE-OPTIONS.md)
