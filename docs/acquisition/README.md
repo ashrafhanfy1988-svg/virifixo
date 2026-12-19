@@ -8,7 +8,7 @@
 
 1. [Technical due-diligence overview](TECHNICAL-DUE-DILIGENCE.md) — what exists, what can be tested, architecture, security boundaries, and known gaps.
 2. [Buyer demonstration runbook](BUYER-DEMO-RUNBOOK.md) — a repeatable 15-minute hands-on evaluation.
-3. [Evidence register](EVIDENCE-REGISTER.md) — repository branches, draft pull requests, CI results, and owner-reported device evidence.
+3. [Evidence register](EVIDENCE-REGISTER.md) — repository branches, draft pull requests, CI results, and owner-reported device evidence.\n4. [Watch Before You Trust product specification](WATCH-BEFORE-TRUST-PRODUCT-SPEC.md) — proposed pre-viewing workflow, evidence standards, playback safeguards, report categories, privacy boundaries, and acceptance criteria.
 
 ## Buyer-facing entry points
 
