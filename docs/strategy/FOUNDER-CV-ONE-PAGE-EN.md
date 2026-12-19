@@ -1,7 +1,7 @@
 # Ashraf Hanafy Abdelwahab Aly
 **Senior IT & Technology Trainer | Founder, VIRIFIXO**
 
-Saudi Arabia · ashrafhanfy1988@gmail.com
+Saudi Arabia · Contact details to be inserted in the approved external copy
 
 ## Professional summary
 IT and technology trainer with more than 30 years of professional experience beginning in 1996. Background spans technical training, Microsoft enterprise technologies, systems and database administration, and applied data analytics. Founder of VIRIFIXO, an independent media-verification product initiative.
