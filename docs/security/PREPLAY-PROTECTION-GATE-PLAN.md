@@ -1,11 +1,11 @@
-# VIRIFIXO Pre-Playback Protection Gate — Engineering Plan
+# VIRIFIXO Optional Pre-Playback Review — Engineering Plan
 
 Status: planning specification only. No protection claim is implemented by this document.
 Target: isolated Android development branch. Do not merge to main, deploy, or alter the public website/API or YouTube review posture.
 
 ## Product contract
 
-VIRIFIXO must present a pre-playback assessment before offering the embedded YouTube player. The report must distinguish:
+VIRIFIXO should offer an optional pre-playback assessment before the embedded YouTube player. The report must distinguish. A valid YouTube video must remain playable without running or completing this optional report, and a warning must not disable the official player. The report must distinguish:
 - checks actually performed,
 - evidence returned by a named source,
 - checks unavailable or not performed,
@@ -19,7 +19,7 @@ Never label a video "virus-free", "safe 100%", "hacked", "AI-generated", or "aut
 2. Validate the URL locally and normalize the exact video ID.
 3. Run the available checks; show progress and per-check status.
 4. Render a report with an overall result: "No known warning found in completed checks", "Warning — review before opening", or "Unable to complete checks".
-5. Only after the report, allow the user to open the YouTube embedded player. The user remains in control.
+5. The report is optional. The user may tap the Play button for any valid YouTube video without running or completing a report; the report is decision support, not an access gate.
 6. Keep the raw URL and local media private unless a specific external reputation provider is explicitly configured and the user is told what is shared.
 
 ## Report sections
@@ -52,10 +52,10 @@ Never label a video "virus-free", "safe 100%", "hacked", "AI-generated", or "aut
 ## Phased implementation
 
 ### Phase 1 — Honest pre-playback report (local UI + existing API)
-- Replace the current immediate playback affordance with a report-first flow.
+- Keep the official YouTube player available for a valid video URL; place the optional evidence report and Check with VIRIFIXO action before the player button in the screen layout.
 - Show metadata results and explicit "not checked" rows for malware, account compromise, and AI-origin.
 - Add accessible Arabic/English labels and status states.
-- Keep playback disabled until the report is rendered; user can then choose to play.
+- Never disable or delay playback because a report is missing, a provider is unavailable, or a warning is visible. The user decides whether to review the report before tapping Play.
 - Add unit tests for state transitions, invalid URL, request timeout, stale response, and report completeness.
 
 ### Phase 2 — SafeLink reputation integration (separate service boundary)
@@ -79,13 +79,15 @@ Never label a video "virus-free", "safe 100%", "hacked", "AI-generated", or "aut
 
 ## Acceptance criteria
 
-- No video player is loaded automatically on URL submission.
+- No video player is loaded automatically on URL submission; playback starts only when the user taps the YouTube player button.
 - Every report names each check as PASS/WARNING/NOT CHECKED/ERROR.
 - "Not checked" is never converted into "safe".
 - No antivirus, hacking, or AI-detection claim appears unless the corresponding capability is implemented and tested.
 - Metadata source and timestamp are visible.
 - Arabic and English screens communicate the same limitations.
 - Tests cover positive, negative, malformed, unavailable-provider, timeout, and stale-response cases.
+- A valid video remains playable without a metadata check, report, extra confirmation dialog, or warning override.
+- The report is optional, and warnings are visible without technically blocking playback.
 - The public site, production API, Render/Cloudflare configuration, Google Cloud project, and YouTube review remain unchanged.
 
 ## Current baseline observed in the Android preview
@@ -138,12 +140,13 @@ Do not confuse these two user actions:
 1. **Create / share my VIRIFIXO check report** — a local report generated from the exact checked video ID, metadata source/time, URL review result, and a table of checks marked COMPLETED, WARNING, NOT CHECKED, or ERROR. It must include the limitations (no connected antivirus, account-compromise verification, or AI-origin detector) and must not say the phone/video is virus-free. Provide a visible button and a share/save fallback supported by the Android WebView. The report must not silently upload anything.
 2. **Report a concern about this video** — a separate user-submitted allegation form. Submissions must be labelled as user reports, not confirmed findings. Do not transmit/store reports until a backend endpoint, consent text, privacy/retention rules, moderation, abuse controls, and correction/appeal process are implemented and reviewed. Until then show a clear not-yet-available state rather than a fake submit button.
 
-### Playback gate
+### Optional pre-playback review — no playback gate
 
-- The player must remain unloaded until the exact video has been checked and the user explicitly presses **Watch in VIRIFIXO**.
-- Changing the URL or video ID invalidates the previous report and disables playback until a fresh check succeeds.
-- A confirmed provider-attributed threat finding may block playback only when it passes the trusted-provider and evidence validation already defined in this plan. Heuristic URL flags are advisory and must never be styled as confirmed malware.
-- If a provider is unavailable or not connected, state NOT CHECKED; do not imply protection coverage.
+- The embedded player remains unloaded until the user presses **Play YouTube video**.
+- The Play button becomes available as soon as the input is a valid single-video YouTube URL; no API check or report is required.
+- Changing the URL or video ID invalidates the previous report and any report export, but does not disable playback for a newly valid YouTube URL.
+- A confirmed provider-attributed threat finding may display a prominent warning only when it passes the trusted-provider and evidence validation already defined in this plan. It must not disable or gate the official YouTube player. Heuristic URL flags are advisory and must never be styled as confirmed malware.
+- If a provider is unavailable or not connected, state NOT CHECKED; do not imply protection coverage or disable playback.
 
 ### Product positioning and scope
 
@@ -155,7 +158,7 @@ VIRIFIXO is intended to be the pre-viewing gateway and in-app viewing companion,
 - Test with at least one public video where description/statistics are available and one where optional fields are absent.
 - Verify report is tied to the exact video ID and cannot be reused after URL changes.
 - Verify local report generation/share does not transmit metadata or media to a new endpoint.
-- Verify no player network load occurs before explicit user action.
-- Verify playback works only after a successful exact-video check and is blocked for a validated confirmed threat.
+- Verify no player network load occurs before explicit user action, but do not require any additional confirmation after the Play button is tapped.
+- Verify playback works for a valid YouTube URL even if no check has been run, the report is incomplete, or a warning is visible; the user must tap the player button.
 - Verify a user concern is never displayed as a confirmed security finding.
 - Record the exact APK hash and signer before asking the owner to install; never overwrite the currently working phone app on a signing mismatch.
