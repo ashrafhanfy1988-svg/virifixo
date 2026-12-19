@@ -114,3 +114,48 @@ No external threat-intelligence provider is connected or approved. The following
 - A provider match is a provider-attributed indicator, not proof that a YouTube-hosted video file contains a virus or that a creator is a criminal.
 - Require provider ID allowlisting, a valid fresh timestamp, bounded evidence, and a reviewed server-side response schema before the red warning can be enabled.
 - No account creation, billing activation, key generation, paid plan, production configuration, or third-party data transfer is authorized by this research note.
+
+
+## Owner clarification — required product experience (19 December 2026)
+
+The owner clarified that the Android app must become the user's first stop before watching a YouTube video: users should open VIRIFIXO, inspect the video and its source, review a visible protection report, then deliberately start the official YouTube player inside VIRIFIXO. The current preview screen does not yet satisfy this requirement.
+
+### Required video-review screen
+
+After a successful video lookup, the screen must visibly present a structured video card before playback:
+- thumbnail;
+- full video title;
+- channel display name and channel ID, with a clear link to the public channel where available;
+- video ID and canonical YouTube URL;
+- description, publication date, duration, and public statistics only when actually returned by the API;
+- source attribution and retrieval timestamp;
+- explicit unavailable labels for fields not returned. Never invent or infer missing values.
+
+### Required report actions
+
+Do not confuse these two user actions:
+
+1. **Create / share my VIRIFIXO check report** — a local report generated from the exact checked video ID, metadata source/time, URL review result, and a table of checks marked COMPLETED, WARNING, NOT CHECKED, or ERROR. It must include the limitations (no connected antivirus, account-compromise verification, or AI-origin detector) and must not say the phone/video is virus-free. Provide a visible button and a share/save fallback supported by the Android WebView. The report must not silently upload anything.
+2. **Report a concern about this video** — a separate user-submitted allegation form. Submissions must be labelled as user reports, not confirmed findings. Do not transmit/store reports until a backend endpoint, consent text, privacy/retention rules, moderation, abuse controls, and correction/appeal process are implemented and reviewed. Until then show a clear not-yet-available state rather than a fake submit button.
+
+### Playback gate
+
+- The player must remain unloaded until the exact video has been checked and the user explicitly presses **Watch in VIRIFIXO**.
+- Changing the URL or video ID invalidates the previous report and disables playback until a fresh check succeeds.
+- A confirmed provider-attributed threat finding may block playback only when it passes the trusted-provider and evidence validation already defined in this plan. Heuristic URL flags are advisory and must never be styled as confirmed malware.
+- If a provider is unavailable or not connected, state NOT CHECKED; do not imply protection coverage.
+
+### Product positioning and scope
+
+VIRIFIXO is intended to be the pre-viewing gateway and in-app viewing companion, not a replacement for YouTube's content hosting, recommendation system, account service, or official player. Use YouTube's documented embedded player and API only; do not scrape, download, proxy, cache, or re-host videos. Support YouTube video links first. Other platforms and arbitrary external video URLs require separate legal, technical, and security review.
+
+### Acceptance gate before the next phone build
+
+- Video details card and report actions are visible in Arabic and English on the first result screen.
+- Test with at least one public video where description/statistics are available and one where optional fields are absent.
+- Verify report is tied to the exact video ID and cannot be reused after URL changes.
+- Verify local report generation/share does not transmit metadata or media to a new endpoint.
+- Verify no player network load occurs before explicit user action.
+- Verify playback works only after a successful exact-video check and is blocked for a validated confirmed threat.
+- Verify a user concern is never displayed as a confirmed security finding.
+- Record the exact APK hash and signer before asking the owner to install; never overwrite the currently working phone app on a signing mismatch.
