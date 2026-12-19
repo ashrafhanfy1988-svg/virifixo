@@ -23,7 +23,12 @@ People encounter videos and links with incomplete context. Platform metadata, fi
 - Optional video report with copy/share/save behavior in the Android preview code.
 - GitHub Actions tests and signed debug APK artifact available for internal inspection.
 
-**Not yet demonstrated:** physical-device acceptance of the new report flow, live threat-intelligence integration, full antivirus scanning, account-compromise verification, general-purpose AI-media detection, enterprise customer deployment, independent security certification, or production-scale performance.
+## Proposed partner integrations — not current features
+- **C2PA / Content Credentials:** local manifest inspection using the official CAI browser SDK is the recommended direction, subject to CAI technical guidance, WebAssembly/worker packaging, trust-resource review, and device testing. No C2PA SDK is installed today.
+- **OpenAI Content Provenance:** a possible additional provenance signal for supported asset types, subject to API availability, supported formats, privacy, and credentials. No OpenAI API integration is active.
+- **Google Web Risk:** an optional consent-gated URL-reputation adapter exists in a separate draft backend branch, but it has no API key, no live provider calls, no Android consent UI, and is not deployed.
+
+**Not yet demonstrated:** physical-device acceptance of the new report flow, live threat-intelligence integration, full antivirus scanning, account-compromise verification, C2PA credential validation, OpenAI provenance integration, general-purpose AI-media detection, enterprise customer deployment, independent security certification, or production-scale performance.
 
 ## Why a strategic partner may care
 VIRIFIXO could become a lightweight evidence and user-context layer that complements existing platform, newsroom, provenance, and security products. It is designed to consume supported provider signals and present them with independent metadata and limitations—not replace established endpoint protection, platform moderation, or forensic experts.
