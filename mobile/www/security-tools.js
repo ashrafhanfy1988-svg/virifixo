@@ -8,7 +8,7 @@
   b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));parent.appendChild(p);
  }
  $("safeLinkAnalyze").addEventListener("click",()=>{
-  safeResult.replaceChildren();safeResult.hidden=true;
+  safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
   const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
   if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");return;}
   if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");return;}
@@ -23,7 +23,7 @@
    for(const flag of data.flags)addLine(safeResult,flag.severity+" · "+flag.code,flag.detail);
    for(const limitation of data.limitations)addLine(safeResult,"Limitation | حد الفحص",limitation);
    safeResult.hidden=false;setText(safeStatus,"Completed locally. No URL was sent and no link was opened. | اكتمل الفحص محلياً دون إرسال الرابط أو فتحه.");
-  }catch(e){setText(safeStatus,"URL rejected: "+(e.message||"invalid URL")+" | تم رفض الرابط.");}
+  }catch(e){setText(safeStatus,"URL rejected: "+(e.message||"invalid URL")+" | تم رفض الرابط.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["URL rejected: "+(e.message||"invalid URL")];}
  });
  const qrStatus=$("qrStatus"), qrResult=$("qrResult");
  function renderQr(data){
@@ -35,7 +35,7 @@
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
  }
  $("qrAnalyze").addEventListener("click",()=>{
-  qrResult.replaceChildren();qrResult.hidden=true;
+  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
   if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
@@ -44,7 +44,7 @@
   setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");
  });
  $("qrScanImage").addEventListener("click",async()=>{
-  qrResult.replaceChildren();qrResult.hidden=true;
+  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
   if(!file){setText(qrStatus,"Choose an image first. | اختر صورة أولاً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No image selected."];return;}
