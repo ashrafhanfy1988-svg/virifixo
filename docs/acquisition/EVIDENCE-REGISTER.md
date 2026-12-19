@@ -121,3 +121,40 @@
 - **Acquisition dossier PR #60:** remains open and draft, documentation-only under `docs/acquisition/`; no external outreach is authorized or represented as sent. The dossier index formatting was corrected so the Watch Before You Trust specification is a valid fourth link, and the snapshot date was refreshed.
 - **Watch Before You Trust:** remains a proposed product specification, not an implemented feature. Exact-video identity binding, evidence-backed classifications, consent-gated playback, and structured reporting still require implementation and acceptance tests.
 - **No production/public website, Render, Cloudflare, Google Cloud, YouTube API review configuration, release deployment, or external acquisition outreach was changed or performed during this update.
+
+
+## K. Latest engineering and correspondence update — 19 December 2026
+
+### Android report, WebView security, and local URL/QR review
+
+- **PR #63:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/63 remains draft and is stacked on PR #57. GitHub Actions run #50467415522 completed successfully on the current runtime code. The run passed 22 mobile regression tests, API integration assertions, EXIF parser tests, strict CSP checks, mobile dependency audit (0 vulnerabilities), native Android generation, Gradle debug APK build, package/app-label verification, persistent-keystore signer comparison, and artifact upload.
+- **PR #63 artifact:** ID 17301557240; ZIP SHA-256 c661be6ce16e5e1ebe20416de00340f59107f6da48b98276854b7b04f3879276; expires 26 December 2026. Extracted APK package com.virifixo.mobile.apipreview, label VIRIFIXO API Preview; size 4,786,949 bytes; SHA-256 1c5e1965c0dc85a86d5ae9b4952b97f2f8cffadff84999661d260ccdb40609e5. CI signer SHA-256 01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1 matches the configured persistent CI keystore.
+- The built APK was inspected and contains local app.js (no inline script tag), script-src 'self' CSP, Render-only API connection, YouTube-only frame allowlist, explicit cleartext/mixed-content disabled settings, optional local report and video details, and direct YouTube playback without a report gate. SafeLink/QR assets include reserved-host and protocol-mismatched-port hardening.
+- This is a debug APK and has not been installed on the Galaxy A16. Its package ID is the same as the earlier API Preview app, and the existing phone installation's certificate differs; do not install it over the working app.
+
+### Side-by-side physical-device test
+
+- **PR #64:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/64 is a separate test-only package, com.virifixo.mobile.safetytest / VIRIFIXO Safety Test, based on the latest PR #63 code. It includes a guarded Windows installer that checks package identity, signer, and the presence of the existing app before installing only the separate test package.
+- The refreshed PR #64 CI run was still in progress at the time of this evidence update. No artifact hash or successful build claim is made here until that run completes.
+- No physical-device installation or acceptance test of the new report, CSP, SafeLink, or QR changes has been recorded. The earlier owner-reported basic app acceptance from 17 December remains valid only for the earlier installed app and earlier tested functions.
+
+### Optional URL reputation backend
+
+- **PR #65:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/65 is a draft branch stacked on backend hardening PR #59. GitHub Actions run #50466380262 passed 59/59 automated tests on Node.js 20, 22, 24, and 26, plus syntax validation and production dependency audit.
+- The branch adds a dormant, consent-gated Google Web Risk Lookup API adapter for external URL reputation only. It requires consent: true and server-side GOOGLE_WEBRISK_API_KEY; it strips query strings/fragments, rejects local/IP/YouTube destinations, applies a 20-per-minute / 100-per-day per-process cap, and exposes only a generic advisory status rather than raw threat-list data.
+- No Web Risk key was created or configured, no live provider request was made, no billing was enabled, and no production service was deployed. The Android consent UI and privacy disclosure are not yet implemented. This is not antivirus or file/device malware scanning.
+
+### Commercial and acquisition preparation
+
+- **PR #62:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/62 remains draft and contains the OpenAI/Adobe/NVIDIA/Meta/Microsoft/Reuters/Getty strategic target map, English-only outreach drafts, official contact-route register, transaction structure options, one-page acquisition brief, and internal founder profile. No email or form has been sent by the assistant.
+- **PR #61** was closed as superseded by PR #63. PR #60 remains the buyer technical due-diligence dossier and now links to PR #62 for commercial strategy.
+- Gmail recheck on 19 December found no new YouTube API Services response after the 10 December acknowledgement, and no later company reply mentioning VIRIFIXO after 16 December. This is not an approval or rejection.
+- Adobe CAI correspondence: the organizer confirmed no travel sponsorship for the free March 2027 Summit; morning sessions will be recorded on the CAI YouTube channel, while afternoon breakouts will not. An existing CAI community contact has replied, but this is not an acquisition or corporate-development contact.
+- No new acquisition offer, outbound email, or form submission was made by the assistant.
+
+### Release boundary
+
+- Current public backend on main remains version 5.5. Backend hardening PR #59 proposes version 5.6; PR #65 proposes version 5.7 on top of #59. None is merged or deployed.
+- PRs #57, #63, #64, #65, and #62 remain drafts/unmerged. No public website, Render, Cloudflare, Google Cloud, YouTube API review setting, billing, or release deployment was changed.
+- Full antivirus, device-wide protection, account-compromise detection, universal deepfake detection, and live threat-intelligence coverage remain unimplemented.
+- The next physical-device acceptance step must use the side-by-side package only; do not uninstall or overwrite the existing working app.
