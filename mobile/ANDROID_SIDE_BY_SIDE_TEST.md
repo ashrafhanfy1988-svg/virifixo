@@ -28,3 +28,6 @@ Set-ExecutionPolicy -Scope Process Bypass
 ```
 
 The APK has not yet been installed or tested on the physical Galaxy A16. CI success is not physical-device acceptance.
+
+
+See `mobile/PHONE-ACCEPTANCE-CHECKLIST.md` for the exact on-device test sequence and expected results.
