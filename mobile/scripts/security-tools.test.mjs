@@ -12,13 +12,22 @@ const qr=require("../www/qr-shield.js");
 const image=require("../www/qr-image.js");
 test("SafeLink runs locally and rejects malformed, credential-bearing, non-web, and private URLs",()=>{
  for(const value of ["not a url","javascript:alert(1)","https://user:pass@example.com/","http://127.0.0.1/","http://192.168.1.2/","http://10.0.0.2/"])assert.throws(()=>analyzer.analyze(value));
+ for(const value of ["http://printer.local/","https://example.test/","https://example.invalid/","https://example.onion/","https://example.arpa/"])assert.throws(()=>analyzer.analyze(value));
  assert.equal(analyzer.isPrivateHost("172.16.0.1"),true);
  assert.equal(analyzer.isPrivateHost("172.32.0.1"),false);
  assert.equal(analyzer.isPrivateHost("169.254.169.254"),true);
+ assert.equal(analyzer.isPrivateHost("192.88.99.1"),true);
  assert.equal(analyzer.isPrivateHost("::1"),true);
  assert.equal(analyzer.isPrivateHost("fc00::1"),true);
  assert.equal(analyzer.isPrivateHost("::ffff:127.0.0.1"),true);
 });
+test("SafeLink flags protocol-mismatched web ports", () => {
+ const httpsOn80=analyzer.analyze("https://example.com:80/path");
+ const httpOn443=analyzer.analyze("http://example.com:443/path");
+ assert.ok(httpsOn80.flags.some(flag=>flag.code==="UNCOMMON_PORT"));
+ assert.ok(httpOn443.flags.some(flag=>flag.code==="UNCOMMON_PORT"));
+});
+
 test("SafeLink returns limited indicators for risky-looking URL text without contacting the destination",()=>{
  const result=analyzer.analyze("http://paypa1.example/login");
  assert.equal(result.ok,true);assert.equal(result.verdict,"REVIEW");
