@@ -47,6 +47,10 @@ These are qualitative internal estimates, not company assessments or probabiliti
 7. A clean ownership/IP inventory and a founder/product one-page profile.
 8. A commercial offer that prioritizes full acquisition, while allowing licensing, white-label, or strategic partnership if the terms are better.
 
+## YouTube API commercial boundary
+
+Google's published YouTube API policies list selling an API Client as a permitted commercial use, subject to all other terms. They separately prohibit selling YouTube API Services or access to API components without prior written approval. Therefore, any VIRIFIXO transaction must be structured as a transfer of VIRIFIXO-owned software, intellectual property, and business assets—not a sale or sublicense of YouTube API access, API data, or credentials. A buyer must independently establish its own compliant API project, credentials, and review status. Official policy: https://developers.google.com/youtube/terms/developer-policies.
+
 ## Non-negotiable outreach rules
 - No claim of affiliation, endorsement, partnership, or buyer interest without written evidence.
 - No claim that VIRIFIXO detects every deepfake, guarantees authenticity, or makes a device virus-free.
