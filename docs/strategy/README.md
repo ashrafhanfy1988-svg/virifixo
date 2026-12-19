@@ -9,6 +9,7 @@ This folder contains internal, evidence-led strategy documents. They are not pub
 - [English outreach email drafts — not sent](OUTREACH-EMAIL-DRAFTS-EN.md)
 - [Commercial readiness gates](COMMERCIAL-READINESS-GATES.md)
 - [Non-confidential acquisition overview](ONE-PAGE-ACQUISITION-BRIEF.md)
+- [Founder profile draft (English, internal)](FOUNDER-PROFILE-DRAFT-EN.md)
 - [Buyer / partner demo script](BUYER-DEMO-SCRIPT.md)
 - [Verified official company contact routes](VERIFIED-COMPANY-CONTACT-ROUTES.md)
 
