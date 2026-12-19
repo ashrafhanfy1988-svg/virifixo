@@ -146,7 +146,7 @@
 
 ### Commercial and acquisition preparation
 
-- **PR #62:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/62 remains draft and contains the OpenAI/Adobe/NVIDIA/Meta/Microsoft/Reuters/Getty strategic target map, English-only outreach drafts, official contact-route register, transaction structure options, one-page acquisition brief, and internal founder profile. No email or form has been sent by the assistant.
+- **PR #62:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/62 remains draft and contains the OpenAI/Adobe/NVIDIA/Meta/Microsoft/Reuters/Getty strategic target map, English-only outreach drafts, official contact-route register, transaction structure options, one-page acquisition brief, internal founder profile and one-page CV. It also includes a research-only local C2PA integration plan using the current CAI browser SDK and an Adobe CAI technical-referral email draft. No SDK is installed and no email or form has been sent by the assistant.
 - **PR #61** was closed as superseded by PR #63. PR #60 remains the buyer technical due-diligence dossier and now links to PR #62 for commercial strategy.
 - Gmail recheck on 19 December found no new YouTube API Services response after the 10 December acknowledgement, and no later company reply mentioning VIRIFIXO after 16 December. This is not an approval or rejection.
 - Adobe CAI correspondence: the organizer confirmed no travel sponsorship for the free March 2027 Summit; morning sessions will be recorded on the CAI YouTube channel, while afternoon breakouts will not. An existing CAI community contact has replied, but this is not an acquisition or corporate-development contact.
