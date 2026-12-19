@@ -3,6 +3,9 @@
   "appName": "VIRIFIXO API Preview",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
   }
 }
