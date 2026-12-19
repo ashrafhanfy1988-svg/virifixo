@@ -115,6 +115,22 @@ Supported OpenAI provenance signals documented at the time of this specification
 - PDFs: C2PA Content Credentials.
 - Direct video input: not documented as supported.
 
+Current documented file constraints to enforce before any future request:
+- One file per request, maximum 50 MiB.
+- Images: PNG, JPEG, WebP, GIF.
+- Audio: MP3, Opus, AAC, FLAC, WAV, PCM; decoded duration must be no more than 60 seconds.
+- Documents: PDF.
+- Text: not part of the public file endpoint; text-verification access requires an application and is limited to approved organizations.
+
+Preserve the provider's response shape and signal semantics:
+- Parse each entry in `results` independently; do not expect a top-level `outcome`.
+- Omitted signal entries mean that check does not apply to the file type; they are not `NOT_DETECTED` results.
+- For image C2PA, record issuer, validation state, and AI-generation action semantics; only a trusted/valid OpenAI-issued manifest with an AI-generation action supports a detected outcome.
+- For PDF C2PA, a detected signal means an OpenAI tool processed the file, not necessarily that it generated or edited the content.
+- For SynthID, preserve the provider's detected/not_detected result without translating not_detected into a human-origin claim.
+- Image and audio checks are eligible for ZDR at default rate limits; higher rate limits are not ZDR-eligible. Confirm account-level controls before implementation.
+- Honor `Retry-After` for rate-limit responses; unsupported files and access-denied responses must not be retried as if transient.
+
 The API is provider-specific. It is not a universal AI-content detector. For video, any future selected-frame workflow must be clearly identified as frame-level image checking, not video provenance verification.
 
 ## URL and QR security adapter
