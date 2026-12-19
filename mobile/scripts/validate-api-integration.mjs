@@ -18,7 +18,7 @@ assert.match(html, /Show video description/);
 assert.match(html, /data\.channelId/);
 assert.match(html, /https:\/\/www\.youtube\.com\/channel\//);
 assert.match(html, /noopener noreferrer/);
-assert.match(html, /L\("Description: ","الوصف: "\)\+\(data\.description\|\|L\("NOT RETURNED","لم يُرجع البيانات"\)\)/);
+assert.match(html, /L\("Description: ","الوصف: "\)\+\(data\.description\|\|L\("NOT RETURNED","لم يُرجع"\)\)/);
 assert.match(html, /const canonicalUrl="https:\/\/www\.youtube\.com\/watch\?v="\+encodeURIComponent\(data\.videoId\)/);
 assert.match(html, /L\("VIDEO DETAILS","تفاصيل الفيديو"\)/);
 
