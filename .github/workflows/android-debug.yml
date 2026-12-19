@@ -35,11 +35,11 @@ jobs:
 
       - name: Validate bundled app JavaScript syntax
         working-directory: mobile
-        run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); const checks = [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["file selection handler", /mediaPicker\.addEventListener\("change"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["JPEG-only EXIF disclosure", /EXIF reader currently supports JPEG files only/], ["local video frame sampler", /sampleVideoFrames\(video\)/], ["five spaced video samples", /const times=\[1,2,3,4,5\]\.map\(n=>video\.duration\*n\/6\)/], ["video time reset", /video\.currentTime=0/], ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/], ["page-exit cleanup", /addEventListener\("pagehide"/], ["unsupported media handling", /Unsupported preview type/]]; for (const [label, pattern] of checks) if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); if (/XMLHttpRequest|new\s+FormData\s*\(/.test(html)) throw new Error("Unexpected file-upload primitive in local-media prototype"); if (!/fetch\(VIRIFIXO_API_BASE\+"\/api\/verify"/.test(match[1])) throw new Error("VIRIFIXO metadata API request is missing"); console.log("Inline JavaScript syntax, local-media privacy checks, and API endpoint assertion passed.");'
+        run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); const checks = [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["file selection handler", /mediaPicker\.addEventListener\("change"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["JPEG-only EXIF disclosure", /EXIF reader currently supports JPEG files only/], ["local video frame sampler", /sampleVideoFrames\(video\)/], ["five spaced video samples", /const times=\[1,2,3,4,5\]\.map\(n=>video\.duration\*n\/6\)/], ["video time reset", /video\.currentTime=0/], ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/], ["page-exit cleanup", /addEventListener\("pagehide"/], ["unsupported media handling", /Unsupported preview type/], ["report action", /data-go="report"/], ["report view", /id="report"/], ["report renderer", /function renderReport/], ["YouTube report capture", /reportData.youtube=/], ["local media report capture", /reportData.media=/], ["report data bridge", /VIRIFIXOReportData/]]; for (const [label, pattern] of checks) if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); if (/XMLHttpRequest|new\s+FormData\s*\(/.test(html)) throw new Error("Unexpected file-upload primitive in local-media prototype"); if (!/fetch\(VIRIFIXO_API_BASE\+"\/api\/verify"/.test(match[1])) throw new Error("VIRIFIXO metadata API request is missing"); console.log("Inline JavaScript syntax, local-media privacy checks, and API endpoint assertion passed.");'
 
 
       - name: Validate backend and Android API integration
-        run: node --check server.js && node mobile/scripts/validate-api-integration.mjs
+        run: node --check server.js && node --check mobile/www/safelink-privacy.js && node --check mobile/www/qr-shield.js && node --check mobile/www/qr-image.js && node --check mobile/www/security-tools.js && node mobile/scripts/validate-api-integration.mjs
 
       - name: Run Android URL parser regression tests
         run: npm test --prefix mobile
@@ -71,6 +71,48 @@ jobs:
         working-directory: mobile
         run: npx cap sync android
 
+      - name: Configure persistent debug signing when repository secrets are available
+        working-directory: mobile
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/virifixo-debug.keystore"
+            chmod 600 "$RUNNER_TEMP/virifixo-debug.keystore"
+            # Validate both keystore and private-key passwords before Gradle.
+            # Never print secret values or retry deterministic signing failures.
+            if ! keytool -list -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              echo "::error::Android keystore file could not be opened. Recheck the ANDROID_KEYSTORE_BASE64 content and ANDROID_KEYSTORE_PASSWORD secret; do not share either value."
+              exit 1
+            fi
+            if ! keytool -list -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::Android keystore opened, but the configured ANDROID_KEY_ALIAS was not found. Check the alias spelling in repository Actions secrets."
+              exit 1
+            fi
+            if ! keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -file "$RUNNER_TEMP/virifixo-signing-preflight.csr" >/dev/null 2>&1; then
+              rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
+              echo "::error::Android private-key preflight failed. Check ANDROID_KEY_PASSWORD and the selected alias in repository Actions secrets."
+              exit 1
+            fi
+            rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/virifixo-debug.keystore"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$ANDROID_KEYSTORE_PATH"
+              echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            node scripts/configure-persistent-debug-signing.mjs
+            echo "Persistent debug signing is enabled for this build."
+          else
+            echo "::warning::Persistent signing secrets are not fully configured; this APK will use the runner's temporary debug key and may not update an existing installation."
+          fi
+
       - name: Build debug APK (retry transient Maven rate limits)
         working-directory: mobile/android
         shell: bash
@@ -89,6 +131,47 @@ jobs:
           done
           echo "Gradle build failed after six attempts."
           exit 1
+
+      - name: Print effective Android debug signing report
+        if: env.ANDROID_KEYSTORE_PATH != ''
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon :app:signingReport
+
+      - name: Verify APK signer matches persistent keystore
+        working-directory: mobile/android
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          if [ -z "${ANDROID_KEYSTORE_PATH:-}" ] || [ ! -f "$ANDROID_KEYSTORE_PATH" ]; then
+            echo "::warning::No persistent keystore is configured; signer comparison was skipped for this temporary debug build."
+            exit 0
+          fi
+          if [ -z "${ANDROID_KEY_ALIAS:-}" ]; then
+            echo "Persistent keystore alias is missing; refusing to approve this APK."
+            exit 1
+          fi
+          # Export the certificate for the exact alias Gradle used, rather than
+          # assuming the first certificate in a PKCS12 container is the signer.
+          expected="$(keytool -exportcert -alias "$ANDROID_KEY_ALIAS" -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | openssl dgst -sha256 | awk '{print tolower($NF)}')"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$apksigner" ]; then
+            echo "apksigner was not found in the installed Android build-tools."
+            exit 1
+          fi
+          signer_report="$("$apksigner" verify --print-certs "$apk" 2>&1)"
+          actual="$(printf "%s\n" "$signer_report" | awk '/certificate SHA-256 digest:/ {digest=$NF; gsub(/:/, "", digest); print tolower(digest); exit}')"
+          echo "Configured keystore certificate SHA-256: $expected"
+          echo "Built APK signer certificate SHA-256: $actual"
+          if [ -z "$expected" ] || [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
+            echo "APK signer does not match the configured persistent keystore alias certificate."
+            exit 1
+          fi
+          echo "APK signer matches the configured persistent keystore alias certificate."
 
       - name: Upload internal debug APK
         uses: actions/upload-artifact@v5

@@ -53,13 +53,15 @@ Expected output: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Latest verified CI build
 
-- Latest verified workflow: [Android debug build #78](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49503103883).
-- Result: successful debug APK compilation and artifact upload for the EXIF sub-IFD integration revision.
-- Artifact: `virifixo-android-debug` (ZIP, 4,386,530 bytes; expires 2026-12-22).
-- Artifact SHA-256: `fec513a88dde4d8781565fb764e9d197fbd5a348b8b207cc1196a77b96b42aef`.
-- The ZIP contains the debug APK produced by this workflow. Retrieve it from the workflow run's Artifacts section.
-
-CI confirms source assertions, JavaScript syntax checks, URL parser tests, EXIF regression tests, Android project generation, APK compilation, and artifact upload for this exact revision. It does not confirm successful installation, live backend connectivity, playback, or operation on a physical phone. Test on a physical Android device before describing the app as device-validated.
+- Latest successful workflow at the time of this update: [Android debug build #157](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49777218725).
+- Result: 18 Android security regression tests passed; persistent debug signing configuration succeeded; Gradle `assembleDebug` completed successfully; artifact upload succeeded.
+- Artifact: `virifixo-android-debug`, artifact ID `16987099301`, ZIP size 4,402,079 bytes.
+- Artifact ZIP SHA-256: `6ab05fbbb27ddda14775918f660e3e8110e62b7b1736baba2304fecaf94212d2`.
+- Extracted APK: 4,774,403 bytes; APK SHA-256: `2905f516e5b036a55e988ca44a8a0eeee60bab1d516d846fbc7b781367bd9e2e`.
+- Extracted APK signer certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
+- Manifest inspection confirmed package ID `com.virifixo.mobile.apipreview`, version `1.0` (versionCode 1), minSdk 26, targetSdk 35, and only the INTERNET platform permission plus an AndroidX internal receiver permission. The debug manifest is debuggable and allows backup; release policy must be reviewed separately.
+- The CI logs show persistent signing secrets were available and masked. The certificate fingerprint has not yet been compared with the owner's local keystore fingerprint or the certificates of apps currently installed on the Galaxy A16. Do not attempt an update until those comparisons are completed.
+- This proves automated tests, debug compilation, artifact creation, and that a signer certificate is embedded in the APK. It does not prove installation, live backend connectivity, YouTube playback on this exact build, physical-device behavior, Play policy compliance, or production release readiness.
 
 ## Release and production restrictions
 
