@@ -1,6 +1,6 @@
 # VIRIFIXO — Evidence Register
 
-**Snapshot date:** 17 December 2026  
+**Snapshot date:** 19 December 2026  
 **Rule:** Distinguish automated CI, source inspection, live service checks, and owner-reported physical-device results. They are not interchangeable.
 
 ## A. Current public product
@@ -112,3 +112,12 @@
 - **Signer:** CI compared the APK signer against the persistent debug keystore alias and confirmed matching SHA-256 certificate fingerprint `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
 - **Qualification:** This is a debug/internal testing APK, not a Play Store release. Physical Galaxy A16 installation and acceptance testing are still outstanding. The GitHub artifact retention is seven days from upload.
 - No production/public website, API, Render, Cloudflare, Google Cloud, YouTube API review configuration, or release deployment was changed. No external outreach was sent.
+
+
+## J. Latest review — 19 December 2026
+
+- **Android debug signing verification — PR #57 run #210:** successful. The exact run verified JavaScript syntax, API integration, Android URL parser regression, JPEG EXIF parser, native project generation, Gradle debug build, persistent-keystore signer comparison, and artifact upload. Artifact ID `17292667961`; ZIP SHA-256 `3117a5bddc8a0d37c41bf4654edbd5884ed4595ff5a04a91b71d4f7e462ac5b9`. The extracted APK SHA-256 recorded by the owner is `3eaad9fb102062cf16bf1442011a97fe013e56f880fb283b06519e14267c9107`. CI verified the persistent internal debug certificate. This is not a Play Store release and does not by itself prove installation or feature acceptance on the Galaxy A16.
+- **Pre-playback protection draft — PR #61:** open and draft; head commit `fc9537e915cdf1e3b88f809a748c1506d5e72bdb`; 10 files changed. The draft implements evidence-gated warning presentation and QR coverage-disclosure regression assertions. It explicitly has no connected antivirus or threat-intelligence provider; URL/QR heuristics are not confirmed threat verdicts. A fresh GitHub Actions lookup for this exact head returned no `pull_request` or `push` workflow runs. Therefore no CI pass is claimed for this commit.
+- **Acquisition dossier PR #60:** remains open and draft, documentation-only under `docs/acquisition/`; no external outreach is authorized or represented as sent. The dossier index formatting was corrected so the Watch Before You Trust specification is a valid fourth link, and the snapshot date was refreshed.
+- **Watch Before You Trust:** remains a proposed product specification, not an implemented feature. Exact-video identity binding, evidence-backed classifications, consent-gated playback, and structured reporting still require implementation and acceptance tests.
+- **No production/public website, Render, Cloudflare, Google Cloud, YouTube API review configuration, release deployment, or external acquisition outreach was changed or performed during this update.
