@@ -38,6 +38,8 @@ I am developing VIRIFIXO, an independent media-context review product that combi
 
 I have been studying OpenAI's Content Provenance capabilities and their supported C2PA/SynthID signals. I see a possible complementary workflow: consume supported provenance results where appropriate, preserve the distinction between detected and not detected, and combine those signals with video context and link-risk indicators without presenting any single signal as proof of authenticity.
 
+In parallel, I am evaluating the current CAI browser SDK for local C2PA manifest inspection. The proposed design would keep selected media bytes on-device and present provenance status separately from any claim that the depicted content is true. This is still a design proposal; no C2PA SDK is integrated today.
+
 The current product is an early-stage Android/web preview, not a general-purpose deepfake detector or antivirus product. I would appreciate guidance on whether an integration or product-partnership discussion is appropriate. If the technology proves strategically useful, I would also be open to a broader acquisition discussion.
 
 Would you be able to direct me to the relevant product or strategic partnerships team?
