@@ -1,12 +1,15 @@
 param(
-    [string]$ApkPath = (Join-Path $env:USERPROFILE "Downloads\virifixo-android-safety-test.apk")
+    [string]$ApkPath = (Join-Path $env:USERPROFILE "Downloads\virifixo-android-safety-test.apk"),
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern("^[a-fA-F0-9]{64}$")]
+    [string]$ExpectedApkSha256
 )
 
 $ErrorActionPreference = "Stop"
 $originalPackage = "com.virifixo.mobile.apipreview"
 $testPackage = "com.virifixo.mobile.safetytest"
 $expectedSigner = "01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1"
-$expectedApkSha256 = "3c950ce3e9b5188f148322d88e3ad090795fc3b1f3fc4789927553c13d89ed72"
+$expectedApkSha256 = $ExpectedApkSha256.ToLowerInvariant()
 
 $sdk = Join-Path $env:LOCALAPPDATA "Android\Sdk"
 $adb = Join-Path $sdk "platform-tools\adb.exe"
