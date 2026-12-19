@@ -103,14 +103,18 @@ assert.match(html, /Channel or account compromise/);
 assert.match(html, /NOT VERIFIED — public metadata cannot establish account security/);
 assert.match(html, /AI-generated or manipulated media/);
 assert.match(html, /NOT CHECKED — no AI-origin detector is connected/);
-assert.ok(html.includes('player.disabled=!(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult&&document.getElementById("verifiedThreatWarning").hidden)'), "Playback stays disabled when a confirmed threat warning is visible.");
-assert.ok(html.includes('if(!validatedYoutubeVideoId||lastVerifiedType!=="video"||verifiedYoutubeVideoId!==validatedYoutubeVideoId||!lastYoutubeResult||!document.getElementById("verifiedThreatWarning").hidden)'), "Playback handler independently enforces the confirmed-threat gate.");
 assert.ok(html.includes('data.type!=="video"||data.videoId!==validatedYoutubeVideoId'));
 assert.match(html, /new Date\(\)\.toLocaleString\(\)/);
 assert.match(html, /URL text only; no DNS, reputation, destination-page, redirect-following, or antivirus check/);
 assert.match(html, /renderPreplaySafetyReport\(raw,data\)/);
 assert.match(html, /The submitted YouTube URL was sent to the VIRIFIXO server for public metadata lookup/);
-console.log("Pre-playback report disclosure and verification-before-playback gate assertions passed.");
+assert.match(html, /Optional review: run Check with VIRIFIXO/);
+assert.match(html, /You may play a valid YouTube video without completing a check/);
+assert.match(html, /player\.disabled=!validatedYoutubeVideoId/);
+assert.doesNotMatch(html, /confirmPlayback|window\.confirm/);
+assert.match(html, /try\{validatedYoutubeVideoId=type==="video"\?getYoutubeVideoId\(raw\):null;/);
+assert.doesNotMatch(html, /Complete the YouTube check and review its report before playback/);
+console.log("Optional pre-playback report and policy-compliant direct YouTube playback assertions passed.");
 
 
 // A red warning is reserved for an explicitly confirmed, source-attributed threat finding.
@@ -131,9 +135,7 @@ assert.match(html, /investigator-header\.warning/);
 console.log("Verified threat warning requires provider evidence, timestamp, and a recognized threat category.");
 
 
-// A confirmed red threat warning must keep playback disabled, including the click-time guard.
-assert.match(html, /player\.disabled=!*\(lastVerifiedType==="video"&&verifiedYoutubeVideoId===validatedYoutubeVideoId&&!!lastYoutubeResult&&document\.getElementById\("verifiedThreatWarning"\)\.hidden\)/);
-assert.match(html, /verifiedYoutubeVideoId!==validatedYoutubeVideoId\|\|!lastYoutubeResult\|\|!document\.getElementById\("verifiedThreatWarning"\)\.hidden/);
+// A confirmed red warning is informational and must not disable the YouTube player.
 
 // A red warning must be tied to an explicitly reviewed provider ID and a fresh ISO timestamp.
 assert.match(html, /const TRUSTED_THREAT_PROVIDER_IDS=new Set\(\[\]\)/);
