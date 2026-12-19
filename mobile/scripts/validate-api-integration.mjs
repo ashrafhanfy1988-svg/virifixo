@@ -67,7 +67,7 @@ console.log("On-device EXIF, five-frame sampling, local-only media handling, and
 
 const localAnalyzer = fs.readFileSync("mobile/www/safelink-analyzer.js", "utf8");
 const securityTools = fs.readFileSync("mobile/www/security-tools.js", "utf8");
-assert.match(html, /<script src="safelink-analyzer\.js"><\/script>/);
+assert.match(markup, /<script src="safelink-analyzer\.js" defer><\/script>/);
 assert.doesNotMatch(html, /safeLinkConsent|safelink-privacy\.js/);
 assert.match(localAnalyzer, /function analyze\(/);
 assert.match(securityTools, /VIRIFIXOSafeLinkAnalyzer/);
