@@ -35,6 +35,6 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
       - name: Check backend syntax
-        run: node --check server.js && node --check lib/youtube-url.js
+        run: node --check server.js && node --check lib/youtube-url.js && node --check lib/webrisk.js
       - name: Run automated backend tests
         run: npm test
