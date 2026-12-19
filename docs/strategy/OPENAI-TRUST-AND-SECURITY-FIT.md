@@ -58,6 +58,8 @@ Official reference:
 
 **VIRIFIXO opportunity:** a cautious pre-open review flow for URLs and QR payloads, with reputation-provider adapters only after commercial terms, privacy, coverage, and cost are reviewed. The current local SafeLink heuristic is advisory only; it is not antivirus, malware detection, DNS analysis, or a guarantee of safety.
 
+A separate assessment maps this direction to OpenAI's **Daybreak Defense Network**, including the product-integration route, required maturity evidence, and the conditions that must be met before any application: [Daybreak fit assessment](OPENAI-DAYBREAK-DEFENSE-NETWORK-FIT.md).
+
 ### 3. Enterprise deployment, governance and evaluation
 
 OpenAI's enterprise platform materials describe governed agent execution, enterprise security, permissions, auditing, evaluation, and optimization. Its Partner Network describes secure integration, workflow redesign, reliability, governance, and measurable outcomes.
