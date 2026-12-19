@@ -52,17 +52,17 @@
 - [ ] No APK, source code, keys, user data, or confidential technical details sent in first contact.
 
 ## Current evidence snapshot (19 December 2026)
-- Android integration PR #63: draft, open; GitHub Actions run #50465412594 passed tests, APK build, manifest/package check, signer comparison, and artifact upload. Standard preview artifact #17300691775 is internal only.
-- Side-by-side phone-test PR #64: draft, open; GitHub Actions run #50465791276 passed and produced package `com.virifixo.mobile.safetytest` (`VIRIFIXO Safety Test`). Artifact #17300802717 is intended to install alongside the existing app without replacing it.
-- Backend Web Risk adapter PR #65: draft, open; run #50466380262 passed **59/59 tests**. Adapter is disabled without `GOOGLE_WEBRISK_API_KEY`; no live provider call, billing, or deployment occurred. Consent UI and privacy disclosure are not yet built.
-- Base SafeLink PR #57: draft, open, CI successful.
-- OpenAI TrustCheck and acquisition strategy PR #62: draft, open; docs/schema and internal English outreach drafts only.
-- The Android APK contains the optional pre-playback report UI and share/copy/save controls in its bundled web assets. This is a build-content check, not a physical-device acceptance test.
+- Android optional report and WebView hardening PR #63: draft, open. GitHub Actions run #50467415522 passed 22 mobile regression tests, API integration assertions, EXIF parser tests, strict CSP checks, npm audit (0 vulnerabilities), Gradle debug build, manifest/package verification, persistent-keystore signer comparison, and artifact upload. APK package is the standard API Preview package; do not install over the existing phone app because its signer differs.
+- Side-by-side phone-test PR #64: draft, open. GitHub Actions run #50468108555 passed the same 22 mobile tests, API integration, EXIF, npm audit (0 vulnerabilities), Android build, package/label check, signer comparison, and artifact upload. It produced package `com.virifixo.mobile.safetytest` / `VIRIFIXO Safety Test`, APK SHA-256 `3c950ce3e9b5188f148322d88e3ad090795fc3b1f3fc4789927553c13d89ed72`, artifact ID `17301333350`. Windows PowerShell parser run #50468108617 passed. The installer is guarded to verify exact APK hash and preserve existing VIRIFIXO packages.
+- Physical-device acceptance on Samsung Galaxy A16: still pending for the new side-by-side app. CI build and PowerShell parser success are not phone acceptance.
+- Backend optional Google Web Risk adapter PR #65: draft, open; run #50466380262 passed 59/59 tests across Node.js 20/22/24/26 and dependency audit. No API key, live provider call, billing, deployment, Android consent UI, or privacy disclosure is in place. It is URL reputation only, not antivirus.
+- Base SafeLink/QR PR #57: draft, open; upstream dependency for PR #63. PR #63 remains stacked on #57; PR #64 is test-only and must not be merged into the product branch.
+- OpenAI TrustCheck and acquisition strategy PR #62: draft, open; includes provenance fit, target map, English outreach drafts, verified contact routes, founder profile, and transaction options. No outreach form or email has been submitted by the assistant.
+- PR #61 was closed as superseded by PR #63. Buyer technical diligence PR #60 remains draft and links to the commercial strategy in PR #62.
 - YouTube playback is available for a valid video URL without requiring a report, warning acknowledgement, or additional confirmation; the report is optional and advisory.
-- The APK signer matches the configured CI keystore. The separate test package ID avoids replacing the existing app, but the physical-device installation and workflow have not yet been performed.
+- Android WebView now has strict local-script CSP, HTTPS-only API connection, no mixed content/cleartext, YouTube-only frames, and local SafeLink/QR heuristics. These are code/build checks; device behavior still needs acceptance.
 - No full antivirus, file malware scanning, account-compromise detection, or universal AI-media detection is connected.
-- No physical-device acceptance test for the newly added report has been completed.
-- No external outreach has been sent.
-- English first-contact drafts and an official contact-route register are prepared in PR #62; no form or email has been submitted.
+- Gmail recheck on 19 December found no new YouTube API Services response after the 10 December acknowledgement. Adobe CAI confirmed no travel sponsorship for the March 2027 free Summit; morning sessions will be recorded, afternoon breakouts will not. Existing CAI community correspondence is not an acquisition contact.
+- No production/public website, Render, Cloudflare, Google Cloud, YouTube API review setting, billing, or release deployment has been changed. No new external outreach was sent.
 
 **Completion rule:** Do not call VIRIFIXO buyer-ready until Gates A–D are evidenced. Gate E requires explicit approval immediately before sending.
