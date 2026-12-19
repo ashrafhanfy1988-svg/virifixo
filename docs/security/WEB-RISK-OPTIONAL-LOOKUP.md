@@ -23,7 +23,7 @@ Before sending a URL to Google, the adapter:
 - strips query strings and fragments to avoid disclosing tokens or personal query data;
 - returns `queryRemoved` and `fragmentRemoved` flags so the caller can disclose that the lookup was performed on a normalized, partial URL.
 
-The backend sends the API key in the `X-Goog-Api-Key` header, not in the URL, and rejects redirects. No URL or key is logged. The client consent UI and privacy disclosure are not implemented in this branch; therefore, the feature must not be exposed to users until that UI is built and reviewed.
+The backend sends the API key in the `X-Goog-Api-Key` header, not in the URL, and rejects redirects. No URL or key is logged. A conservative in-memory limit of 20 lookups per minute and 100 per day is applied per running server process; this is a basic quota guard, not a substitute for a distributed production rate limiter. Unknown provider threat categories fail closed as UNAVAILABLE rather than being treated as no indicator. No URL or key is logged. The client consent UI and privacy disclosure are not implemented in this branch; therefore, the feature must not be exposed to users until that UI is built and reviewed.
 
 ## Result semantics
 
