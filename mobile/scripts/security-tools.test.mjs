@@ -182,6 +182,8 @@ test("QR image UI discloses when image scan results are incomplete",()=>{
  assert.match(js,/oversizedCount/);
  assert.match(js,/skippedCount/);
  assert.match(js,/smaller sections/);
+ assert.match(js,/if\(decoded\.oversizedCount\|\|decoded\.skippedCount\|\|decoded\.truncated\)/);
+ assert.match(js,/qrResult\.appendChild\(note\)/);
 });
 
 test("Local SafeLink and QR warnings use a review state, not a confirmed-threat verdict",()=>{
