@@ -27,6 +27,9 @@
 - The YouTube metadata check sends the public YouTube URL/video ID to the existing VIRIFIXO backend for the current YouTube Data API workflow.
 - The optional Web Risk backend adapter is a separate draft and is not connected to the Android UI or configured with an API key.
 
+## Dependency assurance
+- Android CI now runs `npm audit --audit-level=high` against the mobile package before building. This is a high/critical severity gate; it does not replace manual review of transitive packages or Android SDK components.
+
 ## Remaining verification
 - Build and inspect the generated APK after the app.js extraction.
 - Install the separate test package on the Galaxy A16 without replacing the existing app.
