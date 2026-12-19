@@ -1,0 +1,279 @@
+name: Android release bundle (internal verification only)
+
+on:
+  push:
+    branches:
+      - android/google-play-prep
+    paths:
+      - '.github/workflows/android-release.yml'
+      - 'mobile/**'
+      - 'test/**'
+  workflow_dispatch:
+    inputs:
+      confirm_build:
+        description: "Confirm creation of an internally signed Release AAB artifact. This does not publish to Google Play."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: virifixo-android-release
+  cancel-in-progress: false
+
+jobs:
+  build-release-aab:
+    if: github.event_name == 'push' || inputs.confirm_build == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout preparation branch
+        uses: actions/checkout@v7
+        with:
+          ref: android/google-play-prep
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Validate mobile app source
+        working-directory: mobile
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("www/index.html", "utf8");
+          const match = html.match(/<script>([\s\S]*?)<\/script>/);
+          if (!match) throw new Error("Inline app script not found");
+          new Function(match[1]);
+          for (const [label, pattern] of [
+            ["local media selection", /mediaPicker\.addEventListener\("change"/],
+            ["local EXIF analysis", /readJpegExif\(await file\.arrayBuffer\(\)\)/],
+            ["local video sampling", /sampleVideoFrames\(video\)/],
+            ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/]
+          ]) if (!pattern.test(html)) throw new Error("Missing source assertion: " + label);
+          if (/\bfetch\s*\(|XMLHttpRequest|new\s+FormData\s*\(/.test(html)) {
+            throw new Error("Unexpected network upload primitive in local media page");
+          }
+          console.log("Mobile source syntax and local-media assertions passed.");
+          NODE
+
+      - name: Run SafeLink and QR Shield tests
+        run: node --test test/safelink-mobile.test.js test/qr-image-mobile.test.js test/qr-shield-mobile.test.js
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK Platform 36
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install pinned Capacitor dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Bundle offline QR decoder and license
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          test -f node_modules/jsqr/dist/jsQR.js
+          mkdir -p www/vendor
+          cp node_modules/jsqr/dist/jsQR.js www/vendor/jsQR.js
+          cp node_modules/jsqr/LICENSE www/vendor/jsQR-LICENSE.txt
+
+      - name: Generate and sync native Android project
+        working-directory: mobile
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply Android manifest privacy defaults
+        working-directory: mobile/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s, count = re.subn(r'android:allowBackup="true"', 'android:allowBackup="false"', s, count=1)
+          if count != 1:
+              raise SystemExit("Expected generated manifest to contain allowBackup=true exactly once")
+          app = re.search(r'<application\b[^>]*>', s)
+          if not app:
+              raise SystemExit("Generated application element not found")
+          tag = app.group(0)
+          if "android:usesCleartextTraffic=" in tag:
+              s = re.sub(r'android:usesCleartextTraffic="[^"]*"', 'android:usesCleartextTraffic="false"', s, count=1)
+          else:
+              s = s[:app.end()-1] + ' android:usesCleartextTraffic="false"' + s[app.end()-1:]
+          p.write_text(s)
+          check = p.read_text()
+          if 'android:allowBackup="false"' not in check or 'android:usesCleartextTraffic="false"' not in check:
+              raise SystemExit("Manifest privacy assertions failed")
+          print("Manifest backup and cleartext defaults verified.")
+          PY
+
+      - name: Restore and verify upload signing key
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Required repository secret is missing or empty: ${name}"
+              exit 1
+            fi
+          done
+
+          install -d -m 700 "$RUNNER_TEMP/virifixo-signing"
+          KEYSTORE="$RUNNER_TEMP/virifixo-signing/virifixo-upload.jks"
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 could not be decoded. Re-copy the Base64 value from the verified upload keystore file."
+            exit 1
+          fi
+          if [ ! -s "$KEYSTORE" ]; then
+            echo "::error::Decoded upload keystore is empty."
+            exit 1
+          fi
+          chmod 600 "$KEYSTORE"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+
+          if ! keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "::error::The decoded keystore could not be opened with ANDROID_KEYSTORE_PASSWORD. Check the GitHub store-password secret against the local upload keystore password."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore opened successfully, but ANDROID_KEY_ALIAS was not found. Confirm the alias secret is exactly virifixo-upload."
+            exit 1
+          fi
+
+          if ! keytool -list -v -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" > "$RUNNER_TEMP/virifixo-signing/keytool-details.txt"; then
+            echo "::error::Could not read upload certificate details from the decoded keystore."
+            exit 1
+          fi
+          actual="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/virifixo-signing/keytool-details.txt" | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          expected="01EFC3A7426F361C7C1E880D26BEB98E22E77F627E4E7C05B792C0834C5823D1"
+          if [ -z "$actual" ]; then
+            echo "::error::No SHA256 certificate fingerprint was found in keytool output."
+            exit 1
+          fi
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Upload certificate fingerprint mismatch. Actual SHA256: ${actual}; expected SHA256: ${expected}."
+            exit 1
+          fi
+          echo "Upload keystore, alias, password, and expected certificate fingerprint verified."
+
+      - name: Configure Release signing
+        working-directory: mobile/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_GRADLE="app/build.gradle"
+          test -f "$APP_GRADLE"
+          if grep -q 'VIRIFIXO internal Release AAB signing' "$APP_GRADLE"; then
+            echo "::error::Generated Gradle file already contains a release signing configuration; refusing to append a duplicate."
+            exit 1
+          fi
+          cat >> "$APP_GRADLE" <<'GRADLE'
+
+          // VIRIFIXO internal Release AAB signing. Credentials are read only from CI environment variables.
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+          grep -q 'signingConfig signingConfigs.release' "$APP_GRADLE"
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Build signed Release Android App Bundle
+        working-directory: mobile/android
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --max-workers=2 bundleRelease assembleRelease
+          test -s app/build/outputs/bundle/release/app-release.aab
+          test -s app/build/outputs/apk/release/app-release.apk
+
+      - name: Verify AAB signature and certificate
+        working-directory: mobile/android
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          jarsigner -verify -verbose -certs "$AAB" >/dev/null
+          bundle_cert="$(keytool -printcert -jarfile "$AAB" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          expected="01EFC3A7426F361C7C1E880D26BEB98E22E77F627E4E7C05B792C0834C5823D1"
+          if [ "$bundle_cert" != "$expected" ]; then
+            echo "::error::AAB signer fingerprint does not match the verified upload certificate."
+            exit 1
+          fi
+          echo "AAB signature is valid and matches the expected VIRIFIXO upload certificate."
+          sha256sum "$AAB"
+
+      - name: Verify Release APK signature and certificate
+        working-directory: mobile/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/virifixo-apk-signature.txt"
+          actual="$(sed -n 's/.*certificate SHA-256 digest: //Ip' "$RUNNER_TEMP/virifixo-apk-signature.txt" | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          expected="01EFC3A7426F361C7C1E880D26BEB98E22E77F627E4E7C05B792C0834C5823D1"
+          if [ -z "$actual" ] || [ "$actual" != "$expected" ]; then
+            echo "::error::APK signer fingerprint does not match the verified VIRIFIXO upload certificate."
+            exit 1
+          fi
+          echo "APK signature is valid and matches the expected VIRIFIXO upload certificate."
+          sha256sum "$APK"
+
+      - name: Upload internal Release AAB artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: virifixo-internal-release-aab
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload internally signed Release APK for device verification
+        uses: actions/upload-artifact@v5
+        with:
+          name: virifixo-internal-release-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
