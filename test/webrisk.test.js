@@ -104,6 +104,17 @@ test("returns NO_INDICATOR_FOUND rather than SAFE when the provider returns no t
   assert.doesNotMatch(JSON.stringify(result), /SAFE|virus-free/i);
 });
 
+test("fails closed on an unknown provider threat category", async () => {
+  const normalized = normalizeWebRiskUrl("https://example.com/");
+  await assert.rejects(
+    lookupWebRisk(normalized, {
+      apiKey: "test-key",
+      fetchImpl: async () => new Response(JSON.stringify({ threat: { threatTypes: ["NEW_UNKNOWN_CATEGORY"] } }), { status: 200 })
+    }),
+    error => error.code === "provider_invalid_response" && error.status === 502
+  );
+});
+
 test("does not follow provider redirects", async () => {
   const normalized = normalizeWebRiskUrl("https://example.com/");
   let options;
