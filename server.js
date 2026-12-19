@@ -13,7 +13,8 @@ app.use(express.json({limit:"10kb",strict:true}));
 app.get("/",(q,s)=>s.json({service:"VIRIFIXO API",status:"running",version:VERSION,provider:"YouTube Data API v3",configured:!!API_KEY}));
 app.get("/health",(q,s)=>s.status(API_KEY?200:503).json({ok:!!API_KEY,service:"VIRIFIXO API",status:API_KEY?"ready":"configuration_required",version:VERSION,provider:"YouTube Data API v3"}));
 const { parseYouTubeUrl: parse } = require("./lib/youtube-url");
-const { normalizeWebRiskUrl, lookupWebRisk } = require("./lib/webrisk");
+const { normalizeWebRiskUrl, lookupWebRisk, createLookupRateLimiter } = require("./lib/webrisk");
+const allowWebRiskLookup = createLookupRateLimiter();
 async function api(resource,params){
  if(!API_KEY){const e=Error("يلزم إعداد YOUTUBE_API_KEY في Render لتفعيل YouTube Data API v3.");e.status=503;e.code="api_key_missing";throw e;}
  const u=new URL("https://www.googleapis.com/youtube/v3/"+resource);for(const [k,v] of Object.entries(params))if(v!==undefined&&v!==null&&v!=="")u.searchParams.set(k,String(v));
@@ -68,6 +69,7 @@ app.post("/api/safelink/check",async(q,s)=>{
   return s.status(400).json({ok:false,status:"NOT_CHECKED",code:e.code||"invalid_url",error:e.message});
  }
  if(!WEBRISK_API_KEY)return s.status(503).json({ok:false,status:"NOT_CHECKED",provider:"Google Web Risk Lookup API",code:"provider_not_configured",error:"فحص السمعة عبر الإنترنت غير مهيأ؛ الفحص المحلي فقط متاح حالياً."});
+ if(!allowWebRiskLookup())return s.status(429).json({ok:false,status:"UNAVAILABLE",provider:"Google Web Risk Lookup API",code:"local_rate_limited",error:"تم بلوغ حد فحوص الروابط المؤقت. حاول لاحقاً."});
  try{
   return s.json(await lookupWebRisk(normalized,{apiKey:WEBRISK_API_KEY}));
  }catch(e){
