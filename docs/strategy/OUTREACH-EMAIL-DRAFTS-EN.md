@@ -160,3 +160,30 @@ Founder, VIRIFIXO
 - Verify all claims against the current public build.
 - Remove any feature not demonstrated in the live product.
 - Obtain the founder's explicit approval for each recipient and final email.
+
+
+## Adobe CAI — technical SDK guidance request (draft only, not sent)
+
+**Subject:** Guidance on embedding the CAI JavaScript SDK in a local media-verification app
+
+Hello Jen,
+
+Thank you for your earlier guidance and for sharing information about the Content Authenticity Initiative community.
+
+I am continuing development of VIRIFIXO, an independent media-verification application. I have reviewed the current CAI JavaScript SDK documentation and identified '@contentauth/c2pa-web' as a possible way to inspect and validate C2PA Content Credentials locally in an Android/WebView workflow, without uploading the selected media file.
+
+The CAI documentation recommends contacting the team before planning an embedded integration. Would you be able to direct me to the appropriate CAI SDK or technical integration contact, or share the recommended process for discussing:
+- supported Android WebView environments and media formats;
+- local WASM/worker packaging and trust-resource requirements;
+- recommended user disclosures and presentation of signature versus signer-trust status; and
+- any technical or ecosystem program for independent products evaluating the SDK.
+
+This is an exploratory technical request only. VIRIFIXO is not currently integrated with the CAI SDK and is not affiliated with or endorsed by Adobe or CAI.
+
+Thank you for your time.
+
+Best regards,
+Ashraf Hanafy Abdelwahab Aly
+Founder, VIRIFIXO
+
+**Send rule:** Hold until the founder approves outreach after the holiday period. This is a technical referral request, not an acquisition proposal.
