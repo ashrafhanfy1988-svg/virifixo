@@ -1,0 +1,160 @@
+# VIRIFIXO — Evidence Register
+
+**Snapshot date:** 19 December 2026  
+**Rule:** Distinguish automated CI, source inspection, live service checks, and owner-reported physical-device results. They are not interchangeable.
+
+## A. Current public product
+
+| Evidence | Location | Status | What it proves |
+|---|---|---|---|
+| Public bilingual demo | https://ashrafhanfy1988-svg.github.io/virifixo/public/ | Available as published entry point; re-open before each buyer session | Reviewer can access the public web workspace |
+| Public source | https://github.com/ashrafhanfy1988-svg/virifixo | Public repository; `main` source inspected 16 Dec 2026 | Current source, README, API implementation, privacy/terms text |
+| Render health endpoint | https://virifixo-1.onrender.com/health | Historical owner-reported healthy check; fresh independent check required at demo time | Server readiness only when the endpoint responds successfully |
+| YouTube Data API v3 | Backend source uses official API endpoint | Source-inspected; live check must be repeated | Public metadata retrieval path, not authenticity proof |
+
+## B. Backend hardening and tests
+
+| Evidence | Location | Status | What it proves |
+|---|---|---|---|
+| Isolated backend hardening PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/59 | Draft; not merged/deployed | Proposed server-side API key header, redirect rejection, safer upstream errors, strict URL parser, privacy-enhanced embed URL alignment, npm lockfile and production dependency audit |
+| Backend CI (initial suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734127041 | Success on Node.js 20 and 22 | 25 automated tests passed on each runtime for the earlier PR branch commit |
+| Backend CI (latest hardened URL parser) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49737137642 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities in all four jobs. Head: 0253595f6a9256b4982499711c4f3c359db736c0. Added exact-path rejection tests for youtu.be, Shorts, embed and live URLs. |
+| Backend CI (final four-runtime suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735770330 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities on each job |
+| Main backend version | `server.js` on `main` | 5.5 | Current public backend source; do not attribute PR #59 changes to production |
+
+## C. Android preview and physical device
+
+| Evidence | Location | Status | What it proves |
+|---|---|---|---|
+| Android API Preview PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/22 | Draft | Separate Android app using the existing `/api/verify` backend |
+| Distinct connected preview PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/30 | Draft | Separate package identity to avoid app-name/package collision |
+| Local SafeLink + QR Shield PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/57 | Draft; physical tests pending | Local URL-text and QR review prototype; not production security scanning |
+| Latest SafeLink/QR CI build | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734716637 | Run #142 passed on head commit f897225f67e5dd5528ff63c47c06ee1a6e60ef58 | 14 Android tests, 15 API integration assertions, EXIF parser tests, JavaScript checks, and Gradle debug APK build passed. Artifact ZIP SHA-256: 238db2e85efbb040f946a2e43571aa1e823e0b8f18f8d70a8f94a0eb76234f13; 4,401,447 bytes; expires 23 Dec 2026. It used a temporary runner signing key, not the persistent keystore. |
+| Owner-reported Galaxy A16 checks | Recorded in the project conversation, 14–15 Dec 2026 | Owner-reported | Three installed app variants opened; connected/API Preview returned YouTube metadata and playback worked |
+| SafeLink / QR physical test | Not yet recorded | Pending | No device-level acceptance claim is made |
+| Stable internal APK signing | `mobile/ANDROID_PERSISTENT_SIGNING.md` on the Android preview branch | Owner-confirmed local PKCS12 keystore exists; all four GitHub Actions signing secrets were available and the CI APK signer matched the persistent certificate on 19 Dec 2026. | Earlier inspected phone APKs still have a different certificate. Do not update/overwrite the installed app; use the separate `com.virifixo.mobile.safetytest` package for side-by-side testing. |
+| Play Store release | None | Not produced | No release-signed AAB/APK, Play Console submission, or public listing |
+
+## D. Proposed / not implemented
+
+| Item | Status | Buyer-facing treatment |
+|---|---|---|
+| Evidence Vault, case management, reviewer workflow, audit trail | Design proposal only | Describe only as a future architecture proposal |
+| Deepfake/AI manipulation detector | Not implemented | Do not claim availability or accuracy |
+| Original-source search / broad reverse-media search | Not implemented | Roadmap only |
+| Malware reputation / antivirus / threat intelligence | Not implemented | Roadmap only; SafeLink/QR heuristics are not antivirus |
+| Subscription, billing, enterprise accounts, SSO | Not implemented | No active commercial purchase flow |
+| YouTube in-page button or official integration | Concept only; requires written platform approval | Do not imply official integration |
+
+## E. Verification gaps before an external acquisition demonstration
+
+- Recheck the public demo and Render health immediately before the session.
+- Repeat a real video and channel API request and record response time.
+- Capture exact build/version identifiers and API responses without exposing secrets.
+- Finish Android QR/SafeLink tests on the Galaxy A16 using an APK with known signing identity.
+- Complete a dependency/license inventory and a secret-handling review.
+- Resolve the rate-limiting design only after Render ingress and instance topology are verified.
+- Confirm IP ownership and transferability of all code, assets, domains, and third-party components.
+
+**Do not mark an item PASS merely because a branch exists or CI compiled an APK.**
+
+## F. Additional reconciliation findings
+
+- Public UI at /public/ is version 6.0; its current demo engine and Render API are version 5.5. The repository root README still points to the older root 5.5 page.
+- Current public frontend accepts youtube-nocookie.com but current main/server.js does not. PR #59 proposes an embed-only alignment; its Node.js CI matrix passed on 16 December 2026, but the change remains unmerged and not deployed.
+- Current main has no dependency lockfile. PR #59 adds package-lock.json, npm ci, and an npm production dependency audit; its Node.js CI matrix passed on 16 December 2026 with zero reported production dependency vulnerabilities, but the change remains unmerged and not deployed.
+- Published public/privacy-policy.html describes in-memory response handling, page-close/reload clearing, a maximum 30-day display period for an open report, and no complete YouTube results download/export. Older privacy drafts are stale.
+- Published public/terms-of-service.html still says it is a general template requiring legal review.
+- Browser Network-panel proof of local media handling, live deployment SHA parity, IP/contributor ownership, dependency license inventory, and a populated controlled data room remain open.
+## G. Correspondence status (checked 16 December 2026)
+
+- **YouTube API Services review:** the latest received message in the existing review thread is dated 10 December 2026, 17:14 UTC. YouTube said it would conduct the review based on the information provided and notify the owner if further information is needed or when the review is complete. No later YouTube response was found in the mailbox search. This is an acknowledgement, not approval.
+- **Meta acquisition routing:** the owner sent an initial routing inquiry on 6 December and a follow-up on 14 December. No incoming Meta reply was found as of this check.
+- **Other acquisition inquiries sent by the owner on 9 December:** ByteDance, SRMG, Sensika, Atheeb Group, Elm Investor Relations, sirar by stc, and SITE. No incoming company replies were found for these inquiries as of this check.
+- **Adobe Content Authenticity Summit (separate from acquisition):** the organizer replied on 15 December that travel sponsorship was unavailable and provided an attendance form. The owner replied on 16 December asking about remote participation or a fully funded alternative. This is an event response, not an acquisition response.
+- No new acquisition offer or outreach email was sent by the assistant. Continue monitoring only unless the owner explicitly approves new outreach.
+
+- Final backend CI verification on 16 December: all four Node.js matrix jobs completed successfully on the latest PR #59 head (0253595f6a9256b4982499711c4f3c359db736c0); 26 tests passed and 0 failed in each job; production dependency audit returned zero vulnerabilities. Additional strict-path regression tests reject video URLs with extra path segments. These results apply only to the isolated draft PR branch, not current production main or Render deployment.
+
+- **Android security regression expansion (16 December 2026):** PR #57 head advanced to `43a640c4cb3222a7a9eed06dc5e9c31b65041cd6`. Added tests for alternate numeric IPv4 / mapped IPv6 representations of private destinations in SafeLink and QR Shield, plus bitmap cleanup after oversized QR image rejection. GitHub Actions run #144 (`https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49738021502`) completed successfully: all job steps passed, including Gradle debug APK build and artifact upload. Artifact `virifixo-android-debug`, ZIP size 4,401,446 bytes, SHA-256 `3dd12e8702e24df7d3b982d3187f83a328388d7ba74c2c3d1509b6e07d1cb74a`, artifact ID `16971033934`, expires 23 December 2026 06:49:50 UTC. Log inspection confirms all four persistent signing secrets were empty; the workflow warned that the APK uses a temporary runner debug key and may not update an existing installation. Do not install it over the existing phone app. This is CI build/test evidence only; physical Galaxy A16 tests for SafeLink, QR decoding, offline behavior, and bilingual UI remain pending. PR #57 remains draft, unmerged, and undeployed; production and YouTube review posture are unchanged.
+
+
+- **Android SafeLink/QR regression run #146 (16 December 2026):** latest PR #57 head `b546b125cac7a0fafcf4c35e89786359d38631ee`. GitHub Actions run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49757165665 completed successfully. The Android Node test suite reports 18 tests passed, 0 failed, including successful QR image decoding with bounded/deduplicated payloads and bitmap cleanup after both success and decoder failure. EXIF parser tests passed; JavaScript syntax, API integration assertions, native Android project generation, Gradle debug APK build, and artifact upload also passed. Artifact `virifixo-android-debug`, ID `16979317267`, ZIP size 4,401,449 bytes, expires 23 December 2026 08:51:03 UTC. **Signing remains temporary:** all four persistent signing secrets were empty and the workflow explicitly warned that this APK may not update an existing installation. No APK installation or physical Galaxy A16 SafeLink/QR test is evidenced by this run. PR #57 remains draft, unmerged, and undeployed; production and YouTube review posture are unchanged.
+
+
+- **Backend redirect integration test added (16 December 2026):** isolated PR #59 branch commit `1b23cd1ef707a66716bf424c606b48fff21dd17e` adds a local HTTP 302 integration test using native Node.js fetch. It asserts the redirect target is not contacted, the API returns a controlled 502, and the dummy key / redirect path are not exposed. This exact commit has **no recorded Actions result yet**; the earlier 26/26 four-runtime results apply to the previous head only. No live YouTube request or production credential is used.
+- **Android signing clarification (16 December 2026):** the owner already has a verified local PKCS12 keystore with alias `virifixo-debug`; no replacement key should be created. The private certificate fingerprint is known from the owner's local verification and is intentionally not copied into this public evidence register. All four GitHub Actions signing secrets remain unconfigured. Earlier comparison found none of the five inspected APKs matched this keystore fingerprint, so no update compatibility is claimed. Do not uninstall or overwrite working phone apps.
+
+
+- **Backend redirect CI completed (16 December 2026):** PR #59 commit `1b23cd1ef707a66716bf424c606b48fff21dd17e` passed both push run #23 (`49761059572`) and pull-request run #24 (`49761070997`). All four Node.js matrix jobs (20/22/24/26) completed successfully. The local HTTP 302 regression passed in every job; Node 24 and 26 explicitly report 27 tests passed and 0 failed, and Node 20/22 also report the redirect test passed with the test step successful. Production dependency audit reported 0 vulnerabilities in each job. This change remains isolated in draft PR #59 and is not deployed to Render or production.
+
+
+- **Android SafeLink/QR follow-up CI run #147 (16 December 2026):** PR #57 validation run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49761388558 completed successfully after the persistent-signing documentation update. The workflow reports 18 Android Node tests passed, 15 base API integration assertions plus stale-response/privacy/player-reset checks passed, EXIF parser tests passed, and native Android generation / Gradle debug APK build / artifact upload succeeded. Artifact `virifixo-android-debug`, ID `16980123487`, ZIP size 4,401,458 bytes, SHA-256 `86c587115e56b79186c0aa6c734b009179ff2530b52f333b064bd5b45d2265c6`. The log confirms all persistent signing secrets remain empty; this APK uses a temporary runner key and must not be installed over existing apps. No physical Galaxy A16 acceptance is established. Non-blocking SDK Manager, Gradle, and GitHub artifact-action runtime deprecation warnings were recorded. PR #57 remains draft and undeployed.
+
+
+- **Physical-device basic app acceptance (17 December 2026):** the owner connected a Samsung Galaxy A16 (SM-A165F, Android 16) through ADB and confirmed that the installed primary VIRIFIXO app opened and its tested functions worked as expected. The ADB device was reported as `R58Y90JJDHM device`. This is owner-reported hands-on device evidence, not an independently captured test log. The exact installed APK filename, SHA-256, package signing-certificate fingerprint, and a step-by-step test matrix were not recorded in this evidence entry; therefore this does **not** establish release-signing continuity, Play Store readiness, SafeLink/QR acceptance, or compatibility of a newly built APK. Preserve the working installation; do not uninstall or overwrite it. No public site, production API, Render/Cloudflare configuration, Google Cloud project, or YouTube review setting was changed during this device check.
+
+
+## H. Android signing revalidation and Watch Before You Trust proposal — 19 December 2026
+
+- **PR #57 run #209:** https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50446808033 — JavaScript syntax, API integration, URL parser regression, EXIF parser, native project generation, and Gradle debug APK compilation all passed. The workflow failed at the APK signer comparison because the signer SHA-256 extraction returned an empty value. Artifact upload was skipped. No APK from this run is available for installation.
+- **Signer-check follow-up:** commit `4c72ecc04282ac31f65b84740624d06f5f7964cf` updates the workflow to capture both stdout and stderr and normalize the certificate digest before comparison. New PR validation run #210 (`50447554556`) was queued on 19 December 2026; its result must be checked before marking the signer check passed.
+- **Physical-device status:** no new Galaxy A16 acceptance is claimed for the Settings, report, SafeLink, QR, or new viewing workflow. Do not install an artifact until the signature, package ID, and exact APK hash are verified and compared with the installed app.
+- **Watch Before You Trust:** proposed workflow and acceptance criteria are documented in `docs/acquisition/WATCH-BEFORE-TRUST-PRODUCT-SPEC.md`. It is a product specification only; exact-video identification, evidence-backed analysis, consent-gated official embedded playback, and structured user reporting are not yet represented as completed features.
+- No public website, production API, Render, Cloudflare, Google Cloud, YouTube API review configuration, or release deployment was changed. No external acquisition outreach was sent.
+
+
+## I. Android debug APK — successful signer verification and artifact — 19 December 2026
+
+- **Run #210:** https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50447554556 completed successfully. JavaScript syntax, API integration, Android URL parser regression, JPEG EXIF parser, native project generation, Gradle debug build, signing report, persistent-keystore signer comparison, and artifact upload all passed.
+- **Artifact:** `virifixo-android-debug.zip`, GitHub artifact ID `17292667961`, 4,407,120 bytes, artifact SHA-256 `3117a5bddc8a0d37c41bf4654edbd5884ed4595ff5a04a91b71d4f7e462ac5b9`.
+- **Extracted APK:** `app-debug.apk`, 4,778,227 bytes, locally computed SHA-256 `3eaad9fb102062cf16bf1442011a97fe013e56f880fb283b06519e14267c9107`.
+- **Signer:** CI compared the APK signer against the persistent debug keystore alias and confirmed matching SHA-256 certificate fingerprint `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
+- **Qualification:** This is a debug/internal testing APK, not a Play Store release. Physical Galaxy A16 installation and acceptance testing are still outstanding. The GitHub artifact retention is seven days from upload.
+- No production/public website, API, Render, Cloudflare, Google Cloud, YouTube API review configuration, or release deployment was changed. No external outreach was sent.
+
+
+## J. Latest review — 19 December 2026
+
+- **Android debug signing verification — PR #57 run #210:** successful. The exact run verified JavaScript syntax, API integration, Android URL parser regression, JPEG EXIF parser, native project generation, Gradle debug build, persistent-keystore signer comparison, and artifact upload. Artifact ID `17292667961`; ZIP SHA-256 `3117a5bddc8a0d37c41bf4654edbd5884ed4595ff5a04a91b71d4f7e462ac5b9`. The extracted APK SHA-256 recorded by the owner is `3eaad9fb102062cf16bf1442011a97fe013e56f880fb283b06519e14267c9107`. CI verified the persistent internal debug certificate. This is not a Play Store release and does not by itself prove installation or feature acceptance on the Galaxy A16.
+- **Pre-playback protection draft — PR #61:** open and draft; head commit `fc9537e915cdf1e3b88f809a748c1506d5e72bdb`; 10 files changed. The draft implements evidence-gated warning presentation and QR coverage-disclosure regression assertions. It explicitly has no connected antivirus or threat-intelligence provider; URL/QR heuristics are not confirmed threat verdicts. A fresh GitHub Actions lookup for this exact head returned no `pull_request` or `push` workflow runs. Therefore no CI pass is claimed for this commit.
+- **Acquisition dossier PR #60:** remains open and draft, documentation-only under `docs/acquisition/`; no external outreach is authorized or represented as sent. The dossier index formatting was corrected so the Watch Before You Trust specification is a valid fourth link, and the snapshot date was refreshed.
+- **Watch Before You Trust:** remains a proposed product specification, not an implemented feature. Exact-video identity binding, evidence-backed classifications, consent-gated playback, and structured reporting still require implementation and acceptance tests.
+- **No production/public website, Render, Cloudflare, Google Cloud, YouTube API review configuration, release deployment, or external acquisition outreach was changed or performed during this update.
+
+
+## K. Latest engineering and correspondence update — 19 December 2026
+
+### Android report, WebView security, and local URL/QR review
+
+- **PR #63:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/63 remains draft and is stacked on PR #57. GitHub Actions run #50467415522 completed successfully on the current runtime code. The run passed 22 mobile regression tests, API integration assertions, EXIF parser tests, strict CSP checks, mobile dependency audit (0 vulnerabilities), native Android generation, Gradle debug APK build, package/app-label verification, persistent-keystore signer comparison, and artifact upload.
+- **PR #63 artifact:** ID 17301557240; ZIP SHA-256 c661be6ce16e5e1ebe20416de00340f59107f6da48b98276854b7b04f3879276; expires 26 December 2026. Extracted APK package com.virifixo.mobile.apipreview, label VIRIFIXO API Preview; size 4,786,949 bytes; SHA-256 1c5e1965c0dc85a86d5ae9b4952b97f2f8cffadff84999661d260ccdb40609e5. CI signer SHA-256 01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1 matches the configured persistent CI keystore.
+- The built APK was inspected and contains local app.js (no inline script tag), script-src 'self' CSP, Render-only API connection, YouTube-only frame allowlist, explicit cleartext/mixed-content disabled settings, optional local report and video details, and direct YouTube playback without a report gate. SafeLink/QR assets include reserved-host and protocol-mismatched-port hardening.
+- This is a debug APK and has not been installed on the Galaxy A16. Its package ID is the same as the earlier API Preview app, and the existing phone installation's certificate differs; do not install it over the working app.
+
+### Side-by-side physical-device test
+
+- **PR #64:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/64 is a separate test-only package, com.virifixo.mobile.safetytest / VIRIFIXO Safety Test, based on the latest PR #63 code. It includes a guarded Windows installer that checks package identity, signer, and the presence of the existing app before installing only the separate test package.
+- GitHub Actions run #50468387121 completed successfully: 22 mobile regression tests, API integration assertions, EXIF tests, mobile npm audit (0 vulnerabilities), Android Gradle build, manifest/package check, persistent-keystore signer comparison, and artifact upload passed. Artifact ID 17301519801; ZIP SHA-256 cf46ea8c71f079a44837451fc420b2002b084ab1a9f5bd19ea41c133225c459c; APK package com.virifixo.mobile.safetytest / VIRIFIXO Safety Test; APK SHA-256 3c950ce3e9b5188f148322d88e3ad090795fc3b1f3fc4789927553c13d89ed72; signer SHA-256 01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1. Windows PowerShell parser workflow #50468387171 also passed. The installer itself was not executed against a physical device. No Galaxy A16 installation or acceptance test has been recorded.
+- No physical-device installation or acceptance test of the new report, CSP, SafeLink, or QR changes has been recorded. The earlier owner-reported basic app acceptance from 17 December remains valid only for the earlier installed app and earlier tested functions.
+
+### Optional URL reputation backend
+
+- **PR #65:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/65 is a draft branch stacked on backend hardening PR #59. GitHub Actions run #50466380262 passed 59/59 automated tests on Node.js 20, 22, 24, and 26, plus syntax validation and production dependency audit.
+- The branch adds a dormant, consent-gated Google Web Risk Lookup API adapter for external URL reputation only. It requires consent: true and server-side GOOGLE_WEBRISK_API_KEY; it strips query strings/fragments, rejects local/IP/YouTube destinations, applies a 20-per-minute / 100-per-day per-process cap, and exposes only a generic advisory status rather than raw threat-list data.
+- No Web Risk key was created or configured, no live provider request was made, no billing was enabled, and no production service was deployed. The Android consent UI and privacy disclosure are not yet implemented. This is not antivirus or file/device malware scanning.
+
+### Commercial and acquisition preparation
+
+- **PR #62:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/62 remains draft and contains the OpenAI/Adobe/NVIDIA/Meta/Microsoft/Reuters/Getty strategic target map, English-only outreach drafts, official contact-route register, transaction structure options, one-page acquisition brief, internal founder profile and one-page CV. It also includes a research-only local C2PA integration plan using the current CAI browser SDK and an Adobe CAI technical-referral email draft. No SDK is installed and no email or form has been sent by the assistant.
+- **PR #61** was closed as superseded by PR #63. PR #60 remains the buyer technical due-diligence dossier and now links to PR #62 for commercial strategy.
+- Gmail recheck on 19 December found no new YouTube API Services response after the 10 December acknowledgement, and no later company reply mentioning VIRIFIXO after 16 December. This is not an approval or rejection.
+- Adobe CAI correspondence: the organizer confirmed no travel sponsorship for the free March 2027 Summit; morning sessions will be recorded on the CAI YouTube channel, while afternoon breakouts will not. An existing CAI community contact has replied, but this is not an acquisition or corporate-development contact.
+- No new acquisition offer, outbound email, or form submission was made by the assistant.
+
+### Release boundary
+
+- Current public backend on main remains version 5.5. Backend hardening PR #59 proposes version 5.6; PR #65 proposes version 5.7 on top of #59. None is merged or deployed.
+- PRs #57, #63, #64, #65, and #62 remain drafts/unmerged. No public website, Render, Cloudflare, Google Cloud, YouTube API review setting, billing, or release deployment was changed.
+- Full antivirus, device-wide protection, account-compromise detection, universal deepfake detection, and live threat-intelligence coverage remain unimplemented.
+- The next physical-device acceptance step must use the side-by-side package only; do not uninstall or overwrite the existing working app.
