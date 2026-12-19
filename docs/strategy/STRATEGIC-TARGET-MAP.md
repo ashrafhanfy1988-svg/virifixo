@@ -69,7 +69,7 @@ Google's published YouTube API policies list selling an API Client as a permitte
 - NVIDIA Synthetic Video Detector: https://build.nvidia.com/nvidia/synthetic-video-detector/modelcard
 - NVIDIA access requirements: https://build.nvidia.com/nvidia/synthetic-video-detector/deploy
 - Reuters visual verification: https://www.reuters.com/business/media-telecom/what-is-visual-verification-why-does-reuters-practice-it-2026-08-28/
-- Thomson Reuters C2PA content credentials: https://www.thomsonreuters.com/en/terms-of-use
+- Thomson Reuters C2PA content credentials: https://www.thomsonreuters.com/content/dam/ewp-m/documents/thomsonreuters/en/pdf/other/customer-faq-eu-ai-act.pdf
 - Getty Images AI-free imagery policy: https://www.gettyimages.co.uk/company/ai-free-imagery-policy
 
 **Important:** The existence of an adjacent product or public initiative establishes strategic relevance, not acquisition intent. No target on this list has expressed interest in VIRIFIXO.
