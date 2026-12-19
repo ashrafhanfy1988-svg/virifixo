@@ -25,6 +25,8 @@ test("rejects unsupported schemes, credentials, ports, IPs, local hosts, and You
     ["file:///etc/passwd", "unsupported_protocol"],
     ["https://user:pass@example.com/path", "embedded_credentials"],
     ["https://example.com:8443/path", "unsupported_port"],
+    ["https://example.com:80/path", "unsupported_port"],
+    ["http://example.com:443/path", "unsupported_port"],
     ["https://127.0.0.1/path", "non_public_host"],
     ["https://[::1]/path", "non_public_host"],
     ["http://localhost/path", "non_public_host"],
