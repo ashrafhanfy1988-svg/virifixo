@@ -13,7 +13,7 @@
 
 ~~~powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\INSTALL-SIDE-BY-SIDE-TEST.ps1
+.\INSTALL-SIDE-BY-SIDE-TEST.ps1 -ExpectedApkSha256 "4e4013175132a3114d48a08b0b22cc0fb58a55f7dd603ec71ace92fb6005f946"
 ~~~
 
 The script checks the exact APK SHA-256, package ID, app label, signer fingerprint, the existing app, and the installed package list. It installs and launches only 'com.virifixo.mobile.safetytest'. It does not uninstall or update 'com.virifixo.mobile.apipreview'.
