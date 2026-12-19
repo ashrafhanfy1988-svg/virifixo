@@ -1,6 +1,6 @@
 # VIRIFIXO Android WebView hardening
 
-**Status:** Implemented in the Android preview branch; CI validation pending after the latest code extraction. Physical-device behavior is not yet independently verified.
+**Status:** Implemented in the Android preview branch and validated by GitHub Actions run #50467415522 (22 mobile regression tests passed, mobile npm audit found 0 vulnerabilities, APK build and signer checks passed). Physical-device behavior is not yet independently verified.
 
 ## Script execution boundary
 - The app's main JavaScript has been moved from an inline script block into local `mobile/www/app.js`.
