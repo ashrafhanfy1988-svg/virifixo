@@ -78,6 +78,11 @@ assert.ok(html.includes('data-go="report"'), "Report action must be available fr
 assert.ok(html.includes('id="report"'), "Dedicated report screen must exist");
 assert.match(html, /function renderReport/);
 assert.match(html, /reportData\.youtube=/);
+assert.match(html, /videoUrl:data\.videoId\?"https:\/\/www\.youtube\.com\/watch\?v="/);
+assert.match(html, /description:data\.description\|\|""/);
+assert.match(html, /checkedAt:new Date\(\)\.toISOString\(\)/);
+assert.match(html, /"Description: "\+\(y\.description\|\|"not returned"\)/);
+assert.match(html, /"Video URL: "\+\(y\.videoUrl\|\|"not applicable"\)/);
 assert.match(html, /reportData\.media=/);
 assert.match(securityTools, /VIRIFIXOReportData\.safeLink=/);
 assert.match(securityTools, /VIRIFIXOReportData\.qr=/);
