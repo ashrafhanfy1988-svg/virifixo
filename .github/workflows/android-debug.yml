@@ -132,6 +132,24 @@ jobs:
           echo "Gradle build failed after six attempts."
           exit 1
 
+      - name: Verify APK package identity and record checksum
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          if [ -z "$aapt" ] || [ ! -f "$apk" ]; then
+            echo "::error::Could not locate aapt or the built debug APK."
+            exit 1
+          fi
+          expected_app_id="$(node -p "require('./capacitor.config.json').appId")"
+          expected_app_name="$(node -p "require('./capacitor.config.json').appName")"
+          package_report="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$package_report" | grep -F "package: name='$expected_app_id'"
+          printf '%s\n' "$package_report" | grep -F "application-label:'$expected_app_name'"
+          sha256sum "$apk"
+
       - name: Print effective Android debug signing report
         if: env.ANDROID_KEYSTORE_PATH != ''
         working-directory: mobile/android
