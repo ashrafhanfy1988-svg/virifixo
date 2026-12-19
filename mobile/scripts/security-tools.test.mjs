@@ -57,8 +57,11 @@ test("SafeLink UI is local-only and contains no transmission or consent path",()
  assert.match(js,/No URL was sent/);
 });
 test("QR Shield analyzes text locally without opening links or network APIs",()=>{
- const result=qr.analyzePayload("https://paypa1.example.com/login");
+ const result=qr.analyzePayload("https://paypa1-login.com/login");
  assert.equal(result.verdict,"HIGH_RISK");
+ for (const host of ["paypa1-login.com", "g00gle-account.com", "micr0soft-support.com"]) {
+  assert.equal(qr.analyzePayload("https://" + host + "/").verdict, "HIGH_RISK", host + " should flag a segmented brand look-alike");
+ }
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
  assert.doesNotMatch(js,/window\.open|location\.href|window\.location|XMLHttpRequest|sendBeacon|WebSocket|fetch\(/);
 });
