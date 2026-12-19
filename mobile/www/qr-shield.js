@@ -36,7 +36,7 @@
     return a === 0 || a === 10 || a === 127 || a >= 224 ||
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 0 || b === 168)) ||
+      (a === 192 && (b === 0 || b === 168 || (b === 88 && c === 99))) ||
       (a === 100 && b >= 64 && b <= 127) ||
       (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
       (a === 203 && b === 0 && c === 113);
@@ -44,9 +44,9 @@
 
   function isPrivateHost(host) {
     const value = normalizeHost(host).replace(/^\[|\]$/g, "");
-    if (value === "localhost" || value.endsWith(".localhost") ||
-        value.endsWith(".local") || value.endsWith(".internal") ||
-        value === "metadata.google.internal") return true;
+    if (value === "localhost" || value === "metadata.google.internal" ||
+        [".localhost", ".local", ".internal", ".test", ".invalid", ".example", ".onion", ".arpa"]
+          .some(suffix => value === suffix.slice(1) || value.endsWith(suffix))) return true;
 
     if (isNonPublicIpv4(value)) return true;
 
