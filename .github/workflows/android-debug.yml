@@ -63,6 +63,10 @@ jobs:
         working-directory: mobile
         run: npm install --no-audit --no-fund
 
+      - name: Audit mobile dependencies
+        working-directory: mobile
+        run: npm audit --audit-level=high
+
       - name: Generate native Android project
         working-directory: mobile
         run: npx cap add android
