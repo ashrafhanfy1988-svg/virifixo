@@ -8,8 +8,8 @@
 - [ ] Report button appears only after a successful, matching YouTube video check.
 - [ ] Report contains title, channel, channel ID/link, video ID, description, publication date, duration, views, likes, comments, source, timestamp, and limitations.
 - [ ] Copy, native share, and save/download each tested on-device.
-- [ ] Changing the URL invalidates old results and playback authorization.
-- [ ] Playback requires a fresh check and respects the user confirmation control.
+- [ ] Changing the URL invalidates old results and report exports; a new valid YouTube URL remains playable.
+- [ ] A valid YouTube video can be played without completing a VIRIFIXO report; no extra confirmation dialog or report gate exists.
 - [ ] Arabic and English layouts tested for readability and accessibility.
 - [ ] Offline local URL/QR behavior tested with network disabled.
 
@@ -55,10 +55,12 @@
 - Android integration PR #63: draft, open, latest GitHub Actions workflow successful; APK artifact uploaded.
 - Base SafeLink PR #57: draft, open, CI successful.
 - OpenAI TrustCheck strategy PR #62: draft, open; documentation and schema only.
-- The Android APK contains the pre-playback report UI and gate in its bundled web assets. This is a build-content check, not a physical-device acceptance test.
+- The Android APK contains the optional pre-playback report UI and share/copy/save controls in its bundled web assets. This is a build-content check, not a physical-device acceptance test.
+- YouTube playback is available for a valid video URL without requiring a report, warning acknowledgement, or additional confirmation; the report is optional and advisory.
 - The APK signer matches the configured CI keystore. This does not prove it matches the app already installed on the owner's phone.
 - No current production endpoint for antivirus, malware reputation, account compromise, or universal AI-media detection is connected.
 - No physical-device acceptance test for the newly added report has been completed.
 - No external outreach has been sent.
+- English first-contact drafts and an official contact-route register are prepared in PR #62; no form or email has been submitted.
 
 **Completion rule:** Do not call VIRIFIXO buyer-ready until Gates A–D are evidenced. Gate E requires explicit approval immediately before sending.
