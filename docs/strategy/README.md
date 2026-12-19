@@ -3,6 +3,7 @@
 This folder contains internal, evidence-led strategy documents. They are not public product claims or external proposals.
 
 - [OpenAI trust, provenance and cybersecurity fit](OPENAI-TRUST-AND-SECURITY-FIT.md)
+- [Local C2PA Content Credentials integration plan](C2PA-LOCAL-PROVENANCE-INTEGRATION.md)
 - [OpenAI Daybreak Defense Network fit assessment](OPENAI-DAYBREAK-DEFENSE-NETWORK-FIT.md)
 - [TrustCheck API contract](../architecture/TRUSTCHECK-API-SPEC.md)
 - [Strategic target map and buyer/partner routes](STRATEGIC-TARGET-MAP.md)
