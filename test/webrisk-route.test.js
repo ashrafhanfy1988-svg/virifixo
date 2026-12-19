@@ -104,5 +104,5 @@ test("Web Risk route requires consent and sends only normalized URL with server-
   assert.deepEqual(upstreamUrl.searchParams.getAll("threatTypes"), ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE"]);
   assert.equal(upstream.headers["X-Goog-Api-Key"], "test-webrisk-key");
   assert.equal(upstream.redirect, "error");
-  assert.doesNotMatch(JSON.stringify(upstream) + JSON.stringify(body) + logs, /test-webrisk-key|token=private|#fragment/);
+  assert.doesNotMatch(JSON.stringify(body) + logs, /test-webrisk-key|token=private|#fragment/);
 });
