@@ -1,0 +1,36 @@
+name: Validate side-by-side installer
+
+on:
+  pull_request:
+    paths:
+      - "mobile/INSTALL-SIDE-BY-SIDE-TEST.ps1"
+
+jobs:
+  parse-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse PowerShell installer without executing it
+        shell: pwsh
+        run: |
+          $scriptPath = Join-Path $PWD "mobile/INSTALL-SIDE-BY-SIDE-TEST.ps1"
+          if (-not (Test-Path $scriptPath)) {
+            throw "Side-by-side installer script was not found."
+          }
+
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            $scriptPath,
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+
+          Write-Host "PowerShell syntax parse passed. The installer was not executed."
