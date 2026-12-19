@@ -79,7 +79,7 @@ test("Web Risk route requires consent and sends only normalized URL with server-
   });
   assert.equal(denied.status, 400);
   assert.equal((await denied.json()).code, "consent_required");
-  await assert.rejects(fs.access(capture), "no provider call should happen without consent");
+  await assert.rejects(fs.access(capture));
 
   const response = await fetch(base + "/api/safelink/check", {
     method: "POST",
