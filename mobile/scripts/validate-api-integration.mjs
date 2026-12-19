@@ -109,7 +109,7 @@ assert.match(html, /URL text only; no DNS, reputation, destination-page, redirec
 assert.match(html, /renderPreplaySafetyReport\(raw,data\)/);
 assert.match(html, /The submitted YouTube URL was sent to the VIRIFIXO server for public metadata lookup/);
 assert.match(html, /Optional review: run Check with VIRIFIXO/);
-assert.match(html, /You may play a valid YouTube video without completing a check/);
+assert.match(html, /You can still play a valid YouTube video without completing a check/);
 assert.match(html, /player\.disabled=!validatedYoutubeVideoId/);
 assert.doesNotMatch(html, /confirmPlayback|window\.confirm/);
 assert.match(html, /try\{validatedYoutubeVideoId=type==="video"\?getYoutubeVideoId\(raw\):null;/);
