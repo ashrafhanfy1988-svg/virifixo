@@ -29,11 +29,11 @@ test("SafeLink flags protocol-mismatched web ports", () => {
 });
 
 test("SafeLink returns limited indicators for risky-looking URL text without contacting the destination",()=>{
- const result=analyzer.analyze("http://paypa1-login.com/login");
+ const result=analyzer.analyze("http://paypa1.example.com/login");
  assert.equal(result.ok,true);assert.equal(result.verdict,"REVIEW");
  assert.ok(result.flags.some(flag=>flag.code==="HTTP_NOT_ENCRYPTED"));
  assert.ok(result.flags.some(flag=>flag.code==="SENSITIVE_LANGUAGE"));
- assert.equal(result.hostname,"paypa1-login.com");
+ assert.equal(result.hostname,"paypa1.example.com");
  assert.ok(result.limitations.some(item=>item.includes("not sent")));
  const redirect=analyzer.analyze("https://example.com/go?next=https%3A%2F%2Fother.example%2Flogin");
  assert.ok(redirect.flags.some(flag=>flag.code==="EXTERNAL_REDIRECT_PARAMETER"));
@@ -57,7 +57,7 @@ test("SafeLink UI is local-only and contains no transmission or consent path",()
  assert.match(js,/No URL was sent/);
 });
 test("QR Shield analyzes text locally without opening links or network APIs",()=>{
- const result=qr.analyzePayload("https://paypa1-login.com/login");
+ const result=qr.analyzePayload("https://paypa1.example.com/login");
  assert.equal(result.verdict,"HIGH_RISK");
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
  assert.doesNotMatch(js,/window\.open|location\.href|window\.location|XMLHttpRequest|sendBeacon|WebSocket|fetch\(/);
