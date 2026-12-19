@@ -76,10 +76,10 @@ test("sends only the normalized URL and API key in a header; reports a confirmed
   assert.equal(captured.options.headers["X-Goog-Api-Key"], "test-webrisk-key");
   assert.equal(captured.options.redirect, "error");
   assert.equal(result.status, "WARNING");
-  assert.deepEqual(result.threatTypes, ["MALWARE", "SOCIAL_ENGINEERING"]);
+  assert.equal(result.status, "WARNING");
+  assert.doesNotMatch(JSON.stringify(result), /MALWARE|SOCIAL_ENGINEERING|UNWANTED_SOFTWARE|expireTime/);
   assert.equal(result.queryRemoved, true);
   assert.equal(result.fragmentRemoved, true);
-  assert.equal(result.cacheExpiresAt, "2026-12-19T09:00:00Z");
   assert.doesNotMatch(JSON.stringify(result), /test-webrisk-key|secret=do-not-send|fragment/);
 });
 
