@@ -22,6 +22,11 @@
 - The channel link uses a validated YouTube channel ID and `rel="noopener noreferrer"`.
 - QR payloads and description URLs are not automatically opened.
 
+## Local URL and QR heuristics
+- SafeLink and QR Shield reject or flag reserved/non-public host suffixes, local/private IP destinations, and protocol-mismatched non-default ports.
+- URL shorteners, punycode, redirect-like parameters, and deceptive host patterns are review indicators only; the tools do not resolve DNS, follow redirects, contact the destination, or prove malware.
+- QR payloads are decoded locally and never auto-opened.
+
 ## Data handling
 - The local media and QR inspection paths do not upload local file bytes.
 - The YouTube metadata check sends the public YouTube URL/video ID to the existing VIRIFIXO backend for the current YouTube Data API workflow.
