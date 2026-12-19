@@ -199,9 +199,6 @@ function renderReport(){
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
-const confirmPlayback=document.getElementById("confirmPlayback");
-try{confirmPlayback.checked=localStorage.getItem("virifixo.confirmPlayback")!=="false";}catch(_){confirmPlayback.checked=true;}
-confirmPlayback.addEventListener("change",()=>{try{localStorage.setItem("virifixo.confirmPlayback",String(confirmPlayback.checked));}catch(_){}});
 document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
  reportData.youtube=null;reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
  lastYoutubeResult=null;renderReport();
