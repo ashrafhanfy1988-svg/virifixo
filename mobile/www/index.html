@@ -216,7 +216,7 @@ function appendInvestigatorHeader(box,state){
  copy.append(name,subtitle);header.append(avatar,copy);box.appendChild(header);
 }
 function renderPreplaySafetyReport(raw,metadata){
- lastPreplayReport={raw,metadata};
+ lastPreplayReport={raw,metadata,checkedAt:new Date().toISOString()};
  renderVerifiedThreatWarning(metadata.verifiedThreatFinding);
  const box=document.getElementById("preplaySafetyReport");box.replaceChildren();box.hidden=false;
  appendInvestigatorHeader(box,document.getElementById("verifiedThreatWarning").hidden?"info":"warning");
@@ -231,6 +231,7 @@ function renderPreplaySafetyReport(raw,metadata){
  add(tr("Checked at","وقت الفحص"),new Date().toLocaleString());
  add(tr("Local URL structure review","مراجعة بنية الرابط محلياً"),urlCheck);
  for(const flag of urlFlags)add(tr("URL indicator · "+flag.code,"مؤشر الرابط · "+flag.code),flag.detail);
+ lastPreplayReport.urlCheck=urlCheck;
  add(tr("URL review limitation","حدود مراجعة الرابط"),tr("URL text only; no DNS, reputation, destination-page, redirect-following, or antivirus check.","نص الرابط فقط؛ لا يوجد فحص DNS أو السمعة أو صفحة الوجهة أو تتبع التحويلات أو مضاد فيروسات."));
  add(tr("Malware / virus scan","فحص الفيروسات والبرمجيات الضارة"),tr("NOT CHECKED — no antivirus scan is connected","لم يُفحص — لا توجد أداة مضاد فيروسات متصلة"));
  add(tr("Channel or account compromise","اختراق القناة أو الحساب"),tr("NOT VERIFIED — public metadata cannot establish account security","لم يتم التحقق — البيانات العامة لا تثبت سلامة الحساب"));
@@ -299,7 +300,7 @@ function buildCheckReportText(){
  const data=lastYoutubeResult,raw=lastPreplayReport.raw,stamp=new Date().toISOString(),s=data.statistics||{};
  const lines=[
   "VIRIFIXO — MEDIA CHECK REPORT",
-  "Generated locally: "+stamp,
+  "Generated locally: "+stamp,\n  "Metadata checked at: "+(lastPreplayReport.checkedAt||"NOT RECORDED"),
   "Report scope: one public YouTube video; evidence summary, not a safety or authenticity certificate.",
   "",
   "VIDEO DETAILS",
@@ -317,7 +318,7 @@ function buildCheckReportText(){
   "",
   "CHECK RESULTS",
   "YouTube public metadata: COMPLETED",
-  "Local URL-text review: COMPLETED — heuristic indicators only; not a reputation or destination scan.",
+  "Local URL-text review: "+(lastPreplayReport.urlCheck||"NOT CHECKED — no result recorded")+"; heuristic only, not a reputation or destination scan.",
   "Antivirus / malware scan: NOT CHECKED — no antivirus scan is connected.",
   "Channel/account compromise: NOT VERIFIED — public metadata cannot establish account security.",
   "AI-generated/manipulated media: NOT CHECKED — no AI-origin detector is connected.",
