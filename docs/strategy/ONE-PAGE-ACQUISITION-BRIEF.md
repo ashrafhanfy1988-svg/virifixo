@@ -16,6 +16,8 @@ People encounter videos and links with incomplete context. Platform metadata, fi
 
 ## Current technical evidence
 - Android preview build and automated CI workflow.
+- Android WebView hardening: strict local-script CSP, HTTPS-only API connection, no mixed content, and YouTube-only embedded frames.
+- A consent-gated Google Web Risk URL lookup adapter is under separate backend evaluation; it is disabled without a server key and is not yet connected to the Android UI.
 - Public YouTube metadata lookup through the existing VIRIFIXO backend.
 - Local media/EXIF and QR/SafeLink prototype modules.
 - Optional video report with copy/share/save behavior in the Android preview code.
