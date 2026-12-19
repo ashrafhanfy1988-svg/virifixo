@@ -5,5 +5,8 @@ This folder contains internal, evidence-led strategy documents. They are not pub
 - [OpenAI trust, provenance and cybersecurity fit](OPENAI-TRUST-AND-SECURITY-FIT.md)
 - [OpenAI Daybreak Defense Network fit assessment](OPENAI-DAYBREAK-DEFENSE-NETWORK-FIT.md)
 - [TrustCheck API contract](../architecture/TRUSTCHECK-API-SPEC.md)
+- [Strategic target map and buyer/partner routes](STRATEGIC-TARGET-MAP.md)
+- [English outreach email drafts — not sent](OUTREACH-EMAIL-DRAFTS-EN.md)
+- [Commercial readiness gates](COMMERCIAL-READINESS-GATES.md)
 
 **Current status:** research and architecture specification only. No OpenAI API integration, external file upload, malware-reputation provider, or production endpoint is enabled.
