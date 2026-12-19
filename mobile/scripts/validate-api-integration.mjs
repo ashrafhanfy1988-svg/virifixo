@@ -146,3 +146,12 @@ assert.match(html, /age<=24\*60\*60\*1000/);
 assert.match(html, /age>=-5\*60\*1000/);
 assert.match(html, /finding\.evidence\.length>1200/);
 console.log("Red warning provider allowlist, ISO timestamp freshness, and bounded evidence checks passed.");
+
+assert.match(html, /http-equiv="Content-Security-Policy"/);
+assert.match(html, /default-src 'self'/);
+assert.match(html, /object-src 'none'/);
+assert.match(html, /connect-src 'self' https:\/\/virifixo-1\.onrender\.com/);
+assert.match(html, /frame-src https:\/\/www\.youtube-nocookie\.com https:\/\/www\.youtube\.com/);
+assert.match(html, /name="referrer" content="strict-origin-when-cross-origin"/);
+assert.doesNotMatch(html, /<script\\s+src=["']https?:\\/\\//i);
+console.log("Mobile WebView CSP and referrer policy assertions passed.");
