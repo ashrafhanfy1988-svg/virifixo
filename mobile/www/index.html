@@ -69,6 +69,16 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="status" id="youtubeResults" aria-live="polite">Verification results will appear here.</div>
  <div class="threat-warning" id="verifiedThreatWarning" role="alert" aria-live="assertive" hidden></div>
  <div class="card" id="preplaySafetyReport" aria-live="polite" hidden></div>
+ <button class="primary" id="createCheckReport" type="button" hidden data-en="Create / share my VIRIFIXO report" data-ar="إنشاء / مشاركة تقرير VIRIFIXO">Create / share my VIRIFIXO report</button>
+ <div class="card" id="checkReportActions" hidden>
+  <p data-en="This report is generated on this device from the latest check. Review it before sharing; sharing sends its contents only when you choose a share destination." data-ar="يُنشأ هذا التقرير على الجهاز من أحدث فحص. راجعه قبل المشاركة؛ ولا تُرسل محتوياته إلا عند اختيار جهة المشاركة.">This report is generated on this device from the latest check. Review it before sharing.</p>
+  <textarea id="checkReportText" rows="12" readonly aria-label="VIRIFIXO check report" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"></textarea>
+  <div class="actions">
+   <button id="copyCheckReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button>
+   <button id="saveCheckReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button>
+  </div>
+  <div class="status" id="checkReportStatus" aria-live="polite"></div>
+ </div>
  <button class="secondary" id="loadYoutubePlayer" type="button" disabled data-en="Play YouTube video" data-ar="تشغيل فيديو YouTube">Play YouTube video</button>
  <div class="youtube-player-shell" id="youtubePlayerShell"><div class="youtube-player-placeholder" id="youtubePlayerPlaceholder" data-en="For video links, load the embedded YouTube player here." data-ar="يمكن تشغيل الفيديو هنا عبر مشغل YouTube المضمّن.">For video links, load the embedded YouTube player here.</div></div>
  <div class="note" data-en="VIRIFIXO retrieves public metadata through its server. Metadata and platform indicators do not prove that a video or channel is authentic. Playback is provided separately by YouTube's embedded player." data-ar="يجلب VIRIFIXO البيانات العامة عبر خادمه. لا تثبت بيانات المنصة أو المؤشرات وحدها أصالة الفيديو أو القناة. ويتم التشغيل بشكل منفصل عبر مشغل YouTube المضمّن.">VIRIFIXO retrieves public metadata through its server. Metadata and platform indicators do not prove that a video or channel is authentic. Playback is provided separately by YouTube's embedded player.</div>
@@ -226,6 +236,7 @@ function renderPreplaySafetyReport(raw,metadata){
  add(tr("Channel or account compromise","اختراق القناة أو الحساب"),tr("NOT VERIFIED — public metadata cannot establish account security","لم يتم التحقق — البيانات العامة لا تثبت سلامة الحساب"));
  add(tr("AI-generated or manipulated media","المحتوى المولّد أو المعدّل بالذكاء الاصطناعي"),tr("NOT CHECKED — no AI-origin detector is connected","لم يُفحص — لا توجد أداة كشف منشأ الذكاء الاصطناعي متصلة"));
  const decision=document.createElement("p");decision.textContent=tr("Result: PARTIAL REVIEW. You may choose to open the video after reading these limitations; VIRIFIXO has not certified it as safe or authentic.","النتيجة: مراجعة جزئية. يمكنك اختيار تشغيل الفيديو بعد قراءة هذه الحدود؛ لم يصدر VIRIFIXO شهادة بأنه آمن أو أصلي.");box.appendChild(decision);
+ document.getElementById("createCheckReport").hidden=metadata.type!=="video"||!metadata.videoId;
 }
 function refreshYoutubePlayerAvailability(){
  const type=document.getElementById("youtubeType").value,raw=document.getElementById("youtubeUrl").value.trim(),player=document.getElementById("loadYoutubePlayer");
@@ -239,6 +250,7 @@ function cancelYoutubeRequest(){youtubeRequestId++;if(activeYoutubeRequest){acti
 function resetYoutubePlayer(){
  lastYoutubeResult=null;lastPreplayReport=null;verifiedYoutubeVideoId=null;
  const report=document.getElementById("preplaySafetyReport");report.replaceChildren();report.hidden=true;
+ const reportButton=document.getElementById("createCheckReport");reportButton.hidden=true;document.getElementById("checkReportActions").hidden=true;document.getElementById("checkReportText").value="";
  const threatWarning=document.getElementById("verifiedThreatWarning");threatWarning.replaceChildren();threatWarning.hidden=true;
  const shell=document.getElementById("youtubePlayerShell");shell.replaceChildren();
  const placeholder=document.createElement("div");placeholder.className="youtube-player-placeholder";
@@ -281,6 +293,67 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  }finally{
   clearTimeout(timer);if(requestId===youtubeRequestId){activeYoutubeRequest=null;button.disabled=false;button.textContent=tr("Check with VIRIFIXO","الفحص عبر VIRIFIXO");}
  }
+});
+function buildCheckReportText(){
+ if(!lastYoutubeResult||lastYoutubeResult.type!=="video"||!verifiedYoutubeVideoId||verifiedYoutubeVideoId!==validatedYoutubeVideoId||!lastPreplayReport)return null;
+ const data=lastYoutubeResult,raw=lastPreplayReport.raw,stamp=new Date().toISOString(),s=data.statistics||{};
+ const lines=[
+  "VIRIFIXO — MEDIA CHECK REPORT",
+  "Generated locally: "+stamp,
+  "Report scope: one public YouTube video; evidence summary, not a safety or authenticity certificate.",
+  "",
+  "VIDEO DETAILS",
+  "Title: "+(data.title||"NOT RETURNED"),
+  "Channel: "+(data.channelTitle||"NOT RETURNED"),
+  "Channel ID: "+(data.channelId||"NOT RETURNED"),
+  "Video ID: "+data.videoId,
+  "URL: "+raw,
+  "Published: "+(s.publishDate||"NOT RETURNED"),
+  "Duration (seconds): "+(s.durationSeconds??"NOT RETURNED"),
+  "Views: "+(s.views??"NOT RETURNED"),
+  "Likes: "+(s.likes??"NOT RETURNED"),
+  "Comments: "+(s.comments??"NOT RETURNED"),
+  "Metadata source: "+(data.source||"YouTube Data API v3"),
+  "",
+  "CHECK RESULTS",
+  "YouTube public metadata: COMPLETED",
+  "Local URL-text review: COMPLETED — heuristic indicators only; not a reputation or destination scan.",
+  "Antivirus / malware scan: NOT CHECKED — no antivirus scan is connected.",
+  "Channel/account compromise: NOT VERIFIED — public metadata cannot establish account security.",
+  "AI-generated/manipulated media: NOT CHECKED — no AI-origin detector is connected.",
+  "Threat-intelligence provider: NOT CONNECTED.",
+  "",
+  "LIMITATIONS",
+  "Public platform metadata does not prove video authenticity or publisher identity.",
+  "No claim is made that the phone, video, URL destination, or account is virus-free or secure.",
+  "No local image/video file was included in this report or uploaded by this report action.",
+  "Playback is provided by YouTube's embedded player after the user chooses to open it.",
+  "",
+  "VIRIFIXO is independent and is not affiliated with or endorsed by YouTube or Google."
+ ];
+ return lines.join("\n");
+}
+document.getElementById("createCheckReport").addEventListener("click",async()=>{
+ const report=buildCheckReportText();
+ if(!report){document.getElementById("checkReportStatus").textContent=tr("Run a fresh video check before creating a report.","أجرِ فحص فيديو جديداً قبل إنشاء التقرير.");return;}
+ document.getElementById("checkReportText").value=report;
+ document.getElementById("checkReportActions").hidden=false;
+ document.getElementById("checkReportStatus").textContent=tr("Report created locally. Choose Copy or Save, or share it using your device's share menu if available.","تم إنشاء التقرير محلياً. اختر النسخ أو الحفظ، أو شاركه من قائمة المشاركة إذا كانت متاحة.");
+ if(typeof navigator.share==="function"){
+  try{await navigator.share({title:"VIRIFIXO Media Check Report",text:report});document.getElementById("checkReportStatus").textContent=tr("Share sheet opened. The report was shared only if you selected a destination.","تم فتح قائمة المشاركة. لا تتم المشاركة إلا إذا اخترت جهة الإرسال.");}
+  catch(error){if(error.name!=="AbortError")document.getElementById("checkReportStatus").textContent=tr("The share sheet was unavailable. Use Copy or Save below.","تعذرت المشاركة المباشرة. استخدم النسخ أو الحفظ أدناه.");}
+ }
+});
+document.getElementById("copyCheckReport").addEventListener("click",async()=>{
+ const text=document.getElementById("checkReportText").value;if(!text)return;
+ try{await navigator.clipboard.writeText(text);document.getElementById("checkReportStatus").textContent=tr("Report copied to clipboard.","تم نسخ التقرير.");}
+ catch{const area=document.getElementById("checkReportText");area.focus();area.select();document.getElementById("checkReportStatus").textContent=tr("Automatic copy is unavailable. The report is selected; use your device's Copy command.","النسخ التلقائي غير متاح. تم تحديد التقرير؛ استخدم أمر النسخ في جهازك.");}
+});
+document.getElementById("saveCheckReport").addEventListener("click",()=>{
+ const text=document.getElementById("checkReportText").value;if(!text)return;
+ const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById("checkReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  if(!validatedYoutubeVideoId||lastVerifiedType!=="video"||verifiedYoutubeVideoId!==validatedYoutubeVideoId||!lastYoutubeResult||!document.getElementById("verifiedThreatWarning").hidden){document.getElementById("youtubeStatus").textContent=tr("Complete the YouTube check and review its report before playback.","أكمل فحص YouTube وراجع التقرير قبل التشغيل.");return;}
