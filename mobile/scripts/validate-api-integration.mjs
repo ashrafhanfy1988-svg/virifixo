@@ -153,5 +153,5 @@ assert.match(html, /object-src 'none'/);
 assert.match(html, /connect-src 'self' https:\/\/virifixo-1\.onrender\.com/);
 assert.match(html, /frame-src https:\/\/www\.youtube-nocookie\.com https:\/\/www\.youtube\.com/);
 assert.match(html, /name="referrer" content="strict-origin-when-cross-origin"/);
-assert.doesNotMatch(html, /<script\\s+src=["']https?:\\/\\//i);
+assert.doesNotMatch(html, /<script\s+src=["']https?:\/\//i);
 console.log("Mobile WebView CSP and referrer policy assertions passed.");
