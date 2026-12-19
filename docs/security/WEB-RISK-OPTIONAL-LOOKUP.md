@@ -32,7 +32,7 @@ The backend sends the API key in the `X-Goog-Api-Key` header, not in the URL, an
 - `NOT_CHECKED`: consent was absent, the URL was invalid, or the provider key is not configured.
 - `UNAVAILABLE`: the provider request failed, timed out, or was rate-limited.
 
-The response includes provider, timestamp, normalized URL, removed-query/fragment flags, threat types, and cache expiry when returned by Google. The endpoint does not automatically block playback or navigation; it is advisory evidence.
+The response includes provider, timestamp, normalized URL, removed-query/fragment flags, and a generic advisory status. It does not expose raw threat-list categories, cache details, or Google's underlying list data, because Google states that Web Risk information must not be redistributed. The endpoint does not automatically block playback or navigation; it is advisory evidence.
 
 ## Commercial and cost boundary
 
@@ -48,7 +48,7 @@ VirusTotal's Public API is explicitly prohibited for commercial products and ser
 
 ## Validation
 
-Automated tests use mocked provider responses only. They cover URL normalization, query/fragment removal, local/IP/YouTube rejection, consent, missing provider configuration, API key header placement, redirect rejection, warning/no-indicator semantics, and safe error mapping. No live Google Web Risk API request is made in CI.
+Automated tests use mocked provider responses only. They cover URL normalization, query/fragment removal, local/IP/YouTube rejection, consent, missing provider configuration, API key header placement, redirect rejection, warning/no-indicator semantics, non-redistribution of raw provider threat categories, and safe error mapping. No live Google Web Risk API request is made in CI.
 
 ## Release prerequisites
 
