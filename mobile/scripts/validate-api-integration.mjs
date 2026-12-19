@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 
-const html = fs.readFileSync("mobile/www/index.html", "utf8");
+const markup = fs.readFileSync("mobile/www/index.html", "utf8");
+const appJs = fs.readFileSync("mobile/www/app.js", "utf8");
+const html = markup + "\n" + appJs;
+new Function(appJs);
 const server = fs.readFileSync("server.js", "utf8");
 const config = JSON.parse(fs.readFileSync("mobile/capacitor.config.json", "utf8"));
 
@@ -147,7 +150,11 @@ assert.match(html, /age>=-5\*60\*1000/);
 assert.match(html, /finding\.evidence\.length>1200/);
 console.log("Red warning provider allowlist, ISO timestamp freshness, and bounded evidence checks passed.");
 
-assert.match(html, /http-equiv="Content-Security-Policy"/);
+assert.match(markup, /http-equiv="Content-Security-Policy"/);
+assert.ok(markup.includes("script-src 'self'"));
+assert.doesNotMatch(markup, /script-src[^;]*unsafe-inline/);
+assert.ok(markup.includes('<script src="app.js" defer></script>'));
+assert.ok(!markup.includes("<script>"), "no inline script tags should remain");
 assert.match(html, /default-src 'self'/);
 assert.match(html, /object-src 'none'/);
 assert.match(html, /connect-src 'self' https:\/\/virifixo-1\.onrender\.com/);
