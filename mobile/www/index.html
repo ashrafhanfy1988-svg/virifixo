@@ -340,7 +340,7 @@ function buildCheckReportText(){
   "",
   L("VIRIFIXO is independent and is not affiliated with or endorsed by YouTube or Google.","VIRIFIXO مشروع مستقل وغير تابع لـ YouTube أو Google ولا يحظى بتأييدهما.")
  ];
- return lines.join("\\n");
+ return lines.join("\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
  const report=buildCheckReportText();
