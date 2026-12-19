@@ -14,8 +14,9 @@
   if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");return;}
   try{
    const data=analyzer.analyze(raw);
-   if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["Verdict: "+data.verdict,"Indicator score (not probability): "+data.score+"/100","Host: "+data.hostname,"Summary: "+data.message,...data.flags.map(f=>f.code+": "+f.detail),...data.limitations.map(x=>"Limit: "+x)];
-   const h=document.createElement("h2");h.textContent="Local result | النتيجة المحلية";safeResult.appendChild(h);
+   window.VIRIFIXOReportData.safeLink=["Verdict: "+data.verdict,"Indicator score (not probability): "+data.score+"/100","Host: "+data.hostname,"Summary: "+data.message,...data.flags.map(f=>f.code+": "+f.detail),...data.limitations.map(x=>"Limit: "+x)];
+   safeResult.className=data.flags.length?"status risk-review":"status";
+   const h=document.createElement("h2");h.textContent=data.flags.length?"Review indicators — not a confirmed threat | مؤشرات تستدعي المراجعة وليست تهديداً مؤكداً":"Local result — limited URL-text check | نتيجة محلية — فحص محدود لنص الرابط";safeResult.appendChild(h);
    addLine(safeResult,"Verdict | التقييم",data.verdict);
    addLine(safeResult,"Indicator score (not probability) | درجة المؤشرات وليست احتمالاً",data.score+"/100");
    addLine(safeResult,"Host | النطاق",data.hostname);
@@ -28,6 +29,8 @@
  const qrStatus=$("qrStatus"), qrResult=$("qrResult");
  function renderQr(data){
   qrResult.replaceChildren();qrResult.hidden=false;
+  qrResult.className=Array.isArray(data.indicators)&&data.indicators.length?"status risk-review":"status";
+  addLine(qrResult,"Interpretation | التفسير","Local QR indicators only; not a confirmed threat or antivirus verdict. | مؤشرات محلية فقط؛ وليست تأكيداً لتهديد أو نتيجة مضاد فيروسات.");
   addLine(qrResult,"Type | النوع",data.type||"UNKNOWN");
   addLine(qrResult,"Verdict | التقييم",data.verdict||"REVIEW");
   if(data.host)addLine(qrResult,"Host | النطاق",data.host);
@@ -64,7 +67,11 @@
    decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — payload hidden for privacy | تم إخفاء المحتوى للخصوصية";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
    review.addEventListener("click",()=>{$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
-   qrResult.append(select,review);qrResult.hidden=false;
+   qrResult.append(select,review);
+   if(decoded.oversizedCount||decoded.skippedCount||decoded.truncated){
+    const note=document.createElement("p");note.textContent="Coverage note: "+(decoded.oversizedCount||0)+" oversized code(s) were excluded; "+(decoded.skippedCount||0)+" additional code(s) were skipped by the review limit. Inspect the original image again in smaller sections if needed. | ملاحظة التغطية: تم استبعاد "+(decoded.oversizedCount||0)+" رمزاً لتجاوز الحجم، وتخطي "+(decoded.skippedCount||0)+" رمز إضافي بسبب حد الفحص. افحص الصورة الأصلية على أجزاء أصغر عند الحاجة.";qrResult.appendChild(note);
+   }
+   qrResult.hidden=false;
    setText(qrStatus,"Decoded locally: "+decoded.payloads.length+" code(s). Nothing was uploaded. | تمت القراءة محلياً؛ لم يتم رفع أي بيانات.");
    if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Decoded QR codes: "+decoded.payloads.length,"Selected code must be reviewed in QR Shield before a content verdict.","Image bytes and decoded values were not uploaded."];
   }catch(e){setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");}
