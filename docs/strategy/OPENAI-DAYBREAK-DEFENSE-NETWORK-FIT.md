@@ -10,6 +10,8 @@ OpenAI's Daybreak Defense Network is a more direct potential route for VIRIFIXO'
 
 The fit is **conditional and not yet demonstrated**. VIRIFIXO currently has local URL/QR heuristics, public YouTube metadata lookup, and local media inspection. It does not yet have a connected threat-intelligence feed, antivirus engine, enterprise security telemetry, validated production detection rates, or Daybreak approval. It must not be presented as an operational antivirus or enterprise threat-detection platform.
 
+**Commercial distinction:** Daybreak is a partner-integration program, not an acquisition program. Participation would not imply that OpenAI intends to acquire VIRIFIXO. Any separate acquisition discussion would require its own explicit, independently approved outreach.
+
 Official references:
 - Daybreak Defense Network: https://openai.com/daybreak/partners/
 - Daybreak overview: https://openai.com/daybreak/
