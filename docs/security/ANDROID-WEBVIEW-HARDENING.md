@@ -1,6 +1,6 @@
 # VIRIFIXO Android WebView hardening
 
-**Status:** Implemented in the Android preview branch and validated by GitHub Actions run #50467415522 (22 mobile regression tests passed, mobile npm audit found 0 vulnerabilities, APK build and signer checks passed). Physical-device behavior is not yet independently verified.
+**Status:** The Android preview branch passed GitHub Actions run #50467415522 (22 mobile regression tests, mobile dependency audit with 0 reported vulnerabilities, APK build and signer checks). A follow-up QR Shield change now improves segmented brand-look-alike detection (for example, `paypa1-login.com`); its new regression assertions have been committed, but a CI run for these newest commits is still pending. Physical-device behavior is not yet independently verified.
 
 ## Script execution boundary
 - The app's main JavaScript has been moved from an inline script block into local `mobile/www/app.js`.
