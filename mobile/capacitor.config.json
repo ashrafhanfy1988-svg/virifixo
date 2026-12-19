@@ -1,6 +1,6 @@
 {
-  "appId": "com.virifixo.mobile.apipreview",
-  "appName": "VIRIFIXO API Preview",
+  "appId": "com.virifixo.mobile.safetytest",
+  "appName": "VIRIFIXO Safety Test",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
