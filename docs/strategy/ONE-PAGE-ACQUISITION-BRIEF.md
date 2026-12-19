@@ -26,6 +26,8 @@ People encounter videos and links with incomplete context. Platform metadata, fi
 ## Why a strategic partner may care
 VIRIFIXO could become a lightweight evidence and user-context layer that complements existing platform, newsroom, provenance, and security products. It is designed to consume supported provider signals and present them with independent metadata and limitations—not replace established endpoint protection, platform moderation, or forensic experts.
 
+Any transaction involving the YouTube-enabled client must transfer only VIRIFIXO-owned software and IP. YouTube API access, API data, and credentials are not being sold or sublicensed; a buyer must obtain and maintain its own compliant API project and review status under YouTube's published policies: https://developers.google.com/youtube/terms/developer-policies.
+
 ## Potential strategic paths
 1. Full acquisition of the project and associated technology (preferred).
 2. Strategic product partnership or integration.
