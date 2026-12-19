@@ -157,6 +157,7 @@ assert.ok(markup.includes("script-src 'self'"));
 assert.doesNotMatch(markup, /script-src[^;]*unsafe-inline/);
 assert.ok(markup.includes('<script src="app.js" defer></script>'));
 assert.ok(!markup.includes("<script>"), "no inline script tags should remain");
+assert.doesNotMatch(markup, /\son[a-z]+\s*=/i);
 assert.match(html, /default-src 'self'/);
 assert.match(html, /object-src 'none'/);
 assert.match(html, /connect-src 'self' https:\/\/virifixo-1\.onrender\.com/);
