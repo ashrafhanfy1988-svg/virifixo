@@ -12,5 +12,6 @@ This folder contains internal, evidence-led strategy documents. They are not pub
 - [Founder profile draft (English, internal)](FOUNDER-PROFILE-DRAFT-EN.md)
 - [Buyer / partner demo script](BUYER-DEMO-SCRIPT.md)
 - [Verified official company contact routes](VERIFIED-COMPANY-CONTACT-ROUTES.md)
+- [Acquisition and partnership transaction structures](TRANSACTION-STRUCTURE-OPTIONS.md)
 
 **Current status:** research and architecture specification only. No OpenAI API integration, external file upload, malware-reputation provider, or production endpoint is enabled.
