@@ -59,3 +59,16 @@ A persistent debug key is for internal testing only. It is not a Play Store prod
 ## Scope
 
 This setup does not deploy anything, change the production API, or affect YouTube's review. Keep Android changes on the isolated draft branch until independently reviewed.
+
+
+## Latest persistent-signing verification — 19 December 2026
+
+- GitHub Actions run **#50462560980** completed successfully on the pre-playback integration code: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50462560980
+- All four repository signing secrets were available. The workflow configured the existing PKCS12 keystore without writing secret material into source files.
+- The APK signer SHA-256 and configured keystore alias certificate SHA-256 both matched: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
+- CI passed 20/20 Node regression tests, EXIF parser tests, Android Gradle debug build, signer comparison, and artifact upload.
+- Artifact: `virifixo-android-debug`, ID `17299811240`, ZIP size 4,413,701 bytes, ZIP SHA-256 `9b6c64ba764117c5880889e20c37abcf29f70899b0f42e0c3ec3c6a1409d9bf0`, expires 26 December 2026.
+- Extracted APK: 4,786,127 bytes; SHA-256 `7522dd5f469c540b925489bd2c51afcc5ed171a8cde3e822080c5fb6b0c7cae3`.
+- This confirms the APK matches the configured CI keystore. It does **not** establish compatibility with the APK currently installed on the owner's Galaxy A16. Earlier inspected installed-app certificate fingerprints differed from this key; do not uninstall or overwrite the working app. Compare the exact installed package's certificate before any update attempt.
+- The current preview package ID remains `com.virifixo.mobile.apipreview` with display name `VIRIFIXO API Preview`.
+- No physical-device test has been performed. This is an internal debug build, not a Play Store release key.

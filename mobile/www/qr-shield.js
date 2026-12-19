@@ -36,7 +36,7 @@
     return a === 0 || a === 10 || a === 127 || a >= 224 ||
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 0 || b === 168)) ||
+      (a === 192 && (b === 0 || b === 168 || (b === 88 && c === 99))) ||
       (a === 100 && b >= 64 && b <= 127) ||
       (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
       (a === 203 && b === 0 && c === 113);
@@ -44,9 +44,9 @@
 
   function isPrivateHost(host) {
     const value = normalizeHost(host).replace(/^\[|\]$/g, "");
-    if (value === "localhost" || value.endsWith(".localhost") ||
-        value.endsWith(".local") || value.endsWith(".internal") ||
-        value === "metadata.google.internal") return true;
+    if (value === "localhost" || value === "metadata.google.internal" ||
+        [".localhost", ".local", ".internal", ".test", ".invalid", ".example", ".onion", ".arpa"]
+          .some(suffix => value === suffix.slice(1) || value.endsWith(suffix))) return true;
 
     if (isNonPublicIpv4(value)) return true;
 
@@ -87,14 +87,14 @@
     for (const [brand, domains] of Object.entries(BRAND_DOMAINS)) {
       const official = domains.some(domain => host === domain || host.endsWith("." + domain));
       if (official) continue;
-      const containsBrand = brand.length >= 4 && labels.some(label =>
-        label === brand || label.startsWith(brand + "-") || label.endsWith("-" + brand) ||
-        label.includes("-" + brand + "-") || label.startsWith(brand + "_") ||
-        label.endsWith("_" + brand) || label.includes("_" + brand + "_"));
-      const closeLookalike = labels.some(label => {
-        const ascii = label.replace(/^xn--/, "").replace(/[0]/g, "o").replace(/[1|!]/g, "l").replace(/[3]/g, "e").replace(/[5]/g, "s").replace(/[7]/g, "t");
-        return ascii.length >= 4 && editDistanceAtMostOne(ascii, brand);
-      });
+      const brandTokens = labels.flatMap(label => label.split(/[-_]/));
+      const normalizedTokens = brandTokens.map(token =>
+        token.toLowerCase().replace(/^xn--/, "").replace(/[0]/g, "o")
+          .replace(/[1|!]/g, "l").replace(/[3]/g, "e")
+          .replace(/[5]/g, "s").replace(/[7]/g, "t"));
+      const containsBrand = brand.length >= 4 && normalizedTokens.some(token => token === brand);
+      const closeLookalike = normalizedTokens.some(token =>
+        token.length >= 4 && editDistanceAtMostOne(token, brand));
       if (containsBrand || closeLookalike) {
         findings.push("The domain contains a brand name or a close look-alike without being an identified official domain (" + brand + "). Verify the exact registered domain independently. | يحتوي النطاق اسماً تجارياً أو اسماً قريباً منه دون أن يكون نطاقاً رسمياً معروفاً؛ تحقق من النطاق المسجل بشكل مستقل.");
       }

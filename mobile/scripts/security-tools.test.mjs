@@ -12,19 +12,28 @@ const qr=require("../www/qr-shield.js");
 const image=require("../www/qr-image.js");
 test("SafeLink runs locally and rejects malformed, credential-bearing, non-web, and private URLs",()=>{
  for(const value of ["not a url","javascript:alert(1)","https://user:pass@example.com/","http://127.0.0.1/","http://192.168.1.2/","http://10.0.0.2/"])assert.throws(()=>analyzer.analyze(value));
+ for(const value of ["http://printer.local/","https://example.test/","https://example.invalid/","https://example.onion/","https://example.arpa/"])assert.throws(()=>analyzer.analyze(value));
  assert.equal(analyzer.isPrivateHost("172.16.0.1"),true);
  assert.equal(analyzer.isPrivateHost("172.32.0.1"),false);
  assert.equal(analyzer.isPrivateHost("169.254.169.254"),true);
+ assert.equal(analyzer.isPrivateHost("192.88.99.1"),true);
  assert.equal(analyzer.isPrivateHost("::1"),true);
  assert.equal(analyzer.isPrivateHost("fc00::1"),true);
  assert.equal(analyzer.isPrivateHost("::ffff:127.0.0.1"),true);
 });
+test("SafeLink flags protocol-mismatched web ports", () => {
+ const httpsOn80=analyzer.analyze("https://example.com:80/path");
+ const httpOn443=analyzer.analyze("http://example.com:443/path");
+ assert.ok(httpsOn80.flags.some(flag=>flag.code==="UNCOMMON_PORT"));
+ assert.ok(httpOn443.flags.some(flag=>flag.code==="UNCOMMON_PORT"));
+});
+
 test("SafeLink returns limited indicators for risky-looking URL text without contacting the destination",()=>{
- const result=analyzer.analyze("http://paypa1.example/login");
+ const result=analyzer.analyze("http://paypa1.example.com/login");
  assert.equal(result.ok,true);assert.equal(result.verdict,"REVIEW");
  assert.ok(result.flags.some(flag=>flag.code==="HTTP_NOT_ENCRYPTED"));
  assert.ok(result.flags.some(flag=>flag.code==="SENSITIVE_LANGUAGE"));
- assert.equal(result.hostname,"paypa1.example");
+ assert.equal(result.hostname,"paypa1.example.com");
  assert.ok(result.limitations.some(item=>item.includes("not sent")));
  const redirect=analyzer.analyze("https://example.com/go?next=https%3A%2F%2Fother.example%2Flogin");
  assert.ok(redirect.flags.some(flag=>flag.code==="EXTERNAL_REDIRECT_PARAMETER"));
@@ -48,8 +57,11 @@ test("SafeLink UI is local-only and contains no transmission or consent path",()
  assert.match(js,/No URL was sent/);
 });
 test("QR Shield analyzes text locally without opening links or network APIs",()=>{
- const result=qr.analyzePayload("https://paypa1.example/login");
+ const result=qr.analyzePayload("https://paypa1-login.com/login");
  assert.equal(result.verdict,"HIGH_RISK");
+ for (const host of ["paypa1-login.com", "g00gle-account.com", "micr0soft-support.com"]) {
+  assert.equal(qr.analyzePayload("https://" + host + "/").verdict, "HIGH_RISK", host + " should flag a segmented brand look-alike");
+ }
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
  assert.doesNotMatch(js,/window\.open|location\.href|window\.location|XMLHttpRequest|sendBeacon|WebSocket|fetch\(/);
 });
@@ -57,7 +69,7 @@ test("QR Shield blocks non-public IPv4 and IPv6 destinations but does not block 
   const blocked = [
     "0.0.0.1", "10.0.0.1", "100.64.0.1", "100.127.255.254",
     "127.0.0.1", "169.254.169.254", "172.16.0.1", "172.31.255.254",
-    "192.0.2.1", "192.168.1.1", "198.18.0.1", "198.51.100.2",
+    "192.0.2.1", "192.88.99.1", "192.168.1.1", "198.18.0.1", "198.51.100.2",
     "203.0.113.5", "224.0.0.1", "240.0.0.1",
     "[::]", "[::1]", "[fc00::1]", "[fe80::1]", "[ff02::1]",
     "[2001:db8::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]"
@@ -69,6 +81,13 @@ test("QR Shield blocks non-public IPv4 and IPv6 destinations but does not block 
   for (const host of ["8.8.8.8", "1.1.1.1", "172.15.0.1", "172.32.0.1", "100.63.255.255", "100.128.0.1", "198.20.0.1"]) {
     const result = qr.analyzePayload("https://" + host + "/");
     assert.notEqual(result.verdict, "BLOCK", host + " should not be classified as private");
+  }
+});
+
+test("QR Shield blocks reserved non-public hostname suffixes", () => {
+  for (const host of ["localhost", "printer.local", "metadata.google.internal", "example.test", "example.invalid", "example.onion", "example.arpa"]) {
+    const result = qr.analyzePayload("https://" + host + "/");
+    assert.equal(result.verdict, "BLOCK", host + " should be blocked");
   }
 });
 
@@ -174,4 +193,23 @@ test("QR image decoder closes the bitmap when native QR detection throws", async
   });
   assert.deepEqual(result, { ok: false, error: "DECODE_FAILED" });
   assert.equal(closed, true);
+});
+
+test("QR image UI discloses when image scan results are incomplete",()=>{
+ const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
+ assert.match(js,/Coverage note:/);
+ assert.match(js,/oversizedCount/);
+ assert.match(js,/skippedCount/);
+ assert.match(js,/smaller sections/);
+ assert.match(js,/if\(decoded\.oversizedCount\|\|decoded\.skippedCount\|\|decoded\.truncated\)/);
+ assert.match(js,/qrResult\.appendChild\(note\)/);
+});
+
+test("Local SafeLink and QR warnings use a review state, not a confirmed-threat verdict",()=>{
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8")+"\n"+fs.readFileSync(path.join(root,"app.js"),"utf8");
+ const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
+ assert.match(html,/\.risk-review\{border:1px solid/);
+ assert.match(js,/Review indicators — not a confirmed threat/);
+ assert.match(js,/Local QR indicators only; not a confirmed threat or antivirus verdict/);
+ assert.match(html,/for\(const flag of urlFlags\)add/);
 });

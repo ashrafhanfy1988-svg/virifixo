@@ -2,7 +2,7 @@ import fs from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const html = fs.readFileSync(new URL("../www/index.html", import.meta.url), "utf8");
+const html = fs.readFileSync(new URL("../www/index.html", import.meta.url), "utf8") + "\n" + fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
 const videoSource = "function getYoutubeVideoId(raw){" + html.split("function getYoutubeVideoId(raw){")[1].split("\nfunction validateChannelUrl(raw){")[0];
 const channelSource = "function validateChannelUrl(raw){" + html.split("function validateChannelUrl(raw){")[1].split("\nfunction renderYoutubeResult(data){")[0];
 assert.ok(videoSource.includes("return id;"), "video parser must return the validated ID");
