@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://virifixo.example/schemas/trustcheck-report-1.0.schema.json",
+  "$id": "urn:virifixo:schemas:trustcheck-report:1.0",
   "title": "VIRIFIXO TrustCheck Report",
   "description": "Provider-neutral, evidence-first report contract. Example schema only; not a deployed API.",
   "type": "object",
