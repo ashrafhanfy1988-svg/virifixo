@@ -12,6 +12,14 @@ assert.match(html, /fetch\(VIRIFIXO_API_BASE\+"\/api\/verify"/);
 assert.match(html, /JSON\.stringify\(\{type,url:raw\}\)/);
 assert.match(html, /youtube-nocookie\.com\/embed\//);
 assert.match(html, /function getYoutubeVideoId/);
+
+assert.match(html, /data\.description==="string"/);
+assert.match(html, /Show video description/);
+assert.match(html, /data\.channelId/);
+assert.match(html, /https:\/\/www\.youtube\.com\/channel\//);
+assert.match(html, /noopener noreferrer/);
+assert.match(html, /"Description: "\+\(data\.description\|\|"NOT RETURNED"\)/);
+
 assert.match(html, /function validateChannelUrl/);
 assert.match(server, /app\.post\("\/api\/verify"/);
 assert.match(server, /\["video","channel"\]/);
