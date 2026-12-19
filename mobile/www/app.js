@@ -12,7 +12,8 @@ function renderReport(){
  const y=reportData.youtube;
  add(tr("YouTube video / channel","فيديو / قناة YouTube"),y?[
   "Type: "+(y.type||"not available"),"Title: "+(y.title||"not available"),"Channel: "+(y.channelTitle||"not available"),
-  "Channel ID: "+(y.channelId||"not available"),"Video ID: "+(y.videoId||"not applicable"),
+  "Channel ID: "+(y.channelId||"not available"),"Video ID: "+(y.videoId||"not applicable"),"Video URL: "+(y.videoUrl||"not applicable"),
+  "Description: "+(y.description||"not returned"),"Metadata received: "+(y.checkedAt||"not recorded"),
   "Views: "+(y.statistics?.views??"not available"),"Likes: "+(y.statistics?.likes??"not available"),
   "Comments: "+(y.statistics?.comments??"not available"),"Duration (seconds): "+(y.statistics?.durationSeconds??"not available"),
   "Published: "+(y.statistics?.publishDate??"not available"),"Source: "+(y.source||"YouTube Data API response"),
@@ -60,7 +61,7 @@ function validateChannelUrl(raw){
 }
 function renderYoutubeResult(data){
  lastYoutubeResult=data;
- reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,statistics:data.statistics||{},source:data.source,note:data.note};
+ reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt:new Date().toISOString(),statistics:data.statistics||{},source:data.source,note:data.note};
  const box=document.getElementById("youtubeResults");box.replaceChildren();
  const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
  add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);add(tr("Title","العنوان"),data.title||data.channelTitle);add(tr("Channel","القناة"),data.channelTitle);add(tr("Channel ID","معرّف القناة"),data.channelId);
