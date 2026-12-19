@@ -1,14 +1,15 @@
 # VIRIFIXO — Acquisition Technical Dossier
 
 **Document status:** Internal working pack; not an offer and not sent to any company.  
-**Snapshot date:** 16 December 2026.  
+**Snapshot date:** 19 December 2026.  
 **Project:** Independent media-verification product; no affiliation, endorsement, or approval by YouTube, Google, OpenAI, Microsoft, Meta, or Adobe is implied.
 
 ## Start here
 
 1. [Technical due-diligence overview](TECHNICAL-DUE-DILIGENCE.md) — what exists, what can be tested, architecture, security boundaries, and known gaps.
 2. [Buyer demonstration runbook](BUYER-DEMO-RUNBOOK.md) — a repeatable 15-minute hands-on evaluation.
-3. [Evidence register](EVIDENCE-REGISTER.md) — repository branches, draft pull requests, CI results, and owner-reported device evidence.\n4. [Watch Before You Trust product specification](WATCH-BEFORE-TRUST-PRODUCT-SPEC.md) — proposed pre-viewing workflow, evidence standards, playback safeguards, report categories, privacy boundaries, and acceptance criteria.
+3. [Evidence register](EVIDENCE-REGISTER.md) — repository branches, draft pull requests, CI results, and owner-reported device evidence.
+4. [Watch Before You Trust product specification](WATCH-BEFORE-TRUST-PRODUCT-SPEC.md) — proposed pre-viewing workflow, evidence standards, playback safeguards, report categories, privacy boundaries, and acceptance criteria.
 
 ## Buyer-facing entry points
 
