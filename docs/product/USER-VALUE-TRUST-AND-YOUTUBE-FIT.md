@@ -40,9 +40,9 @@ Every external intelligence finding must include provider, retrieval time, relev
 
 1. User pastes a YouTube URL or scans a QR code.
 2. VIRIFIXO validates the input and explains which data, if any, will leave the device.
-3. A pre-playback report runs only the checks actually available.
-4. The report explains warning signals and unverified claims in plain Arabic or English.
-5. Playback remains a separate, explicit user action. No automatic playback.
+3. The user may optionally run a pre-playback report; it performs only the checks actually available.
+4. The report explains warning signals and unverified claims in plain Arabic or English. It is not required to watch the video.
+5. Playback remains a separate, explicit user action. A valid video can be played without completing a report; no automatic playback and no additional confirmation gate.
 6. If a user proceeds, the app uses the YouTube player; it does not claim to sandbox or antivirus-scan YouTube's hosted video stream.
 7. Users can copy/share a concise report with a timestamp and evidence references, without exposing private local files.
 
@@ -55,7 +55,7 @@ VIRIFIXO should be positioned as an independent, complementary pre-viewing trust
 Potential platform value, subject to validation:
 - Helps users recognize suspicious external destinations and impersonation patterns.
 - Gives users clearer context about publishers and media provenance.
-- Encourages informed choices without automatically blocking legitimate content.
+- Encourages informed choices without automatically blocking legitimate content or conditioning playback on an extra check.
 - Can create structured, user-visible evidence that helps users understand why a warning appeared.
 - May reduce harmful off-platform journeys and confusion around synthetic or manipulated media.
 
@@ -76,8 +76,9 @@ Do not claim reduced fraud, increased trust, improved retention, or lower abuse 
 
 ### Phase A — Honest pre-playback experience
 - Report what is currently checked and not checked.
-- Gate playback until the exact submitted video's public metadata is successfully retrieved and the report is displayed.
+- Make the optional report available before the player in the screen layout, while keeping the Play button available for any valid video URL without requiring a metadata check or report.
 - Test Arabic/English parity, stale responses, malformed links, server errors, timeouts, and mismatched video IDs.
+- Test that a valid video can be played without a report, and that warnings remain visible without blocking the player.
 - Acceptance evidence: CI logs, test cases, screenshots from supported devices, and a documented owner device test. Do not describe owner-reported acceptance as independent verification.
 
 ### Phase B — Real link intelligence
