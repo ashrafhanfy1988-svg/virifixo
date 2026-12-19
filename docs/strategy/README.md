@@ -10,5 +10,6 @@ This folder contains internal, evidence-led strategy documents. They are not pub
 - [Commercial readiness gates](COMMERCIAL-READINESS-GATES.md)
 - [Non-confidential acquisition overview](ONE-PAGE-ACQUISITION-BRIEF.md)
 - [Buyer / partner demo script](BUYER-DEMO-SCRIPT.md)
+- [Verified official company contact routes](VERIFIED-COMPANY-CONTACT-ROUTES.md)
 
 **Current status:** research and architecture specification only. No OpenAI API integration, external file upload, malware-reputation provider, or production endpoint is enabled.
