@@ -102,3 +102,13 @@
 - **Physical-device status:** no new Galaxy A16 acceptance is claimed for the Settings, report, SafeLink, QR, or new viewing workflow. Do not install an artifact until the signature, package ID, and exact APK hash are verified and compared with the installed app.
 - **Watch Before You Trust:** proposed workflow and acceptance criteria are documented in `docs/acquisition/WATCH-BEFORE-TRUST-PRODUCT-SPEC.md`. It is a product specification only; exact-video identification, evidence-backed analysis, consent-gated official embedded playback, and structured user reporting are not yet represented as completed features.
 - No public website, production API, Render, Cloudflare, Google Cloud, YouTube API review configuration, or release deployment was changed. No external acquisition outreach was sent.
+
+
+## I. Android debug APK — successful signer verification and artifact — 19 December 2026
+
+- **Run #210:** https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50447554556 completed successfully. JavaScript syntax, API integration, Android URL parser regression, JPEG EXIF parser, native project generation, Gradle debug build, signing report, persistent-keystore signer comparison, and artifact upload all passed.
+- **Artifact:** `virifixo-android-debug.zip`, GitHub artifact ID `17292667961`, 4,407,120 bytes, artifact SHA-256 `3117a5bddc8a0d37c41bf4654edbd5884ed4595ff5a04a91b71d4f7e462ac5b9`.
+- **Extracted APK:** `app-debug.apk`, 4,778,227 bytes, locally computed SHA-256 `3eaad9fb102062cf16bf1442011a97fe013e56f880fb283b06519e14267c9107`.
+- **Signer:** CI compared the APK signer against the persistent debug keystore alias and confirmed matching SHA-256 certificate fingerprint `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
+- **Qualification:** This is a debug/internal testing APK, not a Play Store release. Physical Galaxy A16 installation and acceptance testing are still outstanding. The GitHub artifact retention is seven days from upload.
+- No production/public website, API, Render, Cloudflare, Google Cloud, YouTube API review configuration, or release deployment was changed. No external outreach was sent.
