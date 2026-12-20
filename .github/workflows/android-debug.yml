@@ -35,7 +35,8 @@ jobs:
       - name: Validate standalone mobile JavaScript modules
         run: |
           node --check mobile/www/account-source.js
-          node --check mobile/www/evidence-passport.js\n          node --check mobile/www/trust-gate.js
+          node --check mobile/www/evidence-passport.js
+          node --check mobile/www/trust-gate.js
 
       - name: Run VIRIFIXO mobile unit tests
         run: node --test test/account-source.test.js test/evidence-passport.test.js test/trust-gate.test.js test/safelink-mobile.test.js test/qr-image-mobile.test.js test/qr-shield-mobile.test.js
