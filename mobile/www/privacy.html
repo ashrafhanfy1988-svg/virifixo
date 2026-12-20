@@ -17,12 +17,15 @@ p,li{color:#c8d5e5}.notice{border:1px solid #2b4260;border-radius:12px;padding:1
 <h2>Information and files processed</h2>
 <ul>
 <li>Images and videos that you select are previewed and inspected locally on your device. The current prototype reads a limited set of JPEG EXIF text fields and samples up to five video frames.</li>
-<li>SafeLink examines the structure of a URL entered by you using local heuristic checks. It does not open or contact the destination.</li>
+<li>SafeLink and TRUST GATE examine URL structure using local heuristic checks. They do not open or contact the destination, follow redirects, query an external reputation provider, or scan for malware.</li>
+<li>TRUST GATE can calculate a SHA-256 fingerprint of a selected file locally before a possible upload. It does not upload the file or scan it for malware.</li>
+<li>Account &amp; source context accepts notes and public Facebook or WhatsApp URLs that you provide manually. VIRIFIXO does not fetch profile data, read private messages, or verify the real-world identity of an account holder.</li>
+<li>Evidence Passport can export a JSON file locally. It may contain the selected file name, type, size and SHA-256 fingerprint, timestamps, check findings, and any account/source notes you supplied. The original media itself is not embedded in the passport.</li>
 <li>QR Shield decodes a selected QR image locally and displays its decoded content on your device. It does not open links or execute QR actions.</li>
 <li>The YouTube screen in this Android prototype validates URL format only. It does not send a YouTube API request.</li>
 </ul>
 <h2>Collection, transmission and storage</h2>
-<p>The current Android prototype does not intentionally transmit selected media, entered URLs, or decoded QR content to VIRIFIXO servers. It has no VIRIFIXO account database and does not save analysis history to a cloud account. Temporary previews may use device-local memory and object URLs and are released when replaced or when the page is closed.</p>
+<p>The current Android prototype does not intentionally transmit selected media, entered URLs, manually supplied account/source notes, QR content, fingerprints, or Evidence Passport exports to VIRIFIXO servers. It has no VIRIFIXO account database and does not save analysis history to a cloud account. Temporary previews use device-local memory and object URLs and are released when replaced or when the page is closed. Evidence Passport JSON files are saved only when you choose to export them; you control where you store or share those files.</p>
 <p>Android, the device manufacturer, and system components may independently process technical or diagnostic information under their own settings and policies. This notice does not describe their independent practices.</p>
 <h2>Permissions and your choices</h2>
 <p>The app uses the Android system file picker for user-selected files. You choose which file to provide. Do not share analysis output containing personal information, GPS metadata, or private QR content unless you intend to do so.</p>
