@@ -5,6 +5,7 @@ let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
 const reportData=window.VIRIFIXOReportData={youtube:null,media:null,safeLink:null,qr:null,qrImage:null};
 // Persist only public YouTube metadata on this device so the video report survives app restarts.
+// Clearing or changing the checked URL removes the prior snapshot to prevent stale reports.
 // Local media metadata, pasted URLs, and QR contents remain session-only.
 const REPORT_STORAGE_KEY="virifixo.public-youtube-report.v1";
 try{
