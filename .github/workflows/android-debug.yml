@@ -43,14 +43,14 @@ jobs:
           const fs = require("node:fs");
           const html = fs.readFileSync("www/index.html", "utf8");
           const checks = [
-            ["URL success stored separately", /reportData\\.trustGateUrl=lines/],
-            ["URL validation failure stored", /reportData\\.trustGateUrl=\\[\\(lang/],
-            ["URL exception stored", /catch\\(e\\)\\{const message=[^}]*reportData\\.trustGateUrl=\\[message\\]/],
-            ["File success stored separately", /reportData\\.trustGateFile=lines/],
-            ["File validation failure stored", /reportData\\.trustGateFile=\\[\\(lang/],
-            ["File exception stored", /catch\\(e\\)\\{const message=[^}]*reportData\\.trustGateFile=\\[message\\]/],
-            ["Both outcomes combined in one report section", /const trustGateLines=\\[\\.\\.\\.\\(reportData\\.trustGateUrl\\|\\|\\[\\]\\),\\.\\.\\.\\(reportData\\.trustGateFile\\|\\|\\[\\]\\)\\]/],
-            ["Report section counter treats TRUST GATE as one section", /const trustGateDone=Boolean\\(\\(reportData\\.trustGateUrl&&reportData\\.trustGateUrl\\.length\\)\\|\\|\\(reportData\\.trustGateFile&&reportData\\.trustGateFile\\.length\\)\\)/]
+            ["URL success stored separately", /reportData\.trustGateUrl=lines/],
+            ["URL validation failure stored", /reportData\.trustGateUrl=\[\(lang/],
+            ["URL exception stored", /catch\(e\)\{const message=[^}]*reportData\.trustGateUrl=\[message\]/],
+            ["File success stored separately", /reportData\.trustGateFile=lines/],
+            ["File validation failure stored", /reportData\.trustGateFile=\[\(lang/],
+            ["File exception stored", /catch\(e\)\{const message=[^}]*reportData\.trustGateFile=\[message\]/],
+            ["Both outcomes combined in one report section", /const trustGateLines=\[\.\.\.\(reportData\.trustGateUrl\|\|\[\]\),\.\.\.\(reportData\.trustGateFile\|\|\[\]\)\]/],
+            ["Report section counter treats TRUST GATE as one section", /const trustGateDone=Boolean\(\(reportData\.trustGateUrl&&reportData\.trustGateUrl\.length\)\|\|\(reportData\.trustGateFile&&reportData\.trustGateFile\.length\)\)/]
           ];
           for (const [label, pattern] of checks) {
             if (!pattern.test(html)) throw new Error("Combined report regression: " + label);
