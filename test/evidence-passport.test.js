@@ -42,7 +42,7 @@ test("detects when a supplied original file does not match the fingerprint", asy
 
 test("requires a media file and secure cryptography", async () => {
   await assert.rejects(()=>createPassport({report:{}},webcrypto),/Choose a media file/);
-  await assert.rejects(()=>createPassport({file:file("a",[1])},null),/Secure local cryptography/);
+  await assert.rejects(()=>createPassport({file:file("a",[1])},{ }),/Secure local cryptography/);
 });
 
 test("keeps account context and findings in the exported manifest", async () => {
