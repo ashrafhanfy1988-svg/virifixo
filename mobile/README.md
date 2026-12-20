@@ -39,6 +39,14 @@ Expected debug APK: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 - Only after owner approval should a separate release workflow be implemented using protected GitHub Actions secrets (keystore file, store password, key alias, and key password). The workflow must verify the signing certificate fingerprint and produce a signed release artifact; the exact same private key must be preserved for every future app update.
 - Release signing, Google Play upload, public distribution, and paid services remain blocked pending explicit owner approval.
 
+## TRUST GATE file-signature review
+
+The isolated TRUST GATE prototype performs a bounded, local header-signature check for common JPEG, PNG, GIF, WebP, PDF, ZIP, MP4/QuickTime, WebM, WAV, MP3, OGG, FLAC, BMP, and TIFF files. It compares recognized signatures with known filename extensions and declared MIME types and reports mismatches or unrecognized headers.
+
+This is only a short-header consistency check. It does not parse or validate the complete file structure, detect embedded payloads, scan for malware, or certify a file as safe. Unsupported signatures remain inconclusive. The original file stays on-device and is not uploaded or executed.
+
+Automated unit tests cover recognized PNG signatures, extension/MIME spoofing, and unrecognized binary data. A successful CI build is not a substitute for Galaxy A16 runtime, malformed-file, low-memory, or broader format-compatibility testing.
+
 ## Current scope and limitations
 
 - Bundled bilingual UX shell; no remote website dependency.
