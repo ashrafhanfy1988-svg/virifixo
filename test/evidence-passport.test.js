@@ -60,8 +60,11 @@ test("rejects manifest tampering even when the event hashes are unchanged", asyn
   alteredEvidence.evidence.sha256="0".repeat(64);
   assert.equal((await verifyPassport(alteredEvidence,null,webcrypto)).ok,false);
   const alteredFindings=structuredClone(passport);
-  alteredFindings.findingsSnapshot={youtube:{status:"changed"}};
+  alteredFindings.findingsSnapshot={media:{ok:false}};
   assert.equal((await verifyPassport(alteredFindings,null,webcrypto)).ok,false);
+  const alteredSource=structuredClone(passport);
+  alteredSource.accountSourceContext={platform:"Facebook",identityStatus:"VERIFIED"};
+  assert.equal((await verifyPassport(alteredSource,null,webcrypto)).ok,false);
   const alteredCase=structuredClone(passport);
   alteredCase.caseId="VF-TAMPERED";
   assert.equal((await verifyPassport(alteredCase,null,webcrypto)).ok,false);
