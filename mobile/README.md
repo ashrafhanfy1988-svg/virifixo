@@ -41,7 +41,7 @@ Expected debug APK: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## TRUST GATE file-signature review
 
-The isolated TRUST GATE prototype performs a bounded, local header-signature check for common JPEG, PNG, GIF, WebP, PDF, ZIP, MP4/QuickTime, WebM, WAV, MP3, OGG, FLAC, BMP, and TIFF files. It compares recognized signatures with known filename extensions and declared MIME types and reports mismatches or unrecognized headers.
+The isolated TRUST GATE prototype performs a bounded, local header-signature check for common JPEG, PNG, GIF, WebP, PDF, ZIP, MP4/QuickTime, HEIF/AVIF, EBML containers (including WebM/Matroska), WAV, MP3, OGG, FLAC, BMP, and TIFF files. It compares recognized signatures with known filename extensions and declared MIME types and reports mismatches or unrecognized headers.
 
 This is only a short-header consistency check. It does not parse or validate the complete file structure, detect embedded payloads, scan for malware, or certify a file as safe. Unsupported signatures remain inconclusive. The original file stays on-device and is not uploaded or executed.
 
