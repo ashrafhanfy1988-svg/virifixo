@@ -4,11 +4,29 @@ const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
 const reportData=window.VIRIFIXOReportData={youtube:null,media:null,safeLink:null,qr:null,qrImage:null};
+// Persist only public YouTube metadata on this device so the video report survives app restarts.
+// Local media metadata, pasted URLs, and QR contents remain session-only.
+const REPORT_STORAGE_KEY="virifixo.public-youtube-report.v1";
+try{
+ const saved=JSON.parse(localStorage.getItem(REPORT_STORAGE_KEY)||"null");
+ if(saved&&saved.youtube&&saved.youtube.type==="video")reportData.youtube=saved.youtube;
+}catch{}
+function persistYoutubeReport(){
+ try{
+  if(reportData.youtube&&reportData.youtube.type==="video")localStorage.setItem(REPORT_STORAGE_KEY,JSON.stringify({youtube:reportData.youtube}));
+  else localStorage.removeItem(REPORT_STORAGE_KEY);
+ }catch{}
+}
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
  const entries=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].filter(Boolean).length;
  const generatedAt=new Date().toISOString();
- summary.textContent=tr("Report generated: "+generatedAt+" | Available result groups: "+entries+" of 5. Only completed checks are included.","تم إنشاء التقرير: "+generatedAt+" | مجموعات النتائج المتاحة: "+entries+" من 5. يتم تضمين الفحوص المكتملة فقط.");
+ const hasVideo=!!(reportData.youtube&&reportData.youtube.type==="video");
+ summary.textContent=hasVideo
+  ?tr("YELLOW — PARTIAL REVIEW. Public video metadata retrieved; security and authenticity are not certified. Results saved on this device.","أصفر — مراجعة جزئية. تم استلام بيانات الفيديو العامة؛ لم يتم اعتماد الأمان أو الأصالة. تم حفظ النتائج على هذا الجهاز.")
+  :tr("YELLOW — INCOMPLETE REVIEW. Run a YouTube video check to populate the video details. No safety verdict is available.","أصفر — مراجعة غير مكتملة. نفّذ فحص فيديو YouTube لعرض التفاصيل. لا توجد نتيجة اعتماد للسلامة.");
+ summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
+ persistYoutubeReport();
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");p.style.whiteSpace="pre-line";card.append(h,p);details.appendChild(card);}
  const y=reportData.youtube;
  if(y&&y.type==="video"){
@@ -50,7 +68,13 @@ function renderReport(){
   tr("Fraud / impersonation / deception: NOT DETERMINED — check the link and source separately; metadata alone cannot establish fraud.","الاحتيال / انتحال الهوية / الخداع: لم يتم التحديد — افحص الرابط والمصدر بشكل مستقل؛ بيانات الفيديو وحدها لا تثبت الاحتيال."),
   tr("False or fabricated event: NOT VERIFIED — requires independent sources and contextual fact-checking.","حدث زائف أو مختلق: لم يتم التحقق — يتطلب مصادر مستقلة وتدقيقاً للسياق."),
   tr("Important: these are pending checks, not clean results. AI-detection signals can be uncertain and must not be treated as proof on their own.","مهم: هذه فحوص معلّقة وليست نتائج سليمة. مؤشرات كشف الذكاء الاصطناعي قد تكون غير مؤكدة ولا تُعد دليلاً بمفردها.")
- ]); 
+ ]);
+ add(tr("Overall assessment & recommendations","التقييم النهائي والتوصيات"),[
+  tr("Overall result: PARTIAL REVIEW — YELLOW. This is not a clean bill of health or a finding that the video is unsafe.","النتيجة العامة: مراجعة جزئية — أصفر. هذا ليس تصريحاً بخلو المحتوى من المخاطر ولا حكماً بأن الفيديو ضار."),
+  tr("Reason: YouTube public metadata was retrieved, but no antivirus scan, account-intrusion check, AI-origin detection, forensic image comparison, or independent fact-check was performed.","السبب: تم استلام بيانات YouTube العامة، لكن لم يُنفذ فحص مضاد فيروسات أو اختراق الحساب أو كشف منشأ الذكاء الاصطناعي أو مقارنة جنائية للصور أو تدقيق مستقل للوقائع."),
+  tr("Recommendation: verify the publisher through an independent trusted source; review links before opening; do not download files or provide passwords or verification codes from video links; seek independent corroboration for important claims.","التوصية: تحقق من الناشر عبر مصدر مستقل موثوق؛ راجع الروابط قبل فتحها؛ لا تنزّل ملفات ولا تقدم كلمات مرور أو رموز تحقق عبر روابط الفيديو؛ وابحث عن مصادر مستقلة تؤكد الادعاءات المهمة."),
+  tr("Missing checks remain PENDING, not PASSED. Re-run the relevant tool when a dedicated detector or security provider is connected.","الفحوص غير المنفذة تظل معلّقة وليست ناجحة. أعد الفحص عند ربط أداة كشف أو مزود أمني متخصص.")
+ ]);
  add(tr("Local image / video","الصورة / الفيديو المحلي"),reportData.media||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
  add("SafeLink",reportData.safeLink||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
  add("QR Shield",reportData.qr||[tr("No QR text has been analyzed.","لم يتم تحليل نص QR.")]);
@@ -61,7 +85,7 @@ document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
 document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
  reportData.youtube=null;reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
- lastYoutubeResult=null;renderReport();
+ lastYoutubeResult=null;try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}renderReport();
  document.getElementById("settingsStatus").textContent=tr("Current report snapshot cleared. Run checks again to create a new report.","تم مسح نسخة التقرير الحالية. أعد الفحوص لإنشاء تقرير جديد.");
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
@@ -94,6 +118,7 @@ function validateChannelUrl(raw){
 function renderYoutubeResult(data){
  lastYoutubeResult=data;
  reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt:new Date().toISOString(),statistics:data.statistics||{},source:data.source,note:data.note};
+ persistYoutubeReport();
  const box=document.getElementById("youtubeResults");box.replaceChildren();
  const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
  add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);add(tr("Title","العنوان"),data.title||data.channelTitle);add(tr("Channel","القناة"),data.channelTitle);add(tr("Channel ID","معرّف القناة"),data.channelId);
