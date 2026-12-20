@@ -17,6 +17,7 @@
 - CI passed 22 mobile tests, API integration assertions (including the full description/video URL/metadata timestamp in the summary report), EXIF tests, npm audit (0 reported vulnerabilities), Android build, package/label verification, persistent signer comparison, and artifact upload.
 - APK contains the latest optional report and full video details, direct playback without a report, strict script CSP, and local SafeLink/QR heuristics.
 - This is a debug/test APK. It has not yet been installed or physically tested on the Galaxy A16.
+
 ## Safe Windows installation helper
 
 The PowerShell helper verifies exact APK SHA-256, package ID, app label, signer fingerprint, exactly one authorized Android device, and that the existing app is installed. It installs only the separate test package and compares the list of existing VIRIFIXO packages before and after. It never uninstalls the working app. The helper has not been executed on a Windows host in this session.
@@ -29,9 +30,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 The APK has not yet been installed or tested on the physical Galaxy A16. CI success is not physical-device acceptance.
 
-
 See `mobile/PHONE-ACCEPTANCE-CHECKLIST.md` for the exact on-device test sequence and expected results.
-
 
 ## Report navigation fix — 19 December 2026
 
@@ -40,15 +39,14 @@ See `mobile/PHONE-ACCEPTANCE-CHECKLIST.md` for the exact on-device test sequence
 - Added an automated regression assertion that the header shortcut targets the existing report screen and uses the shared screen-navigation handler.
 - This is an isolated Android test-branch change. A fresh CI build and Samsung Galaxy A16 acceptance test are required before treating the updated APK as verified. Do not install it over the current test APK until its package/signing identity and checksum are checked.
 
+## Latest verified Android package — 20 December 2026 (PR #67 / run #287)
 
-## Latest verified Android package — 20 December 2026 (PR #67 / run #283)
-
-- Workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50580227665 — all 20 build steps succeeded.
-- Artifact ID: `17347392401`; ZIP SHA-256: `70bf0a97b4cd0a3dfc787467bd018da546dd057db5be2d6757cbe829d0678208`; expires 27 December 2026 04:22 UTC.
-- Extracted APK: `app-debug.apk`, 4,788,725 bytes; APK SHA-256: `87f7ff473d939df248d25e7ac50352915e530b7e46be6a7b0f32df6a8319437a`.
+- Workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50592378828 — completed successfully; all build and verification steps passed.
+- Artifact ID: `17352590660`; ZIP SHA-256: `b272807050ae35893868f512e9d74ad58c4a6717871831220f6ead4af10f35c1`; expires 27 December 2026 06:42 UTC.
+- Extracted APK: `app-debug.apk`, 4,788,725 bytes; independently computed APK SHA-256: `87f7ff473d939df248d25e7ac50352915e530b7e46be6a7b0f32df6a8319437a`.
 - Package ID: `com.virifixo.mobile.safetytest`; label: `VIRIFIXO Safety Test`.
-- Signer certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`; CI explicitly confirmed the APK signer matches the configured persistent keystore.
-- npm audit reported 0 vulnerabilities. CI validated app JavaScript syntax, API integration, URL/EXIF regression tests, Android assembly, package identity, signer, and artifact upload.
-- Downloaded the artifact ZIP and independently computed the extracted APK and ZIP SHA-256 values; inspected the packaged APK and confirmed the Settings > Open video report action, English/Arabic labels, security-status disclosures, and contact email `ashrafhanfy1988@gmail.com`.
-- This is still a debug/test build. No physical Galaxy A16 acceptance test has been completed. The report explicitly says malware scan NOT PERFORMED, account compromise NOT CHECKED, authenticity NOT ESTABLISHED, and AI/manipulation checks NOT ANALYZED.
-- Because the package ID is separate from `com.virifixo.mobile.apipreview` and the persistent signer is verified, this build is eligible for a side-by-side test install after the owner chooses to install it. USB/ADB is optional; see the updated phone checklist.
+- Signer certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`; CI confirms it matches the configured persistent keystore.
+- npm audit reported 0 vulnerabilities. CI validated JavaScript syntax, backend/API integration, URL parser and JPEG EXIF regression tests, Android assembly, package ID/label, APK checksum, signer, and artifact upload.
+- Independently downloaded the artifact ZIP, computed both ZIP and extracted APK SHA-256 values, and inspected the APK contents. Confirmed the bilingual Settings > Open video report action, contact email `ashrafhanfy1988@gmail.com`, and explicit pending/not-performed security and AI-analysis disclosures.
+- This remains a debug/test APK. Galaxy A16 physical acceptance is still pending. The report does not claim malware scanning, account-compromise detection, video-authenticity proof, or AI/manipulation detection has been performed.
+- Side-by-side test installation is possible because the package ID is separate from `com.virifixo.mobile.apipreview`; do not replace or uninstall the existing working app. USB/ADB is optional.
