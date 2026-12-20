@@ -53,3 +53,16 @@ test("keeps account context and findings in the exported manifest", async () => 
   assert.deepEqual(passport.findingsSnapshot,report);
   assert.match(passport.limitations.join(" "),/not independently trusted/);
 });
+
+test("rejects manifest tampering even when the event hashes are unchanged", async () => {
+  const passport=await createPassport({file:file("proof.jpg",[1,3,5]),report:{media:{ok:true}}},webcrypto);
+  const alteredEvidence=structuredClone(passport);
+  alteredEvidence.evidence.sha256="0".repeat(64);
+  assert.equal((await verifyPassport(alteredEvidence,null,webcrypto)).ok,false);
+  const alteredFindings=structuredClone(passport);
+  alteredFindings.findingsSnapshot={youtube:{status:"changed"}};
+  assert.equal((await verifyPassport(alteredFindings,null,webcrypto)).ok,false);
+  const alteredCase=structuredClone(passport);
+  alteredCase.caseId="VF-TAMPERED";
+  assert.equal((await verifyPassport(alteredCase,null,webcrypto)).ok,false);
+});
