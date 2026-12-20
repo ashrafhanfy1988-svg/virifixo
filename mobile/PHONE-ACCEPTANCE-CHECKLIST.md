@@ -2,37 +2,28 @@
 
 **Purpose:** Verify the refreshed Android preview without replacing the existing working VIRIFIXO app.
 
-## Verified package to use
+## Current installation status
 
 - Device target: Samsung Galaxy A16, Android 16.
-- Package ID: `com.virifixo.mobile.safetytest`; app label: `VIRIFIXO Safety Test`.
-- Latest verified build: GitHub Actions run #287, 20 December 2026: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50592378828
-- APK SHA-256: `87f7ff473d939df248d25e7ac50352915e530b7e46be6a7b0f32df6a8319437a`.
-- Signer SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1` (matches the persistent CI keystore).
-- The original `com.virifixo.mobile.apipreview` package is separate and must remain installed.
+- Test package ID: `com.virifixo.mobile.safetytest`; expected app label: `VIRIFIXO Safety Test`.
+- Current source branch: `feat/android-settings-video-report-2026-12-20`, PR #67.
+- Source-level regression checks have passed, but **a successful APK build for the current branch head has not been verified**.
+- The previously verified APK from run #287 is an older baseline and does not include all current PR #67 changes. **Do not download or install that older APK as the current report build.**
+- Keep the existing `com.virifixo.mobile.apipreview` installation untouched.
 
-## Installation — USB is not required
+## Before any new installation
 
-1. Download the verified `app-debug.apk` to the phone's **Downloads** folder.
-2. Open **My Files > Downloads** and tap `app-debug.apk`.
-3. If Android asks, allow installation from **My Files** for this installation only, then return to the installer.
-4. Install **VIRIFIXO Safety Test**. It is a separate package and should appear alongside the original app.
-5. Do not uninstall either app. If Android reports that the app cannot be installed, stop and send the exact message; do not clear app data or remove the original app.
+1. Wait for a successful GitHub Actions Android build on the exact current PR #67 head.
+2. Verify the APK SHA-256, package ID, app label, and signing-certificate fingerprint against that run's output.
+3. Confirm the artifact belongs to the exact branch head being tested.
+4. Only then download the verified APK to the phone's **Downloads** folder.
+5. Open **My Files > Downloads** and tap the APK. If Android asks, allow installation from My Files for this installation only, then return to the installer.
+6. Install the separate **VIRIFIXO Safety Test** package. Do not uninstall either app or clear app data.
+7. If the package/signature check fails or Android reports an installation error, stop and preserve the existing installation.
 
-The APK checksum above must match the downloaded file before installation. The CI run verified the package ID, app label, and persistent signing certificate. USB debugging and ADB are optional and are not needed for this manual installation route.
+USB debugging and ADB are optional and are not needed for manual installation after verification.
 
-## Optional Windows/ADB installation
-
-Only if USB is already working: save the APK as `%USERPROFILE%\\Downloads\\virifixo-android-safety-test.apk` and `INSTALL-SIDE-BY-SIDE-TEST.ps1` in the same folder, then run:
-
-~~~powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\\INSTALL-SIDE-BY-SIDE-TEST.ps1 -ExpectedApkSha256 "87f7ff473d939df248d25e7ac50352915e530b7e46be6a7b0f32df6a8319437a"
-~~~
-
-The helper checks the exact APK SHA-256, package ID, app label, signer fingerprint, authorized device, and preservation of existing VIRIFIXO packages. It does not uninstall the original app.
-
-## On-device checks
+## On-device checks — after the current APK is verified
 
 ### 1. Installation and language
 - [ ] A new icon named **VIRIFIXO Safety Test** appears.
@@ -56,13 +47,14 @@ The helper checks the exact APK SHA-256, package ID, app label, signer fingerpri
 - [ ] Confirm explicit limitations: virus/malware scan NOT PERFORMED; account compromise NOT CHECKED; video authenticity NOT ESTABLISHED.
 - [ ] Confirm AI-generated/manipulated media, composite images, fraud/impersonation, and fabricated-event checks are marked pending/not analyzed, not presented as clean results.
 - [ ] Confirm the report can be refreshed and cleared.
+- [ ] Confirm a changed URL or new check does not leave a stale saved report.
 
 ### 4. Local image, video, and QR
 - [ ] Select a sample JPEG and confirm available EXIF details are displayed.
 - [ ] Select a short sample video and confirm the five-frame sampling result appears.
-- [ ] Decode a QR image containing 'https://example.com'; confirm the payload is shown and is not opened automatically.
-- [ ] Check 'https://example.com' and 'http://example.com' with local SafeLink; inspect the advisory indicators.
-- [ ] Check 'http://localhost' and confirm the non-public destination is blocked.
+- [ ] Decode a QR image containing `https://example.com`; confirm the payload is shown and is not opened automatically.
+- [ ] Check `https://example.com` and `http://example.com` with local SafeLink; inspect the advisory indicators.
+- [ ] Check `http://localhost` and confirm the non-public destination is blocked.
 - [ ] Confirm SafeLink/QR labels say review/blocked indicators, not a confirmed malware or virus verdict.
 - [ ] If practical, disable Wi-Fi/mobile data briefly and confirm local EXIF, QR decode, and local URL analysis still function; restore connectivity before YouTube checks.
 
