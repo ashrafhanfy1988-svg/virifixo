@@ -39,3 +39,16 @@ See `mobile/PHONE-ACCEPTANCE-CHECKLIST.md` for the exact on-device test sequence
 - The shortcut uses the existing report screen and current in-session result store; SafeLink and QR Shield results remain local and appear in their respective report sections after analysis.
 - Added an automated regression assertion that the header shortcut targets the existing report screen and uses the shared screen-navigation handler.
 - This is an isolated Android test-branch change. A fresh CI build and Samsung Galaxy A16 acceptance test are required before treating the updated APK as verified. Do not install it over the current test APK until its package/signing identity and checksum are checked.
+
+
+## Latest verified Android package — 20 December 2026 (PR #67 / run #283)
+
+- Workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50580227665 — all 20 build steps succeeded.
+- Artifact ID: `17347392401`; ZIP SHA-256: `70bf0a97b4cd0a3dfc787467bd018da546dd057db5be2d6757cbe829d0678208`; expires 27 December 2026 04:22 UTC.
+- Extracted APK: `app-debug.apk`, 4,788,725 bytes; APK SHA-256: `87f7ff473d939df248d25e7ac50352915e530b7e46be6a7b0f32df6a8319437a`.
+- Package ID: `com.virifixo.mobile.safetytest`; label: `VIRIFIXO Safety Test`.
+- Signer certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`; CI explicitly confirmed the APK signer matches the configured persistent keystore.
+- npm audit reported 0 vulnerabilities. CI validated app JavaScript syntax, API integration, URL/EXIF regression tests, Android assembly, package identity, signer, and artifact upload.
+- Downloaded the artifact ZIP and independently computed the extracted APK and ZIP SHA-256 values; inspected the packaged APK and confirmed the Settings > Open video report action, English/Arabic labels, security-status disclosures, and contact email `ashrafhanfy1988@gmail.com`.
+- This is still a debug/test build. No physical Galaxy A16 acceptance test has been completed. The report explicitly says malware scan NOT PERFORMED, account compromise NOT CHECKED, authenticity NOT ESTABLISHED, and AI/manipulation checks NOT ANALYZED.
+- Because the package ID is separate from `com.virifixo.mobile.apipreview` and the persistent signer is verified, this build is eligible for a side-by-side test install after the owner chooses to install it. USB/ADB is optional; see the updated phone checklist.
