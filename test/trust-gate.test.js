@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
 globalThis.VIRIFIXOSafeLink=require("../mobile/www/safelink.js");
-const {reviewUrl,fingerprintFile}=require("../mobile/www/trust-gate.js");
+const {reviewUrl,fingerprintFile,inspectFileSignature}=require("../mobile/www/trust-gate.js");
 test("pre-click wraps SafeLink signals and preserves unperformed checks",async()=>{
  const r=await reviewUrl("https://bit.ly/example");
  assert.equal(r.ok,true);assert.equal(r.kind,"pre_click");
@@ -33,4 +33,23 @@ test("pre-upload rejects oversized files before reading",async()=>{
  let read=false;
  const r=await fingerprintFile({name:"large.bin",size:100*1024*1024+1,type:"application/octet-stream",arrayBuffer:async()=>{read=true;return new ArrayBuffer(0)}});
  assert.equal(r.ok,false);assert.equal(read,false);
+});
+
+test("file signature recognizes a PNG header",async()=>{
+ const bytes=Uint8Array.from([137,80,78,71,13,10,26,10]);
+ const file={name:"image.png",size:bytes.length,type:"image/png",slice:(a,b)=>({arrayBuffer:async()=>bytes.slice(a,b).buffer}),arrayBuffer:async()=>bytes.buffer};
+ const r=await inspectFileSignature(file);
+ assert.equal(r.detectedType,"png");assert.equal(r.status,"recognized");assert.equal(r.mismatch,false);
+});
+test("file signature flags a misleading extension and MIME type",async()=>{
+ const bytes=Uint8Array.from([137,80,78,71,13,10,26,10]);
+ const file={name:"photo.jpg",size:bytes.length,type:"image/jpeg",slice:(a,b)=>({arrayBuffer:async()=>bytes.slice(a,b).buffer}),arrayBuffer:async()=>bytes.buffer};
+ const r=await inspectFileSignature(file);
+ assert.equal(r.detectedType,"png");assert.equal(r.status,"mismatch");assert.equal(r.mismatch,true);
+});
+test("unrecognized file signatures remain inconclusive, not clean",async()=>{
+ const bytes=Uint8Array.from([1,2,3,4,5,6]);
+ const file={name:"unknown.bin",size:bytes.length,type:"application/octet-stream",slice:(a,b)=>({arrayBuffer:async()=>bytes.slice(a,b).buffer}),arrayBuffer:async()=>bytes.buffer};
+ const r=await inspectFileSignature(file);
+ assert.equal(r.detectedType,"unknown");assert.equal(r.status,"unrecognized");assert.equal(r.mismatch,false);
 });
