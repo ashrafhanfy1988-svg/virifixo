@@ -231,7 +231,7 @@ document.getElementById("trustGateCheckUrl").addEventListener("click",async()=>{
   const lines=lang==="ar"
    ?["نتيجة مراجعة ما قبل الفتح: "+(arabicVerdicts[r.verdict]||"غير محددة"),"المضيف: "+r.hostname,...r.signals.map(x=>arabicSignals[x.code]||"مؤشر إضافي: "+x.code),"فحص التحويلات: لم يتم","سمعة الرابط خارجياً: غير متصلة","فحص البرمجيات الخبيثة: لم يتم",r.flags.length?"ظهرت مؤشرات تستدعي الحذر. لا تفتح الرابط اعتماداً على هذا الفحص وحده.":"لم تظهر مؤشرات ضمن هذه الفحوص المحلية المحدودة، وهذا لا يثبت أن الرابط آمن."]
    :["Pre-click verdict: "+r.verdict,"Host: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"Redirect inspection: NOT PERFORMED","External reputation: NOT CONNECTED","Malware scan: NOT PERFORMED",r.message];
-  out.textContent=lines.join("\\n");reportData.trustGate={lines};
+  out.textContent=lines.join("\n");reportData.trustGate={lines};
  }catch(e){const message=lang==="ar"?"حدث خطأ أثناء مراجعة الرابط محلياً.":"Could not review this URL locally.";out.textContent=message;reportData.trustGate={lines:[message]};}
 });
 document.getElementById("trustGateCheckFile").addEventListener("click",async()=>{
@@ -244,7 +244,7 @@ document.getElementById("trustGateCheckFile").addEventListener("click",async()=>
   const lines=lang==="ar"
    ?["تم إنشاء بصمة ما قبل الرفع","الملف: "+r.name,"النوع: "+r.mimeType,"الحجم: "+r.sizeBytes+" بايت","SHA-256: "+r.sha256,"مراجعة البيانات الوصفية: خصائص أساسية فقط","التحقق من بنية الملف: لم يتم","فحص البرمجيات الخبيثة: لم يتم","الحكم: لم يتم فحص الأمان","تم إنشاء بصمة محلية فقط؛ لم يتم رفع الملف أو فحصه بحثاً عن برمجيات خبيثة."]
    :["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
-  out.textContent=lines.join("\\n");reportData.trustGate={lines};
+  out.textContent=lines.join("\n");reportData.trustGate={lines};
  }catch(e){out.textContent=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":"Fingerprint failed: "+(e.message||"Unknown error.");}
 });
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
