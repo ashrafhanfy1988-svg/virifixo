@@ -99,13 +99,38 @@
       }
       previousHash = hash;
     }
-    if (!passport.eventLog.length || previousHash !== passport.eventChainHead) {
-      return { ok: false, eventsValid: false, originalFileMatch: null, error: "Event-chain head does not match." };
+    if (passport.eventLog.length !== 3 || previousHash !== passport.eventChainHead) {
+      return { ok: false, eventsValid: false, originalFileMatch: null, error: "Event-chain length or head does not match the supported passport format." };
+    }
+    const [created, fingerprinted, findings] = passport.eventLog;
+    const evidence = passport.evidence;
+    const createdDetails = created.details || {};
+    const fingerprintDetails = fingerprinted.details || {};
+    const findingsDetails = findings.details || {};
+    if (
+      passport.schemaVersion !== "1.0" ||
+      !evidence ||
+      created.type !== "CASE_CREATED" ||
+      createdDetails.caseId !== passport.caseId ||
+      createdDetails.schemaVersion !== passport.schemaVersion ||
+      created.timestamp !== passport.createdAt ||
+      fingerprinted.type !== "EVIDENCE_FINGERPRINTED" ||
+      fingerprintDetails.filename !== evidence.filename ||
+      fingerprintDetails.mediaType !== evidence.mediaType ||
+      fingerprintDetails.sizeBytes !== evidence.sizeBytes ||
+      fingerprintDetails.sha256 !== evidence.sha256 ||
+      findings.type !== "FINDINGS_SNAPSHOT_RECORDED" ||
+      !Array.isArray(findingsDetails.checksIncluded) ||
+      !passport.findingsSnapshot ||
+      JSON.stringify([...findingsDetails.checksIncluded].sort()) !== JSON.stringify(Object.keys(passport.findingsSnapshot).sort()) ||
+      findingsDetails.accountSourceContextIncluded !== Boolean(passport.accountSourceContext)
+    ) {
+      return { ok: false, eventsValid: false, originalFileMatch: null, error: "Passport manifest does not match its hash-linked evidence and findings events." };
     }
     let originalFileMatch = null;
     if (originalFile) {
       const bytes = await originalFile.arrayBuffer();
-      originalFileMatch = await digest(bytes, cryptoApi) === passport.evidence.sha256;
+      originalFileMatch = await digest(bytes, cryptoApi) === evidence.sha256;
     }
     return { ok: true, eventsValid: true, originalFileMatch, error: null };
   }
