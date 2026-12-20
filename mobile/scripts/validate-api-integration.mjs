@@ -38,16 +38,16 @@ assert.doesNotMatch(html, /YOUTUBE_API_KEY/);
 assert.doesNotMatch(html, /XMLHttpRequest|new\s+FormData\s*\(/);
 console.log("Android API integration: 15 base assertions passed.");
 
-assert.match(html, /document\.getElementById\("youtubeUrl"\)\.addEventListener\("input",\(\)=>\{lastYoutubeResult=null;reportData\.youtube=null;cancelYoutubeRequest\(\);refreshYoutubePlayerAvailability\(\);resetYoutubePlayer\(\);\}\)/);
+assert.match(html, /document\.getElementById\("youtubeUrl"\)\.addEventListener\("input",\(\)=>\{lastYoutubeResult=null;reportData\.youtube=null;persistYoutubeReport\(\);cancelYoutubeRequest\(\);refreshYoutubePlayerAvailability\(\);resetYoutubePlayer\(\);\}\)/);
 assert.match(html, /function cancelYoutubeRequest\(\)\{youtubeRequestId\+\+;if\(activeYoutubeRequest\)\{activeYoutubeRequest\.abort\(\)/);
 assert.match(html, /if\(requestId!==youtubeRequestId\)return/);
 assert.match(html, /if\(requestId===youtubeRequestId\)status\.textContent/);
-assert.match(html, /cancelYoutubeRequest\(\);lastYoutubeResult=null;reportData\.youtube=null;lastVerifiedType=null;verifiedYoutubeVideoId=null;lastPreplayReport=null;/);
+assert.match(html, /cancelYoutubeRequest\(\);lastYoutubeResult=null;reportData\.youtube=null;persistYoutubeReport\(\);lastVerifiedType=null;verifiedYoutubeVideoId=null;lastPreplayReport=null;/);
 assert.match(html, /signal:controller\.signal,mode:"cors",credentials:"omit"/);
 assert.match(html, /validatedYoutubeVideoId=null;player\.disabled=true/);
 console.log("Android stale-response cancellation, request privacy, and player-reset assertions passed.");
 
-assert.match(html, /document\.getElementById\("youtubeType"\)\.addEventListener\("change",\(\)=>\{\s*cancelYoutubeRequest\(\);resetYoutubePlayer\(\);reportData\.youtube=null;[\s\S]*?refreshYoutubePlayerAvailability\(\);/);
+assert.match(html, /document\.getElementById\("youtubeType"\)\.addEventListener\("change",\(\)=>\{\s*cancelYoutubeRequest\(\);resetYoutubePlayer\(\);reportData\.youtube=null;persistYoutubeReport\(\);[\s\S]*?refreshYoutubePlayerAvailability\(\);/);
 assert.match(html, /mediaPicker\.disabled=true/);
 assert.match(html, /finally\{mediaPicker\.disabled=false;analyzeButton\.disabled=!selectedMediaFile/);
 console.log("YouTube type-switch stale-player and media-picker race guards passed.");
@@ -170,3 +170,16 @@ assert.match(html, /frame-src https:\/\/www\.youtube-nocookie\.com https:\/\/www
 assert.match(html, /name="referrer" content="strict-origin-when-cross-origin"/);
 assert.doesNotMatch(html, /<script\s+src=["']https?:\/\//i);
 console.log("Mobile WebView CSP and referrer policy assertions passed.");
+
+// Persistent report snapshot, bilingual overall verdict, and honest capability boundaries.
+assert.match(html, /const REPORT_STORAGE_KEY=/);
+assert.match(html, /localStorage\.getItem\(REPORT_STORAGE_KEY/);
+assert.match(html, /localStorage\.setItem\(REPORT_STORAGE_KEY/);
+assert.match(html, /Overall assessment & recommendations/);
+assert.match(html, /Overall result: PARTIAL REVIEW — YELLOW/);
+assert.match(html, /النتيجة العامة: مراجعة جزئية/);
+assert.match(html, /Virus \/ malware scan: NOT PERFORMED/);
+assert.match(html, /AI-generated video \/ image: NOT ANALYZED/);
+assert.match(html, /Missing checks remain PENDING, not PASSED/);
+assert.match(html, /verify the publisher through an independent trusted source/);
+console.log("Persistent YouTube report, bilingual overall assessment, and pending-capability disclosures passed.");
