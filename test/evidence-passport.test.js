@@ -40,6 +40,13 @@ test("detects when a supplied original file does not match the fingerprint", asy
   assert.equal(checked.originalFileMatch,false);
 });
 
+test("rejects oversized evidence before reading file bytes", async () => {
+  let read=false;
+  const oversized={name:"large.bin",type:"application/octet-stream",size:100*1024*1024+1,arrayBuffer:async()=>{read=true;return new ArrayBuffer(0)}};
+  await assert.rejects(()=>createPassport({file:oversized,report:{}},webcrypto),/100 MB/);
+  assert.equal(read,false);
+});
+
 test("requires a media file and secure cryptography", async () => {
   await assert.rejects(()=>createPassport({report:{}},webcrypto),/Choose a media file/);
   await assert.rejects(()=>createPassport({file:file("a",[1])},{ }),/Secure local cryptography/);
