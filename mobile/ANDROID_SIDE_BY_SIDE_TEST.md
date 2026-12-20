@@ -9,7 +9,7 @@
 ## Build verification status — 20 December 2026
 
 - Current PR: [#67](https://github.com/ashrafhanfy1988-svg/virifixo/pull/67), draft only.
-- Current branch head at this documentation revision: `b47f8ab713e4261e3ea20d25494e7608ca56669c`. Any later documentation commit changes the branch head; check PR #67 for the exact current SHA.
+- Application and regression-test source reviewed: `b47f8ab713e4261e3ea20d25494e7608ca56669c`. This documentation-only correction is commit `73216e94ef842a280e2e6b502420c1da678e86d7`; check PR #67 for the latest branch head.
 - Source-level static checks were completed for the current branch, including 129 regression assertions and JavaScript syntax checks.
 - **No successful Android Actions build or APK artifact has been verified for the current branch head. Do not install or distribute an APK as if it contains the latest PR #67 changes.**
 - The most recent independently verified APK is an older baseline from Actions run [#287](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50592378828), built from commit `5816cb0187891fbfd4f29e9bd378139dd1abb92f`, not the current PR #67 head. Its details are retained below for traceability only; it is not the current candidate.
