@@ -69,3 +69,12 @@ test("rejects manifest tampering even when the event hashes are unchanged", asyn
   alteredCase.caseId="VF-TAMPERED";
   assert.equal((await verifyPassport(alteredCase,null,webcrypto)).ok,false);
 });
+
+test("returns a validation failure instead of throwing on malformed event entries", async () => {
+  const passport=await createPassport({file:file("proof.jpg",[2,4,6]),report:{}},webcrypto);
+  const malformed=structuredClone(passport);
+  malformed.eventLog[1]=null;
+  const checked=await verifyPassport(malformed,null,webcrypto);
+  assert.equal(checked.ok,false);
+  assert.match(checked.error,/malformed/i);
+});
