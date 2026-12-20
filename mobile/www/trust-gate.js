@@ -25,7 +25,12 @@
    const part=file.slice(0,64);
    if(part&&typeof part.arrayBuffer==="function")header=new Uint8Array(await part.arrayBuffer());
   }
-  if(!header){\n   const all=await file.arrayBuffer();\n   if(all instanceof ArrayBuffer)header=new Uint8Array(all.slice(0,64));\n   else if(ArrayBuffer.isView(all))header=new Uint8Array(all.buffer.slice(all.byteOffset,all.byteOffset+Math.min(all.byteLength,64)));\n   else return{status:"unavailable",detectedType:"unknown",mismatch:false};\n  }
+  if(!header){
+   const all=await file.arrayBuffer();
+   if(all instanceof ArrayBuffer)header=new Uint8Array(all.slice(0,64));
+   else if(ArrayBuffer.isView(all))header=new Uint8Array(all.buffer.slice(all.byteOffset,all.byteOffset+Math.min(all.byteLength,64)));
+   else return{status:"unavailable",detectedType:"unknown",mismatch:false};
+  }
   const ascii=(start,length)=>Array.from(header.slice(start,start+length),x=>String.fromCharCode(x)).join("");
   let detectedType="unknown";
   if(header.length>=3&&header[0]===0xff&&header[1]===0xd8&&header[2]===0xff)detectedType="jpeg";
