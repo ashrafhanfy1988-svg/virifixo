@@ -16,7 +16,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--text);background:#1a304b}
 button.primary{background:linear-gradient(110deg,#287ce9,#5369e8);border:0;font-weight:700;width:100%;margin-top:12px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.lang{padding:7px 10px;font-size:12px}
+.lang{padding:7px 10px;font-size:12px}.report-shortcut{padding:7px 8px;font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 h1{font-size:27px;line-height:1.25;margin:6px 0 10px}h2{font-size:18px;margin:0 0 10px}
 p{margin:7px 0;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--cyan);font-weight:800}
 .card{background:linear-gradient(145deg,var(--panel),#101c2d);border:1px solid var(--line);border-radius:17px;padding:17px;margin:13px 0}
@@ -47,7 +47,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">VIRIFIXO</div><div style="display:flex;gap:7px"><button class="lang" id="settingsShortcut" type="button" aria-label="Settings" title="Settings">⚙</button><button class="lang" id="language" type="button">العربية</button></div></header>
+<header><div class="brand">VIRIFIXO</div><div style="display:flex;gap:7px"><button class="lang" id="settingsShortcut" type="button" aria-label="Settings" title="Settings">⚙</button><button class="lang report-shortcut" data-go="report" type="button" aria-label="Open VIRIFIXO report" title="Open VIRIFIXO report"><span aria-hidden="true">▤</span> <span data-en="Report" data-ar="التقرير">Report</span></button><button class="lang" id="language" type="button">العربية</button></div></header>
 <main>
 <section class="screen" id="home">
  <div class="eyebrow" data-en="INDEPENDENT MEDIA VERIFICATION" data-ar="منصة مستقلة لمراجعة الوسائط">INDEPENDENT MEDIA VERIFICATION</div>
@@ -162,7 +162,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="note" data-en="No sign-in, billing, or purchase is active. Prices and usage limits require cost, tax, policy and owner review." data-ar="لا يوجد تسجيل دخول أو فوترة أو شراء فعلي. تتطلب الأسعار وحدود الاستخدام مراجعة التكاليف والضرائب والسياسات وموافقة صاحب المشروع.">No sign-in, billing, or purchase is active. Prices and usage limits require cost, tax, policy and owner review.</div>
 </section>
 </main>
-<footer>Created by: Ashraf Hanfy<br>VIRIFIXO is independent and is not affiliated with or endorsed by YouTube or Google.</footer>
+<footer>Ideas, feedback &amp; suggestions | الأفكار والآراء والمقترحات: <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a><br>VIRIFIXO is independent and is not affiliated with or endorsed by YouTube or Google.</footer>
 </div>
 <nav aria-label="Main navigation">
  <button data-go="home" aria-current="page">⌂<br><span data-en="Home" data-ar="الرئيسية">Home</span></button>

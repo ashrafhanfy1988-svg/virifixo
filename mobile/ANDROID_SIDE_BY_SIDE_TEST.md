@@ -31,3 +31,11 @@ The APK has not yet been installed or tested on the physical Galaxy A16. CI succ
 
 
 See `mobile/PHONE-ACCEPTANCE-CHECKLIST.md` for the exact on-device test sequence and expected results.
+
+
+## Report navigation fix — 19 December 2026
+
+- Added a persistent bilingual **Report / التقرير** shortcut to the app header, visible from YouTube, Local Media, SafeLink, QR Shield, and other screens.
+- The shortcut uses the existing report screen and current in-session result store; SafeLink and QR Shield results remain local and appear in their respective report sections after analysis.
+- Added an automated regression assertion that the header shortcut targets the existing report screen and uses the shared screen-navigation handler.
+- This is an isolated Android test-branch change. A fresh CI build and Samsung Galaxy A16 acceptance test are required before treating the updated APK as verified. Do not install it over the current test APK until its package/signing identity and checksum are checked.

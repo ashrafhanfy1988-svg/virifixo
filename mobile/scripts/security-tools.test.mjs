@@ -213,3 +213,15 @@ test("Local SafeLink and QR warnings use a review state, not a confirmed-threat 
  assert.match(js,/Local QR indicators only; not a confirmed threat or antivirus verdict/);
  assert.match(html,/for\(const flag of urlFlags\)add/);
 });
+
+test("A global Report shortcut is available from every Android screen",()=>{
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
+ const headerStart=html.indexOf("<header>");
+ const headerEnd=html.indexOf("</header>",headerStart);
+ const header=headerStart>=0&&headerEnd>=0?html.slice(headerStart,headerEnd+9):"";
+ assert.ok(header.includes('data-go="report"'));
+ assert.ok(header.includes('data-en="Report" data-ar="التقرير"'));
+ assert.ok(html.includes('id="report"'));
+ assert.ok(app.includes('document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)))'));
+});
