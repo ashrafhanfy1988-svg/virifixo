@@ -16,8 +16,8 @@
    checks:[{name:"URL structure",status:"performed"},{name:"Redirect destination",status:"not_performed"},{name:"External reputation",status:"not_connected"},{name:"Malware scan",status:"not_performed"}],
    message:r.message,limitations:r.limitations};
  }
- const EXTENSION_TYPES={jpg:"jpeg",jpeg:"jpeg",png:"png",gif:"gif",webp:"webp",pdf:"pdf",zip:"zip",mp4:"mp4",m4v:"mp4",mov:"quicktime",webm:"webm",mkv:"matroska",wav:"wav",mp3:"mp3",ogg:"ogg",flac:"flac",bmp:"bmp",tif:"tiff",tiff:"tiff"};
- const MIME_TYPES={"image/jpeg":"jpeg","image/png":"png","image/gif":"gif","image/webp":"webp","application/pdf":"pdf","application/zip":"zip","application/x-zip-compressed":"zip","video/mp4":"mp4","video/quicktime":"quicktime","video/webm":"webm","video/x-matroska":"matroska","audio/wav":"wav","audio/x-wav":"wav","audio/mpeg":"mp3","audio/ogg":"ogg","audio/flac":"flac","image/bmp":"bmp","image/tiff":"tiff"};
+ const EXTENSION_TYPES={jpg:"jpeg",jpeg:"jpeg",png:"png",gif:"gif",webp:"webp",pdf:"pdf",zip:"zip",mp4:"mp4",m4v:"mp4",mov:"quicktime",webm:"ebml",mkv:"ebml",heic:"heif",heif:"heif",avif:"avif",m4a:"mp4",wav:"wav",mp3:"mp3",ogg:"ogg",flac:"flac",bmp:"bmp",tif:"tiff",tiff:"tiff"};
+ const MIME_TYPES={"image/jpeg":"jpeg","image/png":"png","image/gif":"gif","image/webp":"webp","application/pdf":"pdf","application/zip":"zip","application/x-zip-compressed":"zip","video/mp4":"mp4","video/quicktime":"quicktime","video/webm":"ebml","video/x-matroska":"ebml","image/heic":"heif","image/heif":"heif","image/avif":"avif","audio/mp4":"mp4","audio/wav":"wav","audio/x-wav":"wav","audio/mpeg":"mp3","audio/ogg":"ogg","audio/flac":"flac","image/bmp":"bmp","image/tiff":"tiff"};
  async function inspectFileSignature(file){
   if(!file||typeof file.arrayBuffer!=="function")return{status:"unavailable",detectedType:"unknown",mismatch:false};
   let header;
@@ -39,10 +39,10 @@
   else if(header.length>=4&&ascii(0,4)==="fLaC")detectedType="flac";
   else if(header.length>=3&&ascii(0,3)==="ID3")detectedType="mp3";
   else if(header.length>=2&&header[0]===0xff&&(header[1]&0xe0)===0xe0)detectedType="mp3";
-  else if(header.length>=4&&header[0]===0x1a&&header[1]===0x45&&header[2]===0xdf&&header[3]===0xa3)detectedType="webm";
+  else if(header.length>=4&&header[0]===0x1a&&header[1]===0x45&&header[2]===0xdf&&header[3]===0xa3)detectedType="ebml";
   else if(header.length>=2&&ascii(0,2)==="BM")detectedType="bmp";
   else if(header.length>=4&&((ascii(0,2)==="II"&&header[2]===0x2a&&header[3]===0)||(ascii(0,2)==="MM"&&header[2]===0&&header[3]===0x2a)))detectedType="tiff";
-  else if(header.length>=12&&ascii(4,4)==="ftyp")detectedType=ascii(8,4)==="qt  "?"quicktime":"mp4";
+  else if(header.length>=12&&ascii(4,4)==="ftyp"){const brand=ascii(8,4);detectedType=brand==="qt  "?"quicktime":(["heic","heix","mif1","msf1"].includes(brand)?"heif":(["avif","avis"].includes(brand)?"avif":"mp4"));}
   const extension=String(file.name||"").toLowerCase().split(".").pop();
   const extensionType=EXTENSION_TYPES[extension]||null;
   const declaredMime=String(file.type||"").toLowerCase().split(";")[0].trim();
