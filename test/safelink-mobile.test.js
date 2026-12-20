@@ -29,6 +29,12 @@ test("does not claim a clean URL is safe or contact the destination",()=>{
  assert.equal(r.reputationStatus,"NOT_CONNECTED");
 });
 
+test("blocks documentation, benchmarking and multicast address ranges",()=> {
+ for(const u of [
+  "http://198.51.100.7/","http://203.0.113.9/","http://198.18.0.1/",
+  "http://198.19.255.254/","http://192.88.99.1/","http://[ff02::1]/"
+ ]) assert.equal(analyzeUrl(u).blocked,true,u);
+});
 test("blocks IPv4-mapped IPv6 private and loopback destinations",()=>{
  for(const u of ["http://[::ffff:127.0.0.1]/","http://[::ffff:7f00:1]/","http://[::ffff:0a00:1]/","http://[::ffff:192.168.1.2]/"])
   assert.equal(analyzeUrl(u).blocked,true,u);
