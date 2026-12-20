@@ -17,6 +17,7 @@
     cryptoApi.getRandomValues(bytes);
     return "VF-" + hex(bytes).toUpperCase();
   }
+  const MAX_EVIDENCE_FILE_BYTES = 100 * 1024 * 1024;
   async function createPassport(input, cryptoApi, now) {
     cryptoApi = cryptoApi || (root && root.crypto);
     now = now || new Date();
@@ -25,7 +26,10 @@
     }
     const file = input && input.file;
     if (!file || typeof file.arrayBuffer !== "function") throw new Error("Choose a media file before creating an Evidence Passport.");
+    if (!Number.isFinite(file.size) || file.size < 0) throw new Error("Media file size is unavailable.");
+    if (file.size > MAX_EVIDENCE_FILE_BYTES) throw new Error("Media file exceeds the 100 MB Evidence Passport limit.");
     const fileBytes = await file.arrayBuffer();
+    if (fileBytes.byteLength > MAX_EVIDENCE_FILE_BYTES) throw new Error("Media file exceeds the 100 MB Evidence Passport limit.");
     const fileHash = await digest(fileBytes, cryptoApi);
     const createdAt = now.toISOString();
     const caseId = randomCaseId(cryptoApi);
