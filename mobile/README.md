@@ -63,3 +63,12 @@ CI validation: Android debug build #9 completed successfully on 2026-12-13 and u
 Android debug build #10 also completed successfully on 2026-12-13. Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49084191288. Artifact: `virifixo-android-debug` (4,380,900 bytes; SHA-256 `57cb9a5056a18fc258333f3232607dfc0643f43a00d7f2c843e07ccb01ee87a6`). This is a separate internal debug artifact and still requires physical-device installation and acceptance testing. Artifact retention expires 2026-12-20.
 
 Latest TRUST GATE verification (2026-12-20): workflow run #50623806972 succeeded, including the combined URL/file report regression test, JavaScript checks, mobile unit tests, local-only SafeLink/QR Shield assertions, Android manifest privacy checks, APK assembly, and artifact upload. The downloaded APK was inspected directly: 4,857,339 bytes; SHA-256 `51a999e69d8720c19eeee00ffa3aea37900d871b96af6520725be9dcf4bd008e`. The packaged HTML contains separate URL/file result storage and combines both into one TRUST GATE report section. This is a package-content check, not a physical-device runtime test or a security certification. Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50623806972.
+
+## TRUST GATE interpretation rules (2026-12-20)
+
+- A recognized file signature means only that the initial bytes match a known container or format marker; it does not establish that the complete file is well-formed or benign.
+- Filename extensions and MIME values are supplied or inferred labels, not cryptographic evidence. A match between them and a header is consistency evidence only.
+- A mismatch is a warning that the file's labels and detected header disagree. It is not, by itself, proof of malicious intent.
+- An unknown header is **inconclusive**, not automatically malicious and not automatically safe.
+- Do not open, execute, extract, or preview a suspicious file solely because TRUST GATE reports a matching signature. Keep operating-system and application protections enabled.
+- Future antivirus integration must be a separate, explicitly named scan with a documented engine, signature freshness, scan coverage, and failure state. Never turn the current header check into a green “virus-free” result.
