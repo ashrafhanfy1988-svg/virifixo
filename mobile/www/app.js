@@ -44,6 +44,13 @@ function renderReport(){
  }else{
   add(tr("Video details","تفاصيل الفيديو"),[tr("No video metadata check has been completed in this session.","لم يتم إكمال فحص بيانات أي فيديو في هذه الجلسة.")]);
  }
+ add(tr("AI-generated and manipulated content review","فحص المحتوى المُنشأ والمُعدّل بالذكاء الاصطناعي"),[
+  tr("AI-generated video / image: NOT ANALYZED — no AI-detection model is connected.","فيديو / صورة مُنشأة بالذكاء الاصطناعي: لم يتم التحليل — لا يوجد نموذج كشف ذكاء اصطناعي متصل."),
+  tr("Composite images / visual manipulation: NOT ANALYZED — no forensic image comparison has been run.","الصور المركبة / التلاعب البصري: لم يتم التحليل — لم يُجرَ فحص جنائي لمقارنة الصور."),
+  tr("Fraud / impersonation / deception: NOT DETERMINED — check the link and source separately; metadata alone cannot establish fraud.","الاحتيال / انتحال الهوية / الخداع: لم يتم التحديد — افحص الرابط والمصدر بشكل مستقل؛ بيانات الفيديو وحدها لا تثبت الاحتيال."),
+  tr("False or fabricated event: NOT VERIFIED — requires independent sources and contextual fact-checking.","حدث زائف أو مختلق: لم يتم التحقق — يتطلب مصادر مستقلة وتدقيقاً للسياق."),
+  tr("Important: these are pending checks, not clean results. AI-detection signals can be uncertain and must not be treated as proof on their own.","مهم: هذه فحوص معلّقة وليست نتائج سليمة. مؤشرات كشف الذكاء الاصطناعي قد تكون غير مؤكدة ولا تُعد دليلاً بمفردها.")
+ ]); 
  add(tr("Local image / video","الصورة / الفيديو المحلي"),reportData.media||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
  add("SafeLink",reportData.safeLink||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
  add("QR Shield",reportData.qr||[tr("No QR text has been analyzed.","لم يتم تحليل نص QR.")]);
