@@ -212,7 +212,7 @@ document.getElementById("trustGateCheckUrl").addEventListener("click",async()=>{
  const r=await window.VIRIFIXOTrustGate.reviewUrl(document.getElementById("trustGateUrl").value);
  if(!r.ok){out.textContent=r.error;reportData.trustGate={lines:["Pre-click review failed: "+r.error]};return;}
  const lines=["Pre-click verdict: "+r.verdict,"Host: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"Redirect inspection: NOT PERFORMED","External reputation: NOT CONNECTED","Malware scan: NOT PERFORMED",r.message];
- out.textContent=lines.join("\\n");reportData.trustGate={lines};
+ out.textContent=lines.join("\n");reportData.trustGate={lines};
 });
 document.getElementById("trustGateCheckFile").addEventListener("click",async()=>{
  const out=document.getElementById("trustGateFileResult"),file=document.getElementById("trustGateFile").files?.[0];
@@ -222,7 +222,7 @@ document.getElementById("trustGateCheckFile").addEventListener("click",async()=>
   const r=await window.VIRIFIXOTrustGate.fingerprintFile(file);
   if(!r.ok){out.textContent=r.error;reportData.trustGate={lines:["Pre-upload review failed: "+r.error]};return;}
   const lines=["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
-  out.textContent=lines.join("\\n");reportData.trustGate={lines};
+  out.textContent=lines.join("\n");reportData.trustGate={lines};
  }catch(e){out.textContent="Fingerprint failed: "+(e.message||"Unknown error.");}
 });
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
