@@ -8,8 +8,6 @@
 
 ## Build verification status — 20 December 2026
 
-<badge>Documentation status</badge>
-
 - Current PR: [#67](https://github.com/ashrafhanfy1988-svg/virifixo/pull/67), draft only.
 - Current branch head: `a7b8e67f5c917a2a3a2a502453bf4cba2038e96d`.
 - Source-level static checks were completed for the current branch, including 129 regression assertions and JavaScript syntax checks.
