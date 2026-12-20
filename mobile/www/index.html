@@ -235,7 +235,7 @@ document.getElementById("trustGateCheckUrl").addEventListener("click",async()=>{
    ?["نتيجة مراجعة ما قبل الفتح: "+(arabicVerdicts[r.verdict]||"غير محددة"),"المضيف: "+r.hostname,...r.signals.map(x=>arabicSignals[x.code]||"مؤشر إضافي: "+x.code),"فحص التحويلات: لم يتم","سمعة الرابط خارجياً: غير متصلة","فحص البرمجيات الخبيثة: لم يتم",r.flags.length?"ظهرت مؤشرات تستدعي الحذر. لا تفتح الرابط اعتماداً على هذا الفحص وحده.":"لم تظهر مؤشرات ضمن هذه الفحوص المحلية المحدودة، وهذا لا يثبت أن الرابط آمن."]
    :["Pre-click verdict: "+r.verdict,"Host: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"Redirect inspection: NOT PERFORMED","External reputation: NOT CONNECTED","Malware scan: NOT PERFORMED",r.message];
   out.textContent=lines.join("\n");reportData.trustGateUrl=lines;
- }catch(e){const message=lang==="ar"?"حدث خطأ أثناء مراجعة الرابط محلياً.":"Could not review this URL locally.";out.textContent=message;reportData.trustGate={lines:[message]};}
+ }catch(e){const message=lang==="ar"?"حدث خطأ أثناء مراجعة الرابط محلياً.":"Could not review this URL locally.";out.textContent=message;reportData.trustGateUrl=[message];}
 });
 document.getElementById("trustGateCheckFile").addEventListener("click",async()=>{
  const out=document.getElementById("trustGateFileResult"),file=document.getElementById("trustGateFile").files?.[0];
@@ -248,7 +248,7 @@ document.getElementById("trustGateCheckFile").addEventListener("click",async()=>
    ?["تم إنشاء بصمة ما قبل الرفع","الملف: "+r.name,"النوع: "+r.mimeType,"الحجم: "+r.sizeBytes+" بايت","SHA-256: "+r.sha256,"مراجعة البيانات الوصفية: خصائص أساسية فقط","التحقق من بنية الملف: لم يتم","فحص البرمجيات الخبيثة: لم يتم","الحكم: لم يتم فحص الأمان","تم إنشاء بصمة محلية فقط؛ لم يتم رفع الملف أو فحصه بحثاً عن برمجيات خبيثة."]
    :["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
   out.textContent=lines.join("\n");reportData.trustGateFile=lines;
- }catch(e){out.textContent=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":"Fingerprint failed: "+(e.message||"Unknown error.");}
+ }catch(e){const message=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":"Fingerprint failed: "+(e.message||"Unknown error.");out.textContent=message;reportData.trustGateFile=[message];}
 });
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  const result=window.VIRIFIXOSafeLink.analyzeUrl(document.getElementById("safeLinkInput").value);
