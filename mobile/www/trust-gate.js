@@ -22,6 +22,7 @@
   if(file.size>MAX_FILE_BYTES)return{ok:false,error:"File exceeds the 100 MB prototype limit."};
   if(!globalThis.crypto?.subtle)return{ok:false,error:"Secure SHA-256 is unavailable in this environment."};
   const bytes=await file.arrayBuffer();
+  if(bytes.byteLength>MAX_FILE_BYTES)return{ok:false,error:"File exceeds the 100 MB prototype limit."};
   const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
   const sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
   return{ok:true,kind:"pre_upload",name:String(file.name||"unnamed file").slice(0,255),
