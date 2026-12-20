@@ -16,8 +16,10 @@ main{max-width:760px;margin:24px auto;padding:22px}a{color:#80caff}h1,h2{color:#
 <p>VIRIFIXO is an independent preparation-stage application. It is not affiliated with, endorsed by, or an official product of YouTube or Google.</p>
 <h2>Informational indicators only</h2>
 <p>Media metadata, sampled frames, URL structure checks, and decoded QR content are supporting information. They do not establish authenticity, identify an author, guarantee that content is safe, or replace independent verification.</p>
-<h2>SafeLink and QR Shield</h2>
-<p>SafeLink performs limited local heuristic checks and does not contact the destination. QR Shield decodes QR content locally but does not open links, join networks, send messages, or execute actions. Neither feature is an antivirus or malware scanner.</p>
+<h2>SafeLink, TRUST GATE and QR Shield</h2>
+<p>SafeLink and TRUST GATE perform limited local URL-structure checks and file fingerprinting. They do not open destinations, follow redirects, query external URL reputation services, validate file structure, or scan for malware. A SHA-256 fingerprint identifies file bytes; it does not prove authenticity or safety. QR Shield decodes QR content locally but does not open links, join networks, send messages, or execute actions. None of these features is an antivirus or malware scanner.</p>
+<h2>Account context and Evidence Passport</h2>
+<p>Account/source context is supplied manually by the user. VIRIFIXO does not access private platform data or verify the real-world identity behind an account. An Evidence Passport is a local JSON evidence summary containing file metadata, a fingerprint, app-generated timestamps, selected findings, and optional user-provided context. The original media is not embedded. Its hash-linked records are tamper-evident within the exported package but are not digitally signed or independently timestamped; they do not establish who created the file or when the underlying media originated. Protect exported reports because they may contain personal or sensitive information.</p>
 <h2>Media analysis</h2>
 <p>Selected files are processed locally in this prototype. JPEG EXIF support is limited, and video analysis samples up to five frames subject to device and codec support. Metadata can be missing, altered, or misleading.</p>
 <h2>Acceptable use</h2>
