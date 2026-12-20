@@ -2,31 +2,35 @@
 
 **Purpose:** Verify the refreshed Android preview without replacing the existing working VIRIFIXO app.
 
-## Before installation
+## Current installation status
 
 - Device target: Samsung Galaxy A16, Android 16.
-- Save the CI-verified APK as '%USERPROFILE%\Downloads\virifixo-android-safety-test.apk'.
-- Save INSTALL-SIDE-BY-SIDE-TEST.ps1 in the same Downloads folder.
-- Enable USB debugging and authorize this PC.
-- Connect only one Android device.
-- Open PowerShell in Downloads and run:
+- Test package ID: `com.virifixo.mobile.safetytest`; expected app label: `VIRIFIXO Safety Test`.
+- Current source branch: `feat/android-settings-video-report-2026-12-20`, PR #67.
+- Source-level regression checks have passed, but **a successful APK build for the current branch head has not been verified**.
+- The previously verified APK from run #287 is an older baseline and does not include all current PR #67 changes. **Do not download or install that older APK as the current report build.**
+- Keep the existing `com.virifixo.mobile.apipreview` installation untouched.
 
-~~~powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\INSTALL-SIDE-BY-SIDE-TEST.ps1 -ExpectedApkSha256 "75a16fe16c209cf850778a89b15f092af4094d1057396d1eb83c395056aae853"
-~~~
+## Before any new installation
 
-The script checks the exact APK SHA-256, package ID, app label, signer fingerprint, the existing app, and the installed package list. It installs and launches only 'com.virifixo.mobile.safetytest'. It does not uninstall or update 'com.virifixo.mobile.apipreview'.
+1. Wait for a successful GitHub Actions Android build on the exact current PR #67 head.
+2. Verify the APK SHA-256, package ID, app label, and signing-certificate fingerprint against that run's output.
+3. Confirm the artifact belongs to the exact branch head being tested.
+4. Only then download the verified APK to the phone's **Downloads** folder.
+5. Open **My Files > Downloads** and tap the APK. If Android asks, allow installation from My Files for this installation only, then return to the installer.
+6. Install the separate **VIRIFIXO Safety Test** package. Do not uninstall either app or clear app data.
+7. If the package/signature check fails or Android reports an installation error, stop and preserve the existing installation.
 
-If any check fails, stop and share the exact error. Do not uninstall the existing app.
+USB debugging and ADB are optional and are not needed for manual installation after verification.
 
-## On-device checks
+## On-device checks — after the current APK is verified
 
 ### 1. Installation and language
 - [ ] A new icon named **VIRIFIXO Safety Test** appears.
 - [ ] The original **VIRIFIXO API Preview** app remains installed and opens.
 - [ ] The new test app opens without crashing.
 - [ ] English and Arabic labels render correctly.
+- [ ] Settings > Report management > **Open video report / فتح تقرير الفيديو** opens the combined report.
 
 ### 2. YouTube playback and metadata
 - [ ] Paste a valid public YouTube video URL.
@@ -38,19 +42,19 @@ If any check fails, stop and share the exact error. Do not uninstall the existin
 - [ ] Paste a second valid URL and confirm playback is still available without a report.
 
 ### 3. Local report
-- [ ] After a successful video check, the Create / Share report button appears.
-- [ ] Create the bilingual report and inspect the video identity, metadata source, timestamp, and limitations.
-- [ ] Copy the report.
-- [ ] Use Android Share.
-- [ ] Save/export the report.
-- [ ] Confirm the report does not claim antivirus, account safety, or AI-origin verification where those checks were not performed.
+- [ ] After a successful video check, open the report from the header and from Settings.
+- [ ] Confirm video title, channel/page name, channel page, canonical URL, publication date, views, likes, comments, duration, description, metadata receipt time, and source are displayed when available.
+- [ ] Confirm explicit limitations: virus/malware scan NOT PERFORMED; account compromise NOT CHECKED; video authenticity NOT ESTABLISHED.
+- [ ] Confirm AI-generated/manipulated media, composite images, fraud/impersonation, and fabricated-event checks are marked pending/not analyzed, not presented as clean results.
+- [ ] Confirm the report can be refreshed and cleared.
+- [ ] Confirm a changed URL or new check does not leave a stale saved report.
 
 ### 4. Local image, video, and QR
 - [ ] Select a sample JPEG and confirm available EXIF details are displayed.
 - [ ] Select a short sample video and confirm the five-frame sampling result appears.
-- [ ] Decode a QR image containing 'https://example.com'; confirm the payload is shown and is not opened automatically.
-- [ ] Check 'https://example.com' and 'http://example.com' with local SafeLink; inspect the advisory indicators.
-- [ ] Check 'http://localhost' and confirm the non-public destination is blocked.
+- [ ] Decode a QR image containing `https://example.com`; confirm the payload is shown and is not opened automatically.
+- [ ] Check `https://example.com` and `http://example.com` with local SafeLink; inspect the advisory indicators.
+- [ ] Check `http://localhost` and confirm the non-public destination is blocked.
 - [ ] Confirm SafeLink/QR labels say review/blocked indicators, not a confirmed malware or virus verdict.
 - [ ] If practical, disable Wi-Fi/mobile data briefly and confirm local EXIF, QR decode, and local URL analysis still function; restore connectivity before YouTube checks.
 
@@ -66,7 +70,8 @@ If any check fails, stop and share the exact error. Do not uninstall the existin
 - [ ] App launches.
 - [ ] Playback without report works.
 - [ ] Metadata details work.
-- [ ] Report create/copy/share/save works.
+- [ ] Report opens from Settings and global shortcut.
+- [ ] Report fields and explicit limitations are correct.
 - [ ] URL change clears stale report.
 - [ ] Arabic and English work.
 - [ ] JPEG EXIF works.

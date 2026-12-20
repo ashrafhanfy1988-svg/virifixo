@@ -214,6 +214,17 @@ test("Local SafeLink and QR warnings use a review state, not a confirmed-threat 
  assert.match(html,/for\(const flag of urlFlags\)add/);
 });
 
+test("Settings gear provides a direct path to the detailed video report",()=>{
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
+ const settingsStart=html.indexOf('id="settings"');
+ const settingsEnd=html.indexOf("</section>",settingsStart);
+ const settings=settingsStart>=0&&settingsEnd>=0?html.slice(settingsStart,settingsEnd):"";
+ assert.match(settings,/id="openReportFromSettings"[^>]*data-go="report"/);
+ assert.match(settings,/data-en="Open video report" data-ar="فتح تقرير الفيديو"/);
+ assert.match(app,/function renderReport\(\)/);
+ for(const field of ["Publication date: ","Channel / page name: ","Likes: ","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED"])assert.ok(app.includes(field),field+" must appear in the report");
+});
 test("A global Report shortcut is available from every Android screen",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
