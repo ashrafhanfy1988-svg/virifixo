@@ -7,18 +7,43 @@ const reportData=window.VIRIFIXOReportData={youtube:null,media:null,safeLink:nul
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
  const entries=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].filter(Boolean).length;
- summary.textContent=tr("Available result groups: "+entries+" of 5. Only completed checks are included.","مجموعات النتائج المتاحة: "+entries+" من 5. يتم تضمين الفحوص المكتملة فقط.");
- function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");p.style.whiteSpace="pre-line";card.append(h,p);details.appendChild(card);}
+ const generatedAt=new Date().toISOString();
+ summary.textContent=tr("Report generated: "+generatedAt+" | Available result groups: "+entries+" of 5. Only completed checks are included.","تم إنشاء التقرير: "+generatedAt+" | مجموعات النتائج المتاحة: "+entries+" من 5. يتم تضمين الفحوص المكتملة فقط.");
+ function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\\n");p.style.whiteSpace="pre-line";card.append(h,p);details.appendChild(card);}
  const y=reportData.youtube;
- add(tr("YouTube video / channel","فيديو / قناة YouTube"),y?[
-  "Type: "+(y.type||"not available"),"Title: "+(y.title||"not available"),"Channel: "+(y.channelTitle||"not available"),
-  "Channel ID: "+(y.channelId||"not available"),"Video ID: "+(y.videoId||"not applicable"),"Video URL: "+(y.videoUrl||"not applicable"),
-  "Description: "+(y.description||"not returned"),"Metadata received: "+(y.checkedAt||"not recorded"),
-  "Views: "+(y.statistics?.views??"not available"),"Likes: "+(y.statistics?.likes??"not available"),
-  "Comments: "+(y.statistics?.comments??"not available"),"Duration (seconds): "+(y.statistics?.durationSeconds??"not available"),
-  "Published: "+(y.statistics?.publishDate??"not available"),"Source: "+(y.source||"YouTube Data API response"),
-  "Security limitation: public metadata only; no malware or hacker scan."
- ]:[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
+ if(y&&y.type==="video"){
+  const channelUrl=y.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(y.channelId)?"https://www.youtube.com/channel/"+y.channelId:"not available";
+  const s=y.statistics||{};
+  add(tr("Video details","تفاصيل الفيديو"),[
+   tr("Video status: public metadata retrieved; authenticity not established","حالة الفيديو: تم استلام البيانات العامة؛ لم يتم إثبات الأصالة"),
+   tr("Video title: ","عنوان الفيديو: ")+(y.title||tr("not returned","لم تُرجع البيانات")),
+   tr("Channel / page name: ","اسم القناة / الصفحة: ")+(y.channelTitle||tr("not returned","لم تُرجع البيانات")),
+   tr("Channel page: ","صفحة القناة: ")+channelUrl,
+   tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||tr("not available","غير متاح")),
+   tr("Publication date: ","تاريخ النشر: ")+(s.publishDate||tr("not returned","لم يُرجع")),
+   tr("Views: ","المشاهدات: ")+(s.views??tr("not available","غير متاح")),
+   tr("Likes: ","الإعجابات: ")+(s.likes??tr("not available","غير متاح")),
+   tr("Comments: ","التعليقات: ")+(s.comments??tr("not available","غير متاح")),
+   tr("Duration (seconds): ","المدة (بالثواني): ")+(s.durationSeconds??tr("not available","غير متاح")),
+   tr("Description: ","الوصف: ")+(y.description||tr("not returned","لم يُرجع")),
+   tr("Metadata received: ","وقت استلام البيانات: ")+(y.checkedAt||tr("not recorded","غير مسجل")),
+   tr("Metadata source: ","مصدر البيانات: ")+(y.source||"YouTube Data API response")
+  ]);
+  add(tr("Security assessment","تقييم الأمان"),[
+   tr("Virus / malware scan: NOT PERFORMED — no antivirus engine is connected.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ — لا توجد أداة مضاد فيروسات متصلة."),
+   tr("Hacker / channel-account compromise: NOT CHECKED — public video metadata cannot detect account intrusion.","الاختراق / اختراق القناة أو الحساب: لم يتم الفحص — بيانات الفيديو العامة لا تكشف اختراق الحساب."),
+   tr("Video authenticity: NOT ESTABLISHED — metadata alone cannot prove the source or integrity of the content.","أصالة الفيديو: لم يتم إثباتها — البيانات الوصفية وحدها لا تثبت المصدر أو سلامة المحتوى."),
+   tr("URL text review: see SafeLink results below when a separate URL check was completed.","مراجعة نص الرابط: راجع نتائج SafeLink أدناه إذا تم إجراء فحص مستقل للرابط.")
+  ]);
+ }else if(y){
+  add(tr("YouTube channel details","تفاصيل قناة YouTube"),[
+   "Type: "+(y.type||"not available"),"Title: "+(y.title||"not available"),"Channel: "+(y.channelTitle||"not available"),
+   "Channel ID: "+(y.channelId||"not available"),"Metadata received: "+(y.checkedAt||"not recorded"),
+   "Source: "+(y.source||"YouTube Data API response")
+  ]);
+ }else{
+  add(tr("Video details","تفاصيل الفيديو"),[tr("No video metadata check has been completed in this session.","لم يتم إكمال فحص بيانات أي فيديو في هذه الجلسة.")]);
+ }
  add(tr("Local image / video","الصورة / الفيديو المحلي"),reportData.media||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
  add("SafeLink",reportData.safeLink||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
  add("QR Shield",reportData.qr||[tr("No QR text has been analyzed.","لم يتم تحليل نص QR.")]);
