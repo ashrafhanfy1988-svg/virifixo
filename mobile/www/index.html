@@ -120,7 +120,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
  <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
 </nav>
-<script src="vendor/jsQR.js"></script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script>
+<script src="vendor/jsQR.js"></script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script><script src="account-source.js"></script>
 <script>
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
@@ -141,22 +141,16 @@ function renderReport(){
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("saveSourceContext").addEventListener("click",()=>{
- const platform=document.getElementById("sourcePlatform").value;
- const rawUrl=document.getElementById("sourceUrl").value.trim();
- const displayName=document.getElementById("sourceDisplayName").value.trim();
- const description=document.getElementById("sourceDescription").value.trim();
+ const result=window.VIRIFIXOAccountSource.capture({
+  platform:document.getElementById("sourcePlatform").value,
+  url:document.getElementById("sourceUrl").value,
+  displayName:document.getElementById("sourceDisplayName").value,
+  description:document.getElementById("sourceDescription").value
+ });
  const out=document.getElementById("sourceContextStatus");
- if(!rawUrl){out.textContent=lang==="ar"?"أدخل رابطاً عاماً أولاً.":"Enter a public URL first.";return;}
- let parsed;
- try{parsed=new URL(rawUrl);}catch{out.textContent=lang==="ar"?"الرابط غير صالح.":"The URL is invalid.";return;}
- const host=parsed.hostname.toLowerCase().replace(/^www\./,"");
- const allowed=platform==="Facebook"?["facebook.com","m.facebook.com","fb.com","fb.watch"]:["whatsapp.com","wa.me","chat.whatsapp.com"];
- if(parsed.protocol!=="https:"||parsed.username||parsed.password||parsed.port||!allowed.some(domain=>host===domain||host.endsWith("."+domain))){
-  out.textContent=lang==="ar"?"استخدم رابط HTTPS عاماً من المنصة المختارة فقط.":"Use an HTTPS public URL from the selected platform only.";return;
- }
- const safeUrl=parsed.origin+parsed.pathname;
- const redacted=Boolean(parsed.search||parsed.hash);
- const lines=["Platform: "+platform,"Submitted public URL: "+safeUrl+(redacted?" [query/fragment removed]":""),"Collection method: PROVIDED_BY_USER","Observed at: "+new Date().toISOString(),"Visible display name: "+(displayName||"NOT PROVIDED"),"Public context note: "+(description||"NOT PROVIDED"),"Real-world account-holder identity: NOT VERIFIED","Private account data: NOT ACCESSED"];
+ if(!result.ok){out.textContent=result.error;return;}
+ const r=result.record;
+ const lines=["Platform: "+r.platform,"Submitted public URL: "+r.url+(r.queryOrFragmentRemoved?" [query/fragment removed]":""),"Collection method: "+r.collectionMethod,"Observed at: "+r.observedAt,"Visible display name: "+(r.displayName||"NOT PROVIDED"),"Public context note: "+(r.description||"NOT PROVIDED"),"Real-world account-holder identity: "+r.identityStatus,"Private account data: "+r.privateDataStatus];
  reportData.sourceContext={lines};
  out.textContent=lang==="ar"?"تمت إضافة السياق المقدم يدوياً إلى التقرير. لم يتم جلب بيانات من المنصة.":"User-provided context added to the report. No platform data was fetched.";
 });
