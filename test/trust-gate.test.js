@@ -24,7 +24,7 @@ test("pre-upload fingerprints bytes locally and clearly disclaims malware scanni
 });
 test("pre-upload rechecks actual byte length after reading",async()=>{
  let read=false;
- const r=await fingerprintFile({name:"lying-size.bin",size:1,type:"application/octet-stream",arrayBuffer:async()=>{read=true;return new Uint8Array(100*1024*1024+1).buffer;}});
+ const r=await fingerprintFile({name:"lying-size.bin",size:1,type:"application/octet-stream",arrayBuffer:async()=>{read=true;return{byteLength:100*1024*1024+1};}});
  assert.equal(read,true);
  assert.equal(r.ok,false);
  assert.match(r.error,/100 MB/);
