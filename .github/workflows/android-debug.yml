@@ -49,7 +49,8 @@ jobs:
           const html = fs.readFileSync("www/index.html", "utf8");
           const qr = fs.readFileSync("www/qr-image.js", "utf8");
           const shield = fs.readFileSync("www/qr-shield.js", "utf8");
-          const safe = fs.readFileSync("www/safelink.js", "utf8");\n          const trust = fs.readFileSync("www/trust-gate.js", "utf8");
+          const safe = fs.readFileSync("www/safelink.js", "utf8");
+          const trust = fs.readFileSync("www/trust-gate.js", "utf8");
           for (const [label, source] of [["QR image decoder", qr], ["QR payload analyzer", shield], ["SafeLink", safe], ["TRUST GATE", trust]]) {
             for (const pattern of [/\bfetch\s*\(/, /XMLHttpRequest/, /FormData/, /sendBeacon/, /WebSocket/]) {
               if (pattern.test(source)) throw new Error(label + " unexpectedly uses a network/upload API");
