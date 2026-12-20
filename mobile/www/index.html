@@ -32,6 +32,7 @@ nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius
 .screen[hidden]{display:none}
 .plan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .plan:last-child{border:0}.tag{font-size:11px;color:var(--gold)}
+.card p{white-space:pre-wrap;overflow-wrap:anywhere}
 footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 [dir=rtl] .note{border-left:0;border-right:3px solid var(--gold)}[dir=rtl] .action{text-align:right}
 </style>
@@ -154,7 +155,8 @@ let lang="en",objectUrl=null;
 const reportData={youtube:null,media:null,safeLink:null,trustGateUrl:null,trustGateFile:null,qr:[],sourceContext:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
- const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.trustGate,reportData.qr.length?reportData.qr:null,reportData.sourceContext].filter(Boolean).length;
+ const trustGateDone=Boolean((reportData.trustGateUrl&&reportData.trustGateUrl.length)||(reportData.trustGateFile&&reportData.trustGateFile.length));
+ const done=[reportData.youtube,reportData.media,reportData.safeLink,trustGateDone,reportData.qr.length?reportData.qr:null,reportData.sourceContext].filter(Boolean).length;
  summary.textContent=lang==="ar"?"الأقسام ذات النتائج: "+done+" من 6. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Sections with results: "+done+" of 6. This report shows indicators and does not guarantee safety.";
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
