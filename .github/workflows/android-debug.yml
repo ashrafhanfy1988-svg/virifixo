@@ -50,6 +50,8 @@ jobs:
             ["File validation failure stored", /reportData\.trustGateFile=\[\(lang/],
             ["File exception stored", /catch\(e\)\{const message=[^}]*reportData\.trustGateFile=\[message\]/],
             ["Both outcomes combined in one report section", /const trustGateLines=\[\.\.\.\(reportData\.trustGateUrl\|\|\[\]\),\.\.\.\(reportData\.trustGateFile\|\|\[\]\)\]/],
+            ["File signature is surfaced in the report", /File signature:.*r\.signature\.detectedType/],
+            ["Full structural and malware checks remain explicitly unperformed", /Full file structure validation: NOT PERFORMED.*Malware scan: NOT PERFORMED/],
             ["Report section counter treats TRUST GATE as one section", /const trustGateDone=Boolean\(\(reportData\.trustGateUrl&&reportData\.trustGateUrl\.length\)\|\|\(reportData\.trustGateFile&&reportData\.trustGateFile\.length\)\)/]
           ];
           for (const [label, pattern] of checks) {
