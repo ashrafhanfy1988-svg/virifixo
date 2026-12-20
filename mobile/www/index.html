@@ -151,7 +151,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null;
-const reportData={youtube:null,media:null,safeLink:null,trustGate:null,qr:[],sourceContext:null};
+const reportData={youtube:null,media:null,safeLink:null,trustGateUrl:null,trustGateFile:null,qr:[],sourceContext:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
  const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.trustGate,reportData.qr.length?reportData.qr:null,reportData.sourceContext].filter(Boolean).length;
@@ -160,7 +160,8 @@ function renderReport(){
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
- add("VIRIFIXO TRUST GATE",reportData.trustGate?reportData.trustGate.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
+ const trustGateLines=[...(reportData.trustGateUrl||[]),...(reportData.trustGateFile||[])];
+ add("VIRIFIXO TRUST GATE",trustGateLines.length?trustGateLines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("QR Shield",reportData.qr.length?reportData.qr:[lang==="ar"?"لم يتم فحص صورة QR.":"No QR image has been scanned."]);
  add(lang==="ar"?"بيانات الحساب والمصدر":"Account & source context",reportData.sourceContext?reportData.sourceContext.lines:[lang==="ar"?"لم تتم إضافة بيانات حساب أو مصدر.":"No account or source context was added."]);
  const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات وعينات الإطارات فقط. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics, file properties and sampled frames only. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
@@ -225,13 +226,13 @@ document.getElementById("trustGateCheckUrl").addEventListener("click",async()=>{
  const out=document.getElementById("trustGateUrlResult");out.textContent=lang==="ar"?"جارٍ الفحص محلياً…":"Reviewing locally…";
  try{
   const r=await window.VIRIFIXOTrustGate.reviewUrl(document.getElementById("trustGateUrl").value);
-  if(!r.ok){const message=lang==="ar"?"تعذر إكمال مراجعة الرابط. تحقق من صيغة الرابط وحاول مرة أخرى.":r.error;out.textContent=message;reportData.trustGate={lines:[(lang==="ar"?"فشل فحص ما قبل الفتح: ":"Pre-click review failed: ")+message]};return;}
+  if(!r.ok){const message=lang==="ar"?"تعذر إكمال مراجعة الرابط. تحقق من صيغة الرابط وحاول مرة أخرى.":r.error;out.textContent=message;reportData.trustGateUrl=[(lang==="ar"?"فشل فحص ما قبل الفتح: ":"Pre-click review failed: ")+message];return;}
   const arabicVerdicts={HIGH_RISK:"مخاطر مرتفعة",CAUTION:"يتطلب الحذر",NO_KNOWN_INDICATORS:"لم تظهر مؤشرات معروفة ضمن الفحص المحدود"};
   const arabicSignals={HTTP_NOT_ENCRYPTED:"الرابط لا يستخدم اتصال HTTPS المشفر",IP_ADDRESS_HOST:"الرابط يستخدم عنوان IP بدلاً من اسم نطاق معروف",PUNYCODE_HOST:"اسم النطاق يحتوي على أحرف دولية قد تُستخدم في أسماء متشابهة",SHORTENED_URL:"الرابط مختصر ولم يتم التحقق من وجهته النهائية",UNCOMMON_PORT:"الرابط يستخدم منفذاً غير معتاد",MANY_SUBDOMAINS:"اسم المضيف يحتوي على نطاقات فرعية عديدة",POSSIBLE_BRAND_IMPERSONATION:"قد يحتوي اسم النطاق على تقليد لعلامة تجارية",SENSITIVE_PARAMETER:"قد يحتوي الرابط على رمز وصول أو معلومة سرية؛ تم إخفاء قيمتها"};
   const lines=lang==="ar"
    ?["نتيجة مراجعة ما قبل الفتح: "+(arabicVerdicts[r.verdict]||"غير محددة"),"المضيف: "+r.hostname,...r.signals.map(x=>arabicSignals[x.code]||"مؤشر إضافي: "+x.code),"فحص التحويلات: لم يتم","سمعة الرابط خارجياً: غير متصلة","فحص البرمجيات الخبيثة: لم يتم",r.flags.length?"ظهرت مؤشرات تستدعي الحذر. لا تفتح الرابط اعتماداً على هذا الفحص وحده.":"لم تظهر مؤشرات ضمن هذه الفحوص المحلية المحدودة، وهذا لا يثبت أن الرابط آمن."]
    :["Pre-click verdict: "+r.verdict,"Host: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"Redirect inspection: NOT PERFORMED","External reputation: NOT CONNECTED","Malware scan: NOT PERFORMED",r.message];
-  out.textContent=lines.join("\n");reportData.trustGate={lines};
+  out.textContent=lines.join("\n");reportData.trustGateUrl=lines;
  }catch(e){const message=lang==="ar"?"حدث خطأ أثناء مراجعة الرابط محلياً.":"Could not review this URL locally.";out.textContent=message;reportData.trustGate={lines:[message]};}
 });
 document.getElementById("trustGateCheckFile").addEventListener("click",async()=>{
@@ -240,11 +241,11 @@ document.getElementById("trustGateCheckFile").addEventListener("click",async()=>
  out.textContent=lang==="ar"?"جارٍ إنشاء البصمة محلياً…":"Fingerprinting locally…";
  try{
   const r=await window.VIRIFIXOTrustGate.fingerprintFile(file);
-  if(!r.ok){const message=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":r.error;out.textContent=message;reportData.trustGate={lines:[(lang==="ar"?"فشلت مراجعة ما قبل الرفع: ":"Pre-upload review failed: ")+message]};return;}
+  if(!r.ok){const message=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":r.error;out.textContent=message;reportData.trustGateFile=[(lang==="ar"?"فشلت مراجعة ما قبل الرفع: ":"Pre-upload review failed: ")+message];return;}
   const lines=lang==="ar"
    ?["تم إنشاء بصمة ما قبل الرفع","الملف: "+r.name,"النوع: "+r.mimeType,"الحجم: "+r.sizeBytes+" بايت","SHA-256: "+r.sha256,"مراجعة البيانات الوصفية: خصائص أساسية فقط","التحقق من بنية الملف: لم يتم","فحص البرمجيات الخبيثة: لم يتم","الحكم: لم يتم فحص الأمان","تم إنشاء بصمة محلية فقط؛ لم يتم رفع الملف أو فحصه بحثاً عن برمجيات خبيثة."]
    :["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
-  out.textContent=lines.join("\n");reportData.trustGate={lines};
+  out.textContent=lines.join("\n");reportData.trustGateFile=lines;
  }catch(e){out.textContent=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":"Fingerprint failed: "+(e.message||"Unknown error.");}
 });
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
