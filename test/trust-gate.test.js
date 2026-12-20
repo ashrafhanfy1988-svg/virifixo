@@ -53,3 +53,15 @@ test("unrecognized file signatures remain inconclusive, not clean",async()=>{
  const r=await inspectFileSignature(file);
  assert.equal(r.detectedType,"unknown");assert.equal(r.status,"unrecognized");assert.equal(r.mismatch,false);
 });
+
+test("EBML container signature does not mislabel Matroska as WebM",async()=>{
+ const bytes=Uint8Array.from([0x1a,0x45,0xdf,0xa3,0x93,0x42,0x82,0x88]);
+ const file={name:"clip.mkv",size:bytes.length,type:"video/x-matroska",slice:(a,b)=>({arrayBuffer:async()=>bytes.slice(a,b).buffer}),arrayBuffer:async()=>bytes.buffer};
+ const r=await inspectFileSignature(file);
+ assert.equal(r.detectedType,"ebml");assert.equal(r.status,"recognized");assert.equal(r.mismatch,false);
+});
+test("ISO BMFF HEIF and AVIF brands are distinguished from MP4",async()=>{
+ const make=(brand,name,type)=>{const bytes=new TextEncoder().encode("0000ftyp"+brand);return{name,size:bytes.length,type,slice:(a,b)=>({arrayBuffer:async()=>bytes.slice(a,b).buffer}),arrayBuffer:async()=>bytes.buffer};};
+ assert.equal((await inspectFileSignature(make("heic","image.heic","image/heic"))).detectedType,"heif");
+ assert.equal((await inspectFileSignature(make("avif","image.avif","image/avif"))).detectedType,"avif");
+});
