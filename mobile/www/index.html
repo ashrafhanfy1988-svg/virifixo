@@ -245,8 +245,8 @@ document.getElementById("trustGateCheckFile").addEventListener("click",async()=>
   const r=await window.VIRIFIXOTrustGate.fingerprintFile(file);
   if(!r.ok){const message=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":r.error;out.textContent=message;reportData.trustGateFile=[(lang==="ar"?"فشلت مراجعة ما قبل الرفع: ":"Pre-upload review failed: ")+message];return;}
   const lines=lang==="ar"
-   ?["تم إنشاء بصمة ما قبل الرفع","الملف: "+r.name,"النوع: "+r.mimeType,"الحجم: "+r.sizeBytes+" بايت","SHA-256: "+r.sha256,"مراجعة البيانات الوصفية: خصائص أساسية فقط","التحقق من بنية الملف: لم يتم","فحص البرمجيات الخبيثة: لم يتم","الحكم: لم يتم فحص الأمان","تم إنشاء بصمة محلية فقط؛ لم يتم رفع الملف أو فحصه بحثاً عن برمجيات خبيثة."]
-   :["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
+   ?["تم إنشاء بصمة ما قبل الرفع","الملف: "+r.name,"النوع: "+r.mimeType,"الحجم: "+r.sizeBytes+" بايت","SHA-256: "+r.sha256,"مراجعة البيانات الوصفية: خصائص أساسية فقط","توقيع الملف: "+r.signature.detectedType+" ("+r.signature.status+")","التحقق الكامل من بنية الملف: لم يتم","فحص البرمجيات الخبيثة: لم يتم","الحكم: لم يتم فحص الأمان","تم إنشاء بصمة محلية فقط؛ لم يتم رفع الملف أو فحصه بحثاً عن برمجيات خبيثة."]
+   :["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File signature: "+r.signature.detectedType+" ("+r.signature.status.toUpperCase()+")","Full file structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
   out.textContent=lines.join("\n");reportData.trustGateFile=lines;
  }catch(e){const message=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":"Fingerprint failed: "+(e.message||"Unknown error.");out.textContent=message;reportData.trustGateFile=[message];}
 });
