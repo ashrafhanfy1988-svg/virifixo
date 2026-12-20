@@ -1,7 +1,5 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
-const {webcrypto}=require("node:crypto");
-globalThis.crypto=webcrypto;
 globalThis.VIRIFIXOSafeLink=require("../mobile/www/safelink.js");
 const {reviewUrl,fingerprintFile}=require("../mobile/www/trust-gate.js");
 test("pre-click wraps SafeLink signals and preserves unperformed checks",async()=>{
