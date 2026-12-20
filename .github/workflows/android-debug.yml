@@ -36,6 +36,28 @@ jobs:
         working-directory: mobile
         run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); if (/\\n\s*</.test(html)) throw new Error("Literal escaped newline found in screen markup"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); const checks = [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["file selection handler", /mediaPicker\.addEventListener\("change"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["JPEG-only EXIF disclosure", /EXIF reader currently supports JPEG files only/], ["local video frame sampler", /sampleVideoFrames\(video\)/], ["five spaced video samples", /const times=\[1,2,3,4,5\]\.map\(n=>video\.duration\*n\/6\)/], ["video time reset", /video\.currentTime=0/], ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/], ["page-exit cleanup", /addEventListener\("pagehide"/], ["unsupported media handling", /Unsupported preview type/], ["report action", /data-go="report"/], ["report view", /id="report"/], ["combined report renderer", /function renderReport/], ["account source section", /id="sourceContextTitle"/], ["account source capture integration", /VIRIFIXOAccountSource\.capture/], ["evidence passport export button", /id="createEvidencePassport"/], ["evidence passport export integration", /VIRIFIXOEvidencePassport\.createPassport/], ["YouTube report limitation", /no YouTube API request was sent/], ["local media report capture", /reportData.media=/], ["SafeLink report capture", /reportData.safeLink=/], ["QR Shield report capture", /reportData.qr.push/], ["malware scan limitation", /Malware scan.{1,2}NOT PERFORMED/], ["TRUST GATE screen", /id="trustgate"/], ["TRUST GATE URL action", /id="trustGateCheckUrl"/], ["TRUST GATE file action", /id="trustGateCheckFile"/], ["TRUST GATE module", /VIRIFIXOTrustGate\.fingerprintFile/]]; for (const [label, pattern] of checks) if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); if (/\bfetch\s*\(|XMLHttpRequest|new\s+FormData\s*\(/.test(html)) throw new Error("Unexpected network upload primitive in local-media prototype"); console.log("Inline JavaScript syntax and expanded media-analysis, report, account-source, evidence-passport, and privacy assertions passed.");'
 
+      - name: Verify combined report preserves TRUST GATE outcomes
+        working-directory: mobile
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("www/index.html", "utf8");
+          const checks = [
+            ["URL success stored separately", /reportData\\.trustGateUrl=lines/],
+            ["URL validation failure stored", /reportData\\.trustGateUrl=\\[\\(lang/],
+            ["URL exception stored", /catch\\(e\\)\\{const message=[^}]*reportData\\.trustGateUrl=\\[message\\]/],
+            ["File success stored separately", /reportData\\.trustGateFile=lines/],
+            ["File validation failure stored", /reportData\\.trustGateFile=\\[\\(lang/],
+            ["File exception stored", /catch\\(e\\)\\{const message=[^}]*reportData\\.trustGateFile=\\[message\\]/],
+            ["Both outcomes combined in one report section", /const trustGateLines=\\[\\.\\.\\.\\(reportData\\.trustGateUrl\\|\\|\\[\\]\\),\\.\\.\\.\\(reportData\\.trustGateFile\\|\\|\\[\\]\\)\\]/],
+            ["Report section counter treats TRUST GATE as one section", /const trustGateDone=Boolean\\(\\(reportData\\.trustGateUrl&&reportData\\.trustGateUrl\\.length\\)\\|\\|\\(reportData\\.trustGateFile&&reportData\\.trustGateFile\\.length\\)\\)/]
+          ];
+          for (const [label, pattern] of checks) {
+            if (!pattern.test(html)) throw new Error("Combined report regression: " + label);
+            console.log("PASS " + label);
+          }
+          NODE
+
       - name: Validate standalone mobile JavaScript modules
         run: |
           node --check mobile/www/account-source.js
