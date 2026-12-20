@@ -6,6 +6,7 @@ on:
     branches:
       - android/google-play-prep
       - feature/account-source-context-prototype
+      - feature/trust-gate-prototype
     paths:
       - "mobile/**"
       - "test/**"
