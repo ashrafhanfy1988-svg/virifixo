@@ -8,7 +8,7 @@
 - Package ID: `com.virifixo.mobile.safetytest`; app label: `VIRIFIXO Safety Test`.
 - Latest verified build: GitHub Actions run #287, 20 December 2026: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/50592378828
 - APK SHA-256: `87f7ff473d939df248d25e7ac50352915e530b7e46be6a7b0f32df6a8319437a`.
-- Signer SHA-256: `01efc3a7426f361c1c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1` (matches the persistent CI keystore).
+- Signer SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1` (matches the persistent CI keystore).
 - The original `com.virifixo.mobile.apipreview` package is separate and must remain installed.
 
 ## Installation — USB is not required
