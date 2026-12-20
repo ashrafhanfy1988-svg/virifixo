@@ -183,5 +183,3 @@ assert.match(html, /AI-generated video \/ image: NOT ANALYZED/);
 assert.match(html, /Missing checks remain PENDING, not PASSED/);
 assert.match(html, /verify the publisher through an independent trusted source/);
 console.log("Persistent YouTube report, bilingual overall assessment, and pending-capability disclosures passed.");
-
-// PR validation trigger: keep the Android report regression suite attached to this draft branch.
