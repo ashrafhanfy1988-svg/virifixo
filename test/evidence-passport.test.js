@@ -47,6 +47,11 @@ test("rejects oversized evidence before reading file bytes", async () => {
   assert.equal(read,false);
 });
 
+test("rejects an oversized actual media buffer even when declared size is small", async () => {
+  const oversized={name:"lying-size.bin",type:"application/octet-stream",size:1,arrayBuffer:async()=>({byteLength:100*1024*1024+1})};
+  await assert.rejects(()=>createPassport({file:oversized,report:{}},webcrypto),/100 MB/);
+});
+
 test("rejects oversized original media before reading it during verification", async () => {
   const passport=await createPassport({file:file("small.jpg",[1,2,3]),report:{}},webcrypto);
   let read=false;
