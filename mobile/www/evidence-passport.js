@@ -97,6 +97,11 @@
     let previousHash = null;
     for (let i = 0; i < passport.eventLog.length; i++) {
       const event = passport.eventLog[i];
+      if (!event || typeof event !== "object" || Array.isArray(event) ||
+          typeof event.hash !== "string" || !event.details || typeof event.details !== "object" ||
+          Array.isArray(event.details)) {
+        return { ok: false, eventsValid: false, originalFileMatch: null, error: "An event is malformed." };
+      }
       const { hash, ...body } = event;
       if (body.sequence !== i + 1 || body.previousHash !== previousHash) {
         return { ok: false, eventsValid: false, originalFileMatch: null, error: "Event order or previous-hash link is invalid." };
