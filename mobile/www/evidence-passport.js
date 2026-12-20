@@ -29,6 +29,12 @@
     const fileHash = await digest(fileBytes, cryptoApi);
     const createdAt = now.toISOString();
     const caseId = randomCaseId(cryptoApi);
+    const findingsSnapshot = input.report || {};
+    const accountSourceContext = input.sourceContext || null;
+    const findingsSha256 = await digest(new TextEncoder().encode(canonical(findingsSnapshot)), cryptoApi);
+    const accountSourceContextSha256 = accountSourceContext
+      ? await digest(new TextEncoder().encode(canonical(accountSourceContext)), cryptoApi)
+      : null;
     const events = [];
     async function append(type, details) {
       const body = {
@@ -50,8 +56,10 @@
       sha256: fileHash
     });
     await append("FINDINGS_SNAPSHOT_RECORDED", {
-      checksIncluded: Object.keys(input.report || {}),
-      accountSourceContextIncluded: Boolean(input.sourceContext)
+      checksIncluded: Object.keys(findingsSnapshot),
+      findingsSha256,
+      accountSourceContextIncluded: Boolean(accountSourceContext),
+      accountSourceContextSha256
     });
     const passport = {
       schema: "org.virifixo.evidence-passport",
@@ -66,8 +74,8 @@
         sha256: fileHash,
         originalMediaEmbedded: false
       },
-      findingsSnapshot: input.report || {},
-      accountSourceContext: input.sourceContext || null,
+      findingsSnapshot,
+      accountSourceContext,
       eventLog: events,
       eventChainHead: events[events.length - 1].hash,
       limitations: [
@@ -107,6 +115,12 @@
     const createdDetails = created.details || {};
     const fingerprintDetails = fingerprinted.details || {};
     const findingsDetails = findings.details || {};
+    const findingsSha256 = passport.findingsSnapshot
+      ? await digest(new TextEncoder().encode(canonical(passport.findingsSnapshot)), cryptoApi)
+      : null;
+    const accountSourceContextSha256 = passport.accountSourceContext
+      ? await digest(new TextEncoder().encode(canonical(passport.accountSourceContext)), cryptoApi)
+      : null;
     if (
       passport.schemaVersion !== "1.0" ||
       !evidence ||
@@ -123,7 +137,9 @@
       !Array.isArray(findingsDetails.checksIncluded) ||
       !passport.findingsSnapshot ||
       JSON.stringify([...findingsDetails.checksIncluded].sort()) !== JSON.stringify(Object.keys(passport.findingsSnapshot).sort()) ||
-      findingsDetails.accountSourceContextIncluded !== Boolean(passport.accountSourceContext)
+      findingsDetails.findingsSha256 !== findingsSha256 ||
+      findingsDetails.accountSourceContextIncluded !== Boolean(passport.accountSourceContext) ||
+      findingsDetails.accountSourceContextSha256 !== accountSourceContextSha256
     ) {
       return { ok: false, eventsValid: false, originalFileMatch: null, error: "Passport manifest does not match its hash-linked evidence and findings events." };
     }
