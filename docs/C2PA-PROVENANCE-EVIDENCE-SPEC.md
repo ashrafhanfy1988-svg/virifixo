@@ -83,6 +83,36 @@ The exported report should be reproducible and should never describe a pending, 
 - Do not introduce paid services, API keys, production configuration changes, or new external data transfers without explicit approval.
 - Record SDK license and transitive dependency notices before integration.
 
+## 3.1 Android implementation feasibility review (20 December 2026)
+
+The official Content Authenticity Initiative repository `contentauth/c2pa-android` provides native Android Kotlin bindings over the C2PA Rust implementation through JNI and an AAR. Its README documents manifest reading and validation, stream-based `Reader` APIs, and an Android API 28+ prerequisite. The repository documents JitPack installation with `com.github.contentauth:c2pa-android:1.0.0`; its current `library/gradle.properties` pins the native Rust engine to `c2paVersion=v0.92.2`.
+
+This is a materially better Android integration route than attempting to run the desktop Rust SDK directly inside the existing Capacitor WebView. It remains an integration candidate, not yet a dependency approved for the production app.
+
+Compatibility decision:
+- The current VIRIFIXO Android app has a lower minimum SDK than API 28. Do not raise the whole app's minSdk solely for C2PA.
+- Gate the native C2PA feature on Android API 28+ and show an explicit unsupported-device state below API 28.
+- Verify the exact AAR, transitive dependencies, ABI coverage, APK/AAB size impact, license notices, and compatibility with the existing Capacitor/Gradle toolchain before merging.
+- The upstream Android SDK build documents an Android NDK and Make prerequisites. Confirm that the pinned native archives can be consumed without adding a costly or fragile native build to every app CI run.
+- Use the upstream read/validate APIs only. Do not include signing, certificate enrollment, signing servers, or any write-back path in the first VIRIFIXO release.
+
+## 3.2 Native proof-of-concept acceptance gates
+
+Build an isolated native Android proof of concept before connecting it to the existing report UI. The proof of concept must:
+1. Open a user-selected local file through a bounded stream/content-URI path; do not copy media to a VIRIFIXO server.
+2. Read the manifest with the official Android `Reader` API and return a small, versioned JSON result to the Capacitor layer.
+3. Distinguish at least: no manifest, manifest parse failure, cryptographically valid but untrusted/unknown signer, trusted signer under a current official trust list, and incomplete/unsupported validation.
+4. Preserve individual validation findings and warnings. Never convert an exception, missing trust list, or unsupported format into a "valid" result.
+5. Keep the original file unchanged; test before/after SHA-256 equality.
+6. Run on an Android API 28+ emulator and the target Samsung Galaxy A16. Also verify the below-API-28 fallback if an emulator is available.
+7. Include fixtures for a valid trusted manifest, valid signature with an untrusted signer, invalid/tampered binding, malformed manifest, and media without credentials. If an authoritative fixture cannot be obtained, mark that test as blocked rather than manufacturing a passing fixture.
+
+Trust policy:
+- C2PA's current trust list and TSA trust list are distinct. The official documentation says the legacy Interim Trust List was frozen on 1 January 2026 and is superseded.
+- The first implementation must not label a signer "trusted" merely because a signature parses or verifies. Trust must be based on the official current C2PA trust list, with its source/version/update time recorded.
+- If the trust list is unavailable or stale, report cryptographic validity separately and set signer trust to "unknown"; do not silently fall back to the frozen legacy list.
+- Remote manifest retrieval and network-dependent revocation checks remain disabled by default. Any later opt-in network behavior requires a separate threat model and explicit user consent.
+
 ## 4. Implementation approach to evaluate
 
 Prefer the official Content Authenticity Initiative / C2PA open-source SDK over a home-grown manifest parser.
