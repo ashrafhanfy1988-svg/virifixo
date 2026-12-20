@@ -28,3 +28,8 @@ test("does not claim a clean URL is safe or contact the destination",()=>{
  assert.equal(r.redirectStatus,"NOT_CHECKED");
  assert.equal(r.reputationStatus,"NOT_CONNECTED");
 });
+
+test("blocks IPv4-mapped IPv6 private and loopback destinations",()=>{
+ for(const u of ["http://[::ffff:127.0.0.1]/","http://[::ffff:7f00:1]/","http://[::ffff:0a00:1]/","http://[::ffff:192.168.1.2]/"])
+  assert.equal(analyzeUrl(u).blocked,true,u);
+});
