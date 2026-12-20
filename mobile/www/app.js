@@ -9,7 +9,7 @@ function renderReport(){
  const entries=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].filter(Boolean).length;
  const generatedAt=new Date().toISOString();
  summary.textContent=tr("Report generated: "+generatedAt+" | Available result groups: "+entries+" of 5. Only completed checks are included.","تم إنشاء التقرير: "+generatedAt+" | مجموعات النتائج المتاحة: "+entries+" من 5. يتم تضمين الفحوص المكتملة فقط.");
- function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\\n");p.style.whiteSpace="pre-line";card.append(h,p);details.appendChild(card);}
+ function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");p.style.whiteSpace="pre-line";card.append(h,p);details.appendChild(card);}
  const y=reportData.youtube;
  if(y&&y.type==="video"){
   const channelUrl=y.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(y.channelId)?"https://www.youtube.com/channel/"+y.channelId:"not available";
