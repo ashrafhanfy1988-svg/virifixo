@@ -94,6 +94,9 @@
     if (!passport || passport.schema !== "org.virifixo.evidence-passport" || !Array.isArray(passport.eventLog)) {
       return { ok: false, eventsValid: false, originalFileMatch: null, error: "Unsupported or malformed Evidence Passport." };
     }
+    if (passport.eventLog.length !== 3) {
+      return { ok: false, eventsValid: false, originalFileMatch: null, error: "Event-chain length does not match the supported passport format." };
+    }
     let previousHash = null;
     for (let i = 0; i < passport.eventLog.length; i++) {
       const event = passport.eventLog[i];
@@ -112,7 +115,7 @@
       }
       previousHash = hash;
     }
-    if (passport.eventLog.length !== 3 || previousHash !== passport.eventChainHead) {
+    if (previousHash !== passport.eventChainHead) {
       return { ok: false, eventsValid: false, originalFileMatch: null, error: "Event-chain length or head does not match the supported passport format." };
     }
     const [created, fingerprinted, findings] = passport.eventLog;
