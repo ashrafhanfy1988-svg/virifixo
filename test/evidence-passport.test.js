@@ -70,6 +70,14 @@ test("rejects manifest tampering even when the event hashes are unchanged", asyn
   assert.equal((await verifyPassport(alteredCase,null,webcrypto)).ok,false);
 });
 
+test("rejects unsupported event-log lengths before processing events", async () => {
+  const passport=await createPassport({file:file("proof.jpg",[3,5,7]),report:{}},webcrypto);
+  passport.eventLog.push(null);
+  const checked=await verifyPassport(passport,null,webcrypto);
+  assert.equal(checked.ok,false);
+  assert.match(checked.error,/length/i);
+});
+
 test("returns a validation failure instead of throwing on malformed event entries", async () => {
   const passport=await createPassport({file:file("proof.jpg",[2,4,6]),report:{}},webcrypto);
   const malformed=structuredClone(passport);
