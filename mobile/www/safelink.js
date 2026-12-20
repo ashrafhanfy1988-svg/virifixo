@@ -13,11 +13,13 @@
     const [x,y] = a;
     return x===0 || x===10 || x===127 || x>=224 || (x===169&&y===254) ||
       (x===172&&y>=16&&y<=31) || (x===192&&y===168) || (x===100&&y>=64&&y<=127) ||
-      (x===198&&(y===18||y===19)) || (x===192&&y===0) || (x===203&&y===0);
+      (x===198&&(y===18||y===19||y===51)) || (x===203&&y===0) ||
+      (x===192&&y===0) || (x===192&&y===88&&a[2]===99);
   }
   function privateIPv6(host) {
     if (host==="::" || host==="::1" || /^f[cd]/i.test(host) ||
-        /^fe[89ab]/i.test(host) || /^fe[c-f]/i.test(host) || host.startsWith("2001:db8:")) return true;
+        /^fe[89ab]/i.test(host) || /^fe[c-f]/i.test(host) ||
+        /^ff/i.test(host) || host.startsWith("2001:db8:")) return true;
     if (!host.startsWith("::ffff:")) return false;
     const mapped=host.slice(7);
     if (mapped.includes(".")) return privateIPv4(mapped);
