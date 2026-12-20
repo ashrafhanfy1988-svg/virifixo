@@ -157,7 +157,16 @@
     }
     let originalFileMatch = null;
     if (originalFile) {
+      if (typeof originalFile.arrayBuffer !== "function") {
+        return { ok: false, eventsValid: true, originalFileMatch: null, error: "The selected original media file cannot be read." };
+      }
+      if (!Number.isFinite(originalFile.size) || originalFile.size < 0 || originalFile.size > MAX_EVIDENCE_FILE_BYTES) {
+        return { ok: false, eventsValid: true, originalFileMatch: null, error: "Original media exceeds the 100 MB verification limit or its size is unavailable." };
+      }
       const bytes = await originalFile.arrayBuffer();
+      if (bytes.byteLength > MAX_EVIDENCE_FILE_BYTES) {
+        return { ok: false, eventsValid: true, originalFileMatch: null, error: "Original media exceeds the 100 MB verification limit." };
+      }
       originalFileMatch = await digest(bytes, cryptoApi) === evidence.sha256;
     }
     return { ok: true, eventsValid: true, originalFileMatch, error: null };
