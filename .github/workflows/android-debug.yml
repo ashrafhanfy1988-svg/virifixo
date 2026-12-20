@@ -53,7 +53,7 @@ jobs:
               if (pattern.test(source)) throw new Error(label + " unexpectedly uses a network/upload API");
             }
           }
-          const order = ["vendor/jsQR.js", "qr-shield.js", "qr-image.js", "safelink.js"];
+          const order = ["vendor/jsQR.js", "qr-shield.js", "qr-image.js", "safelink.js", "trust-gate.js"];
           let previous = -1;
           for (const file of order) {
             const index = html.indexOf('src="' + file + '"');
