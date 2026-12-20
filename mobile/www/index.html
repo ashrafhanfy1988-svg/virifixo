@@ -66,11 +66,11 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="note" data-en="QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee." data-ar="لا يفتح QR Shield الروابط ولا يتصل بشبكات Wi-Fi ولا يرسل رسائل أو يحفظ جهات اتصال أو ينفذ إجراءات. يقدم مؤشرات فقط ولا يضمن الحماية من الفيروسات.">QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee.</div>
 </section>
 <section class="screen" id="trustgate" hidden>
- <div class="eyebrow">PRE-ACTION PROTECTION</div><h1>VIRIFIXO TRUST GATE</h1>
- <p>Review a link before opening it, or fingerprint a file before upload. Checks run locally; the destination is not opened and the file is not uploaded.</p>
- <section class="card"><h2>Pre-click link review</h2><label class="field" for="trustGateUrl">URL to review</label><textarea id="trustGateUrl" maxlength="2048" placeholder="https://example.com"></textarea><button class="primary" id="trustGateCheckUrl" type="button">Review link locally</button><div class="status" id="trustGateUrlResult" aria-live="polite">No link reviewed.</div></section>
- <section class="card"><h2>Pre-upload file fingerprint</h2><p>Select a file to calculate its SHA-256 fingerprint locally. This is not a malware scan.</p><label class="field" for="trustGateFile">Choose file (max 100 MB)</label><input id="trustGateFile" type="file"><button class="primary" id="trustGateCheckFile" type="button">Fingerprint file locally</button><div class="status" id="trustGateFileResult" aria-live="polite">No file fingerprinted.</div></section>
- <div class="note">No URL reputation provider, redirect inspection, antivirus engine, or malware scanner is connected. “No indicators found” and a file hash do not mean safe.</div>
+ <div class="eyebrow" data-en="PRE-ACTION PROTECTION" data-ar="الحماية قبل الإجراء">PRE-ACTION PROTECTION</div><h1 data-en="VIRIFIXO TRUST GATE" data-ar="بوابة الثقة VIRIFIXO">VIRIFIXO TRUST GATE</h1>
+ <p data-en="Review a link before opening it, or fingerprint a file before upload. Checks run locally; the destination is not opened and the file is not uploaded." data-ar="راجع الرابط قبل فتحه، أو أنشئ بصمة للملف قبل رفعه. تتم الفحوص محلياً؛ لا يتم فتح الرابط أو رفع الملف.">Review a link before opening it, or fingerprint a file before upload. Checks run locally; the destination is not opened and the file is not uploaded.</p>
+ <section class="card"><h2 data-en="Pre-click link review" data-ar="مراجعة الرابط قبل فتحه">Pre-click link review</h2><label class="field" for="trustGateUrl" data-en="URL to review" data-ar="الرابط المطلوب مراجعته">URL to review</label><textarea id="trustGateUrl" maxlength="2048" placeholder="https://example.com"></textarea><button class="primary" id="trustGateCheckUrl" type="button" data-en="Review link locally" data-ar="مراجعة الرابط محلياً">Review link locally</button><div class="status" id="trustGateUrlResult" aria-live="polite" data-en="No link reviewed." data-ar="لم تتم مراجعة أي رابط.">No link reviewed.</div></section>
+ <section class="card"><h2 data-en="Pre-upload file fingerprint" data-ar="بصمة الملف قبل رفعه">Pre-upload file fingerprint</h2><p data-en="Select a file to calculate its SHA-256 fingerprint locally. This is not a malware scan." data-ar="اختر ملفاً لحساب بصمة SHA-256 محلياً. هذا ليس فحصاً للبرمجيات الخبيثة.">Select a file to calculate its SHA-256 fingerprint locally. This is not a malware scan.</p><label class="field" for="trustGateFile" data-en="Choose file (max 100 MB)" data-ar="اختر ملفاً (بحد أقصى 100 ميجابايت)">Choose file (max 100 MB)</label><input id="trustGateFile" type="file"><button class="primary" id="trustGateCheckFile" type="button" data-en="Fingerprint file locally" data-ar="إنشاء بصمة الملف محلياً">Fingerprint file locally</button><div class="status" id="trustGateFileResult" aria-live="polite" data-en="No file fingerprinted." data-ar="لم يتم إنشاء بصمة لأي ملف.">No file fingerprinted.</div></section>
+ <div class="note" data-en="No URL reputation provider, redirect inspection, antivirus engine, or malware scanner is connected. “No indicators found” and a file hash do not mean safe." data-ar="لا يوجد مزود لفحص سمعة الروابط أو فحص التحويلات أو محرك مضاد فيروسات أو ماسح برمجيات خبيثة. عدم ظهور مؤشرات أو وجود بصمة للملف لا يعني أنه آمن.">No URL reputation provider, redirect inspection, antivirus engine, or malware scanner is connected. “No indicators found” and a file hash do not mean safe.</div>
 </section>
 <section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
@@ -222,22 +222,26 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
 
 document.getElementById("trustGateCheckUrl").addEventListener("click",async()=>{
- const out=document.getElementById("trustGateUrlResult");out.textContent="Reviewing locally…";
+ const out=document.getElementById("trustGateUrlResult");out.textContent=lang==="ar"?"جارٍ الفحص محلياً…":"Reviewing locally…";
  const r=await window.VIRIFIXOTrustGate.reviewUrl(document.getElementById("trustGateUrl").value);
- if(!r.ok){out.textContent=r.error;reportData.trustGate={lines:["Pre-click review failed: "+r.error]};return;}
- const lines=["Pre-click verdict: "+r.verdict,"Host: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"Redirect inspection: NOT PERFORMED","External reputation: NOT CONNECTED","Malware scan: NOT PERFORMED",r.message];
+ if(!r.ok){out.textContent=r.error;reportData.trustGate={lines:[(lang==="ar"?"فشل فحص ما قبل الفتح: ":"Pre-click review failed: ")+r.error]};return;}
+ const lines=lang==="ar"
+  ?["نتيجة مراجعة ما قبل الفتح: "+r.verdict,"المضيف: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"فحص التحويلات: لم يتم","سمعة الرابط خارجياً: غير متصلة","فحص البرمجيات الخبيثة: لم يتم",r.message]
+  :["Pre-click verdict: "+r.verdict,"Host: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"Redirect inspection: NOT PERFORMED","External reputation: NOT CONNECTED","Malware scan: NOT PERFORMED",r.message];
  out.textContent=lines.join("\n");reportData.trustGate={lines};
 });
 document.getElementById("trustGateCheckFile").addEventListener("click",async()=>{
  const out=document.getElementById("trustGateFileResult"),file=document.getElementById("trustGateFile").files?.[0];
- if(!file){out.textContent="Choose a file first.";return;}
- out.textContent="Fingerprinting locally…";
+ if(!file){out.textContent=lang==="ar"?"اختر ملفاً أولاً.":"Choose a file first.";return;}
+ out.textContent=lang==="ar"?"جارٍ إنشاء البصمة محلياً…":"Fingerprinting locally…";
  try{
   const r=await window.VIRIFIXOTrustGate.fingerprintFile(file);
-  if(!r.ok){out.textContent=r.error;reportData.trustGate={lines:["Pre-upload review failed: "+r.error]};return;}
-  const lines=["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
+  if(!r.ok){out.textContent=r.error;reportData.trustGate={lines:[(lang==="ar"?"فشلت مراجعة ما قبل الرفع: ":"Pre-upload review failed: ")+r.error]};return;}
+  const lines=lang==="ar"
+   ?["تم إنشاء بصمة ما قبل الرفع","الملف: "+r.name,"النوع: "+r.mimeType,"الحجم: "+r.sizeBytes+" بايت","SHA-256: "+r.sha256,"مراجعة البيانات الوصفية: خصائص أساسية فقط","التحقق من بنية الملف: لم يتم","فحص البرمجيات الخبيثة: لم يتم","الحكم: لم يتم فحص الأمان",r.message]
+   :["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
   out.textContent=lines.join("\n");reportData.trustGate={lines};
- }catch(e){out.textContent="Fingerprint failed: "+(e.message||"Unknown error.");}
+ }catch(e){out.textContent=(lang==="ar"?"فشل إنشاء البصمة: ":"Fingerprint failed: ")+(e.message||"Unknown error.");}
 });
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  const result=window.VIRIFIXOSafeLink.analyzeUrl(document.getElementById("safeLinkInput").value);
