@@ -110,6 +110,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="note" data-en="A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked." data-ar="يحدد التقرير المؤشرات ولا يثبت أن شخصاً مخترق أو أن الفيديو يحتوي برمجية ضارة. ستظهر العناصر التي لم تُفحص بوضوح.">A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked.</div>
  <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
+ <button class="primary" id="exportEvidence" type="button" data-en="Export evidence JSON" data-ar="تصدير ملف الأدلة JSON">Export evidence JSON</button>
+ <p class="note" data-en="The export is generated locally on this device. It contains only findings currently recorded in this report; it does not add external verification." data-ar="يتم إنشاء ملف التصدير محلياً على هذا الجهاز، ويحتوي فقط على النتائج المسجلة حالياً ولا يضيف تحققاً خارجياً.">The export is generated locally on this device. It contains only findings currently recorded in this report; it does not add external verification.</p>
 </section>
 <section class="screen" id="account" hidden>
  <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
@@ -155,6 +157,44 @@ function renderReport(){
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
+document.getElementById("exportEvidence").addEventListener("click",()=>{
+ renderReport();
+ const createdAt=new Date().toISOString();
+ const report={
+  schema:"virifixo.evidence-report",
+  schema_version:"1.0",
+  report_id:globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():"virifixo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),
+  created_at_utc:createdAt,
+  overall_status:"INSUFFICIENT_CHECKS",
+  project:"VIRIFIXO",
+  report_scope:"Only checks recorded in this local app session. This export does not add verification.",
+  findings:{
+   youtube:reportData.youtube,
+   media:reportData.media,
+   safe_link:reportData.safeLink,
+   qr:reportData.qr,
+   creator_public_details:reportData.creator
+  },
+  checks_not_performed:[
+   "Antivirus and malware scanning",
+   "External URL reputation and threat-intelligence lookup",
+   "AI-generated image/video detection",
+   "Composite-image and forensic manipulation detection",
+   "YouTube/Facebook/WhatsApp account ownership verification",
+   "Audio analysis and audio/video synchronization"
+  ],
+  limitations:[
+   "SHA-256 identifies exact file bytes; it does not prove authorship or authenticity.",
+   "A missing finding is not a clean result.",
+   "NOT_TESTED and ERROR are not safety verdicts.",
+   "No private identity lookup or external account ownership verification was performed."
+  ]
+ };
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="virifixo-evidence-report-"+createdAt.replace(/[:.]/g,"-")+".json";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
 document.getElementById("safeLinkInput").addEventListener("input",()=>{reportData.safeLink=null;document.getElementById("safeLinkStatus").textContent=lang==="ar"?"تم تعديل الرابط؛ أعد الفحص لتحديث التقرير.":"URL changed; review it again to update the report.";});
