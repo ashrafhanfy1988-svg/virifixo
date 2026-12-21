@@ -180,8 +180,8 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
  reportData.qr.push(qrHashLine);
  try{
   const decoded=await window.VIRIFIXOQrImage.decode(file);
-  if(!decoded.ok){out.textContent=(lang==="ar"?"تعذر فحص الصورة: ":"Could not scan image: ")+decoded.error;reportData.qr=["Status: ERROR","QR image decoding failed: "+decoded.error];return;}
-  if(!decoded.payloads.length){out.textContent=lang==="ar"?"لم يتم العثور على رمز QR قابل للمراجعة.":"No reviewable QR code was detected.";reportData.qr=["Status: NOT_DETECTED","QR decoder completed; no reviewable QR code was found in this image."];return;}
+  if(!decoded.ok){out.textContent=(lang==="ar"?"تعذر فحص الصورة: ":"Could not scan image: ")+decoded.error;reportData.qr=[qrHashLine,"Status: ERROR","QR image decoding failed: "+decoded.error];return;}
+  if(!decoded.payloads.length){out.textContent=lang==="ar"?"لم يتم العثور على رمز QR قابل للمراجعة.":"No reviewable QR code was detected.";reportData.qr=[qrHashLine,"Status: NOT_DETECTED","QR decoder completed; no reviewable QR code was found in this image."];return;}
   out.textContent=(lang==="ar"?"تم العثور على ":"Detected ")+decoded.payloads.length+(lang==="ar"?" رمزاً. المحتوى لم يغادر الجهاز.":" QR code(s). Payloads stayed on this device.");
   decoded.payloads.forEach((payload,index)=>{
    const review=window.VIRIFIXOQrShield.analyzePayload(payload);
@@ -196,7 +196,7 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
   if(decoded.oversizedCount)out.textContent+=" "+decoded.oversizedCount+" oversized payload(s) skipped.";
   if(decoded.truncated)out.textContent+=" Additional codes were omitted due to the limit.";
  }catch(e){
-  out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";reportData.qr=["Status: ERROR","Local QR scan failed; no conclusion is available."];
+  out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";reportData.qr=[qrHashLine,"Status: ERROR","Local QR scan failed; no conclusion is available."];
  }finally{button.disabled=false;}
 });
 document.getElementById("reviewCreator").addEventListener("click",()=>{
@@ -333,7 +333,7 @@ analyzeButton.addEventListener("click",async()=>{
    await sampleVideoFrames(video);
    reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes","Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED"]};}
- }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),"Malware scan: NOT PERFORMED"]};}
+ }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};}
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
