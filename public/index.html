@@ -635,6 +635,9 @@ let youtubeReportCreatedAt = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
+let selectedFileFingerprint = null;
+let selectedFileReportId = null;
+let selectedFileScannedAt = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
 let extractedFrames = [];
@@ -649,6 +652,22 @@ function bytes(size) {
   if (size < 1024) return size + " Bytes";
   if (size < 1048576) return (size / 1024).toFixed(2) + " KB";
   return (size / 1048576).toFixed(2) + " MB";
+}
+
+// Calculate the fingerprint locally; file bytes are never uploaded for hashing.
+async function calculateSha256(file) {
+  if (!globalThis.crypto || !crypto.subtle) {
+    throw new Error("Web Crypto SHA-256 is unavailable in this browser context.");
+  }
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function createFileReportId() {
+  if (crypto.randomUUID) return "VFX-" + crypto.randomUUID().toUpperCase();
+  const random = new Uint8Array(16);
+  crypto.getRandomValues(random);
+  return "VFX-" + Array.from(random, byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
 // Decode HTML entities before displaying untrusted API text.
@@ -985,6 +1004,9 @@ $("file").addEventListener("change", async event => {
 
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
+  selectedFileFingerprint = null;
+  selectedFileReportId = createFileReportId();
+  selectedFileScannedAt = new Date();
   selectedImageFile = isImage ? file : null;
   selectedImageDimensions = null;
   imageExifData = null;
@@ -1123,6 +1145,10 @@ function buildImageVerificationReport(file) {
     "File Name | اسم الملف": file.name,
     "File Type | نوع الملف": file.type || "Not available | غير متوفر",
     "File Size | حجم الملف": bytes(file.size),
+    "Report ID | رقم التقرير": selectedFileReportId || "Not available | غير متوفر",
+    "Scan Date (UTC) | تاريخ الفحص بتوقيت UTC": selectedFileScannedAt ? selectedFileScannedAt.toISOString() : "Not available | غير متوفر",
+    "Scan Date (Saudi Arabia) | تاريخ الفحص بتوقيت السعودية": selectedFileScannedAt ? selectedFileScannedAt.toLocaleString("en-GB", {timeZone:"Asia/Riyadh"}) : "Not available | غير متوفر",
+    "SHA-256 | بصمة الملف": selectedFileFingerprint || "Not available | غير متوفر",
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Image Dimensions | أبعاد الصورة": selectedImageDimensions ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px" : "Not available | غير متوفر",
     "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
@@ -1134,7 +1160,11 @@ function buildImageVerificationReport(file) {
     span.textContent = value == null || value === "" ? "Not available | غير متوفر" : String(value);
     item.append(strong, span); fields.appendChild(item);
   });
-  $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
+  const fingerprintNote = document.createElement("p");
+  fingerprintNote.className = "muted";
+  fingerprintNote.textContent = "SHA-256 identifies the exact file analyzed at scan time. It does not independently prove that the file is authentic, original, or unmodified before analysis. | بصمة SHA-256 تحدد هوية الملف الذي تم فحصه وقت الفحص، لكنها لا تثبت بمفردها أن الملف أصلي أو حقيقي أو لم يتم تعديله قبل الفحص.";
+  fields.appendChild(fingerprintNote);
+  $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + (selectedFileScannedAt ? selectedFileScannedAt.toISOString() : new Date().toISOString());
   result.style.display = "block";
 }
 
@@ -1290,6 +1320,9 @@ $("reset").addEventListener("click", () => {
   $("video").value = "";
   $("file").value = "";
   selectedImageFile = null;
+  selectedFileFingerprint = null;
+  selectedFileReportId = null;
+  selectedFileScannedAt = null;
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
