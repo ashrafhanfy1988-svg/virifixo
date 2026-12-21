@@ -157,6 +157,7 @@ function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
+document.getElementById("safeLinkInput").addEventListener("input",()=>{reportData.safeLink=null;document.getElementById("safeLinkStatus").textContent=lang==="ar"?"تم تعديل الرابط؛ أعد الفحص لتحديث التقرير.":"URL changed; review it again to update the report.";});
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  const result=window.VIRIFIXOSafeLink.analyzeUrl(document.getElementById("safeLinkInput").value);
  const out=document.getElementById("safeLinkStatus");
@@ -165,6 +166,7 @@ document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  out.textContent=(lang==="ar"?"النتيجة: ":"Result: ")+result.verdict+" — "+(lang==="ar"?"المضيف: ":"Host: ")+result.hostname+"\n"+(reasons||(lang==="ar"?"لم تظهر مؤشرات ضمن الفحوص المحدودة.":"No indicators found by the limited checks."))+"\n"+result.message+"\n"+result.normalizedUrl;
  reportData.safeLink={lines:["Status: INDICATORS REVIEWED (LOCAL HEURISTICS ONLY)","Verdict: "+result.verdict,"Host: "+result.hostname,...result.flags.map(f=>f.code+": "+f.detail),result.message,"External reputation / redirects / malware: NOT TESTED"]};
 });
+document.getElementById("qrImageInput").addEventListener("change",()=>{reportData.qr=[];document.getElementById("qrResults").replaceChildren();document.getElementById("qrStatus").textContent=lang==="ar"?"تم تغيير الصورة؛ أعد الفحص لتحديث التقرير.":"QR image changed; scan it again to update the report.";});
 document.getElementById("scanQrImage").addEventListener("click",async()=>{
  const file=document.getElementById("qrImageInput").files?.[0];
  const out=document.getElementById("qrStatus"),results=document.getElementById("qrResults");
@@ -184,7 +186,8 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
    card.className="status";
    head.textContent=(lang==="ar"?"الرمز ":"Code ")+(index+1)+" — "+review.type+" / "+review.verdict;
    body.textContent=(review.indicators||[]).join("\n");
-   reportData.qr.push("Status: "+(review.verdict==="SUSPICIOUS"||review.verdict==="DANGEROUS"?"INDICATOR":"REVIEWED")+" — "+review.type+" / "+review.verdict+" — "+(review.indicators||[]).join(" | "));
+   const qrStatus=review.verdict==="HIGH_RISK"||review.verdict==="BLOCK"?"INDICATOR":review.verdict==="CAUTION"?"CAUTION":review.verdict==="SENSITIVE"?"SENSITIVE_DATA":review.verdict==="INVALID"||review.verdict==="REJECTED"?"ERROR":"REVIEWED";
+   reportData.qr.push("Status: "+qrStatus+" — "+review.type+" / "+review.verdict+" — "+(review.indicators||[]).join(" | "));
    card.append(head,body);results.appendChild(card);
   });
   if(decoded.oversizedCount)out.textContent+=" "+decoded.oversizedCount+" oversized payload(s) skipped.";
