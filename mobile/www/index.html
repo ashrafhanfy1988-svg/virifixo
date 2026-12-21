@@ -291,6 +291,12 @@ mediaPicker.addEventListener("change",()=>{
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
  mediaInfo.textContent="Selected: "+selectedMediaFile.name+" | Type: "+(selectedMediaFile.type||"unknown")+" | Size: "+(selectedMediaFile.size/1048576).toFixed(2)+" MB. Press Analyze to begin.";
 });
+async function sha256File(file){
+ if(!globalThis.crypto?.subtle)throw new Error("Web Crypto SHA-256 is unavailable in this context.");
+ const bytes=await file.arrayBuffer();
+ const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;
  if(!file)return;
@@ -302,6 +308,9 @@ analyzeButton.addEventListener("click",async()=>{
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent="Name: "+file.name+" | Type: "+(file.type||"unknown")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";
+ let sha256Line=lang==="ar"?"بصمة SHA-256: NOT AVAILABLE":"SHA-256: NOT AVAILABLE";
+ try{sha256Line=(lang==="ar"?"بصمة SHA-256: ":"SHA-256: ")+await sha256File(file);}
+ catch(hashError){sha256Line+=(hashError&&hashError.message?" ("+hashError.message+")":"");}
  try{
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
@@ -310,12 +319,12 @@ analyzeButton.addEventListener("click",async()=>{
    let exifLines=[];
    if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB","Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes","Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
    await sampleVideoFrames(video);
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB","Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
-  }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.","Malware scan: NOT PERFORMED"]};}
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes","Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+  }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED"]};}
  }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),"Malware scan: NOT PERFORMED"]};}
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
 });
