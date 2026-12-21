@@ -449,10 +449,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
       aria-describedby="fileSelectionHelp">
   </div>
 
-  <button id="analyzeImage" class="primary" type="button" disabled
-    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
-    Select an image to enable analysis | اختر صورة لتفعيل التحليل
-  </button>
   <p class="muted" id="fileSelectionHelp">Choose one image to enable EXIF analysis, or a video to preview it and extract sample frames. | اختر صورة لتفعيل تحليل EXIF، أو فيديو لمعاينته واستخراج إطارات منه.</p>
 
   <p class="muted">
@@ -487,6 +483,12 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
     when this information is embedded in the image. | إذا كانت هذه البيانات موجودة داخل الصورة.
   </p>
+  <button id="analyzeImage" class="primary" type="button" disabled
+    aria-describedby="exifActionHelp"
+    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
+    Select an image to enable analysis | اختر صورة لتفعيل التحليل
+  </button>
+  <p class="muted" id="exifActionHelp">Choose an image in the file analysis section above, then start the EXIF check here. | اختر صورة من قسم تحليل الملفات أعلاه، ثم ابدأ فحص EXIF من هنا.</p>
   <div id="exifInfo" class="status" aria-live="polite">
     Select an image in the section above, then click “Analyze Image Now”. | اختر صورة من القسم السابق، ثم اضغط «تحليل الصورة الآن».
   </div>
