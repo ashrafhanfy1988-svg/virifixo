@@ -247,8 +247,7 @@ input[type="file"] { cursor:pointer; }
 }
 
 .actions button { flex:1; }
-footer {  text-align:center;
-  color:var(--muted);
+footer {  text-align:center;  color:var(--muted);
   padding:25px;
   font-size:13px;
 }
@@ -465,7 +464,6 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 
 </div>
   <label for="channel">رابط القناة</label>
-  <label for="channel">رابط القناة</label>
   <input id="channel" type="url"
     placeholder="https://www.youtube.com/@channel"
     autocomplete="url">
@@ -497,7 +495,6 @@ footer{border-top:1px solid #293b54;margin-top:30px}
   <label for="file">اختر ملفاً من جهازك</label>
   <input id="file" type="file"
     accept="video/*,image/jpeg,image/png,image/webp">
-
   <button id="analyzeImage" class="primary" type="button" disabled    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
     اختر صورة أولاً لتحليلها  </button>
   <p class="muted">بعد اختيار صورة، سيتفعّل زر تحليل الصورة هنا مباشرة.</p>
@@ -748,7 +745,6 @@ $("verify").addEventListener("click", async () => {
     if (!response.ok || data.ok === false) {
       throw new Error(data.error || ("خادم الفحص أعاد الحالة: " + response.status));
     }    const stats = data.statistics || data.stats || {};
-
     // Read both the current API shape (statistics.<field>.value)
     // and legacy flat fields without assuming either one is present.
     const firstAvailable = (...values) => {
@@ -935,9 +931,19 @@ async function analyzeExif(file) {
     output.replaceChildren();
 
     let found = false;
+    const readableExifValue = value => {
+      if (value && typeof value === "object") {
+        if (value.description) return String(value.description);
+        if (value.value !== undefined) {
+          return Array.isArray(value.value) ? value.value.join(", ") : String(value.value);
+        }
+        return JSON.stringify(value);
+      }
+      return String(value);
+    };
 
     Object.entries(fields).forEach(([key, value]) => {
-      if (value === undefined || value === null) return;
+      if (value === undefined || value === null || value === "") return;
 
       found = true;
 
@@ -948,13 +954,30 @@ async function analyzeExif(file) {
       strong.textContent = key + ": ";
 
       const span = document.createElement("span");
-      span.textContent = typeof value === "object"
-        ? JSON.stringify(value)
-        : String(value);
+      span.textContent = readableExifValue(value);
 
       item.append(strong, span);
       output.appendChild(item);
     });
+
+    const latitude = Number(gps.Latitude);
+    const longitude = Number(gps.Longitude);
+    if (Number.isFinite(latitude) && Number.isFinite(longitude) &&
+        latitude >= -90 && latitude <= 90 &&
+        longitude >= -180 && longitude <= 180) {
+      const mapItem = document.createElement("div");
+      mapItem.className = "item";
+      const mapLink = document.createElement("a");
+      mapLink.href = "https://www.google.com/maps?q=" +
+        encodeURIComponent(latitude + "," + longitude);
+      mapLink.target = "_blank";
+      mapLink.rel = "noopener noreferrer";
+      mapLink.textContent = "فتح موقع الصورة على الخريطة";
+      mapLink.style.color = "var(--light)";
+      mapItem.appendChild(mapLink);
+      output.appendChild(mapItem);
+      found = true;
+    }
 
     if (!found) {
       output.textContent = "لم يتم العثور على بيانات EXIF. قد تكون الصورة قد فقدت بياناتها الوصفية أو لم تتضمنها أصلاً.";
