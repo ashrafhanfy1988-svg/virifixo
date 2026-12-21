@@ -26,7 +26,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .note{border-left:3px solid var(--gold);background:#3b321d;padding:12px;border-radius:8px;color:#ffe4a0;font-size:13px;margin-top:14px}
 .status{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
 .preview{max-width:100%;max-height:270px;display:block;margin:12px auto;border-radius:10px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
 nav button{background:transparent;border:0;padding:7px 2px;font-size:11px;color:var(--muted)}
 nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius:9px}
 .screen[hidden]{display:none}
@@ -45,6 +45,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <h1 data-en="Review media evidence with care." data-ar="راجع أدلة الوسائط بعناية.">Review media evidence with care.</h1>
  <p data-en="Check public YouTube metadata or inspect image and video files locally on your device." data-ar="افحص البيانات العامة لقنوات وفيديوهات YouTube أو حلّل الصور والفيديو محلياً على جهازك.">Check public YouTube metadata or inspect image and video files locally on your device.</p>
  <div class="actions">
+  <button class="action" data-go="creator"><span class="ico">◎</span><strong data-en="Creator identity" data-ar="هوية صاحب القناة">Creator identity</strong><small data-en="Public contact & impersonation" data-ar="التواصل العام وانتحال الهوية">Public contact & impersonation</small></button>
   <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube check" data-ar="فحص YouTube">YouTube check</strong><small data-en="Channel or video URL" data-ar="رابط قناة أو فيديو">Channel or video URL</small></button><button class="action" data-go="report"><span class="ico">▤</span><strong data-en="Report" data-ar="تقرير">Report</strong><small data-en="Combined safety findings" data-ar="تقرير شامل عن نتائج الفحص">Combined safety findings</small></button>
   <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="تحليل ملف محلي">Local media</strong><small data-en="Image, video, EXIF" data-ar="صورة وفيديو وبيانات EXIF">Image, video, EXIF</small></button><button class="action" data-go="safelink"><span class="ico">⌁</span><strong data-en="SafeLink" data-ar="فحص الروابط">SafeLink</strong><small data-en="Local URL indicators" data-ar="مؤشرات الرابط محلياً">Local URL indicators</small></button><button class="action" data-go="qrshield"><span class="ico">▦</span><strong data-en="QR Shield" data-ar="حماية QR">QR Shield</strong><small data-en="Offline image scan" data-ar="فحص الصور دون إنترنت">Offline image scan</small></button>
  </div>
@@ -65,6 +66,27 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="validateUrl" data-en="Validate URL format" data-ar="التحقق من شكل الرابط">Validate URL format</button>
  <div class="status" id="youtubeStatus" aria-live="polite">No request has been sent.</div>
  <div class="note" data-en="Live verification will be connected only after the mobile client and server-side policy controls are reviewed." data-ar="سيتم ربط الفحص الفعلي بعد مراجعة تطبيق الهاتف وضوابط السياسات على الخادم.">Live verification will be connected only after the mobile client and server-side policy controls are reviewed.</div>
+</section>
+<section class="screen" id="creator" hidden>
+ <div class="eyebrow" data-en="PUBLIC CREATOR INFORMATION" data-ar="معلومات صاحب القناة العامة">PUBLIC CREATOR INFORMATION</div>
+ <h1 data-en="Creator identity & anti-impersonation" data-ar="هوية صاحب القناة ومكافحة الانتحال">Creator identity & anti-impersonation</h1>
+ <p data-en="Record public contact routes that the creator has published, or details the owner has provided with permission. This prototype does not discover private phone numbers or verify external account ownership." data-ar="سجّل وسائل التواصل العامة التي نشرها صاحب القناة أو قدمها بموافقته. هذا النموذج لا يكشف أرقاماً خاصة ولا يتحقق من ملكية الحسابات الخارجية.">Record public contact routes that the creator has published, or details the owner has provided with permission. This prototype does not discover private phone numbers or verify external account ownership.</p>
+ <label class="field" for="creatorChannel" data-en="YouTube video or channel URL" data-ar="رابط فيديو أو قناة YouTube">YouTube video or channel URL</label>
+ <input id="creatorChannel" type="url" placeholder="https://www.youtube.com/@channel">
+ <label class="field" for="creatorWebsite" data-en="Public website (optional)" data-ar="الموقع العام (اختياري)">Public website (optional)</label>
+ <input id="creatorWebsite" type="url" placeholder="https://example.com">
+ <label class="field" for="creatorFacebook" data-en="Public Facebook Page link (optional)" data-ar="رابط صفحة Facebook عامة (اختياري)">Public Facebook Page link (optional)</label>
+ <input id="creatorFacebook" type="url" placeholder="https://facebook.com/example">
+ <label class="field" for="creatorWhatsapp" data-en="Published WhatsApp Business link (optional)" data-ar="رابط WhatsApp Business منشور (اختياري)">Published WhatsApp Business link (optional)</label>
+ <input id="creatorWhatsapp" type="url" placeholder="https://wa.me/966...">
+ <label class="field" for="creatorPhone" data-en="Public business phone (optional)" data-ar="رقم هاتف أعمال معلن (اختياري)">Public business phone (optional)</label>
+ <input id="creatorPhone" type="tel" maxlength="32" autocomplete="off" placeholder="+966...">
+ <label class="field" for="creatorEmail" data-en="Public business email (optional)" data-ar="بريد أعمال معلن (اختياري)">Public business email (optional)</label>
+ <input id="creatorEmail" type="email" maxlength="254" autocomplete="off" placeholder="contact@example.com">
+ <label style="display:flex;gap:9px;align-items:flex-start;margin:15px 0"><input id="creatorConsent" type="checkbox" style="margin-top:6px"><span data-en="I confirm these contact details were publicly published by the creator/business or provided with their permission." data-ar="أؤكد أن بيانات التواصل منشورة علناً بواسطة صاحب القناة/النشاط أو قُدمت بموافقته.">I confirm these contact details were publicly published by the creator/business or provided with their permission.</span></label>
+ <button class="primary" id="reviewCreator" type="button" data-en="Review and add to report" data-ar="مراجعة وإضافة إلى التقرير">Review and add to report</button>
+ <div class="status" id="creatorStatus" aria-live="polite">No creator details have been entered.</div>
+ <div class="note" data-en="Prototype limitation: entries are user-provided and are not independently verified. No Facebook/Meta or WhatsApp lookup is performed, no private data is discovered, and nothing is uploaded. Similar names or profile photos do not prove account ownership." data-ar="حدود النموذج: البيانات يُدخلها المستخدم ولا يتم التحقق منها بشكل مستقل. لا يتم البحث في Facebook أو WhatsApp ولا كشف بيانات خاصة ولا رفع أي بيانات. تشابه الأسماء أو الصور لا يثبت ملكية الحساب.">Prototype limitation: entries are user-provided and are not independently verified. No Facebook/Meta or WhatsApp lookup is performed, no private data is discovered, and nothing is uploaded. Similar names or profile photos do not prove account ownership.</div>
 </section>
 <section class="screen" id="media" hidden>
  <div class="eyebrow" data-en="ON-DEVICE INSPECTION" data-ar="تحليل على الجهاز">ON-DEVICE INSPECTION</div><h1 data-en="Analyze local media" data-ar="تحليل الوسائط المحلية">Analyze local media</h1>
@@ -99,7 +121,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </div>
 <nav aria-label="Main navigation">
  <button data-go="home" aria-current="page">⌂<br><span data-en="Home" data-ar="الرئيسية">Home</span></button>
- <button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
+ <button data-go="creator">◎<br><span data-en="Creator" data-ar="الهوية">Creator</span></button><button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
  <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
  <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
 </nav>
@@ -108,16 +130,17 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null;
-const reportData={youtube:null,media:null,safeLink:null,qr:[]};
+const reportData={youtube:null,media:null,safeLink:null,qr:[],creator:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
- const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null].filter(Boolean).length;
+ const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null,reportData.creator].filter(Boolean).length;
  summary.textContent=lang==="ar"?"الفحوص ذات النتائج: "+done+" من 4. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Checks with results: "+done+" of 4. This report shows indicators and does not guarantee safety.";
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("QR Shield",reportData.qr.length?reportData.qr:[lang==="ar"?"لم يتم فحص صورة QR.":"No QR image has been scanned."]);
+ add(lang==="ar"?"هوية صاحب القناة ووسائل التواصل العامة":"Creator identity & public contact",reportData.creator?reportData.creator.lines:[lang==="ar"?"لم تُدخل بيانات عامة. لم يتم البحث عن بيانات خاصة أو التحقق من حسابات خارجية.":"No public details entered. No private data lookup or external account verification was performed."]);
  const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات وعينات الإطارات فقط. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics, file properties and sampled frames only. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
@@ -159,6 +182,22 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
  }catch(e){
   out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";
  }finally{button.disabled=false;}
+});
+document.getElementById("reviewCreator").addEventListener("click",()=>{
+ const out=document.getElementById("creatorStatus"),channel=document.getElementById("creatorChannel").value.trim();
+ const consent=document.getElementById("creatorConsent").checked;
+ const fields=[["Website",document.getElementById("creatorWebsite").value.trim(),/^https:\/\//i],["Facebook",document.getElementById("creatorFacebook").value.trim(),/^https:\/\/(?:www\.)?(?:facebook\.com|m\.facebook\.com|fb\.com)\//i],["WhatsApp Business",document.getElementById("creatorWhatsapp").value.trim(),/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i]];
+ const phone=document.getElementById("creatorPhone").value.trim(),email=document.getElementById("creatorEmail").value.trim();
+ if(!consent){out.textContent=lang==="ar"?"يرجى تأكيد أن بيانات التواصل منشورة علناً أو قُدمت بموافقة صاحبها.":"Confirm that contact details are public or owner-authorized.";return;}
+ if(channel){try{const u=new URL(channel);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error();}catch{out.textContent=lang==="ar"?"رابط YouTube غير صالح.":"Invalid YouTube URL.";return;}}
+ const rows=[];
+ if(channel)rows.push("YouTube URL — User-provided; channel ownership not independently verified: "+channel);
+ for(const [label,value,pattern] of fields){if(!value)continue;try{const u=new URL(value);if(!pattern.test(value)||u.username||u.password)throw new Error();rows.push(label+" — User-provided; destination/ownership not independently verified: "+value);}catch{out.textContent=(lang==="ar"?"رابط غير صالح أو غير مدعوم: ":"Invalid or unsupported link: ")+label;return;}}
+ if(phone){if(!/^\+?[0-9 ()-]{7,32}$/.test(phone)){out.textContent=lang==="ar"?"صيغة رقم الهاتف غير صالحة.":"Invalid phone number format.";return;}rows.push("Public business phone — User-provided; not independently verified: "+phone);}
+ if(email){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){out.textContent=lang==="ar"?"صيغة البريد غير صالحة.":"Invalid email format.";return;}rows.push("Public business email — User-provided; not independently verified: "+email);}
+ if(!rows.length){out.textContent=lang==="ar"?"أدخل رابطاً أو وسيلة تواصل عامة أولاً.":"Enter a public URL or contact route first.";return;}
+ reportData.creator={lines:rows};
+ out.textContent=(lang==="ar"?"تمت مراجعة التنسيق فقط. جميع البيانات التالية مقدمة من المستخدم وغير مؤكدة: ":"Format review only. The following details are user-provided and unverified: ")+rows.join("\n");
 });
 document.getElementById("validateUrl").addEventListener("click",()=>{const raw=document.getElementById("youtubeUrl").value.trim();const out=document.getElementById("youtubeStatus");try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");out.textContent="URL format looks valid. Demo only — no YouTube API request was sent.";
  reportData.youtube={input:raw,status:"URL format valid",api:"YouTube metadata/API check was not performed; no claim about video safety, channel owner, hackers, or malware can be made."};}catch(e){out.textContent=e.message||"Please enter a valid URL.";reportData.youtube={input:raw,status:"Invalid or unsupported URL",api:"No YouTube API request was sent."}; }});
