@@ -102,3 +102,32 @@ test("evidence export warns that user-entered information may be included", () =
   assert.match(html, /export is generated locally on this device/i);
   assert.match(html, /may include URLs and contact details entered/i);
 });
+
+test("bilingual report applies automatic paragraph direction to mixed Arabic and English evidence", () => {
+  assert.match(script, /meta\.dir="auto"/);
+  assert.match(script, /summary\.dir="auto"/);
+  assert.match(script, /h\.dir="auto";p\.dir="auto";p\.className="report-text"/);
+  assert.match(html, /unicode-bidi:plaintext/);
+  assert.match(script, /document\.documentElement\.dir=lang==="ar"\?"rtl":"ltr"/);
+});
+
+test("report can print only the report and offers browser Save as PDF", () => {
+  assert.match(html, /id="printReport"/);
+  assert.match(script, /getElementById\("printReport"\)\.addEventListener\("click"/);
+  assert.match(script, /window\.print\(\)/);
+  assert.match(script, /afterprint/);
+  assert.match(html, /@media print/);
+  assert.match(html, /body\.print-report \.app>main>\.screen:not\(#report\)/);
+});
+
+test("SHA-256 report explains exact-byte identity and does not imply authenticity or safety", () => {
+  assert.match(script, /Hash scope: exact selected file bytes/);
+  assert.match(script, /SHA-256 meaning: a fingerprint of the selected file bytes/);
+  assert.match(script, /do not prove authenticity, authorship, source, capture time/);
+  assert.match(script, /دلالة SHA-256: بصمة محسوبة من بايتات الملف المحدد/);
+});
+
+test("EXIF report explains that metadata may be missing, altered, or stripped", () => {
+  assert.match(script, /EXIF limitation: metadata may be absent, edited, or stripped/);
+  assert.match(script, /حدود EXIF: قد تكون البيانات غائبة أو معدلة أو محذوفة/);
+});
