@@ -134,7 +134,7 @@ const reportData={youtube:null,media:null,safeLink:null,qr:[],creator:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
  const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null,reportData.creator].filter(Boolean).length;
- summary.textContent=lang==="ar"?"الفحوص ذات النتائج: "+done+" من 4. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Checks with results: "+done+" of 4. This report shows indicators and does not guarantee safety.";
+ summary.textContent=lang==="ar"?"الفحوص ذات النتائج: "+done+" من 5. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Checks with results: "+done+" of 5. This report shows indicators and does not guarantee safety.";
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
