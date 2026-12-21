@@ -175,6 +175,9 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
  const button=document.getElementById("scanQrImage");
  button.disabled=true;
  out.textContent=lang==="ar"?"جارٍ الفحص محلياً…":"Scanning locally…";
+ let qrHashLine="SHA-256: NOT AVAILABLE";
+ try{qrHashLine="SHA-256: "+await sha256File(file)+" | Hash scope: exact QR image file bytes";}catch(hashError){qrHashLine+=" ("+(hashError&&hashError.message?hashError.message:"hash unavailable")+")";}
+ reportData.qr.push(qrHashLine);
  try{
   const decoded=await window.VIRIFIXOQrImage.decode(file);
   if(!decoded.ok){out.textContent=(lang==="ar"?"تعذر فحص الصورة: ":"Could not scan image: ")+decoded.error;reportData.qr=["Status: ERROR","QR image decoding failed: "+decoded.error];return;}
