@@ -84,3 +84,20 @@ test("QR hash is retained when decoding fails or no QR code is found", () => {
 test("media hash remains in the report when preview or metadata analysis fails", () => {
   assert.match(script, /Analysis incomplete: .*sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED"/s);
 });
+
+
+test("evidence export is user-triggered, local JSON, and carries explicit limitations", () => {
+  assert.match(script, /getElementById\("exportEvidence"\)\.addEventListener\("click"/);
+  assert.match(script, /schema:"virifixo\.evidence-report"/);
+  assert.match(script, /overall_status:"INSUFFICIENT_CHECKS"/);
+  assert.match(script, /new Blob\(\[JSON\.stringify\(report,null,2\)\]/);
+  assert.match(script, /createObjectURL\(blob\)/);
+  assert.match(script, /checks_not_performed:/);
+  assert.match(script, /SHA-256 identifies exact file bytes; it does not prove authorship or authenticity/);
+  assert.doesNotMatch(script.slice(script.indexOf('getElementById("exportEvidence")'), script.indexOf('document\.querySelectorAll\("\[data-go\]"')), /fetch\s*\(|XMLHttpRequest|sendBeacon/);
+});
+
+test("evidence export warns that user-entered information may be included", () => {
+  assert.match(html, /export is generated locally on this device/i);
+  assert.match(html, /may include URLs and contact details entered/i);
+});
