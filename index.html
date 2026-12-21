@@ -867,9 +867,9 @@ $("file").addEventListener("change", async event => {
   // Some mobile browsers provide an empty MIME type; use the extension as a fallback.
   const fileName = file.name.toLowerCase();
   const isImage = file.type.startsWith("image/") ||
-    /\\.(jpe?g|png|webp)$/i.test(fileName);
+    /\.(jpe?g|png|webp)$/i.test(fileName);
   const isVideo = file.type.startsWith("video/") ||
-    /\\.(mp4|webm|mov|m4v|ogv)$/i.test(fileName);
+    /\.(mp4|webm|mov|m4v|ogv)$/i.test(fileName);
 
   if (!isImage && !isVideo) {
     $("fileInfo").textContent = "نوع الملف غير مدعوم.";
