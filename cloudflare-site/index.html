@@ -845,8 +845,31 @@ $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
 
-  const isImage = file.type.startsWith("image/");
-  const isVideo = file.type.startsWith("video/");
+  // Clear any previous selection before validating the new file.
+  selectedImageFile = null;
+  $("analyzeImage").disabled = true;
+  $("analyzeImage").textContent = "اختر صورة أولاً لتحليلها";
+  $("imagePreview").removeAttribute("src");
+  $("imagePreview").style.display = "none";
+  $("videoPreview").pause();
+  $("videoPreview").removeAttribute("src");
+  $("videoPreview").load();
+  $("videoPreview").style.display = "none";
+  $("frames").replaceChildren();
+  $("frameSection").classList.add("hidden");
+  $("exifInfo").textContent = "بانتظار اختيار صورة.";
+
+  if (currentFileURL) {
+    URL.revokeObjectURL(currentFileURL);
+    currentFileURL = null;
+  }
+
+  // Some mobile browsers provide an empty MIME type; use the extension as a fallback.
+  const fileName = file.name.toLowerCase();
+  const isImage = file.type.startsWith("image/") ||
+    /\.(jpe?g|png|webp)$/i.test(fileName);
+  const isVideo = file.type.startsWith("video/") ||
+    /\.(mp4|webm|mov|m4v|ogv)$/i.test(fileName);
 
   if (!isImage && !isVideo) {
     $("fileInfo").textContent = "نوع الملف غير مدعوم.";
@@ -857,8 +880,6 @@ $("file").addEventListener("change", async event => {
     $("fileInfo").textContent = "حجم الملف يتجاوز 500 MB.";
     return;
   }
-
-  if (currentFileURL) URL.revokeObjectURL(currentFileURL);
 
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
@@ -938,9 +959,19 @@ async function analyzeExif(file) {
     output.replaceChildren();
 
     let found = false;
+    const readableExifValue = value => {
+      if (value && typeof value === "object") {
+        if (value.description) return String(value.description);
+        if (value.value !== undefined) {
+          return Array.isArray(value.value) ? value.value.join(", ") : String(value.value);
+        }
+        return JSON.stringify(value);
+      }
+      return String(value);
+    };
 
     Object.entries(fields).forEach(([key, value]) => {
-      if (value === undefined || value === null) return;
+      if (value === undefined || value === null || value === "") return;
 
       found = true;
 
@@ -951,13 +982,30 @@ async function analyzeExif(file) {
       strong.textContent = key + ": ";
 
       const span = document.createElement("span");
-      span.textContent = typeof value === "object"
-        ? JSON.stringify(value)
-        : String(value);
+      span.textContent = readableExifValue(value);
 
       item.append(strong, span);
       output.appendChild(item);
     });
+
+    const latitude = Number(gps.Latitude);
+    const longitude = Number(gps.Longitude);
+    if (Number.isFinite(latitude) && Number.isFinite(longitude) &&
+        latitude >= -90 && latitude <= 90 &&
+        longitude >= -180 && longitude <= 180) {
+      const mapItem = document.createElement("div");
+      mapItem.className = "item";
+      const mapLink = document.createElement("a");
+      mapLink.href = "https://www.google.com/maps?q=" +
+        encodeURIComponent(latitude + "," + longitude);
+      mapLink.target = "_blank";
+      mapLink.rel = "noopener noreferrer";
+      mapLink.textContent = "فتح موقع الصورة على الخريطة";
+      mapLink.style.color = "var(--light)";
+      mapItem.appendChild(mapLink);
+      output.appendChild(mapItem);
+      found = true;
+    }
 
     if (!found) {
       output.textContent = "لم يتم العثور على بيانات EXIF. قد تكون الصورة قد فقدت بياناتها الوصفية أو لم تتضمنها أصلاً.";
