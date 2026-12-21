@@ -312,6 +312,18 @@ footer {
 .image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
 
+.hero-intro{text-align:center;max-width:850px;margin:30px auto 26px;padding:26px 20px 8px}
+.hero-intro h1{font-size:clamp(27px,4.5vw,43px);line-height:1.25;margin:10px 0;color:#f3f7ff}
+.hero-intro .hero-copy{margin:8px auto;max-width:720px}
+.home-features{margin:0 auto 24px}
+.project-details{margin:0 auto 28px;max-width:1050px;border:1px solid #293f5c;border-radius:14px;background:#0e1a2b}
+.project-details>summary{cursor:pointer;list-style:none;padding:16px 20px;color:#a9d5ff;font-weight:bold;text-align:center}
+.project-details>summary::-webkit-details-marker{display:none}
+.project-details>summary:after{content:"＋";float:right;color:#79b6ff}
+.project-details[open]>summary:after{content:"－"}
+.project-details>.investment{padding:0 18px 18px}
+@media(max-width:760px){.hero-intro{padding:22px 8px 6px}.project-details>.investment{padding:0 10px 12px}}
+
 /* VIRIFIXO presentation layer */
 :root{--cyan:#59d5ff;--violet:#8b8cff;--surface:#111d30;--surface2:#0d1727}
 body{padding:0;background:radial-gradient(ellipse at 50% -15%,#1d3a61 0%,#0b1220 48%);font-family:Tahoma,Arial,sans-serif}
@@ -413,13 +425,26 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="version">VERSION 6.0 · ENGLISH + ARABIC INTERFACE · ADVANCED MEDIA VERIFICATION</p>
 </header>
 
-  <p class="hero-copy">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
-  <div class="hero-actions">
-    <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
-    <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
+  <section class="hero-intro" aria-labelledby="hero-title">
+    <p class="eyebrow">INDEPENDENT MEDIA VERIFICATION</p>
+    <h1 id="hero-title">Examine Media. Review the Evidence.</h1>
+    <p class="hero-copy">A practical workspace for reviewing images, videos, file metadata, and available YouTube information.</p>
+    <p class="hero-copy" lang="ar" dir="rtl">مساحة عملية لفحص الصور والفيديوهات وبيانات الملفات ومعلومات YouTube المتاحة.</p>
+    <div class="hero-actions">
+      <a href="#workspace">Explore Verification Tools | ابدأ الفحص</a>
+      <a class="outline" href="#about-project">Project Details | تفاصيل المشروع</a>
+    </div>
+  </section>
+
+  <div class="feature-grid home-features" aria-label="Core tools">
+    <article class="feature-card"><div class="symbol">🖼️</div><h3>Image Review | فحص الصور</h3><p>Preview images, inspect available EXIF data, and review the file's SHA-256 fingerprint when supported.</p></article>
+    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Review | فحص الفيديو</h3><p>Preview video files and extract sample frames for visual examination.</p></article>
+    <article class="feature-card"><div class="symbol">🔎</div><h3>YouTube Review | فحص YouTube</h3><p>Review public channel or video information returned by the VIRIFIXO server.</p></article>
   </div>
 
-<section class="investment" id="about-project" aria-labelledby="project-title">
+  <details class="project-details">
+    <summary>Project overview, roadmap &amp; partnership information | نبذة المشروع وخارطة التطوير والشراكة</summary>
+    <section class="investment" id="about-project" aria-labelledby="project-title">
   <div class="section-intro">
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
     <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
@@ -487,6 +512,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
   <p class="muted" style="font-size:12px;margin-top:14px">Professional note: Metadata and platform information are supporting indicators, not conclusive proof that content is authentic or false. Roadmap items are proposed future capabilities and are not represented as currently available. | ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. والخصائص الواردة في خارطة التطوير مقترحات مستقبلية وليست متاحة حالياً.</p>
 </section>
+  </details>
 
 
 <section class="panel" id="workspace">
