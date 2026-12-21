@@ -9,7 +9,7 @@ const creatorStart = html.indexOf('<section class="screen" id="creator"');
 const creatorEnd = html.indexOf("</section>", creatorStart);
 assert.ok(creatorStart >= 0 && creatorEnd > creatorStart, "Creator screen must exist");
 const creatorMarkup = html.slice(creatorStart, creatorEnd);
-const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(scriptMatch, "Inline app script must exist");
 const script = scriptMatch[1];
 const handlerStart = script.indexOf('document.getElementById("reviewCreator").addEventListener("click"');
@@ -26,14 +26,14 @@ test("Creator screen exposes consent and all intended public-contact fields", ()
 });
 
 test("Creator form requires explicit consent before accepting details", () => {
-  assert.match(handler, /if\\(!consent\\)/);
+  assert.match(handler, /if\(!consent\)/);
   assert.match(handler, /Confirm that contact details are public or owner-authorized/);
 });
 
 test("Creator form validates supported public link domains and contact formats", () => {
-  assert.match(handler, /youtube\\.com/);
-  assert.match(handler, /facebook\\.com/);
-  assert.match(handler, /wa\\.me/);
+  assert.match(handler, /youtube\.com/);
+  assert.match(handler, /facebook\.com/);
+  assert.match(handler, /wa\.me/);
   assert.match(handler, /Invalid phone number format/);
   assert.match(handler, /Invalid email format/);
 });
@@ -45,7 +45,7 @@ test("Creator form labels submitted information as user-provided and unverified"
 });
 
 test("Creator form performs no network calls or automatic navigation", () => {
-  assert.doesNotMatch(handler, /\\bfetch\\s*\\(|XMLHttpRequest|WebSocket|sendBeacon|window\\.open|location\\.href/);
+  assert.doesNotMatch(handler, /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|window\.open|location\.href/);
 });
 
 test("combined report includes a separate Creator identity section", () => {
@@ -53,7 +53,7 @@ test("combined report includes a separate Creator identity section", () => {
   const reportEnd = script.indexOf("function go(", reportStart);
   assert.ok(reportStart >= 0 && reportEnd > reportStart, "Report renderer must exist");
   const report = script.slice(reportStart, reportEnd);
-  assert.match(report, /reportData\\.creator/);
+  assert.match(report, /reportData\.creator/);
   assert.match(report, /Creator identity & public contact/);
   assert.match(report, /No private data lookup or external account verification was performed/);
 });
@@ -61,5 +61,5 @@ test("combined report includes a separate Creator identity section", () => {
 test("Creator navigation and Arabic labels are present", () => {
   assert.match(html, /data-go="creator"/);
   assert.match(creatorMarkup, /data-ar=/);
-  assert.match(html, /documentElement\\.dir=lang==="ar"\\?"rtl":"ltr"/);
+  assert.match(html, /documentElement\.dir=lang==="ar"\?"rtl":"ltr"/);
 });
