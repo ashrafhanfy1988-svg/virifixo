@@ -377,6 +377,16 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .file-picker-group > label { margin:0 0 7px; }
 .file-picker-group input[type="file"] { display:block; }
 .bilingual-note { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+#imageReportFields .item,#imageReportTime,#imageResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+#imageReportFields .item{break-inside:avoid}
+#imageReportFields .item strong,#imageReportFields .item span{unicode-bidi:isolate}
+@media print{
+ @page{size:auto;margin:12mm}
+ body.print-image-report{background:#fff!important;color:#111!important}
+ body.print-image-report #imageResult{background:#fff!important;color:#111!important}
+ body.print-image-report #imageResult .item,body.print-image-report #imageResult .warning{background:#fff!important;color:#111!important}
+ body.print-image-report #imageResult .image-report-preview{max-height:150mm}
+}
 </style>
 </head>
 
@@ -570,10 +580,11 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
   <div id="imageReportPreview"></div>
   <div id="imageReportFields"></div>
-  <div class="warning">
+  <div class="warning" dir="auto">
     EXIF metadata and file properties are supporting indicators only. They can be missing, altered, or incomplete and do not independently prove image authenticity or manipulation. | بيانات EXIF وخصائص الملف مؤشرات مساعدة فقط؛ فقد تكون مفقودة أو معدلة أو غير مكتملة، ولا تثبت بمفردها أصالة الصورة أو التلاعب بها.
   </div>
-  <p class="muted" id="imageReportTime"></p>
+  <p class="muted" id="imageHashExplanation" dir="auto">SHA-256 is a fingerprint of the exact selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free. | بصمة SHA-256 هي بصمة لبايتات الملف المحدد كما هي. تطابق البصمات يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</p>
+  <p class="muted" id="imageReportTime" dir="auto"></p>
   <div class="actions no-print">
     <button class="secondary" id="printImageReport" type="button">🖨️ Print Image Report | طباعة تقرير الصورة</button>
     <button class="secondary" id="saveImagePdf" type="button">📄 Save as PDF | حفظ PDF</button>
@@ -635,6 +646,9 @@ let youtubeReportCreatedAt = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
+let selectedMediaFile = null;
+let selectedMediaSha256 = null;
+let selectedMediaHashError = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
 let extractedFrames = [];
@@ -649,6 +663,17 @@ function bytes(size) {
   if (size < 1024) return size + " Bytes";
   if (size < 1048576) return (size / 1024).toFixed(2) + " KB";
   return (size / 1048576).toFixed(2) + " MB";
+}
+
+function sha256Meaning() {
+  return "SHA-256 is a fingerprint of the exact selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free. | بصمة SHA-256 هي بصمة لبايتات الملف المحدد كما هي. تطابق البصمات يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.";
+}
+
+async function sha256File(file) {
+  if (!globalThis.crypto?.subtle) throw new Error("Web Crypto SHA-256 is unavailable in this context.");
+  const data = await file.arrayBuffer();
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 // Decode HTML entities before displaying untrusted API text.
@@ -967,6 +992,9 @@ $("verify").addEventListener("click", async () => {
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
+  selectedMediaFile = null;
+  selectedMediaSha256 = null;
+  selectedMediaHashError = null;
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -985,6 +1013,7 @@ $("file").addEventListener("change", async event => {
 
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
+  selectedMediaFile = file;
   selectedImageFile = isImage ? file : null;
   selectedImageDimensions = null;
   imageExifData = null;
@@ -1125,15 +1154,21 @@ function buildImageVerificationReport(file) {
     "File Size | حجم الملف": bytes(file.size),
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Image Dimensions | أبعاد الصورة": selectedImageDimensions ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px" : "Not available | غير متوفر",
-    "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
+    "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة",
+    "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
+    "Hash scope | نطاق البصمة": "Exact selected file bytes | بايتات الملف المحدد بالكامل",
+    "SHA-256 meaning and limits | دلالة البصمة وحدودها": sha256Meaning()
   };
   Object.entries(reportData).concat(Object.entries(exif)).forEach(([key, value]) => {
     const item = document.createElement("div"); item.className = "item";
-    const strong = document.createElement("strong"); strong.textContent = key + ": ";
+    item.dir = "auto";
+    const strong = document.createElement("strong"); strong.dir = "auto"; strong.textContent = key + ": ";
     const span = document.createElement("span");
+    span.dir = key.includes("SHA-256") ? "ltr" : "auto";
     span.textContent = value == null || value === "" ? "Not available | غير متوفر" : String(value);
     item.append(strong, span); fields.appendChild(item);
   });
+  $("imageReportTime").dir = "auto";
   $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
 }
@@ -1150,6 +1185,13 @@ $("analyzeImage").addEventListener("click", async () => {
   button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
 
   try {
+    try {
+      selectedMediaSha256 = await sha256File(selectedImageFile);
+      selectedMediaHashError = null;
+    } catch (hashError) {
+      selectedMediaSha256 = null;
+      selectedMediaHashError = hashError.message || "SHA-256 unavailable";
+    }
     const ok = await analyzeExif(selectedImageFile);
     if (ok) {
       buildImageVerificationReport(selectedImageFile);
@@ -1174,6 +1216,17 @@ $("captureFrames").addEventListener("click", async () => {
   }
 
   const button = $("captureFrames");
+  let videoHashLine = "SHA-256: NOT AVAILABLE | بصمة SHA-256: غير متاحة";
+  try {
+    if (!selectedMediaFile) throw new Error("No selected video file.");
+    selectedMediaSha256 = await sha256File(selectedMediaFile);
+    selectedMediaHashError = null;
+    videoHashLine = "SHA-256: " + selectedMediaSha256 + " | Hash scope: exact selected video file bytes | نطاق البصمة: بايتات ملف الفيديو المحدد بالكامل";
+  } catch (hashError) {
+    selectedMediaSha256 = null;
+    selectedMediaHashError = hashError.message || "SHA-256 unavailable";
+    videoHashLine += " — " + selectedMediaHashError;
+  }
   button.disabled = true;
   button.textContent = "Extracting frames... | جارٍ استخراج الإطارات...";
 
@@ -1251,10 +1304,10 @@ $("captureFrames").addEventListener("click", async () => {
       $("frames").appendChild(card);
     }
 
-    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.";
+    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.\n" + videoHashLine + "\n" + sha256Meaning();
 
   } catch (error) {
-    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
+    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message + "\n" + videoHashLine + "\n" + sha256Meaning();
   } finally {
     try {
       if (Number.isFinite(originalTime)) video.currentTime = originalTime;
@@ -1272,7 +1325,6 @@ function printImageVerificationReport() {
   document.body.classList.add("print-image-report");
   window.addEventListener("afterprint", () => document.body.classList.remove("print-image-report"), {once:true});
   window.print();
-  setTimeout(() => document.body.classList.remove("print-image-report"), 1500);
 }
 $("printImageReport").addEventListener("click", printImageVerificationReport);
 $("saveImagePdf").addEventListener("click", printImageVerificationReport);
@@ -1290,6 +1342,9 @@ $("reset").addEventListener("click", () => {
   $("video").value = "";
   $("file").value = "";
   selectedImageFile = null;
+  selectedMediaFile = null;
+  selectedMediaSha256 = null;
+  selectedMediaHashError = null;
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
