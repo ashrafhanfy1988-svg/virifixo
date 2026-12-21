@@ -42,3 +42,10 @@ test("SHA-256 matches the standard known digest for the bytes abc", async () => 
   const digest = await sha256File({ arrayBuffer: async () => bytes.buffer });
   assert.equal(digest, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 });
+
+test("QR image scans add a SHA-256 fingerprint for the exact image bytes", () => {
+  const qrHandler = html.slice(html.indexOf('document.getElementById("scanQrImage").addEventListener("click"'), html.indexOf('document.getElementById("reviewCreator").addEventListener("click"'));
+  assert.match(qrHandler, /await sha256File\(file\)/);
+  assert.match(qrHandler, /Hash scope: exact QR image file bytes/);
+  assert.match(qrHandler, /SHA-256: NOT AVAILABLE/);
+});
