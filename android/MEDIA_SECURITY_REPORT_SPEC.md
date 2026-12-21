@@ -99,6 +99,7 @@ Avoid absolute labels such as "100% real", "definitely fake", or "virus-free".
 6. Limitations and checks not performed.
 7. Recommended next steps.
 8. Integrity details: SHA-256 for local files and report version.
+9. Optional user-triggered JSON evidence export containing only recorded session findings, UTC creation time, schema version, checks not performed, and limitations. The export is generated locally; warn that user-entered URLs or contact details may be included and should be reviewed before sharing.
 
 The summary must be computed from findings. A green summary is forbidden if any required high-risk check was not run; use "Insufficient checks" instead.
 
@@ -130,7 +131,8 @@ For each case, record expected result, actual result, tool/engine version, test 
 1. Implement the report data model and status mapping using only checks that already run.
 2. Add the report UI and local report generation for local media.
 3. Add tests for every status, including `NOT_TESTED`, `ERROR`, and `INCONCLUSIVE`.
-4. Integrate threat-intelligence, AI-detection, provenance, and forensic engines only after privacy, licensing, cost, accuracy, and security review.
-5. Run the controlled corpus and publish a test evidence register before any external demonstration.
+4. Add a local, user-triggered evidence export with explicit scope and privacy disclosure.
+5. Integrate threat-intelligence, AI-detection, provenance, and forensic engines only after privacy, licensing, cost, accuracy, and security review.
+6. Run the controlled corpus and publish a test evidence register before any external demonstration.
 
 **Important:** This document is a design specification. It does not claim that hacker, virus, AI-generation, or composite-image detection is currently implemented in VIRIFIXO.
