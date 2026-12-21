@@ -32,8 +32,8 @@ test("Creator form requires explicit consent before accepting details", () => {
 
 test("Creator form validates supported public link domains and contact formats", () => {
   assert.match(handler, /youtube\.com/);
-  assert.match(handler, /facebook\.com/);
-  assert.match(handler, /wa\.me/);
+  assert.ok(handler.includes("facebook\\.com"), "Facebook domain allowlist must be present");
+  assert.ok(handler.includes("wa\\.me"), "WhatsApp domain allowlist must be present");
   assert.match(handler, /Invalid phone number format/);
   assert.match(handler, /Invalid email format/);
 });
