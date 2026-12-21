@@ -2,6 +2,13 @@ name: Android debug build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - android/google-play-prep
+    paths:
+      - "mobile/**"
+      - "test/**"
+      - ".github/workflows/android-debug.yml"
   push:
     branches:
       - android/google-play-prep
