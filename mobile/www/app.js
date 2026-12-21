@@ -80,6 +80,47 @@ function renderReport(){
  add("SafeLink",reportData.safeLink||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
  add("QR Shield",reportData.qr||[tr("No QR text has been analyzed.","لم يتم تحليل نص QR.")]);
  add(tr("QR image scan","فحص صورة QR"),reportData.qrImage||[tr("No QR image scan has been completed.","لم يكتمل فحص صورة QR.")]);
+
+ // Explicit ten-part Smart Report Center index. Each section states what was actually checked.
+ add(tr("1. Verification Summary","1. ملخص التحقق"),[
+  hasVideo?tr("YouTube public video metadata: CHECKED.","بيانات فيديو YouTube العامة: تم الفحص."):tr("YouTube public video metadata: NOT CHECKED.","بيانات فيديو YouTube العامة: لم يتم الفحص."),
+  tr("Security verdict: NOT CERTIFIED. Missing checks are pending, not passed.","الحكم الأمني: غير معتمد. الفحوص غير المنفذة معلّقة وليست ناجحة.")
+ ]);
+ add(tr("2. Channel & Video Identity","2. هوية القناة والفيديو"),[
+  tr("Channel name: ","اسم القناة: ")+(y?.channelTitle||tr("Not available","غير متاح")),
+  tr("Channel ID: ","معرّف القناة: ")+(y?.channelId||tr("Not available","غير متاح")),
+  tr("Video ID: ","معرّف الفيديو: ")+(y?.videoId||tr("Not available","غير متاح")),
+  tr("Identity match to the real-world owner: NOT ESTABLISHED.","مطابقة الهوية بالمالك الحقيقي: لم يتم إثباتها.")
+ ]);
+ add(tr("3. Video Details","3. تفاصيل الفيديو"),[
+  tr("Title, publication date, duration and public statistics are shown in the Video details section above when returned by YouTube.","يتم عرض العنوان وتاريخ النشر والمدة والإحصاءات العامة في قسم تفاصيل الفيديو أعلاه عند إرجاعها من YouTube.")
+ ]);
+ add(tr("4. Image & Video Analysis","4. تحليل الصور والفيديو"),[
+  reportData.media?tr("Local media analysis data is available in the Local image / video section above.","توجد بيانات تحليل الوسائط المحلية في قسم الصورة / الفيديو أعلاه."):tr("No local image/video analysis completed for this report.","لم يكتمل تحليل صورة أو فيديو محلي لهذا التقرير."),
+  tr("Forensic authenticity or manipulation verdict: NOT ESTABLISHED.","الحكم الجنائي على الأصالة أو التلاعب: لم يتم إثباته.")
+ ]);
+ add(tr("5. Audio Analysis","5. تحليل الصوت"),[
+  tr("Audio track inspection, speech analysis and audio/video synchronization: NOT ANALYZED.","فحص المسار الصوتي وتحليل الكلام ومزامنة الصوت والفيديو: لم يتم التحليل.")
+ ]);
+ add(tr("6. Source & Provenance","6. المصدر وسجل المنشأ"),[
+  tr("YouTube metadata source: ","مصدر بيانات YouTube: ")+(y?.source||tr("Not available","غير متاح")),
+  tr("EXIF / C2PA / Content Credentials validation: NOT PERFORMED by this report.","التحقق من EXIF / C2PA / بيانات المحتوى: لم ينفذه هذا التقرير."),
+  tr("Embedded metadata, when present, is not proof of authenticity.","البيانات الوصفية المضمنة، إن وجدت، ليست دليلاً على الأصالة.")
+ ]);
+ add(tr("7. Link Safety","7. سلامة الرابط"),reportData.safeLink||[tr("SafeLink was NOT CHECKED for this report.","لم يتم فحص الرابط عبر SafeLink لهذا التقرير.")]);
+ add(tr("8. Warnings & Risks","8. التحذيرات والمخاطر"),[
+  tr("Malware scan: NOT PERFORMED; account compromise: NOT CHECKED; AI manipulation: NOT ANALYZED.","فحص البرمجيات الضارة: لم يُنفذ؛ اختراق الحساب: لم يتم التحقق؛ التلاعب بالذكاء الاصطناعي: لم يتم التحليل."),
+  tr("No missing check is represented as a clean or safe result.","لا يتم عرض أي فحص غير منفذ على أنه نتيجة سليمة أو آمنة.")
+ ]);
+ add(tr("9. Recommendations","9. التوصيات"),[
+  tr("Verify the publisher independently, review URLs before opening, avoid downloads and never share passwords or one-time codes through video links.","تحقق من الناشر بشكل مستقل، وراجع الروابط قبل فتحها، وتجنب التنزيلات ولا تشارك كلمات المرور أو رموز التحقق عبر روابط الفيديو."),
+  tr("Seek independent corroboration for consequential claims.","ابحث عن مصادر مستقلة تؤكد الادعاءات المهمة.")
+ ]);
+ add(tr("10. Inspection Details","10. تفاصيل الفحص"),[
+  tr("Report generated: ","وقت إنشاء التقرير: ")+generatedAt,
+  tr("YouTube metadata received: ","وقت استلام بيانات YouTube: ")+(y?.checkedAt||tr("Not recorded","غير مسجل")),
+  tr("Data is assembled locally from available app results; this report does not upload local media.","تُجمع البيانات محلياً من نتائج التطبيق المتاحة؛ ولا يرفع هذا التقرير الوسائط المحلية.")
+ ]);
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
