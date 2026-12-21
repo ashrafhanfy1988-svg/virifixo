@@ -35,3 +35,10 @@ test("hash failure is disclosed instead of being presented as a successful finge
 test("the hash helper performs no network upload or destination request", () => {
   assert.doesNotMatch(helper, /fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/);
 });
+
+test("SHA-256 matches the standard known digest for the bytes abc", async () => {
+  const sha256File = new Function("return (" + helper.trim() + ")")();
+  const bytes = new TextEncoder().encode("abc");
+  const digest = await sha256File({ arrayBuffer: async () => bytes.buffer });
+  assert.equal(digest, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+});
