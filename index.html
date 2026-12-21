@@ -247,8 +247,7 @@ input[type="file"] { cursor:pointer; }
 }
 
 .actions button { flex:1; }
-footer {
-  text-align:center;
+footer {  text-align:center;
   color:var(--muted);
   padding:25px;
   font-size:13px;
@@ -405,6 +404,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 <section class="panel" id="workspace">
   <h2>🔎 فحص قناة أو فيديو YouTube</h2>
 
+<div class="investment">
   <div class="section-intro" id="roadmap" style="margin-top:38px">
     <span class="eyebrow">PRODUCT STATUS & ROADMAP</span>
     <h2>من النسخة التجريبية إلى الرؤية المستقبلية</h2>
@@ -463,6 +463,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
   <p class="muted" style="font-size:12px;margin-top:14px">ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. كما أن الخصائص الواردة في خارطة التطوير تمثل مقترحات مستقبلية وليست ادعاءً بأنها متاحة حالياً.</p>
 
 
+</div>
   <label for="channel">رابط القناة</label>
   <label for="channel">رابط القناة</label>
   <input id="channel" type="url"
@@ -497,8 +498,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
   <input id="file" type="file"
     accept="video/*,image/jpeg,image/png,image/webp">
 
-  <button id="analyzeImage" class="primary" type="button" disabled
-    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
+  <button id="analyzeImage" class="primary" type="button" disabled    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
     اختر صورة أولاً لتحليلها  </button>
   <p class="muted">بعد اختيار صورة، سيتفعّل زر تحليل الصورة هنا مباشرة.</p>
 
@@ -747,8 +747,7 @@ $("verify").addEventListener("click", async () => {
 
     if (!response.ok || data.ok === false) {
       throw new Error(data.error || ("خادم الفحص أعاد الحالة: " + response.status));
-    }
-    const stats = data.statistics || data.stats || {};
+    }    const stats = data.statistics || data.stats || {};
 
     // Read both the current API shape (statistics.<field>.value)
     // and legacy flat fields without assuming either one is present.
