@@ -45,3 +45,31 @@ test("report status and untested checks are localized in Arabic", () => {
   assert.match(report, /فحوص غير مكتملة/);
   assert.match(report, /فحوص لم تُنفذ \(NOT TESTED\)/);
 });
+
+test("report includes a UTC generation timestamp", () => {
+  assert.match(report, /Report generated \(UTC\):/);
+  assert.match(report, /new Date\(\)\.toISOString\(\)/);
+});
+
+test("SafeLink findings identify local heuristic scope and untested reputation checks", () => {
+  assert.match(script, /INDICATORS REVIEWED \(LOCAL HEURISTICS ONLY\)/);
+  assert.match(script, /External reputation \/ redirects \/ malware: NOT TESTED/);
+  assert.match(script, /Status: ERROR/);
+});
+
+test("QR scan distinguishes decoder errors from a completed scan with no QR code", () => {
+  assert.match(script, /Status: ERROR.*QR image decoding failed/s);
+  assert.match(script, /Status: NOT_DETECTED.*no reviewable QR code was found/s);
+});
+
+test("QR payload verdicts are mapped to explicit indicator, caution, and sensitive-data statuses", () => {
+  assert.match(script, /review\.verdict===\"HIGH_RISK\"\|\|review\.verdict===\"BLOCK\"?\"INDICATOR\"/);
+  assert.match(script, /review\.verdict===\"CAUTION\"\?\"CAUTION\"/);
+  assert.match(script, /review\.verdict===\"SENSITIVE\"\?\"SENSITIVE_DATA\"/);
+});
+
+test("changing media, URL, or QR image invalidates the previous finding", () => {
+  assert.match(script, /selectedMediaFile=mediaPicker\.files\?\.\[0\]\|\|null;reportData\.media=null/);
+  assert.match(script, /safeLinkInput\"\)\.addEventListener\(\"input\",\(\)=>\{reportData\.safeLink=null/);
+  assert.match(script, /qrImageInput\"\)\.addEventListener\(\"change\",\(\)=>\{reportData\.qr=\[\]/);
+});
