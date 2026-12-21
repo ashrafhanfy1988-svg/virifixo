@@ -6,9 +6,10 @@ const path = require("node:path");
 const { webcrypto } = require("node:crypto");
 
 const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
-const script = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
-  .map(match => match[1]).find(value => value.trim());
-assert.ok(script, "public app inline script must exist");
+const scriptStart = html.indexOf("<script>");
+const scriptEnd = html.indexOf("</script>", scriptStart);
+const script = html.slice(scriptStart + 8, scriptEnd);
+assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, "public app inline script must exist");
 new Function(script);
 
 const helperStart = script.indexOf("function sha256Meaning()");
@@ -17,18 +18,18 @@ assert.ok(helperStart >= 0 && helperEnd > helperStart, "SHA-256 helper must exis
 const sha256File = new Function(script.slice(helperStart, helperEnd) + "; return sha256File;")();
 
 test("public image report uses per-field automatic bidi direction and isolates the digest", () => {
-  assert.match(script, /item\\.dir = "auto"/);
-  assert.match(script, /strong\\.dir = "auto"/);
-  assert.match(script, /span\\.dir = key\\.includes\\("SHA-256"\\) \\? "ltr" : "auto"/);
-  assert.match(html, /unicode-bidi:plaintext/);
+  assert.ok(script.includes('item.dir = "auto"'));
+  assert.ok(script.includes('strong.dir = "auto"'));
+  assert.ok(script.includes('span.dir = key.includes("SHA-256") ? "ltr" : "auto"'));
+  assert.ok(html.includes("unicode-bidi:plaintext"));
 });
 
 test("public image report prints only the report and waits for afterprint cleanup", () => {
-  assert.match(html, /id="printImageReport"/);
-  assert.match(html, /id="saveImagePdf"/);
-  assert.match(html, /body\\.print-image-report \\.container > :not\\(#imageResult\\)/);
-  assert.match(script, /window\\.addEventListener\\("afterprint"/);
-  assert.doesNotMatch(script, /setTimeout\\(\\(\\) => document\\.body\\.classList\\.remove\\("print-image-report"\\)/);
+  assert.ok(html.includes('id="printImageReport"'));
+  assert.ok(html.includes('id="saveImagePdf"'));
+  assert.ok(html.includes("body.print-image-report .container > :not(#imageResult)"));
+  assert.ok(script.includes('window.addEventListener("afterprint"'));
+  assert.ok(!script.includes('setTimeout(() => document.body.classList.remove("print-image-report")'));
 });
 
 test("SHA-256 helper matches the standard known digest for abc", async () => {
@@ -39,9 +40,9 @@ test("SHA-256 helper matches the standard known digest for abc", async () => {
 });
 
 test("image and video workflows both fingerprint the exact selected file bytes", () => {
-  assert.match(script, /"SHA-256 \\| بصمة الملف": selectedMediaSha256/);
-  assert.match(script, /selectedMediaSha256 = await sha256File\\(selectedImageFile\\)/);
-  assert.match(script, /selectedMediaSha256 = await sha256File\\(selectedMediaFile\\)/);
-  assert.match(script, /Exact selected file bytes/);
-  assert.match(script, /لا يثبت الأصالة أو المؤلف أو المصدر/);
+  assert.ok(script.includes('"SHA-256 | بصمة الملف": selectedMediaSha256'));
+  assert.ok(script.includes("selectedMediaSha256 = await sha256File(selectedImageFile)"));
+  assert.ok(script.includes("selectedMediaSha256 = await sha256File(selectedMediaFile)"));
+  assert.ok(script.includes("Exact selected file bytes"));
+  assert.ok(script.includes("لا يثبت الأصالة أو المؤلف أو المصدر"));
 });
