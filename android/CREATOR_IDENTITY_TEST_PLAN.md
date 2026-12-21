@@ -1,7 +1,7 @@
 # Creator Identity & Anti-Impersonation — Test Plan
 
 **Target:** `mobile/www/index.html` Creator Identity screen  
-**Status:** Test plan authored; static JavaScript syntax check passed. Interactive browser/device tests are pending.  
+**Status:** Test plan authored; static JavaScript syntax check passed. Seven automated source/privacy assertions have been added to the Android debug workflow but have not yet run on this feature branch. Interactive browser/device tests are pending.  
 **Release:** Internal prototype only.
 
 ## Static checks completed
@@ -35,3 +35,8 @@
 
 ## Acceptance gate
 Do not describe the feature as live identity verification or impersonation detection until authorized data sources, owner-verification flow, evidence provenance, and false-positive testing are implemented and documented. The current UI is a user-entered public-contact organizer only.
+
+## Automated regression coverage added
+- Added `test/creator-identity-mobile.test.js` with seven Node.js assertions covering required fields, consent gating, accepted public-link/contact formats, user-provided/unverified labeling, absence of network/navigation calls in the Creator submit handler, report inclusion, navigation, and Arabic labels.
+- Added the new test file to `.github/workflows/android-debug.yml` alongside the existing SafeLink and QR Shield test suite.
+- The current workflow is configured for manual dispatch or pushes to `android/google-play-prep`; this feature branch push does not automatically trigger it. The tests must run in CI before treating them as passed.
