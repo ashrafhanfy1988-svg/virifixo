@@ -160,7 +160,7 @@ const reportData={youtube:null,media:null,safeLink:null,qr:[],creator:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
  const generatedAt=new Date().toISOString();
- const meta=document.createElement("p");meta.className="status";meta.dir="auto";meta.textContent=(lang==="ar"?"وقت إنشاء التقرير (UTC): ":"Report generated (UTC): ")+generatedAt;details.appendChild(meta);
+ const meta=document.createElement("p");meta.className="status";meta.dir="auto";meta.textContent=(lang==="ar"?"وقت إنشاء التقرير (UTC): ":"Report generated (UTC): ")+(lang==="ar"?"\u2066":"")+generatedAt+(lang==="ar"?"\u2069":"");details.appendChild(meta);
  const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null,reportData.creator].filter(Boolean).length;
  summary.dir="auto";summary.textContent=lang==="ar"?"حالة التقرير: فحوص غير مكتملة. توجد نتائج من "+done+" من 5 أقسام، لكن لا يوجد فحص شامل للبرمجيات الخبيثة أو سمعة الروابط أو كشف الصور المولدة/المركبة أو إثبات هوية الحسابات. لا تعتبر النتيجة ضماناً للسلامة.":"OVERALL STATUS: INSUFFICIENT CHECKS. Results are available in "+done+" of 5 sections, but comprehensive malware scanning, external URL reputation, AI/composite-media detection, and account-ownership verification are NOT TESTED. This is not a safety guarantee.";
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.dir="auto";p.dir="auto";p.className="report-text";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
@@ -386,7 +386,7 @@ analyzeButton.addEventListener("click",async()=>{
  objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent="Name: "+file.name+" | Type: "+(file.type||"unknown")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";
  let sha256Line=lang==="ar"?"بصمة SHA-256: NOT AVAILABLE":"SHA-256: NOT AVAILABLE";
- try{sha256Line=(lang==="ar"?"بصمة SHA-256: ":"SHA-256: ")+await sha256File(file);}
+ try{sha256Line=(lang==="ar"?"بصمة SHA-256: ":"SHA-256: ")+(lang==="ar"?"\u2066":"")+await sha256File(file)+(lang==="ar"?"\u2069":"");}
  catch(hashError){sha256Line+=(hashError&&hashError.message?" ("+hashError.message+")":"");}
  try{
   if(file.type.startsWith("image/")){
