@@ -73,3 +73,14 @@ test("changing media, URL, or QR image invalidates the previous finding", () => 
   assert.match(script, /safeLinkInput\"\)\.addEventListener\(\"input\",\(\)=>\{reportData\.safeLink=null/);
   assert.match(script, /qrImageInput\"\)\.addEventListener\(\"change\",\(\)=>\{reportData\.qr=\[\]/);
 });
+
+
+test("QR hash is retained when decoding fails or no QR code is found", () => {
+  assert.match(script, /reportData\.qr=\[qrHashLine,"Status: ERROR","QR image decoding failed/);
+  assert.match(script, /reportData\.qr=\[qrHashLine,"Status: NOT_DETECTED","QR decoder completed/);
+  assert.match(script, /reportData\.qr=\[qrHashLine,"Status: ERROR","Local QR scan failed/);
+});
+
+test("media hash remains in the report when preview or metadata analysis fails", () => {
+  assert.match(script, /Analysis incomplete: .*sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED"/s);
+});
