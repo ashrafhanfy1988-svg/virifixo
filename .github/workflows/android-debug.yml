@@ -12,6 +12,7 @@ on:
       - android/google-play-prep
       - feature/android-youtube-player-preview
       - fix/android-exact-youtube-url-paths
+      - feature/smart-report-center-implementation
     paths:
       - "mobile/**"
       - "server.js"

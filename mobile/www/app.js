@@ -19,67 +19,101 @@ function persistYoutubeReport(){
  }catch{}
 }
 function renderReport(){
- const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
- const entries=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].filter(Boolean).length;
+ const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");
+ details.replaceChildren();
  const generatedAt=new Date().toISOString();
- const hasVideo=!!(reportData.youtube&&reportData.youtube.type==="video");
+ const y=reportData.youtube;
+ const hasVideo=!!(y&&y.type==="video");
+ const hasYoutube=!!y;
+ const hasMedia=!!reportData.media;
+ const hasSafeLink=!!reportData.safeLink;
+ const hasQr=!!reportData.qr||!!reportData.qrImage;
+ const checkedCount=[hasYoutube,hasMedia,hasSafeLink,hasQr].filter(Boolean).length;
  summary.textContent=hasVideo
-  ?tr("YELLOW — PARTIAL REVIEW. Public video metadata retrieved; security and authenticity are not certified. Results saved on this device.","أصفر — مراجعة جزئية. تم استلام بيانات الفيديو العامة؛ لم يتم اعتماد الأمان أو الأصالة. تم حفظ النتائج على هذا الجهاز.")
-  :tr("YELLOW — INCOMPLETE REVIEW. Run a YouTube video check to populate the video details. No safety verdict is available.","أصفر — مراجعة غير مكتملة. نفّذ فحص فيديو YouTube لعرض التفاصيل. لا توجد نتيجة اعتماد للسلامة.");
+  ?tr("YELLOW — PARTIAL REVIEW. Public video metadata retrieved; security and authenticity are not certified. Missing checks remain pending.", "أصفر — مراجعة جزئية. تم استلام بيانات الفيديو العامة؛ لم يتم اعتماد الأمان أو الأصالة. الفحوص غير المنفذة تظل معلّقة.")
+  :tr("YELLOW — INCOMPLETE REVIEW. No complete safety verdict is available. Run the relevant checks; missing checks are not passes.", "أصفر — مراجعة غير مكتملة. لا توجد نتيجة اعتماد للسلامة. نفّذ الفحوص المطلوبة؛ الفحوص غير المنفذة ليست نتائج نجاح.");
  summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  persistYoutubeReport();
- function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");p.style.whiteSpace="pre-line";card.append(h,p);details.appendChild(card);}
- const y=reportData.youtube;
- if(y&&y.type==="video"){
-  const channelUrl=y.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(y.channelId)?"https://www.youtube.com/channel/"+y.channelId:"not available";
-  const s=y.statistics||{};
-  add(tr("Video details","تفاصيل الفيديو"),[
-   tr("Video status: public metadata retrieved; authenticity not established","حالة الفيديو: تم استلام البيانات العامة؛ لم يتم إثبات الأصالة"),
-   tr("Video title: ","عنوان الفيديو: ")+(y.title||tr("not returned","لم تُرجع البيانات")),
-   tr("Channel / page name: ","اسم القناة / الصفحة: ")+(y.channelTitle||tr("not returned","لم تُرجع البيانات")),
-   tr("Channel page: ","صفحة القناة: ")+channelUrl,
-   tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||tr("not available","غير متاح")),
-   tr("Publication date: ","تاريخ النشر: ")+(s.publishDate||tr("not returned","لم يُرجع")),
-   tr("Views: ","المشاهدات: ")+(s.views??tr("not available","غير متاح")),
-   tr("Likes: ","الإعجابات: ")+(s.likes??tr("not available","غير متاح")),
-   tr("Comments: ","التعليقات: ")+(s.comments??tr("not available","غير متاح")),
-   tr("Duration (seconds): ","المدة (بالثواني): ")+(s.durationSeconds??tr("not available","غير متاح")),
-   tr("Description: ","الوصف: ")+(y.description||tr("not returned","لم يُرجع")),
-   tr("Metadata received: ","وقت استلام البيانات: ")+(y.checkedAt||tr("not recorded","غير مسجل")),
-   tr("Metadata source: ","مصدر البيانات: ")+(y.source||"YouTube Data API response")
-  ]);
-  add(tr("Security assessment","تقييم الأمان"),[
-   tr("Virus / malware scan: NOT PERFORMED — no antivirus engine is connected.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ — لا توجد أداة مضاد فيروسات متصلة."),
-   tr("Hacker / channel-account compromise: NOT CHECKED — public video metadata cannot detect account intrusion.","الاختراق / اختراق القناة أو الحساب: لم يتم الفحص — بيانات الفيديو العامة لا تكشف اختراق الحساب."),
-   tr("Video authenticity: NOT ESTABLISHED — metadata alone cannot prove the source or integrity of the content.","أصالة الفيديو: لم يتم إثباتها — البيانات الوصفية وحدها لا تثبت المصدر أو سلامة المحتوى."),
-   tr("URL text review: see SafeLink results below when a separate URL check was completed.","مراجعة نص الرابط: راجع نتائج SafeLink أدناه إذا تم إجراء فحص مستقل للرابط.")
-  ]);
- }else if(y){
-  add(tr("YouTube channel details","تفاصيل قناة YouTube"),[
-   "Type: "+(y.type||"not available"),"Title: "+(y.title||"not available"),"Channel: "+(y.channelTitle||"not available"),
-   "Channel ID: "+(y.channelId||"not available"),"Metadata received: "+(y.checkedAt||"not recorded"),
-   "Source: "+(y.source||"YouTube Data API response")
-  ]);
- }else{
-  add(tr("Video details","تفاصيل الفيديو"),[tr("No video metadata check has been completed in this session.","لم يتم إكمال فحص بيانات أي فيديو في هذه الجلسة.")]);
+ function add(title,lines){
+  const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");
+  card.className="card";h.textContent=title;p.textContent=lines.join("\n");p.style.whiteSpace="pre-line";card.append(h,p);details.appendChild(card);
  }
- add(tr("AI-generated and manipulated content review","فحص المحتوى المُنشأ والمُعدّل بالذكاء الاصطناعي"),[
-  tr("AI-generated video / image: NOT ANALYZED — no AI-detection model is connected.","فيديو / صورة مُنشأة بالذكاء الاصطناعي: لم يتم التحليل — لا يوجد نموذج كشف ذكاء اصطناعي متصل."),
-  tr("Composite images / visual manipulation: NOT ANALYZED — no forensic image comparison has been run.","الصور المركبة / التلاعب البصري: لم يتم التحليل — لم يُجرَ فحص جنائي لمقارنة الصور."),
-  tr("Fraud / impersonation / deception: NOT DETERMINED — check the link and source separately; metadata alone cannot establish fraud.","الاحتيال / انتحال الهوية / الخداع: لم يتم التحديد — افحص الرابط والمصدر بشكل مستقل؛ بيانات الفيديو وحدها لا تثبت الاحتيال."),
-  tr("False or fabricated event: NOT VERIFIED — requires independent sources and contextual fact-checking.","حدث زائف أو مختلق: لم يتم التحقق — يتطلب مصادر مستقلة وتدقيقاً للسياق."),
-  tr("Important: these are pending checks, not clean results. AI-detection signals can be uncertain and must not be treated as proof on their own.","مهم: هذه فحوص معلّقة وليست نتائج سليمة. مؤشرات كشف الذكاء الاصطناعي قد تكون غير مؤكدة ولا تُعد دليلاً بمفردها.")
+ const s=y?.statistics||{};
+ const channelUrl=y?.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(y.channelId)?"https://www.youtube.com/channel/"+y.channelId:tr("Not available","غير متاح");
+ // 1 — Summary
+ add(tr("1. Verification Summary","1. ملخص التحقق"),[
+  tr("Checks with recorded results: ","الفحوص ذات النتائج المسجلة: ")+checkedCount,
+  hasVideo?tr("YouTube public video metadata: CHECKED.","بيانات فيديو YouTube العامة: تم فحصها."):tr("YouTube public video metadata: NOT CHECKED.","بيانات فيديو YouTube العامة: لم يتم فحصها."),
+  tr("Overall status: PARTIAL REVIEW — NOT A SAFETY CERTIFICATION.","الحالة العامة: مراجعة جزئية — ليست شهادة أمان."),
+  tr("Missing checks are pending, not passed.","الفحوص غير المنفذة معلّقة وليست ناجحة.")
  ]);
- add(tr("Overall assessment & recommendations","التقييم النهائي والتوصيات"),[
-  tr("Overall result: PARTIAL REVIEW — YELLOW. This is not a clean bill of health or a finding that the video is unsafe.","النتيجة العامة: مراجعة جزئية — أصفر. هذا ليس تصريحاً بخلو المحتوى من المخاطر ولا حكماً بأن الفيديو ضار."),
-  tr("Reason: YouTube public metadata was retrieved, but no antivirus scan, account-intrusion check, AI-origin detection, forensic image comparison, or independent fact-check was performed.","السبب: تم استلام بيانات YouTube العامة، لكن لم يُنفذ فحص مضاد فيروسات أو اختراق الحساب أو كشف منشأ الذكاء الاصطناعي أو مقارنة جنائية للصور أو تدقيق مستقل للوقائع."),
-  tr("Recommendation: verify the publisher through an independent trusted source; review links before opening; do not download files or provide passwords or verification codes from video links; seek independent corroboration for important claims.","التوصية: تحقق من الناشر عبر مصدر مستقل موثوق؛ راجع الروابط قبل فتحها؛ لا تنزّل ملفات ولا تقدم كلمات مرور أو رموز تحقق عبر روابط الفيديو؛ وابحث عن مصادر مستقلة تؤكد الادعاءات المهمة."),
-  tr("Missing checks remain PENDING, not PASSED. Re-run the relevant tool when a dedicated detector or security provider is connected.","الفحوص غير المنفذة تظل معلّقة وليست ناجحة. أعد الفحص عند ربط أداة كشف أو مزود أمني متخصص.")
+ // 2 — Identity
+ add(tr("2. Channel & Video Identity","2. هوية القناة والفيديو"),[
+  tr("Channel name: ","اسم القناة: ")+(y?.channelTitle||tr("Not available","غير متاح")),
+  tr("Channel ID: ","معرّف القناة: ")+(y?.channelId||tr("Not available","غير متاح")),
+  tr("Channel page: ","صفحة القناة: ")+channelUrl,
+  tr("Video ID: ","معرّف الفيديو: ")+(y?.videoId||tr("Not available","غير متاح")),
+  tr("Identity match to the real-world owner: NOT ESTABLISHED.","مطابقة الهوية بالمالك الحقيقي: لم يتم إثباتها.")
  ]);
- add(tr("Local image / video","الصورة / الفيديو المحلي"),reportData.media||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
- add("SafeLink",reportData.safeLink||[tr("Not checked in this session.","لم يتم الفحص في هذه الجلسة.")]);
- add("QR Shield",reportData.qr||[tr("No QR text has been analyzed.","لم يتم تحليل نص QR.")]);
- add(tr("QR image scan","فحص صورة QR"),reportData.qrImage||[tr("No QR image scan has been completed.","لم يكتمل فحص صورة QR.")]);
+ // 3 — Video details
+ const videoLines=hasVideo?[
+  tr("Video title: ","عنوان الفيديو: ")+(y.title||tr("Not returned","لم يُرجع")),
+  tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||tr("Not available","غير متاح")),
+  tr("Publication date: ","تاريخ النشر: ")+(s.publishDate||tr("Not returned","لم يُرجع")),
+  tr("Views: ","المشاهدات: ")+(s.views??tr("Not available","غير متاح")),
+  tr("Likes: ","الإعجابات: ")+(s.likes??tr("Not available","غير متاح")),
+  tr("Comments: ","التعليقات: ")+(s.comments??tr("Not available","غير متاح")),
+  tr("Duration (seconds): ","المدة (بالثواني): ")+(s.durationSeconds??tr("Not available","غير متاح")),
+  tr("Metadata received: ","وقت استلام البيانات: ")+(y.checkedAt||tr("Not recorded","غير مسجل"))
+ ]:hasYoutube?[
+  tr("The recorded YouTube result is a channel lookup, not a video lookup.","نتيجة YouTube المسجلة تخص قناة وليست فحص فيديو.")
+ ]:[tr("YouTube video details: NOT CHECKED.","تفاصيل فيديو YouTube: لم يتم فحصها.")];
+ add(tr("3. Video Details","3. تفاصيل الفيديو"),videoLines);
+ // 4 — Media analysis
+ add(tr("4. Image & Video Analysis","4. تحليل الصور والفيديو"),[
+  ...(reportData.media||[tr("Local image/video analysis: NOT PERFORMED in this report.","تحليل الصورة/الفيديو المحلي: لم يُنفذ في هذا التقرير.")]),
+  tr("AI-generated image/video detection: NOT ANALYZED — no validated AI-detection model is connected.","كشف الصور/الفيديو المُنشأ بالذكاء الاصطناعي: لم يتم التحليل — لا يوجد نموذج كشف معتمد متصل."),
+  tr("Composite-image / forensic manipulation verdict: NOT ESTABLISHED.","الحكم على الصور المركبة أو التلاعب الجنائي: لم يتم إثباته.")
+ ]);
+ // 5 — Audio
+ add(tr("5. Audio Analysis","5. تحليل الصوت"),[
+  tr("Audio track inspection, speech analysis and audio/video synchronization: NOT ANALYZED.","فحص المسار الصوتي وتحليل الكلام ومزامنة الصوت والفيديو: لم يتم التحليل.")
+ ]);
+ // 6 — Provenance
+ add(tr("6. Source & Provenance","6. المصدر وسجل المنشأ"),[
+  tr("YouTube metadata source: ","مصدر بيانات YouTube: ")+(y?.source||tr("Not available","غير متاح")),
+  tr("EXIF / C2PA / Content Credentials validation: NOT PERFORMED by this report.","التحقق من EXIF / C2PA / بيانات المحتوى: لم ينفذه هذا التقرير."),
+  tr("Embedded metadata, when present, is not proof of authenticity.","البيانات الوصفية المضمنة، إن وجدت، ليست دليلاً على الأصالة."),
+  tr("Local media is processed in the app; this report does not upload local media.","تُعالج الوسائط المحلية داخل التطبيق؛ ولا يرفع هذا التقرير الوسائط المحلية.")
+ ]);
+ // 7 — Link safety and QR
+ add(tr("7. Link Safety","7. سلامة الروابط"),[
+  ...(reportData.safeLink||[tr("SafeLink: NOT CHECKED.","SafeLink: لم يتم الفحص.")]),
+  ...(reportData.qr||[tr("QR text: NOT CHECKED.","نص QR: لم يتم فحصه.")]),
+  ...(reportData.qrImage||[tr("QR image scan: NOT PERFORMED.","فحص صورة QR: لم يُنفذ.")]),
+  tr("A local URL pattern review is not a live reputation lookup or antivirus scan.","مراجعة أنماط الرابط محلياً ليست فحص سمعة مباشر ولا فحص مضاد فيروسات.")
+ ]);
+ // 8 — Warnings
+ add(tr("8. Warnings & Risks","8. التحذيرات والمخاطر"),[
+  tr("Malware scan: NOT PERFORMED — no antivirus engine is connected.","فحص البرمجيات الضارة: لم يُنفذ — لا توجد أداة مضاد فيروسات متصلة."),
+  tr("Account compromise / hacking: NOT CHECKED — public metadata cannot detect account intrusion.","اختراق الحساب: لم يتم الفحص — البيانات العامة لا تكشف اختراق الحساب."),
+  tr("AI manipulation: NOT ANALYZED; media authenticity: NOT ESTABLISHED.","التلاعب بالذكاء الاصطناعي: لم يتم التحليل؛ أصالة الوسائط: لم يتم إثباتها."),
+  tr("No missing check is represented as a clean or safe result.","لا يتم عرض أي فحص غير منفذ على أنه نتيجة سليمة أو آمنة.")
+ ]);
+ // 9 — Recommendations
+ add(tr("9. Recommendations","9. التوصيات"),[
+  tr("Verify the publisher through an independent trusted source.","تحقق من الناشر عبر مصدر مستقل موثوق."),
+  tr("Review links before opening; do not download unexpected files or share passwords or one-time codes.","راجع الروابط قبل فتحها؛ ولا تنزّل ملفات غير متوقعة أو تشارك كلمات المرور أو رموز التحقق."),
+  tr("Seek independent corroboration for consequential claims.","ابحث عن مصادر مستقلة تؤكد الادعاءات المهمة."),
+  tr("Treat every NOT CHECKED / NOT ANALYZED item as unknown, not safe.","تعامل مع كل بند لم يتم فحصه أو تحليله باعتباره مجهولاً وليس آمناً.")
+ ]);
+ // 10 — Inspection details
+ add(tr("10. Inspection Details","10. تفاصيل الفحص"),[
+  tr("Report generated: ","وقت إنشاء التقرير: ")+generatedAt,
+  tr("YouTube metadata received: ","وقت استلام بيانات YouTube: ")+(y?.checkedAt||tr("Not recorded","غير مسجل")),
+  tr("Recorded result groups: ","مجموعات النتائج المسجلة: ")+checkedCount,
+  tr("Report assembly: local from available app results.","تجميع التقرير: محلي من نتائج التطبيق المتاحة.")
+ ]);
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);

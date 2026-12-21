@@ -214,6 +214,13 @@ test("Local SafeLink and QR warnings use a review state, not a confirmed-threat 
  assert.match(html,/for\(const flag of urlFlags\)add/);
 });
 
+test("Smart Report Center exposes ten indexed sections and honest pending states",()=>{
+ const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
+ for(const section of ["1. Verification Summary","2. Channel & Video Identity","3. Video Details","4. Image & Video Analysis","5. Audio Analysis","6. Source & Provenance","7. Link Safety","8. Warnings & Risks","9. Recommendations","10. Inspection Details"])assert.ok(app.includes(section),section+" must be present");
+ for(const status of ["NOT ANALYZED","NOT PERFORMED","NOT ESTABLISHED","NOT CHECKED","generatedAt"])assert.ok(app.includes(status),status+" must remain explicit");
+ assert.match(app,/EXIF \/ C2PA \/ Content Credentials validation: NOT PERFORMED/);
+ assert.match(app,/Audio track inspection, speech analysis and audio\/video synchronization: NOT ANALYZED/);
+});
 test("Settings gear provides a direct path to the detailed video report",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
