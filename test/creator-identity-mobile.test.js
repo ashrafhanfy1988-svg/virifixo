@@ -1,0 +1,65 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const html = fs.readFileSync(path.join(__dirname, "../mobile/www/index.html"), "utf8");
+const creatorStart = html.indexOf('<section class="screen" id="creator"');
+const creatorEnd = html.indexOf("</section>", creatorStart);
+assert.ok(creatorStart >= 0 && creatorEnd > creatorStart, "Creator screen must exist");
+const creatorMarkup = html.slice(creatorStart, creatorEnd);
+const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+assert.ok(scriptMatch, "Inline app script must exist");
+const script = scriptMatch[1];
+const handlerStart = script.indexOf('document.getElementById("reviewCreator").addEventListener("click"');
+const handlerEnd = script.indexOf('document.getElementById("validateUrl")', handlerStart);
+assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, "Creator submit handler must exist");
+const handler = script.slice(handlerStart, handlerEnd);
+
+test("Creator screen exposes consent and all intended public-contact fields", () => {
+  for (const id of ["creatorChannel", "creatorWebsite", "creatorFacebook", "creatorWhatsapp", "creatorPhone", "creatorEmail", "creatorConsent", "reviewCreator", "creatorStatus"]) {
+    assert.match(creatorMarkup, new RegExp('id="' + id + '"'), "Missing Creator field: " + id);
+  }
+  assert.match(creatorMarkup, /does not discover private phone numbers/i);
+  assert.match(creatorMarkup, /does not verify external account ownership/i);
+});
+
+test("Creator form requires explicit consent before accepting details", () => {
+  assert.match(handler, /if\\(!consent\\)/);
+  assert.match(handler, /Confirm that contact details are public or owner-authorized/);
+});
+
+test("Creator form validates supported public link domains and contact formats", () => {
+  assert.match(handler, /youtube\\.com/);
+  assert.match(handler, /facebook\\.com/);
+  assert.match(handler, /wa\\.me/);
+  assert.match(handler, /Invalid phone number format/);
+  assert.match(handler, /Invalid email format/);
+});
+
+test("Creator form labels submitted information as user-provided and unverified", () => {
+  assert.match(handler, /User-provided/);
+  assert.match(handler, /not independently verified/);
+  assert.match(handler, /ownership not independently verified/);
+});
+
+test("Creator form performs no network calls or automatic navigation", () => {
+  assert.doesNotMatch(handler, /\\bfetch\\s*\\(|XMLHttpRequest|WebSocket|sendBeacon|window\\.open|location\\.href/);
+});
+
+test("combined report includes a separate Creator identity section", () => {
+  const reportStart = script.indexOf("function renderReport");
+  const reportEnd = script.indexOf("function go(", reportStart);
+  assert.ok(reportStart >= 0 && reportEnd > reportStart, "Report renderer must exist");
+  const report = script.slice(reportStart, reportEnd);
+  assert.match(report, /reportData\\.creator/);
+  assert.match(report, /Creator identity & public contact/);
+  assert.match(report, /No private data lookup or external account verification was performed/);
+});
+
+test("Creator navigation and Arabic labels are present", () => {
+  assert.match(html, /data-go="creator"/);
+  assert.match(creatorMarkup, /data-ar=/);
+  assert.match(html, /documentElement\\.dir=lang==="ar"\\?"rtl":"ltr"/);
+});
