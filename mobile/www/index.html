@@ -34,6 +34,22 @@ nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius
 .plan:last-child{border:0}.tag{font-size:11px;color:var(--gold)}
 footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 [dir=rtl] .note{border-left:0;border-right:3px solid var(--gold)}[dir=rtl] .action{text-align:right}
+#reportSummary,#reportDetails .card h2,#reportDetails .report-text,#reportDetails .note{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+#reportDetails .report-text{white-space:pre-wrap;line-height:1.8}
+#reportDetails .card{break-inside:avoid}
+@media print{
+ @page{size:auto;margin:12mm}
+ body.print-report{background:#fff!important;color:#111!important}
+ body.print-report .app>header,body.print-report .app>footer,body.print-report>.app>nav,body.print-report>nav,
+ body.print-report .app>main>.screen:not(#report),body.print-report #report>.eyebrow,
+ body.print-report #report>button,body.print-report #report>.note{display:none!important}
+ body.print-report .app{background:#fff!important;color:#111!important}
+ body.print-report .app>main{padding:0!important;margin:0!important}
+ body.print-report #report{display:block!important;position:static!important;padding:0!important;margin:0!important;background:#fff!important;color:#111!important}
+ body.print-report #report h1,body.print-report #report h2,body.print-report #report p{color:#111!important}
+ body.print-report #report .card,body.print-report #report .status,body.print-report #report .note{background:#fff!important;color:#111!important;border:1px solid #bbb!important;box-shadow:none!important}
+ body.print-report #report .report-text{color:#111!important}
+}
 </style>
 </head>
 <body>
@@ -110,6 +126,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="note" data-en="A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked." data-ar="يحدد التقرير المؤشرات ولا يثبت أن شخصاً مخترق أو أن الفيديو يحتوي برمجية ضارة. ستظهر العناصر التي لم تُفحص بوضوح.">A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked.</div>
  <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
+ <button class="primary" id="printReport" type="button" data-en="Print / Save as PDF" data-ar="طباعة / حفظ PDF">Print / Save as PDF</button>
  <button class="primary" id="exportEvidence" type="button" data-en="Export evidence JSON" data-ar="تصدير ملف الأدلة JSON">Export evidence JSON</button>
  <p class="note" data-en="The export is generated locally on this device. It may include URLs and contact details entered by the user. Review the file before sharing; export does not add external verification." data-ar="يتم إنشاء ملف التصدير محلياً على هذا الجهاز. قد يتضمن روابط وبيانات تواصل أدخلها المستخدم. راجع الملف قبل مشاركته؛ فالتصدير لا يضيف تحققاً خارجياً.">The export is generated locally on this device. It may include URLs and contact details entered by the user. Review the file before sharing; export does not add external verification.</p>
 </section>
@@ -143,10 +160,10 @@ const reportData={youtube:null,media:null,safeLink:null,qr:[],creator:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
  const generatedAt=new Date().toISOString();
- const meta=document.createElement("p");meta.className="status";meta.textContent=(lang==="ar"?"وقت إنشاء التقرير (UTC): ":"Report generated (UTC): ")+generatedAt;details.appendChild(meta);
+ const meta=document.createElement("p");meta.className="status";meta.dir="auto";meta.textContent=(lang==="ar"?"وقت إنشاء التقرير (UTC): ":"Report generated (UTC): ")+generatedAt;details.appendChild(meta);
  const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null,reportData.creator].filter(Boolean).length;
- summary.textContent=lang==="ar"?"حالة التقرير: فحوص غير مكتملة. توجد نتائج من "+done+" من 5 أقسام، لكن لا يوجد فحص شامل للبرمجيات الخبيثة أو سمعة الروابط أو كشف الصور المولدة/المركبة أو إثبات هوية الحسابات. لا تعتبر النتيجة ضماناً للسلامة.":"OVERALL STATUS: INSUFFICIENT CHECKS. Results are available in "+done+" of 5 sections, but comprehensive malware scanning, external URL reputation, AI/composite-media detection, and account-ownership verification are NOT TESTED. This is not a safety guarantee.";
- function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
+ summary.dir="auto";summary.textContent=lang==="ar"?"حالة التقرير: فحوص غير مكتملة. توجد نتائج من "+done+" من 5 أقسام، لكن لا يوجد فحص شامل للبرمجيات الخبيثة أو سمعة الروابط أو كشف الصور المولدة/المركبة أو إثبات هوية الحسابات. لا تعتبر النتيجة ضماناً للسلامة.":"OVERALL STATUS: INSUFFICIENT CHECKS. Results are available in "+done+" of 5 sections, but comprehensive malware scanning, external URL reputation, AI/composite-media detection, and account-ownership verification are NOT TESTED. This is not a safety guarantee.";
+ function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.dir="auto";p.dir="auto";p.className="report-text";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
@@ -157,6 +174,16 @@ function renderReport(){
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
+document.getElementById("printReport").addEventListener("click",()=>{
+ renderReport();
+ if(typeof window.print!=="function"){
+  document.getElementById("reportSummary").textContent=lang==="ar"?"الطباعة غير متاحة في هذه البيئة. استخدم تصدير JSON كبديل للأدلة المنظمة.":"Printing is unavailable in this environment. Use JSON export as the structured-evidence alternative.";
+  return;
+ }
+ document.body.classList.add("print-report");
+ window.addEventListener("afterprint",()=>document.body.classList.remove("print-report"),{once:true});
+ window.print();
+});
 document.getElementById("exportEvidence").addEventListener("click",()=>{
  renderReport();
  const createdAt=new Date().toISOString();
@@ -217,11 +244,11 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
  out.textContent=lang==="ar"?"جارٍ الفحص محلياً…":"Scanning locally…";
  let qrHashLine="SHA-256: NOT AVAILABLE";
  try{qrHashLine="SHA-256: "+await sha256File(file)+" | Hash scope: exact QR image file bytes";}catch(hashError){qrHashLine+=" ("+(hashError&&hashError.message?hashError.message:"hash unavailable")+")";}
- reportData.qr.push(qrHashLine);
+ reportData.qr.push(qrHashLine,sha256MeaningLine());
  try{
   const decoded=await window.VIRIFIXOQrImage.decode(file);
-  if(!decoded.ok){out.textContent=(lang==="ar"?"تعذر فحص الصورة: ":"Could not scan image: ")+decoded.error;reportData.qr=[qrHashLine,"Status: ERROR","QR image decoding failed: "+decoded.error];return;}
-  if(!decoded.payloads.length){out.textContent=lang==="ar"?"لم يتم العثور على رمز QR قابل للمراجعة.":"No reviewable QR code was detected.";reportData.qr=[qrHashLine,"Status: NOT_DETECTED","QR decoder completed; no reviewable QR code was found in this image."];return;}
+  if(!decoded.ok){out.textContent=(lang==="ar"?"تعذر فحص الصورة: ":"Could not scan image: ")+decoded.error;reportData.qr=[qrHashLine,sha256MeaningLine(),"Status: ERROR","QR image decoding failed: "+decoded.error];return;}
+  if(!decoded.payloads.length){out.textContent=lang==="ar"?"لم يتم العثور على رمز QR قابل للمراجعة.":"No reviewable QR code was detected.";reportData.qr=[qrHashLine,sha256MeaningLine(),"Status: NOT_DETECTED","QR decoder completed; no reviewable QR code was found in this image."];return;}
   out.textContent=(lang==="ar"?"تم العثور على ":"Detected ")+decoded.payloads.length+(lang==="ar"?" رمزاً. المحتوى لم يغادر الجهاز.":" QR code(s). Payloads stayed on this device.");
   decoded.payloads.forEach((payload,index)=>{
    const review=window.VIRIFIXOQrShield.analyzePayload(payload);
@@ -236,7 +263,7 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
   if(decoded.oversizedCount)out.textContent+=" "+decoded.oversizedCount+" oversized payload(s) skipped.";
   if(decoded.truncated)out.textContent+=" Additional codes were omitted due to the limit.";
  }catch(e){
-  out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";reportData.qr=[qrHashLine,"Status: ERROR","Local QR scan failed; no conclusion is available."];
+  out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";reportData.qr=[qrHashLine,sha256MeaningLine(),"Status: ERROR","Local QR scan failed; no conclusion is available."];
  }finally{button.disabled=false;}
 });
 document.getElementById("reviewCreator").addEventListener("click",()=>{
@@ -339,7 +366,9 @@ mediaPicker.addEventListener("change",()=>{
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
  mediaInfo.textContent="Selected: "+selectedMediaFile.name+" | Type: "+(selectedMediaFile.type||"unknown")+" | Size: "+(selectedMediaFile.size/1048576).toFixed(2)+" MB. Press Analyze to begin.";
 });
-async function sha256File(file){
+async function sha256MeaningLine(){return lang==="ar"?"دلالة SHA-256: بصمة محسوبة من بايتات الملف المحدد؛ تطابق البصمة يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.":"SHA-256 meaning: a fingerprint of the selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free.";}
+function exifMeaningLine(){return lang==="ar"?"حدود EXIF: قد تكون البيانات غائبة أو معدلة أو محذوفة، ولا تثبت وحدها هوية المصور أو صحة وقت ومكان الالتقاط.":"EXIF limitation: metadata may be absent, edited, or stripped; by itself it does not prove the photographer's identity or that capture time/location is genuine.";}
+function sha256File(file){
  if(!globalThis.crypto?.subtle)throw new Error("Web Crypto SHA-256 is unavailable in this context.");
  const bytes=await file.arrayBuffer();
  const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
@@ -367,13 +396,13 @@ analyzeButton.addEventListener("click",async()=>{
    let exifLines=[];
    if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes","Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),exifMeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
    await sampleVideoFrames(video);
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes","Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
-  }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED"]};}
- }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};}
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+  }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED"]};}
+ }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};}
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
