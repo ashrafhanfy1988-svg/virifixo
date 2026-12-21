@@ -972,16 +972,26 @@ $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
 
+  // Clear the previous image selection before validating the new file.
+  // This prevents an old image from being analyzed after an invalid selection.
+  selectedImageFile = null;
+  selectedImageDimensions = null;
+  imageExifData = null;
+  $("analyzeImage").disabled = true;
+  $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
 
   if (!isImage && !isVideo) {
     $("fileInfo").textContent = "Unsupported file type. | نوع الملف غير مدعوم.";
+    $("exifInfo").textContent = "Choose a supported image file to analyze EXIF. | اختر ملف صورة مدعوماً لتحليل EXIF.";
     return;
   }
 
   if (file.size > 500 * 1024 * 1024) {
     $("fileInfo").textContent = "File size exceeds 500 MB. | حجم الملف يتجاوز 500 MB.";
+    $("exifInfo").textContent = "The selected file is too large for local analysis. | الملف المحدد أكبر من الحد المسموح للتحليل المحلي.";
     return;
   }
 
