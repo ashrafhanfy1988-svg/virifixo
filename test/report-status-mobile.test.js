@@ -94,7 +94,8 @@ test("evidence export is user-triggered, local JSON, and carries explicit limita
   assert.match(script, /createObjectURL\(blob\)/);
   assert.match(script, /checks_not_performed:/);
   assert.match(script, /SHA-256 identifies exact file bytes; it does not prove authorship or authenticity/);
-  assert.doesNotMatch(script.slice(script.indexOf('getElementById("exportEvidence")'), script.indexOf('document\.querySelectorAll\("\[data-go\]"')), /fetch\s*\(|XMLHttpRequest|sendBeacon/);
+  assert.ok(exportEnd>0, "Export handler boundary must exist");
+  assert.doesNotMatch(script.slice(script.indexOf('getElementById("exportEvidence")'), exportEnd), /fetch\s*\(|XMLHttpRequest|sendBeacon/);
 });
 
 test("evidence export warns that user-entered information may be included", () => {
