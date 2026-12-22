@@ -1041,3 +1041,145 @@ $("captureFrames").addEventListener("click", async () => {
 
   if (!video.src || !Number.isFinite(video.duration) ||
       video.duration <= 0) {
+    $("fileInfo").textContent = "اختر فيديو صالحاً أولاً.";
+    return;
+  }
+
+  const button = $("captureFrames");
+  button.disabled = true;
+  button.textContent = "جارٍ استخراج الإطارات...";
+
+  const canvas = document.createElement("canvas");
+  const maxWidth = 480;
+  const ratio = Math.min(1, maxWidth / video.videoWidth);
+
+  canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
+  canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
+
+  const context = canvas.getContext("2d");
+  const originalTime = video.currentTime;
+
+  $("frames").replaceChildren();
+  extractedFrames = [];
+
+  try {
+    for (let i = 1; i <= 5; i++) {
+      const time = video.duration * i / 6;
+
+      await new Promise((resolve, reject) => {
+        let settled = false;
+
+        const cleanup = () => {
+          clearTimeout(timeout);
+          video.removeEventListener("seeked", done);
+          video.removeEventListener("error", failed);
+        };
+
+        const finish = (error) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (error) reject(error);
+          else resolve();
+        };
+
+        const done = () => finish();
+        const failed = () => finish(new Error("تعذر قراءة إطار الفيديو."));
+        const timeout = setTimeout(
+          () => finish(new Error("انتهت مهلة استخراج الإطار.")),
+          10000
+        );
+
+        // Register listeners before seeking so a fast seek cannot be missed.
+        video.addEventListener("seeked", done, {once:true});
+        video.addEventListener("error", failed, {once:true});
+
+        try {
+          video.currentTime = time;
+          if (Math.abs(video.currentTime - time) < 0.01 && !video.seeking) {
+            finish();
+          }
+        } catch (error) {
+          finish(error);
+        }
+      });
+
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const image = canvas.toDataURL("image/jpeg", 0.85);
+      extractedFrames.push(image);
+
+      const card = document.createElement("div");
+      card.className = "frame-card";
+
+      const img = document.createElement("img");
+      img.src = image;
+      img.alt = "إطار " + i;
+
+      const label = document.createElement("small");
+      label.textContent = "الإطار " + i + " · " + time.toFixed(2) + " ثانية";
+
+      card.append(img, label);
+      $("frames").appendChild(card);
+    }
+
+    $("fileInfo").textContent = "اكتمل استخراج 5 إطارات.";
+
+  } catch (error) {
+    $("fileInfo").textContent = "تعذر استخراج الإطارات: " + error.message;
+  } finally {
+    try {
+      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
+    } catch (_) {
+      // Keep the extraction result even if restoring playback position fails.
+    }
+    button.disabled = false;
+    button.textContent = "استخراج الإطارات";
+  }
+});
+
+
+
+// بدء فحص جديد
+$("reset").addEventListener("click", () => {
+  $("channel").value = "";
+  $("video").value = "";
+  $("file").value = "";
+  selectedImageFile = null;
+  $("analyzeImage").disabled = true;
+  $("analyzeImage").textContent = "اختر صورة أولاً لتحليلها";
+
+  $("result").style.display = "none";
+  $("report").replaceChildren();
+  $("channelHeader").replaceChildren();
+
+  $("imagePreview").removeAttribute("src");
+  $("imagePreview").style.display = "none";
+
+  $("videoPreview").pause();
+  $("videoPreview").removeAttribute("src");
+  $("videoPreview").load();
+  $("videoPreview").style.display = "none";
+
+  $("frameSection").classList.add("hidden");
+  $("frames").replaceChildren();
+  $("exifInfo").textContent = "بانتظار اختيار صورة.";
+  $("fileInfo").textContent = "لم يتم اختيار ملف.";
+
+  if (currentFileURL) {
+    URL.revokeObjectURL(currentFileURL);
+    currentFileURL = null;
+  }
+
+  extractedFrames = [];
+  status("VIRIFIXO 5.5 جاهز لفحص جديد.");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+window.addEventListener("pagehide", () => {
+  if (currentFileURL) URL.revokeObjectURL(currentFileURL);
+});
+</script>
+
+</body>
+</html>
