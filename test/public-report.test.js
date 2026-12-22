@@ -93,3 +93,24 @@ test("video report puts its observed outcome and limits before the detailed fiel
   assert.ok(script.includes('$("videoReportSummary").textContent = "Local review: "'));
   assert.ok(script.includes("This is not an authenticity or malware verdict."));
 });
+
+
+test("image and video reports expose dedicated bilingual copy controls", () => {
+  assert.ok(html.includes('id="copyImageReport"'));
+  assert.ok(html.includes('id="copyVideoReport"'));
+  assert.ok(html.includes('id="imageCopyStatus"'));
+  assert.ok(html.includes('id="videoCopyStatus"'));
+  assert.ok(script.includes('copyVerificationReport("videoResult", "videoCopyStatus")'));
+  assert.ok(script.includes('copyVerificationReport("imageResult", "imageCopyStatus")'));
+});
+
+test("report clipboard export includes plain text, rich HTML, and Unicode bidi isolation", () => {
+  assert.ok(script.includes("function reportClipboardContent(reportElement)"));
+  assert.ok(script.includes('"\\u2068" + value + "\\u2069"'));
+  assert.ok(script.includes('"text/plain;charset=utf-8"'));
+  assert.ok(script.includes('"text/html;charset=utf-8"'));
+  assert.ok(script.includes('node.setAttribute("dir", "auto")'));
+  assert.ok(script.includes("unicodeBidi = \"plaintext\""));
+  assert.ok(script.includes("navigator.clipboard.writeText(plainText)"));
+  assert.ok(script.includes('document.execCommand("copy")'));
+});
