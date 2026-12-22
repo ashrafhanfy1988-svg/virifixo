@@ -354,6 +354,16 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 @media(max-width:760px){.feature-grid{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.site-nav{align-items:flex-start;flex-direction:column}.site-nav nav{gap:14px}.container{padding:0 12px}header{padding:35px 8px 28px}}
 @media print{.site-nav,.hero-actions,.partnership a{display:none!important}.feature-card,.roadmap-card{break-inside:avoid;background:white;color:#111}.feature-card p,.roadmap-card ul{color:#333}.investment{break-inside:avoid}}
 
+
+.about-panel{margin:0 auto 26px;max-width:980px;border:1px solid #42648b;background:linear-gradient(145deg,#14243a,#101a2b);border-radius:16px;padding:22px}
+.about-panel[hidden]{display:none!important}
+.about-panel h2,.about-panel h3{color:#eaf4ff}
+.about-panel p,.about-panel li{color:#c0cee0;line-height:2}
+.about-panel .about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.about-panel .about-card{background:#0d1727;border:1px solid #2b4260;border-radius:12px;padding:16px}
+.about-panel .about-close{background:#344762;margin-top:12px}
+@media(max-width:700px){.about-panel .about-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -363,7 +373,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 <div class="site-nav">
   <div class="brand">VIRIFIXO</div>
   <nav aria-label="التنقل الرئيسي">
-    <a href="#about-project">عن المشروع</a>
+    <a href="#about-panel">عن المشروع</a>
     <a href="#roadmap">الإصدار الحالي والتطوير</a>
     <a href="#business-model">نموذج العمل</a>
     <a href="#workspace">جرّب المنصة</a>
@@ -384,8 +394,32 @@ footer{border-top:1px solid #293b54;margin-top:30px}
   <p class="hero-copy">منصة مساعدة للتحقق الإعلامي وتحليل المحتوى الرقمي، تهدف إلى تنظيم المؤشرات المتاحة ومساندة الصحفيين والمؤسسات في مراجعة الصور والفيديوهات ومصادرها.</p>
   <div class="hero-actions">
     <a href="#workspace">استكشف أدوات الفحص</a>
-    <a class="outline" href="#about-project">اكتشف فرصة الشراكة</a>
+    <button class="outline" id="aboutToggle" type="button" aria-expanded="false" aria-controls="about-panel">ℹ️ About VIRIFIXO | عن VIRIFIXO</button>
   </div>
+
+  <section class="about-panel" id="about-panel" hidden aria-labelledby="about-panel-title">
+    <h2 id="about-panel-title">ℹ️ About VIRIFIXO | عن VIRIFIXO</h2>
+    <p><strong>VIRIFIXO</strong> منصة مستقلة لمساندة مراجعة المحتوى الإعلامي الرقمي. تجمع في تقرير منظم المؤشرات المتاحة من مراجعة روابط YouTube وفحص ملفات الصور والفيديو محلياً، بهدف مساعدة الصحفيين والمؤسسات والأفراد على طرح أسئلة أفضل حول المحتوى ومصدره قبل تداوله.</p>
+    <div class="about-grid">
+      <article class="about-card"><h3>ماذا يقدم المشروع؟</h3><ul>
+        <li>مراجعة بيانات القنوات والفيديوهات العامة عبر YouTube Data API من خادم المشروع، عند توافر الخدمة.</li>
+        <li>معاينة ملفات الصور والفيديو داخل المتصفح وقراءة بيانات EXIF المتاحة.</li>
+        <li>استخراج عينات إطارات من الفيديو للمراجعة البشرية.</li>
+        <li>تنظيم نتائج الفحص والبيانات الوصفية وبصمة SHA-256 في تقارير توضح نطاق الفحص وحدوده.</li>
+      </ul></article>
+      <article class="about-card"><h3>المبدأ المهني</h3><p><strong>Evidence, not assumptions | الأدلة لا الافتراضات.</strong></p>
+        <p>لا يدّعي VIRIFIXO أن بصمة SHA-256 تثبت أصالة الملف، أو أن بيانات EXIF تثبت صحة وقت ومكان الالتقاط. كما أن المؤشرات الأولية ليست حكماً نهائياً على أن المحتوى حقيقي أو مزيف أو خالٍ من البرمجيات الضارة.</p>
+      </article>
+      <article class="about-card"><h3>الخصوصية وحدود الفحص</h3>
+        <p>تتم معاينة الملفات المحلية وقراءة بياناتها الوصفية وحساب بصمتها داخل المتصفح؛ ولا ترفع الصفحة الملف المحلي إلى خادم VIRIFIXO لإجراء هذه الخطوات. أما فحص YouTube فيستخدم نقطة خدمة المشروع لجلب البيانات العامة المطلوبة. راجع سياسة الخصوصية لمعرفة التفاصيل.</p>
+      </article>
+      <article class="about-card"><h3>المشاركة والتعاون الاستراتيجي</h3>
+        <p>يرحب المشروع بالحوار مع شركات التقنية ومنصات الإعلام والمؤسسات المعنية بسلامة المحتوى، لاستكشاف تبنّي التقنية أو شراكة استراتيجية أو استحواذ كامل على المشروع، وفق تقييم مهني واتفاق مكتوب يحفظ الحقوق والملكية الفكرية.</p>
+        <p>الهدف هو الوصول إلى جهة قادرة على تطوير التقنية واختبارها وتوسيع أثرها، مع توضيح ما هو مطبّق فعلياً وما يزال ضمن خارطة الطريق.</p>
+      </article>
+    </div>
+    <button class="about-close" id="aboutClose" type="button">إغلاق | Close</button>
+  </section>
 
 <section class="investment" id="about-project" aria-labelledby="project-title">
   <div class="section-intro">
@@ -585,6 +619,16 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 "use strict";
 
 const $ = id => document.getElementById(id);
+const aboutToggle = $("aboutToggle");
+const aboutPanel = $("about-panel");
+function setAboutOpen(open){
+  aboutPanel.hidden = !open;
+  aboutToggle.setAttribute("aria-expanded", String(open));
+  if(open) aboutPanel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+aboutToggle.addEventListener("click",()=>setAboutOpen(aboutPanel.hidden));
+$("aboutClose").addEventListener("click",()=>setAboutOpen(false));
+
 
 let currentFileURL = null;
 let selectedImageFile = null;
