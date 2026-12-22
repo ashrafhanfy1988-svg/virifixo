@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "virifixo",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./public"
+  },
+  "previews": {}
+}
