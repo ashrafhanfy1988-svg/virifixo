@@ -114,3 +114,13 @@ test("report clipboard export includes plain text, rich HTML, and Unicode bidi i
   assert.ok(script.includes("navigator.clipboard.writeText(plainText)"));
   assert.ok(script.includes('document.execCommand("copy")'));
 });
+
+const rootHtml = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+test("root landing page retains a complete, syntactically valid inline script", () => {
+  const start = rootHtml.indexOf("<script>");
+  const end = rootHtml.indexOf("</script>", start);
+  assert.ok(start >= 0 && end > start, "root page inline script must be complete");
+  new Function(rootHtml.slice(start + 8, end));
+  assert.ok(rootHtml.trimEnd().endsWith("</html>"), "root page closing HTML tag must be present");
+  assert.ok(rootHtml.includes('id="captureFrames"'), "root page video frame control must remain present");
+});
