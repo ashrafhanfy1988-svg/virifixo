@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - public/index.html
+      - index.html
       - test/public-report.test.js
       - .github/workflows/public-report-validation.yml
 
