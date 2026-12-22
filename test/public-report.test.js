@@ -51,3 +51,38 @@ test("image and video workflows both fingerprint the exact selected file bytes",
   assert.ok(script.includes("Exact selected file bytes"));
   assert.ok(script.includes("لا يثبت الأصالة أو المؤلف أو المصدر"));
 });
+
+
+test("video report has its own report container, ID, timestamp, and bilingual fields", () => {
+  assert.ok(html.includes('id="videoResult"'));
+  assert.ok(html.includes('id="videoReportFields"'));
+  assert.ok(html.includes('id="videoReportFrames"'));
+  assert.ok(script.includes("function buildVideoVerificationReport(file, frames, duration, extractionError)"));
+  assert.ok(script.includes('"Report ID | رقم التقرير": createReportId()'));
+  assert.ok(script.includes('"Video Duration | مدة الفيديو"'));
+  assert.ok(script.includes('"Video Dimensions | أبعاد الفيديو"'));
+  assert.ok(script.includes('"Sample Frames | الإطارات المستخرجة"'));
+  assert.ok(script.includes('$("videoReportTime").textContent = "Report generated'));
+});
+
+test("video report includes the exact-file SHA-256 scope and extracted sample frames", () => {
+  assert.ok(script.includes('"SHA-256 | بصمة الملف": selectedMediaSha256'));
+  assert.ok(script.includes('"Hash Scope | نطاق البصمة"'));
+  assert.ok(script.includes('frames.forEach((source, index) =>'));
+  assert.ok(script.includes('image.src = source'));
+  assert.ok(html.includes("Sample frames support human review only"));
+});
+
+test("video report supports print and PDF through a report-only print view", () => {
+  assert.ok(html.includes('id="printVideoReport"'));
+  assert.ok(html.includes('id="saveVideoPdf"'));
+  assert.ok(html.includes("body.print-video-report .container > :not(#videoResult)"));
+  assert.ok(script.includes("function printVideoVerificationReport()"));
+  assert.ok(script.includes('window.addEventListener("afterprint"'));
+});
+
+test("video report is cleared when a new file is selected or the workflow is reset", () => {
+  assert.ok(script.includes('$("videoResult").style.display = "none"'));
+  assert.ok(script.includes('$("videoReportFields").replaceChildren()'));
+  assert.ok(script.includes('buildVideoVerificationReport(selectedMediaFile, extractedFrames, video.duration, frameExtractionError)'));
+});
