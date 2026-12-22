@@ -86,3 +86,10 @@ test("video report is cleared when a new file is selected or the workflow is res
   assert.ok(script.includes('$("videoReportFields").replaceChildren()'));
   assert.ok(script.includes('buildVideoVerificationReport(selectedMediaFile, extractedFrames, video.duration, frameExtractionError)'));
 });
+
+
+test("video report puts its observed outcome and limits before the detailed fields", () => {
+  assert.ok(html.includes('id="videoReportSummary"'));
+  assert.ok(script.includes('$("videoReportSummary").textContent = "Local review: "'));
+  assert.ok(script.includes("This is not an authenticity or malware verdict."));
+});
