@@ -609,7 +609,10 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="status" id="videoReportSummary" dir="auto"></p>
   <div id="videoReportFields"></div>
   <div id="videoReportFrames" class="frame-grid"></div>
-  <div class="warning" dir="auto">Sample frames support human review only; they are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes but does not prove authenticity, authorship, source, capture time, or that the file is malware-free. | الإطارات المستخرجة عينات للمراجعة البشرية فقط وليست تحليلاً جنائياً كاملاً للفيديو. بصمة SHA-256 تحدد بايتات الملف المحدد ولا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+  <details class="report-limitations" dir="auto">
+    <summary>Evidence limits | حدود الأدلة</summary>
+    <div class="warning">Sample frames support human review only; they are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes and can help compare byte-for-byte identity, but it does not prove authenticity, authorship, source, capture time, or that a file is malware-free. | الإطارات المستخرجة عينات للمراجعة البشرية فقط وليست تحليلاً جنائياً كاملاً للفيديو. تحدد بصمة SHA-256 بايتات الملف المحدد وتساعد على مقارنة تطابق البايتات، لكنها لا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+  </details>
   <p class="muted" id="videoReportTime" dir="auto"></p>
   <div class="actions no-print">
     <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
@@ -619,7 +622,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel hidden" id="exifPanel">
   <h2>🔬 EXIF Metadata Analysis | تحليل البيانات الوصفية EXIF</h2>
   <p class="muted">
     Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
@@ -1123,6 +1126,7 @@ $("file").addEventListener("change", async event => {
   $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
+  $("exifPanel").classList.toggle("hidden", !isImage);
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
@@ -1376,7 +1380,7 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     "Frame Extraction | نتيجة استخراج الإطارات": extractionError ? "Partial or failed | تعذر الاكتمال: " + extractionError : "Completed | اكتمل استخراج 5 إطارات",
     "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
     "Hash Scope | نطاق البصمة": "Exact selected video file bytes | بايتات ملف الفيديو المحدد بالكامل",
-    "SHA-256 Meaning and Limits | دلالة البصمة وحدودها": sha256Meaning()
+    "Recommended Next Step | الإجراء المقترح": "Review the extracted samples and verify the video source independently before relying on or sharing it. | راجع الإطارات المستخرجة وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته."
   };
 
   Object.entries(reportData).forEach(([key, value]) => {
@@ -1413,11 +1417,11 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
   const hashOutcome = selectedMediaSha256
     ? "SHA-256 calculated | تم حساب بصمة SHA-256"
     : "SHA-256 unavailable | بصمة SHA-256 غير متاحة";
-  $("videoReportSummary").textContent = "Local review: " + frameOutcome + ". " + hashOutcome +
-    ". This is not an authenticity or malware verdict. | المراجعة محلية: تم استخراج " +
+  const nextStep = "Next step: review the samples and verify the source independently before relying on or sharing this video. | الإجراء التالي: راجع الإطارات وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته.";
+  $("videoReportSummary").textContent = "Processing status: " + frameOutcome + ". " + hashOutcome + ". " + nextStep + " No authenticity or malware verdict was performed. | حالة المعالجة: " +
     frames.length + " من 5 إطارات. " +
-    (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
-    " هذا ليس حكماً على أصالة الفيديو أو خلوه من البرمجيات الضارة.";
+    (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") + " " +
+    "الإجراء التالي: راجع الإطارات وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته. لم يصدر حكم على الأصالة أو خلو الملف من البرمجيات الضارة.";
   $("videoReportTime").dir = "auto";
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
@@ -1523,11 +1527,11 @@ $("captureFrames").addEventListener("click", async () => {
       $("frames").appendChild(card);
     }
 
-    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.\n" + videoHashLine + "\n" + sha256Meaning();
+    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.\n" + videoHashLine;
 
   } catch (error) {
     frameExtractionError = error.message || "Unknown frame extraction error";
-    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message + "\n" + videoHashLine + "\n" + sha256Meaning();
+    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message + "\n" + videoHashLine;
   } finally {
     try {
       if (Number.isFinite(originalTime)) video.currentTime = originalTime;
@@ -1647,6 +1651,7 @@ $("reset").addEventListener("click", () => {
   $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
+  $("exifPanel").classList.add("hidden");
   $("analyzeImage").disabled = true;
   $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
