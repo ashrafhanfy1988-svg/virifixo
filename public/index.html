@@ -605,6 +605,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <section class="panel result" id="videoResult" aria-labelledby="videoReportTitle">
   <h2 id="videoReportTitle">🎞️ Video Verification Report | تقرير فحص الفيديو</h2>
   <p class="muted">This report records local file properties, the SHA-256 fingerprint when available, and the sample frames extracted in this browser. | يسجل هذا التقرير خصائص الملف محلياً وبصمة SHA-256 عند توافرها والإطارات المستخرجة داخل المتصفح.</p>
+  <p class="status" id="videoReportSummary" dir="auto"></p>
   <div id="videoReportFields"></div>
   <div id="videoReportFrames" class="frame-grid"></div>
   <div class="warning" dir="auto">Sample frames support human review only; they are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes but does not prove authenticity, authorship, source, capture time, or that the file is malware-free. | الإطارات المستخرجة عينات للمراجعة البشرية فقط وليست تحليلاً جنائياً كاملاً للفيديو. بصمة SHA-256 تحدد بايتات الملف المحدد ولا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
@@ -1325,6 +1326,15 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     gallery.appendChild(card);
   });
 
+  const frameOutcome = extractionError
+    ? frames.length + "/5 sample frames extracted; extraction was incomplete | تم استخراج " + frames.length + " من 5 إطارات؛ الاستخراج غير مكتمل"
+    : "5/5 sample frames extracted | تم استخراج 5 من 5 إطارات";
+  const hashOutcome = selectedMediaSha256
+    ? "SHA-256 calculated | تم حساب بصمة SHA-256"
+    : "SHA-256 unavailable | بصمة SHA-256 غير متاحة";
+  $("videoReportSummary").textContent = "Local review: " + frameOutcome + ". " + hashOutcome +
+    ". This is not an authenticity or malware verdict. | المراجعة محلية: " + frameOutcome +
+    ". " + hashOutcome + ". هذا ليس حكماً على أصالة الفيديو أو خلوه من البرمجيات الضارة.";
   $("videoReportTime").dir = "auto";
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
