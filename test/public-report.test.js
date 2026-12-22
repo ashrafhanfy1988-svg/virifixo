@@ -88,10 +88,19 @@ test("video report is cleared when a new file is selected or the workflow is res
 });
 
 
-test("video report puts its observed outcome and limits before the detailed fields", () => {
+test("video report puts its observed outcome and recommended next step before the detailed fields", () => {
   assert.ok(html.includes('id="videoReportSummary"'));
-  assert.ok(script.includes('$("videoReportSummary").textContent = "Local review: "'));
-  assert.ok(script.includes("This is not an authenticity or malware verdict."));
+  assert.ok(script.includes('const nextStep = "Next step: review the samples'));
+  assert.ok(script.includes("verify the source independently before relying on or sharing this video"));
+  assert.ok(script.includes("No authenticity or malware verdict was performed."));
+  assert.ok(html.includes('class="report-limitations"'));
+  assert.ok(html.includes("Sample frames support human review only"));
+});
+
+test("EXIF panel is shown only for image selections and hidden for video or reset", () => {
+  assert.ok(html.includes('<section class="panel hidden" id="exifPanel">'));
+  assert.ok(script.includes('$("exifPanel").classList.toggle("hidden", !isImage)'));
+  assert.ok(script.includes('$("exifPanel").classList.add("hidden")'));
 });
 
 
