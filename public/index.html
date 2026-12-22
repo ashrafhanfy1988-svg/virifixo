@@ -613,6 +613,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="actions no-print">
     <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
     <button class="secondary" id="saveVideoPdf" type="button">📄 Save as PDF | حفظ PDF</button>
+    <button class="secondary" id="copyVideoReport" type="button">📋 Copy Report | نسخ التقرير</button>
+    <span class="muted" id="videoCopyStatus" role="status" aria-live="polite"></span>
   </div>
 </section>
 
@@ -640,6 +642,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="actions no-print">
     <button class="secondary" id="printImageReport" type="button">🖨️ Print Image Report | طباعة تقرير الصورة</button>
     <button class="secondary" id="saveImagePdf" type="button">📄 Save as PDF | حفظ PDF</button>
+    <button class="secondary" id="copyImageReport" type="button">📋 Copy Report | نسخ التقرير</button>
+    <span class="muted" id="imageCopyStatus" role="status" aria-live="polite"></span>
   </div>
 </section>
 
@@ -1458,6 +1462,71 @@ $("captureFrames").addEventListener("click", async () => {
     buildVideoVerificationReport(selectedMediaFile, extractedFrames, video.duration, frameExtractionError);
   }
 });
+
+// Copy bilingual reports with explicit direction metadata for Word and other rich-text editors.
+function reportClipboardContent(reportElement) {
+  const title = reportElement.querySelector("h2")?.textContent?.trim() || "VIRIFIXO Verification Report";
+  const lines = [title];
+  reportElement.querySelectorAll(".item").forEach(item => {
+    const label = item.querySelector("strong")?.textContent?.trim() || "";
+    const value = item.querySelector("span")?.textContent?.trim() || "";
+    lines.push(label + " " + "\u2068" + value + "\u2069");
+  });
+  reportElement.querySelectorAll(".status, .warning, .muted, .frame-card small").forEach(node => {
+    const value = node.textContent?.trim();
+    if (value && !lines.includes(value)) lines.push(value);
+  });
+  const plainText = lines.join("\n\n");
+  const clone = reportElement.cloneNode(true);
+  clone.querySelectorAll(".no-print").forEach(node => node.remove());
+  clone.querySelectorAll(".item, .item strong, .item span, .warning, .status, .muted").forEach(node => {
+    node.setAttribute("dir", "auto");
+    node.style.unicodeBidi = "plaintext";
+    node.style.textAlign = "start";
+  });
+  const htmlText = '<!doctype html><html lang="en"><head><meta charset="UTF-8"><style>' +
+    'body{font-family:Tahoma,Arial,sans-serif;color:#111;line-height:1.7}' +
+    '.item{display:block;margin:8px 0;padding:8px;border-bottom:1px solid #ddd;direction:auto;unicode-bidi:plaintext;text-align:start}' +
+    '.item strong{font-weight:bold}.warning,.status,.muted{display:block;direction:auto;unicode-bidi:plaintext;text-align:start;margin:10px 0}' +
+    '</style></head><body>' + clone.innerHTML + '</body></html>';
+  return {plainText, htmlText};
+}
+
+async function copyVerificationReport(reportId, statusId) {
+  const reportElement = $(reportId);
+  const statusElement = $(statusId);
+  if (!reportElement || reportElement.style.display === "none") return;
+  const {plainText, htmlText} = reportClipboardContent(reportElement);
+  try {
+    if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": new Blob([plainText], {type:"text/plain;charset=utf-8"}),
+          "text/html": new Blob([htmlText], {type:"text/html;charset=utf-8"})
+        })
+      ]);
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(plainText);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = plainText;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      textarea.remove();
+      if (!copied) throw new Error("Clipboard access is unavailable.");
+    }
+    statusElement.textContent = "Report copied. | تم نسخ التقرير.";
+  } catch (error) {
+    statusElement.textContent = "Copy failed. Please use Save as PDF. | تعذر النسخ؛ يمكنك استخدام حفظ PDF.";
+    console.error("VIRIFIXO report copy failed:", error);
+  }
+}
+$("copyVideoReport").addEventListener("click", () => copyVerificationReport("videoResult", "videoCopyStatus"));
+$("copyImageReport").addEventListener("click", () => copyVerificationReport("imageResult", "imageCopyStatus"));
 
 // طباعة تقرير الصورة أو فتح نافذة الطباعة لحفظه بصيغة PDF.
 function printImageVerificationReport() {
