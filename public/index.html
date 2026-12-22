@@ -72,7 +72,7 @@ a:focus-visible {
 
 header {
   text-align:center;
-  margin:20px 0 30px;
+  margin:20px 0 8px;
 }
 
 .logo {
@@ -319,8 +319,8 @@ footer {
 .image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
 
-.hero-intro{text-align:center;max-width:850px;margin:30px auto 26px;padding:26px 20px 8px}
-.hero-intro h1{font-size:clamp(27px,4.5vw,43px);line-height:1.25;margin:10px 0;color:#f3f7ff}
+.hero-intro{text-align:center;max-width:850px;margin:0 auto 26px;padding:10px 20px 8px}
+.hero-intro h1{font-size:clamp(27px,4.5vw,43px);line-height:1.25;margin:6px 0;color:#f3f7ff}
 .hero-intro .hero-copy{margin:8px auto;max-width:720px}
 .home-features{margin:0 auto 24px}
 .project-details{margin:0 auto 28px;max-width:1050px;border:1px solid #293f5c;border-radius:14px;background:#0e1a2b}
@@ -329,7 +329,7 @@ footer {
 .project-details>summary:after{content:"＋";float:right;color:#79b6ff}
 .project-details[open]>summary:after{content:"－"}
 .project-details>.investment{padding:0 18px 18px}
-@media(max-width:760px){.hero-intro{padding:22px 8px 6px}.project-details>.investment{padding:0 10px 12px}}
+@media(max-width:760px){.hero-intro{padding:8px 8px 6px}.project-details>.investment{padding:0 10px 12px}}
 
 /* VIRIFIXO presentation layer */
 :root{--cyan:#59d5ff;--violet:#8b8cff;--surface:#111d30;--surface2:#0d1727}
@@ -358,6 +358,8 @@ header{padding:48px 20px 36px;margin:0 auto 20px;max-width:900px}
 .feature-card .symbol{font-size:25px}
 .feature-card h3{color:#eaf4ff;margin:8px 0}
 .feature-card p{color:#aebfd4;font-size:14px;margin:0;line-height:1.9}
+.feature-card-action{display:inline-flex;align-items:center;justify-content:center;margin-top:16px;padding:10px 14px;border:1px solid #4387c9;border-radius:9px;background:#173b5c;color:#eaf5ff;text-decoration:none;font-size:13px;font-weight:700;line-height:1.4;min-height:40px}
+.feature-card-action:hover,.feature-card-action:focus-visible{background:#245985;border-color:#72b8f5;outline:2px solid #72b8f5;outline-offset:2px}
 .roadmap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
 .roadmap-card{border-radius:15px;padding:22px;border:1px solid #304761;background:#101b2c}
 .roadmap-card.current{border-top:3px solid var(--green)}
@@ -446,9 +448,9 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </section>
 
   <div class="feature-grid home-features" aria-label="Core tools">
-    <article class="feature-card"><div class="symbol">🖼️</div><h3>Image Review | فحص الصور</h3><p>Preview images, inspect available EXIF data, and review the file's SHA-256 fingerprint when supported.</p></article>
-    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Review | فحص الفيديو</h3><p>Preview video files and extract sample frames for visual examination.</p></article>
-    <article class="feature-card"><div class="symbol">🔎</div><h3>YouTube Review | فحص YouTube</h3><p>Review public channel or video information returned by the VIRIFIXO server.</p></article>
+    <article class="feature-card"><div class="symbol">🖼️</div><h3>Image Review | فحص الصور</h3><p>Preview images, inspect available EXIF data, and review the file's SHA-256 fingerprint when supported.</p><a class="feature-card-action" href="#media-file-analysis">Choose Image | اختر صورة</a></article>
+    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Review | فحص الفيديو</h3><p>Preview video files and extract sample frames for visual examination.</p><a class="feature-card-action" href="#media-file-analysis">Choose Video | اختر فيديو</a></article>
+    <article class="feature-card"><div class="symbol">🔎</div><h3>YouTube Review | فحص YouTube</h3><p>Review public channel or video information returned by the VIRIFIXO server.</p><a class="feature-card-action" href="#workspace">Open YouTube Review | افتح فحص YouTube</a></article>
   </div>
 
   <details class="project-details">
@@ -558,7 +560,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="media-file-analysis">
   <h2>📁 Image or Video File Analysis | تحليل ملف فيديو أو صورة</h2>
 
   <div class="file-picker-group">
