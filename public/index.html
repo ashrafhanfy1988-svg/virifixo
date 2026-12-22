@@ -692,6 +692,19 @@ function bytes(size) {
   return (size / 1048576).toFixed(2) + " MB";
 }
 
+function createReportId() {
+  const timestamp = Date.now().toString(36).toUpperCase();
+  let randomPart;
+  if (globalThis.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(4);
+    globalThis.crypto.getRandomValues(bytes);
+    randomPart = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  } else {
+    randomPart = Math.random().toString(16).slice(2, 10).toUpperCase().padEnd(8, "0");
+  }
+  return "VFX-" + timestamp + "-" + randomPart;
+}
+
 function sha256Meaning() {
   return "SHA-256 is a fingerprint of the exact selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free. | بصمة SHA-256 هي بصمة لبايتات الملف المحدد كما هي. تطابق البصمات يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.";
 }
@@ -1176,6 +1189,7 @@ function buildImageVerificationReport(file) {
   const exif = imageExifData || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
   const reportData = {
+    "Report ID | رقم التقرير": createReportId(),
     "File Name | اسم الملف": file.name,
     "File Type | نوع الملف": file.type || "Not available | غير متوفر",
     "File Size | حجم الملف": bytes(file.size),
