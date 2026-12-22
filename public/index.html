@@ -1267,7 +1267,8 @@ $("analyzeImage").addEventListener("click", async () => {
     const ok = await analyzeExif(selectedImageFile);
     if (ok) {
       buildImageVerificationReport(selectedImageFile);
-      $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
+      // Keep the generated report visible on small screens as well as desktop.
+      $("imageResult").scrollIntoView({behavior:"smooth", block:"start"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
       button.textContent = "Try Again | إعادة المحاولة";
