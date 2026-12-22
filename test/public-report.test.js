@@ -114,3 +114,9 @@ test("report clipboard export includes plain text, rich HTML, and Unicode bidi i
   assert.ok(script.includes("navigator.clipboard.writeText(plainText)"));
   assert.ok(script.includes('document.execCommand("copy")'));
 });
+
+
+test("successful image analysis scrolls the generated report into view on mobile", () => {
+  assert.ok(script.includes('$("imageResult").scrollIntoView({behavior:"smooth", block:"start"})'));
+  assert.ok(!script.includes('$("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"})'));
+});
