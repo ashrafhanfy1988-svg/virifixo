@@ -383,7 +383,7 @@ mediaPicker.addEventListener("change",()=>{
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
  mediaInfo.textContent="Selected: "+selectedMediaFile.name+" | Type: "+(selectedMediaFile.type||"unknown")+" | Size: "+(selectedMediaFile.size/1048576).toFixed(2)+" MB. Press Analyze to begin.";
 });
-async function sha256MeaningLine(){return lang==="ar"?"دلالة SHA-256: بصمة محسوبة من بايتات الملف المحدد؛ تطابق البصمة يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.":"SHA-256 meaning: a fingerprint of the selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free.";}
+function sha256MeaningLine(){return lang==="ar"?"دلالة SHA-256: بصمة محسوبة من بايتات الملف المحدد؛ تطابق البصمة يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.":"SHA-256 meaning: a fingerprint of the selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free.";}
 function exifMeaningLine(){return lang==="ar"?"حدود EXIF: قد تكون البيانات غائبة أو معدلة أو محذوفة، ولا تثبت وحدها هوية المصور أو صحة وقت ومكان الالتقاط.":"EXIF limitation: metadata may be absent, edited, or stripped; by itself it does not prove the photographer's identity or that capture time/location is genuine.";}
 async function sha256File(file){
  if(!globalThis.crypto?.subtle)throw new Error("Web Crypto SHA-256 is unavailable in this context.");
