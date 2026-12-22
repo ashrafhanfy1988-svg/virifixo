@@ -1333,8 +1333,10 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     ? "SHA-256 calculated | تم حساب بصمة SHA-256"
     : "SHA-256 unavailable | بصمة SHA-256 غير متاحة";
   $("videoReportSummary").textContent = "Local review: " + frameOutcome + ". " + hashOutcome +
-    ". This is not an authenticity or malware verdict. | المراجعة محلية: " + frameOutcome +
-    ". " + hashOutcome + ". هذا ليس حكماً على أصالة الفيديو أو خلوه من البرمجيات الضارة.";
+    ". This is not an authenticity or malware verdict. | المراجعة محلية: تم استخراج " +
+    frames.length + " من 5 إطارات. " +
+    (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
+    " هذا ليس حكماً على أصالة الفيديو أو خلوه من البرمجيات الضارة.";
   $("videoReportTime").dir = "auto";
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
