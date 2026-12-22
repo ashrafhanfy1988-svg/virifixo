@@ -570,10 +570,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
       aria-describedby="fileSelectionHelp">
   </div>
 
-  <button id="analyzeImage" class="primary" type="button" disabled
-    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
-    Select an image to enable analysis | اختر صورة لتفعيل التحليل
-  </button>
   <p class="muted" id="fileSelectionHelp">Choose one image to enable EXIF analysis, or a video to preview it and extract sample frames. | اختر صورة لتفعيل تحليل EXIF، أو فيديو لمعاينته واستخراج إطارات منه.</p>
 
   <p class="muted">
@@ -624,6 +620,10 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
     when this information is embedded in the image. | إذا كانت هذه البيانات موجودة داخل الصورة.
   </p>
+  <button id="analyzeImage" class="primary" type="button" disabled
+    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
+    Select an image to enable analysis | اختر صورة لتفعيل التحليل
+  </button>
   <div id="exifInfo" class="status" aria-live="polite">
     Select an image in the section above, then click “Analyze Image Now”. | اختر صورة من القسم السابق، ثم اضغط «تحليل الصورة الآن».
   </div>
@@ -637,7 +637,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="warning" dir="auto">
     EXIF metadata and file properties are supporting indicators only. They can be missing, altered, or incomplete and do not independently prove image authenticity or manipulation. | بيانات EXIF وخصائص الملف مؤشرات مساعدة فقط؛ فقد تكون مفقودة أو معدلة أو غير مكتملة، ولا تثبت بمفردها أصالة الصورة أو التلاعب بها.
   </div>
-  <p class="muted" id="imageHashExplanation" dir="auto">SHA-256 is a fingerprint of the exact selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free. | بصمة SHA-256 هي بصمة لبايتات الملف المحدد كما هي. تطابق البصمات يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</p>
   <p class="muted" id="imageReportTime" dir="auto"></p>
   <div class="actions no-print">
     <button class="secondary" id="printImageReport" type="button">🖨️ Print Image Report | طباعة تقرير الصورة</button>
