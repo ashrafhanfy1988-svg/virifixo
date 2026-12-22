@@ -373,7 +373,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 <div class="site-nav">
   <div class="brand">VIRIFIXO</div>
   <nav aria-label="التنقل الرئيسي">
-    <a href="#about-panel">عن المشروع</a>
+    <a href="#about-panel" id="aboutNavLink">عن المشروع</a>
     <a href="#roadmap">الإصدار الحالي والتطوير</a>
     <a href="#business-model">نموذج العمل</a>
     <a href="#workspace">جرّب المنصة</a>
@@ -627,6 +627,7 @@ function setAboutOpen(open){
   if(open) aboutPanel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 aboutToggle.addEventListener("click",()=>setAboutOpen(aboutPanel.hidden));
+$("aboutNavLink").addEventListener("click",event=>{event.preventDefault();setAboutOpen(true);});
 $("aboutClose").addEventListener("click",()=>setAboutOpen(false));
 
 
