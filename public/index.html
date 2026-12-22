@@ -868,7 +868,34 @@ function openVerificationReport() {
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
 </style>
 </head>
-<body><main id="standaloneReport"></main></body>
+<body><main id="standaloneReport"></main>
+<script>
+// Open the About panel automatically when its navigation links are used.
+(function () {
+  const projectDetails = document.querySelector("details.project-details");
+  const projectSectionIds = ["about-project", "roadmap", "business-model"];
+
+  function revealProjectSection(hash) {
+    if (!projectDetails || !hash) return;
+    const id = decodeURIComponent(hash.replace(/^#/, ""));
+    if (!projectSectionIds.includes(id)) return;
+    projectDetails.open = true;
+  }
+
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) revealProjectSection(link.getAttribute("href"));
+  }, true);
+
+  window.addEventListener("hashchange", function () {
+    revealProjectSection(window.location.hash);
+  });
+
+  revealProjectSection(window.location.hash);
+})();
+</script>
+
+</body>
 </html>`);
   previewWindow.document.close();
   const clone = previewWindow.document.importNode(reportSection, true);
