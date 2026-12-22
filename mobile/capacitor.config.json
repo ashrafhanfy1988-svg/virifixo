@@ -1,0 +1,8 @@
+{
+  "appId": "com.virifixo.mobile.safetytest",
+  "appName": "VIRIFIXO",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
