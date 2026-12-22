@@ -1234,7 +1234,46 @@ async function analyzeExif(file) {
 }
 
 // إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file) {
+// Local, limited inspection: reports URL-like strings and active SVG markers.
+// This is not antivirus, malware scanning, or a reliable AI-image detector.
+async function inspectImageFileIndicators(file) {
+  const result = { urls: [], activeMarkers: [], cameraIndicators: [], aiIndicators: [] };
+  const exif = imageExifData || {};
+  const exifText = Object.entries(exif).map(([k,v]) => k + " " + String(v ?? "")).join("\\n");
+  const cameraText = exifText + " " + file.name;
+  if (/Make|Model|Lens|Exposure|FNumber|ISO|DateTimeOriginal/i.test(exifText)) {
+    result.cameraIndicators.push("Camera-related EXIF fields are present; they are editable and do not prove a genuine camera capture. | توجد حقول EXIF مرتبطة بالكاميرا؛ ويمكن تعديلها ولا تثبت أن الصورة ملتقطة بكاميرا فعلاً.");
+  } else {
+    result.cameraIndicators.push("No readable camera-origin EXIF indicators found. This does not mean the image is AI-generated. | لم تظهر مؤشرات EXIF واضحة لمصدر الكاميرا؛ وهذا لا يعني أن الصورة مولّدة بالذكاء الاصطناعي.");
+  }
+  if (/midjourney|stable diffusion|dall.?e|firefly|generative fill|comfyui|automatic1111/i.test(cameraText)) {
+    result.aiIndicators.push("AI-related software/name indicator found in readable metadata or filename; not proof of AI generation. | عُثر على اسم برنامج أو مؤشر مرتبط بالذكاء الاصطناعي في البيانات أو اسم الملف؛ وليس دليلاً قاطعاً.");
+  } else {
+    result.aiIndicators.push("AI origin: NOT DETERMINED. No reliable AI-detection model is running in this browser check. | مصدر الصورة: لم يُحسم. لا يعمل هنا نموذج موثوق لكشف الصور المولّدة بالذكاء الاصطناعي.");
+  }
+  try {
+    const bytesView = new Uint8Array(await file.arrayBuffer());
+    const sample = bytesView.subarray(0, Math.min(bytesView.length, 8 * 1024 * 1024));
+    let binaryText = "";
+    for (let i = 0; i < sample.length; i++) {
+      const c = sample[i];
+      if (c >= 32 && c <= 126) binaryText += String.fromCharCode(c);
+      else binaryText += " ";
+    }
+    const combined = exifText + "\\n" + binaryText;
+    const urls = combined.match(/https?:\\/\\/[^\\s"'<>\\x00-\\x1f]{4,500}/gi) || [];
+    result.urls = [...new Set(urls)].slice(0, 30);
+    if (/\\.svg$/i.test(file.name) || /<svg[\\s>]/i.test(binaryText)) {
+      if (/<script[\\s>]|onload\\s*=|onerror\\s*=|javascript:/i.test(binaryText)) result.activeMarkers.push("Active SVG/script-like markup detected. Treat this file as potentially active content and do not open it in an untrusted viewer. | تم رصد علامات SVG أو تعليمات نشطة؛ تعامل مع الملف كمحتوى نشط محتمل.");
+    }
+    if (/javascript:|<script[\\s>]|\\bon(load|error|click)\\s*=/i.test(binaryText)) result.activeMarkers.push("Script-like text found in readable file content; context is not verified and this is not a malware verdict. | عُثر على نص يشبه تعليمات برمجية؛ لم يتم التحقق من سياقه ولا يُعد ذلك حكماً بوجود برمجية ضارة.");
+  } catch (e) {
+    result.activeMarkers.push("Could not inspect file content locally: " + (e.message || "read error"));
+  }
+  return result;
+}
+
+async function buildImageVerificationReport(file) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1246,7 +1285,13 @@ function buildImageVerificationReport(file) {
 
   const exif = imageExifData || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
+  const indicators = await inspectImageFileIndicators(file);
   const reportData = {
+    "AI generation assessment | تقييم التوليد بالذكاء الاصطناعي": indicators.aiIndicators.join(" "),
+    "Natural camera-origin indicators | مؤشرات مصدر الكاميرا": indicators.cameraIndicators.join(" "),
+    "Hidden links / URLs | الروابط المخفية": indicators.urls.length ? indicators.urls.join(" | ") : "No readable URL strings found in the inspected portion. This does not rule out encoded or external links. | لم يتم العثور على روابط نصية واضحة ضمن الجزء المفحوص؛ ولا ينفي ذلك وجود روابط مشفرة أو خارجية.",
+    "Suspicious active-content indicators | مؤشرات محتوى نشط مشبوه": indicators.activeMarkers.length ? indicators.activeMarkers.join(" | ") : "No listed script-like indicators found in the limited local text scan. This is not an antivirus scan. | لم تظهر المؤشرات النصية المحددة في الفحص المحلي المحدود؛ وهذا ليس فحصاً مضاداً للفيروسات.",
+    "Malware / hacker assessment | تقييم البرمجيات الضارة أو الاختراق": "NOT SCANNED. This browser feature does not execute or scan the file with an antivirus engine. An image file alone cannot establish that a device or account was hacked. | لم يتم الفحص. هذه الميزة لا تفحص الملف بمحرك مضاد للفيروسات. ولا يثبت ملف الصورة وحده اختراق جهاز أو حساب.",
     "Report ID | رقم التقرير": createReportId(),
     "File Name | اسم الملف": file.name,
     "File Type | نوع الملف": file.type || "Not available | غير متوفر",
@@ -1293,7 +1338,7 @@ $("analyzeImage").addEventListener("click", async () => {
     }
     const ok = await analyzeExif(selectedImageFile);
     if (ok) {
-      buildImageVerificationReport(selectedImageFile);
+      await buildImageVerificationReport(selectedImageFile);
       // Keep the generated report visible on small screens as well as desktop.
       $("imageResult").scrollIntoView({behavior:"smooth", block:"start"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
