@@ -403,13 +403,47 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="version">VERSION 6.0 · ENGLISH + ARABIC INTERFACE · ADVANCED MEDIA VERIFICATION</p>
 </header>
 
-  <p class="hero-copy">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
-  <div class="hero-actions">
-    <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
-    <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
+<section class="panel" id="workspace">
+  <h2>🔎 YouTube Channel or Video Check | فحص قناة أو فيديو YouTube</h2>
+
+  <div class="url-field">
+    <label for="channel">Channel URL | رابط القناة</label>
+    <input id="channel" type="url"
+      placeholder="https://www.youtube.com/@channel"
+      autocomplete="url" aria-describedby="youtubeInputHelp">
   </div>
 
+  <div class="url-field">
+    <label for="video">Video URL | رابط الفيديو</label>
+    <input id="video" type="url"
+      placeholder="https://www.youtube.com/watch?v=..."
+      autocomplete="url" aria-describedby="youtubeInputHelp">
+  </div>
+
+  <p class="muted" id="youtubeInputHelp">
+    Enter one channel URL or one video URL only. | أدخل رابط قناة أو فيديو واحداً فقط.
+    Public data is requested through YouTube Data API v3 by the VIRIFIXO server. Do not enter an API key on this page. | يتم جلب البيانات العامة عبر YouTube Data API v3 من خادم VIRIFIXO. لا تضع مفتاح API في هذه الصفحة.
+  </p>
+  <p class="muted" style="font-size:13px">باستخدام فحص YouTube، أقر بأنني قرأت <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy | سياسة الخصوصية</a> و<a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Use | شروط الاستخدام</a> وأوافق على الالتزام <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service | شروط خدمة YouTube</a>.</p>
+  <label style="display:flex;align-items:center;gap:9px;font-weight:normal"><input id="policyConsent" type="checkbox" style="width:18px;height:18px"> I agree to continue after reviewing the policies and terms | أوافق على المتابعة بعد قراءة السياسات والشروط</label>
+
+  <button class="primary" id="verify" type="button">
+    Start Verification | بدء الفحص والتحقق
+  </button>
+
+  <div class="status" id="status" role="status" aria-live="polite">
+    VIRIFIXO is ready to receive a verification request. | VIRIFIXO جاهز لاستقبال طلب الفحص.
+  </div>
+</section>
+
+
 <section class="investment" id="about-project" aria-labelledby="project-title">
+  <p class="hero-copy">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
+    <div class="hero-actions">
+      <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
+      <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
+    </div>
+
   <div class="section-intro">
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
     <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
@@ -479,38 +513,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </section>
 
 
-<section class="panel" id="workspace">
-  <h2>🔎 YouTube Channel or Video Check | فحص قناة أو فيديو YouTube</h2>
-
-  <div class="url-field">
-    <label for="channel">Channel URL | رابط القناة</label>
-    <input id="channel" type="url"
-      placeholder="https://www.youtube.com/@channel"
-      autocomplete="url" aria-describedby="youtubeInputHelp">
-  </div>
-
-  <div class="url-field">
-    <label for="video">Video URL | رابط الفيديو</label>
-    <input id="video" type="url"
-      placeholder="https://www.youtube.com/watch?v=..."
-      autocomplete="url" aria-describedby="youtubeInputHelp">
-  </div>
-
-  <p class="muted" id="youtubeInputHelp">
-    Enter one channel URL or one video URL only. | أدخل رابط قناة أو فيديو واحداً فقط.
-    Public data is requested through YouTube Data API v3 by the VIRIFIXO server. Do not enter an API key on this page. | يتم جلب البيانات العامة عبر YouTube Data API v3 من خادم VIRIFIXO. لا تضع مفتاح API في هذه الصفحة.
-  </p>
-  <p class="muted" style="font-size:13px">باستخدام فحص YouTube، أقر بأنني قرأت <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy | سياسة الخصوصية</a> و<a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Use | شروط الاستخدام</a> وأوافق على الالتزام <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service | شروط خدمة YouTube</a>.</p>
-  <label style="display:flex;align-items:center;gap:9px;font-weight:normal"><input id="policyConsent" type="checkbox" style="width:18px;height:18px"> I agree to continue after reviewing the policies and terms | أوافق على المتابعة بعد قراءة السياسات والشروط</label>
-
-  <button class="primary" id="verify" type="button">
-    Start Verification | بدء الفحص والتحقق
-  </button>
-
-  <div class="status" id="status" role="status" aria-live="polite">
-    VIRIFIXO is ready to receive a verification request. | VIRIFIXO جاهز لاستقبال طلب الفحص.
-  </div>
-</section>
 
 <section class="panel">
   <h2>📁 Image or Video File Analysis | تحليل ملف فيديو أو صورة</h2>
