@@ -17,6 +17,11 @@ const helperEnd = script.indexOf("// Decode HTML entities", helperStart);
 assert.ok(helperStart >= 0 && helperEnd > helperStart, "SHA-256 helper must exist");
 const sha256File = new Function(script.slice(helperStart, helperEnd) + "; return sha256File;")();
 
+test("image reports include a unique report identifier", () => {
+  assert.ok(script.includes("function createReportId()"));
+  assert.ok(script.includes('"Report ID | رقم التقرير": createReportId()'));
+});
+
 test("public image report uses per-field automatic bidi direction and isolates the digest", () => {
   assert.ok(script.includes('item.dir = "auto"'));
   assert.ok(script.includes('strong.dir = "auto"'));
