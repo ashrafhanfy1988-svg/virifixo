@@ -308,6 +308,13 @@ footer {
   body.print-image-report #imageResult img { break-inside:avoid; }
   body.print-image-report #imageResult h2,
   body.print-image-report #imageResult h3 { color:#111; }
+  body.print-video-report .container > :not(#videoResult) { display:none!important; }
+  body.print-video-report #videoResult { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
+  body.print-video-report #videoResult .item,
+  body.print-video-report #videoResult .warning,
+  body.print-video-report #videoResult .frame-card { break-inside:avoid; }
+  body.print-video-report #videoResult h2,
+  body.print-video-report #videoResult h3 { color:#111; }
 }
 .image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
@@ -392,6 +399,10 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 #imageReportFields .item,#imageReportTime,#imageResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
 #imageReportFields .item{break-inside:avoid}
 #imageReportFields .item strong,#imageReportFields .item span{unicode-bidi:isolate}
+#videoReportFields .item,#videoReportTime,#videoResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+#videoReportFields .item{break-inside:avoid}
+#videoReportFields .item strong,#videoReportFields .item span{unicode-bidi:isolate}
+#videoReportFrames .frame-card{break-inside:avoid}
 @media print{
  @page{size:auto;margin:12mm}
  body.print-image-report{background:#fff!important;color:#111!important}
@@ -588,6 +599,19 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <button id="captureFrames" class="secondary" type="button">
       Extract Frames | استخراج الإطارات
     </button>
+  </div>
+</section>
+
+<section class="panel result" id="videoResult" aria-labelledby="videoReportTitle">
+  <h2 id="videoReportTitle">🎞️ Video Verification Report | تقرير فحص الفيديو</h2>
+  <p class="muted">This report records local file properties, the SHA-256 fingerprint when available, and the sample frames extracted in this browser. | يسجل هذا التقرير خصائص الملف محلياً وبصمة SHA-256 عند توافرها والإطارات المستخرجة داخل المتصفح.</p>
+  <div id="videoReportFields"></div>
+  <div id="videoReportFrames" class="frame-grid"></div>
+  <div class="warning" dir="auto">Sample frames support human review only; they are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes but does not prove authenticity, authorship, source, capture time, or that the file is malware-free. | الإطارات المستخرجة عينات للمراجعة البشرية فقط وليست تحليلاً جنائياً كاملاً للفيديو. بصمة SHA-256 تحدد بايتات الملف المحدد ولا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+  <p class="muted" id="videoReportTime" dir="auto"></p>
+  <div class="actions no-print">
+    <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
+    <button class="secondary" id="saveVideoPdf" type="button">📄 Save as PDF | حفظ PDF</button>
   </div>
 </section>
 
@@ -1058,6 +1082,9 @@ $("file").addEventListener("change", async event => {
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = !isImage;
@@ -1246,6 +1273,63 @@ $("analyzeImage").addEventListener("click", async () => {
   }
 });
 
+// إنشاء تقرير مستقل للفيديو بعد محاولة استخراج الإطارات.
+function buildVideoVerificationReport(file, frames, duration, extractionError) {
+  if (!file) return;
+  const result = $("videoResult");
+  const fields = $("videoReportFields");
+  const gallery = $("videoReportFrames");
+  fields.replaceChildren();
+  gallery.replaceChildren();
+
+  const reportData = {
+    "Report ID | رقم التقرير": createReportId(),
+    "File Name | اسم الملف": file.name,
+    "File Type | نوع الملف": file.type || "Not available | غير متوفر",
+    "File Size | حجم الملف": bytes(file.size),
+    "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
+    "Video Duration | مدة الفيديو": Number.isFinite(duration) ? duration.toFixed(2) + " sec | ثانية" : "Not available | غير متوفر",
+    "Video Dimensions | أبعاد الفيديو": $("videoPreview").videoWidth + " × " + $("videoPreview").videoHeight + " px | بكسل",
+    "Sample Frames | الإطارات المستخرجة": frames.length + " / 5",
+    "Frame Extraction | نتيجة استخراج الإطارات": extractionError ? "Partial or failed | تعذر الاكتمال: " + extractionError : "Completed | اكتمل استخراج 5 إطارات",
+    "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
+    "Hash Scope | نطاق البصمة": "Exact selected video file bytes | بايتات ملف الفيديو المحدد بالكامل",
+    "SHA-256 Meaning and Limits | دلالة البصمة وحدودها": sha256Meaning()
+  };
+
+  Object.entries(reportData).forEach(([key, value]) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.dir = "auto";
+    const strong = document.createElement("strong");
+    strong.dir = "auto";
+    strong.textContent = key + ": ";
+    const span = document.createElement("span");
+    span.dir = key.includes("SHA-256") ? "ltr" : "auto";
+    span.textContent = String(value);
+    item.append(strong, span);
+    fields.appendChild(item);
+  });
+
+  frames.forEach((source, index) => {
+    const card = document.createElement("div");
+    card.className = "frame-card";
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = "Video sample frame " + (index + 1) + " | عينة إطار فيديو " + (index + 1);
+    const label = document.createElement("small");
+    const time = Number.isFinite(duration) ? duration * (index + 1) / 6 : null;
+    label.textContent = "Frame " + (index + 1) + " | الإطار " + (index + 1) +
+      (time === null ? "" : " · " + time.toFixed(2) + " sec | ثانية");
+    card.append(image, label);
+    gallery.appendChild(card);
+  });
+
+  $("videoReportTime").dir = "auto";
+  $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
+  result.style.display = "block";
+}
+
 // استخراج إطارات الفيديو
 $("captureFrames").addEventListener("click", async () => {
   const video = $("videoPreview");
@@ -1283,6 +1367,7 @@ $("captureFrames").addEventListener("click", async () => {
 
   $("frames").replaceChildren();
   extractedFrames = [];
+  let frameExtractionError = null;
 
   try {
     for (let i = 1; i <= 5; i++) {
@@ -1348,6 +1433,7 @@ $("captureFrames").addEventListener("click", async () => {
     $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.\n" + videoHashLine + "\n" + sha256Meaning();
 
   } catch (error) {
+    frameExtractionError = error.message || "Unknown frame extraction error";
     $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message + "\n" + videoHashLine + "\n" + sha256Meaning();
   } finally {
     try {
@@ -1357,6 +1443,7 @@ $("captureFrames").addEventListener("click", async () => {
     }
     button.disabled = false;
     button.textContent = "Extract Frames | استخراج الإطارات";
+    buildVideoVerificationReport(selectedMediaFile, extractedFrames, video.duration, frameExtractionError);
   }
 });
 
@@ -1370,6 +1457,14 @@ function printImageVerificationReport() {
 $("printImageReport").addEventListener("click", printImageVerificationReport);
 $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
+function printVideoVerificationReport() {
+  if ($("videoResult").style.display === "none") return;
+  document.body.classList.add("print-video-report");
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-video-report"), {once:true});
+  window.print();
+}
+$("printVideoReport").addEventListener("click", printVideoVerificationReport);
+$("saveVideoPdf").addEventListener("click", printVideoVerificationReport);
 
 
 // بدء فحص جديد
@@ -1389,6 +1484,9 @@ $("reset").addEventListener("click", () => {
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
