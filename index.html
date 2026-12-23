@@ -128,6 +128,30 @@ input[type="file"] {
 
 input[type="file"] { cursor:pointer; }
 
+.drop-zone {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:132px;
+  margin:12px 0;
+  padding:20px;
+  text-align:center;
+  border:2px dashed var(--border);
+  border-radius:12px;
+  background:var(--panel2);
+  color:var(--light);
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+}
+.drop-zone:focus-visible { outline:3px solid #60a5fa; outline-offset:3px; }
+.drop-zone.drag-over {
+  border-color:#60a5fa;
+  background:#1e3a5f;
+}
+.drop-zone span { color:var(--muted); font-size:13px; }
+
 .primary {
   width:100%;
   margin-top:18px;
@@ -528,7 +552,13 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 <section class="panel">
   <h2>📁 تحليل ملف فيديو أو صورة</h2>
 
-  <label for="file">اختر ملفاً من جهازك</label>
+  <div id="fileDropZone" class="drop-zone" role="button" tabindex="0"
+       aria-label="اسحب ملف فيديو أو صورة هنا، أو اضغط لاختيار ملف">
+    <strong>اسحب الفيديو أو الصورة وأفلتها هنا</strong>
+    <span>أو اضغط هنا لاختيار ملف من جهازك</span>
+  </div>
+
+  <label for="file">اختيار ملف من الجهاز</label>
   <input id="file" type="file"
     accept="video/*,image/jpeg,image/png,image/webp">
 
@@ -879,6 +909,60 @@ $("verify").addEventListener("click", async () => {
   } finally {
     button.disabled = false;
   }
+});
+
+// دعم السحب والإفلات للملفات المحلية
+const fileDropZone = $("fileDropZone");
+let dragDepth = 0;
+
+fileDropZone.addEventListener("click", () => $("file").click());
+fileDropZone.addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    $("file").click();
+  }
+});
+
+["dragenter", "dragover"].forEach(type => {
+  fileDropZone.addEventListener(type, event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    if (type === "dragenter") dragDepth++;
+    fileDropZone.classList.add("drag-over");
+  });
+});
+
+["dragleave", "dragend"].forEach(type => {
+  fileDropZone.addEventListener(type, event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (type === "dragleave") dragDepth = Math.max(0, dragDepth - 1);
+    else dragDepth = 0;
+    if (dragDepth === 0) fileDropZone.classList.remove("drag-over");
+  });
+});
+
+fileDropZone.addEventListener("drop", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  dragDepth = 0;
+  fileDropZone.classList.remove("drag-over");
+
+  const files = event.dataTransfer && event.dataTransfer.files;
+  if (!files || files.length === 0) {
+    $("fileInfo").textContent = "لم يتم استلام ملف. حاول سحبه وإفلاته داخل الإطار.";
+    return;
+  }
+  if (files.length !== 1) {
+    $("fileInfo").textContent = "يرجى إفلات ملف واحد فقط في كل مرة.";
+    return;
+  }
+
+  const transfer = new DataTransfer();
+  transfer.items.add(files[0]);
+  $("file").files = transfer.files;
+  $("file").dispatchEvent(new Event("change", { bubbles: true }));
 });
 
 // تحليل الملفات المحلية
