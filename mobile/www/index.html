@@ -26,14 +26,43 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .note{border-left:3px solid var(--gold);background:#3b321d;padding:12px;border-radius:8px;color:#ffe4a0;font-size:13px;margin-top:14px}
 .status{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
 .preview{max-width:100%;max-height:270px;display:block;margin:12px auto;border-radius:10px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
 nav button{background:transparent;border:0;padding:7px 2px;font-size:11px;color:var(--muted)}
 nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius:9px}
+.menu-mark{width:22px;height:22px;display:inline-block;vertical-align:middle}
+.menu-list{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel2);margin:16px 0}
+.menu-row{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;padding:12px 15px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);text-align:left;text-decoration:none}
+.menu-row:last-child{border-bottom:0}
+.menu-row:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+.menu-row-icon{width:30px;flex:0 0 30px;text-align:center;font-size:21px;color:var(--cyan)}
+.menu-row>span:nth-child(2){flex:1;min-width:0}
+.menu-row strong,.menu-row small{display:block}
+.menu-row small{color:var(--muted);font-size:12px;margin-top:2px}
+.menu-chevron{font-size:24px;color:var(--muted)}
+[dir=rtl] .menu-row{text-align:right}
+[dir=rtl] .menu-chevron{transform:rotate(180deg)}
+
 .screen[hidden]{display:none}
 .plan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .plan:last-child{border:0}.tag{font-size:11px;color:var(--gold)}
 footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 [dir=rtl] .note{border-left:0;border-right:3px solid var(--gold)}[dir=rtl] .action{text-align:right}
+#reportSummary,#reportDetails .card h2,#reportDetails .report-text,#reportDetails .note{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+#reportDetails .report-text{white-space:pre-wrap;line-height:1.8}
+#reportDetails .card{break-inside:avoid}
+@media print{
+ @page{size:auto;margin:12mm}
+ body.print-report{background:#fff!important;color:#111!important}
+ body.print-report .app>header,body.print-report .app>footer,body.print-report>.app>nav,body.print-report>nav,
+ body.print-report .app>main>.screen:not(#report),body.print-report #report>.eyebrow,
+ body.print-report #report>button,body.print-report #report>.note{display:none!important}
+ body.print-report .app{background:#fff!important;color:#111!important}
+ body.print-report .app>main{padding:0!important;margin:0!important}
+ body.print-report #report{display:block!important;position:static!important;padding:0!important;margin:0!important;background:#fff!important;color:#111!important}
+ body.print-report #report h1,body.print-report #report h2,body.print-report #report p{color:#111!important}
+ body.print-report #report .card,body.print-report #report .status,body.print-report #report .note{background:#fff!important;color:#111!important;border:1px solid #bbb!important;box-shadow:none!important}
+ body.print-report #report .report-text{color:#111!important}
+}
 </style>
 </head>
 <body>
@@ -45,6 +74,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <h1 data-en="Review media evidence with care." data-ar="راجع أدلة الوسائط بعناية.">Review media evidence with care.</h1>
  <p data-en="Check public YouTube metadata or inspect image and video files locally on your device." data-ar="افحص البيانات العامة لقنوات وفيديوهات YouTube أو حلّل الصور والفيديو محلياً على جهازك.">Check public YouTube metadata or inspect image and video files locally on your device.</p>
  <div class="actions">
+  <button class="action" data-go="creator"><span class="ico">◎</span><strong data-en="Creator identity" data-ar="هوية صاحب القناة">Creator identity</strong><small data-en="Public contact & impersonation" data-ar="التواصل العام وانتحال الهوية">Public contact & impersonation</small></button>
   <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube check" data-ar="فحص YouTube">YouTube check</strong><small data-en="Channel or video URL" data-ar="رابط قناة أو فيديو">Channel or video URL</small></button><button class="action" data-go="report"><span class="ico">▤</span><strong data-en="Report" data-ar="تقرير">Report</strong><small data-en="Combined safety findings" data-ar="تقرير شامل عن نتائج الفحص">Combined safety findings</small></button>
   <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="تحليل ملف محلي">Local media</strong><small data-en="Image, video, EXIF" data-ar="صورة وفيديو وبيانات EXIF">Image, video, EXIF</small></button><button class="action" data-go="safelink"><span class="ico">⌁</span><strong data-en="SafeLink" data-ar="فحص الروابط">SafeLink</strong><small data-en="Local URL indicators" data-ar="مؤشرات الرابط محلياً">Local URL indicators</small></button><button class="action" data-go="qrshield"><span class="ico">▦</span><strong data-en="QR Shield" data-ar="حماية QR">QR Shield</strong><small data-en="Offline image scan" data-ar="فحص الصور دون إنترنت">Offline image scan</small></button>
  </div>
@@ -58,13 +88,41 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="analyzeSafeLink" type="button" data-en="Review URL locally" data-ar="فحص الرابط محلياً">Review URL locally</button><div class="status" id="safeLinkStatus" aria-live="polite">No URL has been reviewed.</div>
  <div class="note" data-en="Heuristic indicators only. This is not an antivirus or malware scanner, does not check reputation or redirects, and cannot guarantee safety." data-ar="مؤشرات استدلالية فقط. هذه ليست أداة مضاد فيروسات أو فحص برمجيات خبيثة، ولا تفحص السمعة أو التحويلات ولا تضمن السلامة.">Heuristic indicators only. This is not an antivirus or malware scanner, does not check reputation or redirects, and cannot guarantee safety.</div>
 </section>
-<section class="screen" id="qrshield" hidden>\n <div class="eyebrow" data-en="OFFLINE QR REVIEW" data-ar="فحص QR دون اتصال">OFFLINE QR REVIEW</div><h1>QR Shield</h1>\n <p data-en="Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded." data-ar="اختر صورة تحتوي على رموز QR. فك الترميز ومراجعة المحتوى يتمان على الجهاز ولا يتم رفع الصورة أو المحتوى.">Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded.</p>\n <label class="field" for="qrImageInput" data-en="Choose QR image (JPEG, PNG, WebP; max 10 MB)" data-ar="اختر صورة QR (JPEG أو PNG أو WebP؛ بحد أقصى 10 ميجابايت)">Choose QR image (JPEG, PNG, WebP; max 10 MB)</label><input id="qrImageInput" type="file" accept="image/jpeg,image/png,image/webp">\n <button class="primary" id="scanQrImage" type="button" data-en="Scan image locally" data-ar="فحص الصورة محلياً">Scan image locally</button><div class="status" id="qrStatus" aria-live="polite">No image selected.</div><div id="qrResults"></div>\n <div class="note" data-en="QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee." data-ar="لا يفتح QR Shield الروابط ولا يتصل بشبكات Wi-Fi ولا يرسل رسائل أو يحفظ جهات اتصال أو ينفذ إجراءات. يقدم مؤشرات فقط ولا يضمن الحماية من الفيروسات.">QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee.</div>\n</section>\n<section class="screen" id="youtube" hidden>
+<section class="screen" id="qrshield" hidden>
+ <div class="eyebrow" data-en="OFFLINE QR REVIEW" data-ar="فحص QR دون اتصال">OFFLINE QR REVIEW</div><h1>QR Shield</h1>
+ <p data-en="Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded." data-ar="اختر صورة تحتوي على رموز QR. فك الترميز ومراجعة المحتوى يتمان على الجهاز ولا يتم رفع الصورة أو المحتوى.">Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded.</p>
+ <label class="field" for="qrImageInput" data-en="Choose QR image (JPEG, PNG, WebP; max 10 MB)" data-ar="اختر صورة QR (JPEG أو PNG أو WebP؛ بحد أقصى 10 ميجابايت)">Choose QR image (JPEG, PNG, WebP; max 10 MB)</label><input id="qrImageInput" type="file" accept="image/jpeg,image/png,image/webp">
+ <button class="primary" id="scanQrImage" type="button" data-en="Scan image locally" data-ar="فحص الصورة محلياً">Scan image locally</button><div class="status" id="qrStatus" aria-live="polite">No image selected.</div><div id="qrResults"></div>
+ <div class="note" data-en="QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee." data-ar="لا يفتح QR Shield الروابط ولا يتصل بشبكات Wi-Fi ولا يرسل رسائل أو يحفظ جهات اتصال أو ينفذ إجراءات. يقدم مؤشرات فقط ولا يضمن الحماية من الفيروسات.">QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee.</div>
+</section>
+<section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
  <p data-en="Enter one public channel or video URL. This prototype validates the format only." data-ar="أدخل رابط قناة عامة أو فيديو. هذا النموذج يتحقق من شكل الرابط فقط.">Enter one public channel or video URL. This prototype validates the format only.</p>
  <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/@channel">
  <button class="primary" id="validateUrl" data-en="Validate URL format" data-ar="التحقق من شكل الرابط">Validate URL format</button>
  <div class="status" id="youtubeStatus" aria-live="polite">No request has been sent.</div>
  <div class="note" data-en="Live verification will be connected only after the mobile client and server-side policy controls are reviewed." data-ar="سيتم ربط الفحص الفعلي بعد مراجعة تطبيق الهاتف وضوابط السياسات على الخادم.">Live verification will be connected only after the mobile client and server-side policy controls are reviewed.</div>
+</section>
+<section class="screen" id="creator" hidden>
+ <div class="eyebrow" data-en="PUBLIC CREATOR INFORMATION" data-ar="معلومات صاحب القناة العامة">PUBLIC CREATOR INFORMATION</div>
+ <h1 data-en="Creator identity & anti-impersonation" data-ar="هوية صاحب القناة ومكافحة الانتحال">Creator identity & anti-impersonation</h1>
+ <p data-en="Record public contact routes that the creator has published, or details the owner has provided with permission. This prototype does not discover private phone numbers or verify external account ownership." data-ar="سجّل وسائل التواصل العامة التي نشرها صاحب القناة أو قدمها بموافقته. هذا النموذج لا يكشف أرقاماً خاصة ولا يتحقق من ملكية الحسابات الخارجية.">Record public contact routes that the creator has published, or details the owner has provided with permission. This prototype does not discover private phone numbers or verify external account ownership.</p>
+ <label class="field" for="creatorChannel" data-en="YouTube video or channel URL" data-ar="رابط فيديو أو قناة YouTube">YouTube video or channel URL</label>
+ <input id="creatorChannel" type="url" placeholder="https://www.youtube.com/@channel">
+ <label class="field" for="creatorWebsite" data-en="Public website (optional)" data-ar="الموقع العام (اختياري)">Public website (optional)</label>
+ <input id="creatorWebsite" type="url" placeholder="https://example.com">
+ <label class="field" for="creatorFacebook" data-en="Public Facebook Page link (optional)" data-ar="رابط صفحة Facebook عامة (اختياري)">Public Facebook Page link (optional)</label>
+ <input id="creatorFacebook" type="url" placeholder="https://facebook.com/example">
+ <label class="field" for="creatorWhatsapp" data-en="Published WhatsApp Business link (optional)" data-ar="رابط WhatsApp Business منشور (اختياري)">Published WhatsApp Business link (optional)</label>
+ <input id="creatorWhatsapp" type="url" placeholder="https://wa.me/966...">
+ <label class="field" for="creatorPhone" data-en="Public business phone (optional)" data-ar="رقم هاتف أعمال معلن (اختياري)">Public business phone (optional)</label>
+ <input id="creatorPhone" type="tel" maxlength="32" autocomplete="off" placeholder="+966...">
+ <label class="field" for="creatorEmail" data-en="Public business email (optional)" data-ar="بريد أعمال معلن (اختياري)">Public business email (optional)</label>
+ <input id="creatorEmail" type="email" maxlength="254" autocomplete="off" placeholder="contact@example.com">
+ <label style="display:flex;gap:9px;align-items:flex-start;margin:15px 0"><input id="creatorConsent" type="checkbox" style="margin-top:6px"><span data-en="I confirm these contact details were publicly published by the creator/business or provided with their permission." data-ar="أؤكد أن بيانات التواصل منشورة علناً بواسطة صاحب القناة/النشاط أو قُدمت بموافقته.">I confirm these contact details were publicly published by the creator/business or provided with their permission.</span></label>
+ <button class="primary" id="reviewCreator" type="button" data-en="Review and add to report" data-ar="مراجعة وإضافة إلى التقرير">Review and add to report</button>
+ <div class="status" id="creatorStatus" aria-live="polite">No creator details have been entered.</div>
+ <div class="note" data-en="Prototype limitation: entries are user-provided and are not independently verified. No Facebook/Meta or WhatsApp lookup is performed, no private data is discovered, and nothing is uploaded. Similar names or profile photos do not prove account ownership." data-ar="حدود النموذج: البيانات يُدخلها المستخدم ولا يتم التحقق منها بشكل مستقل. لا يتم البحث في Facebook أو WhatsApp ولا كشف بيانات خاصة ولا رفع أي بيانات. تشابه الأسماء أو الصور لا يثبت ملكية الحساب.">Prototype limitation: entries are user-provided and are not independently verified. No Facebook/Meta or WhatsApp lookup is performed, no private data is discovered, and nothing is uploaded. Similar names or profile photos do not prove account ownership.</div>
 </section>
 <section class="screen" id="media" hidden>
  <div class="eyebrow" data-en="ON-DEVICE INSPECTION" data-ar="تحليل على الجهاز">ON-DEVICE INSPECTION</div><h1 data-en="Analyze local media" data-ar="تحليل الوسائط المحلية">Analyze local media</h1>
@@ -81,9 +139,32 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="note" data-en="A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked." data-ar="يحدد التقرير المؤشرات ولا يثبت أن شخصاً مخترق أو أن الفيديو يحتوي برمجية ضارة. ستظهر العناصر التي لم تُفحص بوضوح.">A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked.</div>
  <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
+ <button class="primary" id="printReport" type="button" data-en="Print / Save as PDF" data-ar="طباعة / حفظ PDF">Print / Save as PDF</button>
+ <button class="primary" id="exportEvidence" type="button" data-en="Export evidence JSON" data-ar="تصدير ملف الأدلة JSON">Export evidence JSON</button>
+ <p class="note" data-en="The export is generated locally on this device. It may include URLs and contact details entered by the user. Review the file before sharing; export does not add external verification." data-ar="يتم إنشاء ملف التصدير محلياً على هذا الجهاز. قد يتضمن روابط وبيانات تواصل أدخلها المستخدم. راجع الملف قبل مشاركته؛ فالتصدير لا يضيف تحققاً خارجياً.">The export is generated locally on this device. It may include URLs and contact details entered by the user. Review the file before sharing; export does not add external verification.</p>
+</section>
+<section class="screen" id="menu" hidden>
+ <div class="eyebrow" data-en="INFORMATION & SETTINGS" data-ar="المعلومات والإعدادات">INFORMATION & SETTINGS</div>
+ <h1 data-en="Menu" data-ar="القائمة">Menu</h1>
+ <p data-en="Project information, privacy, terms, and app preferences are kept here. Your verification tools remain directly accessible from the main screen." data-ar="تجد هنا معلومات المشروع والخصوصية والشروط وتفضيلات التطبيق. تظل أدوات الفحص متاحة مباشرة من الشاشة الرئيسية.">Project information, privacy, terms, and app preferences are kept here. Your verification tools remain directly accessible from the main screen.</p>
+ <div class="menu-list">
+  <button class="menu-row" type="button" data-go="about"><span class="menu-row-icon">ⓘ</span><span><strong data-en="About VIRIFIXO" data-ar="عن VIRIFIXO">About VIRIFIXO</strong><small data-en="Purpose, capabilities and evidence principles" data-ar="الهدف والوظائف ومبادئ الأدلة">Purpose, capabilities and evidence principles</small></span><span class="menu-chevron">›</span></button>
+  <a class="menu-row" href="privacy.html"><span class="menu-row-icon">◈</span><span><strong data-en="Privacy notice" data-ar="سياسة الخصوصية">Privacy notice</strong><small data-en="How local and public information is handled" data-ar="كيفية التعامل مع الملفات والمعلومات العامة">How local and public information is handled</small></span><span class="menu-chevron">›</span></a>
+  <a class="menu-row" href="terms.html"><span class="menu-row-icon">▤</span><span><strong data-en="Terms & limitations" data-ar="الشروط والحدود">Terms & limitations</strong><small data-en="Scope, limitations and responsible use" data-ar="نطاق الفحص والحدود والاستخدام المسؤول">Scope, limitations and responsible use</small></span><span class="menu-chevron">›</span></a>
+  <button class="menu-row" type="button" data-go="account"><span class="menu-row-icon">◇</span><span><strong data-en="Plans & access" data-ar="الباقات وإمكانية الوصول">Plans & access</strong><small data-en="Current availability and future options" data-ar="التوفر الحالي والخيارات المستقبلية">Current availability and future options</small></span><span class="menu-chevron">›</span></button>
+ </div>
+ <div class="card"><h2 data-en="Language" data-ar="اللغة">Language</h2><p data-en="Use the language switch at the top of the app to change between English and Arabic." data-ar="استخدم زر اللغة أعلى التطبيق للتبديل بين العربية والإنجليزية.">Use the language switch at the top of the app to change between English and Arabic.</p><button type="button" id="menuLanguage" data-en="Change language" data-ar="تغيير اللغة">Change language</button></div>
+</section>
+<section class="screen" id="about" hidden>
+ <div class="eyebrow">INDEPENDENT MEDIA VERIFICATION</div>
+ <h1 data-en="About VIRIFIXO" data-ar="عن VIRIFIXO">About VIRIFIXO</h1>
+ <p data-en="VIRIFIXO is an independent workspace for reviewing available information about media files and public sources. It organizes evidence indicators to support careful human review before content is trusted or shared." data-ar="VIRIFIXO مساحة مستقلة لمراجعة المعلومات المتاحة عن ملفات الوسائط والمصادر العامة. ينظم مؤشرات الأدلة لدعم المراجعة البشرية قبل الوثوق بالمحتوى أو مشاركته.">VIRIFIXO is an independent workspace for reviewing available information about media files and public sources. It organizes evidence indicators to support careful human review before content is trusted or shared.</p>
+ <div class="card"><h2 data-en="Available tools" data-ar="الأدوات المتاحة">Available tools</h2><p data-en="YouTube review interface (live public metadata checks only when the API service is connected), local image and video preview, available JPEG EXIF reading, sampled video frames, local SHA-256 fingerprints, SafeLink local structural indicators, offline QR image decoding, and a combined evidence report." data-ar="واجهة مراجعة YouTube (لا تُنفذ مراجعة البيانات العامة مباشرة إلا عند اتصال خدمة API)، ومعاينة الصور والفيديو محلياً، وقراءة بيانات EXIF المتاحة لملفات JPEG، واستخراج عينات إطارات الفيديو، وبصمات SHA-256 المحلية، ومؤشرات SafeLink البنيوية محلياً، وفك رموز QR دون اتصال، وتقرير أدلة موحد.">YouTube public metadata review, local image and video preview, available image EXIF reading, sampled video frames, local SHA-256 fingerprints, SafeLink structural indicators, QR image decoding, and a combined evidence report.</p></div>
+ <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="الأدلة لا الافتراضات">Evidence, not assumptions</h2><p data-en="A hash identifies exact file bytes; it does not prove authenticity. Metadata and sampled frames are supporting indicators, not final judgments. Antivirus scanning, AI-generated media detection, and external reputation checks are not claimed unless explicitly shown as performed." data-ar="تحدد البصمة بايتات الملف بدقة، لكنها لا تثبت الأصالة. البيانات الوصفية وعينات الإطارات مؤشرات مساعدة وليست أحكاماً نهائية. لا ندّعي فحص الفيروسات أو كشف المحتوى المولد بالذكاء الاصطناعي أو فحص السمعة الخارجية ما لم يظهر ذلك صراحة كفحص منفذ.">A hash identifies exact file bytes; it does not prove authenticity. Metadata and sampled frames are supporting indicators, not final judgments. Antivirus scanning, AI-generated media detection, and external reputation checks are not claimed unless explicitly shown as performed.</p></div>
+ <button class="primary" type="button" data-go="menu" data-en="Back to menu" data-ar="العودة إلى القائمة">Back to menu</button>
 </section>
 <section class="screen" id="account" hidden>
- <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
+ <div class="eyebrow" data-en="PLANS & ACCESS" data-ar="الباقات وإمكانية الوصول">PLANS & ACCESS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
  <p data-en="These are discussion placeholders, not purchasable subscriptions." data-ar="هذه أسعار افتراضية للنقاش وليست اشتراكات متاحة للشراء.">These are discussion placeholders, not purchasable subscriptions.</p>
  <div class="card">
   <div class="plan"><div><strong>Free</strong><p data-en="Usage limits under design" data-ar="حدود الاستخدام قيد التصميم">Usage limits under design</p></div><span class="tag" data-en="Not active" data-ar="غير مفعّل">Not active</span></div>
@@ -99,39 +180,94 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </div>
 <nav aria-label="Main navigation">
  <button data-go="home" aria-current="page">⌂<br><span data-en="Home" data-ar="الرئيسية">Home</span></button>
- <button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
+ <button data-go="creator">◎<br><span data-en="Creator" data-ar="الهوية">Creator</span></button><button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
  <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
- <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
+ <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="menu" aria-label="Menu"><svg class="menu-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 20 5.4v5.7c0 5.1-3.3 8.7-8 10.7-4.7-2-8-5.6-8-10.7V5.4L12 2.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="10.8" cy="10.8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13.1 13.1 3.1 3.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><br><span data-en="Menu" data-ar="القائمة">Menu</span></button>
 </nav>
 <script src="vendor/jsQR.js"></script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script>
 <script>
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null;
-const reportData={youtube:null,media:null,safeLink:null,qr:[]};
+const reportData={youtube:null,media:null,safeLink:null,qr:[],creator:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
- const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null].filter(Boolean).length;
- summary.textContent=lang==="ar"?"الفحوص ذات النتائج: "+done+" من 4. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Checks with results: "+done+" of 4. This report shows indicators and does not guarantee safety.";
- function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
+ const generatedAt=new Date().toISOString();
+ const meta=document.createElement("p");meta.className="status";meta.dir="auto";meta.textContent=(lang==="ar"?"وقت إنشاء التقرير (UTC): ":"Report generated (UTC): ")+(lang==="ar"?"\u2066":"")+generatedAt+(lang==="ar"?"\u2069":"");details.appendChild(meta);
+ const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null,reportData.creator].filter(Boolean).length;
+ summary.dir="auto";summary.textContent=lang==="ar"?"حالة التقرير: فحوص غير مكتملة. توجد نتائج من "+done+" من 5 أقسام، لكن لا يوجد فحص شامل للبرمجيات الخبيثة أو سمعة الروابط أو كشف الصور المولدة/المركبة أو إثبات هوية الحسابات. لا تعتبر النتيجة ضماناً للسلامة.":"OVERALL STATUS: INSUFFICIENT CHECKS. Results are available in "+done+" of 5 sections, but comprehensive malware scanning, external URL reputation, AI/composite-media detection, and account-ownership verification are NOT TESTED. This is not a safety guarantee.";
+ function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.dir="auto";p.dir="auto";p.className="report-text";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("QR Shield",reportData.qr.length?reportData.qr:[lang==="ar"?"لم يتم فحص صورة QR.":"No QR image has been scanned."]);
+ add(lang==="ar"?"هوية صاحب القناة ووسائل التواصل العامة":"Creator identity & public contact",reportData.creator?reportData.creator.lines:[lang==="ar"?"لم تُدخل بيانات عامة. لم يتم البحث عن بيانات خاصة أو التحقق من حسابات خارجية.":"No public details entered. No private data lookup or external account verification was performed."]);
+ add(lang==="ar"?"فحوص لم تُنفذ (NOT TESTED)":"Checks not performed (NOT TESTED)",lang==="ar"?["فحص مضاد الفيروسات والبرمجيات الخبيثة: NOT TESTED","فحص سمعة الروابط وقواعد بيانات التهديدات: NOT TESTED","كشف الصور/الفيديو المولدة بالذكاء الاصطناعي: NOT TESTED","كشف الصور المركبة أو التعديلات الجنائية: NOT TESTED","التحقق من ملكية حسابات YouTube/Facebook/WhatsApp: NOT TESTED","تحليل الصوت ومزامنة الصوت والفيديو: NOT TESTED"]:["Antivirus and malware scanning: NOT TESTED","External URL reputation and threat-intelligence lookup: NOT TESTED","AI-generated image/video detection: NOT TESTED","Composite-image and forensic manipulation detection: NOT TESTED","YouTube/Facebook/WhatsApp account ownership verification: NOT TESTED","Audio analysis and audio/video synchronization: NOT TESTED"]);
  const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات وعينات الإطارات فقط. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics, file properties and sampled frames only. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
+document.getElementById("printReport").addEventListener("click",()=>{
+ renderReport();
+ if(typeof window.print!=="function"){
+  document.getElementById("reportSummary").textContent=lang==="ar"?"الطباعة غير متاحة في هذه البيئة. استخدم تصدير JSON كبديل للأدلة المنظمة.":"Printing is unavailable in this environment. Use JSON export as the structured-evidence alternative.";
+  return;
+ }
+ document.body.classList.add("print-report");
+ window.addEventListener("afterprint",()=>document.body.classList.remove("print-report"),{once:true});
+ window.print();
+});
+document.getElementById("exportEvidence").addEventListener("click",()=>{
+ renderReport();
+ const createdAt=new Date().toISOString();
+ const report={
+  schema:"virifixo.evidence-report",
+  schema_version:"1.0",
+  report_id:globalThis.crypto?.randomUUID?globalThis.crypto.randomUUID():"virifixo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),
+  created_at_utc:createdAt,
+  overall_status:"INSUFFICIENT_CHECKS",
+  project:"VIRIFIXO",
+  report_scope:"Only checks recorded in this local app session. This export does not add verification.",
+  findings:{
+   youtube:reportData.youtube,
+   media:reportData.media,
+   safe_link:reportData.safeLink,
+   qr:reportData.qr,
+   creator_public_details:reportData.creator
+  },
+  checks_not_performed:[
+   "Antivirus and malware scanning",
+   "External URL reputation and threat-intelligence lookup",
+   "AI-generated image/video detection",
+   "Composite-image and forensic manipulation detection",
+   "YouTube/Facebook/WhatsApp account ownership verification",
+   "Audio analysis and audio/video synchronization"
+  ],
+  limitations:[
+   "SHA-256 identifies exact file bytes; it does not prove authorship or authenticity.",
+   "A missing finding is not a clean result.",
+   "NOT_TESTED and ERROR are not safety verdicts.",
+   "No private identity lookup or external account ownership verification was performed."
+  ]
+ };
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="virifixo-evidence-report-"+createdAt.replace(/[:.]/g,"-")+".json";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
+document.getElementById("menuLanguage").addEventListener("click",()=>document.getElementById("language").click());
+document.getElementById("safeLinkInput").addEventListener("input",()=>{reportData.safeLink=null;document.getElementById("safeLinkStatus").textContent=lang==="ar"?"تم تعديل الرابط؛ أعد الفحص لتحديث التقرير.":"URL changed; review it again to update the report.";});
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  const result=window.VIRIFIXOSafeLink.analyzeUrl(document.getElementById("safeLinkInput").value);
  const out=document.getElementById("safeLinkStatus");
- if(!result.ok){out.textContent=result.error;reportData.safeLink={lines:["Review failed: "+result.error]};return;}
+ if(!result.ok){out.textContent=result.error;reportData.safeLink={lines:["Status: ERROR","Review failed: "+result.error,"External destination and reputation: NOT TESTED"]};return;}
  const reasons=result.flags.map(f=>"• "+f.code+": "+f.detail).join("\n");
  out.textContent=(lang==="ar"?"النتيجة: ":"Result: ")+result.verdict+" — "+(lang==="ar"?"المضيف: ":"Host: ")+result.hostname+"\n"+(reasons||(lang==="ar"?"لم تظهر مؤشرات ضمن الفحوص المحدودة.":"No indicators found by the limited checks."))+"\n"+result.message+"\n"+result.normalizedUrl;
- reportData.safeLink={lines:["Verdict: "+result.verdict,"Host: "+result.hostname,...result.flags.map(f=>f.code+": "+f.detail),result.message]};
+ reportData.safeLink={lines:["Status: INDICATORS REVIEWED (LOCAL HEURISTICS ONLY)","Verdict: "+result.verdict,"Host: "+result.hostname,...result.flags.map(f=>f.code+": "+f.detail),result.message,"External reputation / redirects / malware: NOT TESTED"]};
 });
+document.getElementById("qrImageInput").addEventListener("change",()=>{reportData.qr=[];document.getElementById("qrResults").replaceChildren();document.getElementById("qrStatus").textContent=lang==="ar"?"تم تغيير الصورة؛ أعد الفحص لتحديث التقرير.":"QR image changed; scan it again to update the report.";});
 document.getElementById("scanQrImage").addEventListener("click",async()=>{
  const file=document.getElementById("qrImageInput").files?.[0];
  const out=document.getElementById("qrStatus"),results=document.getElementById("qrResults");
@@ -140,10 +276,13 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
  const button=document.getElementById("scanQrImage");
  button.disabled=true;
  out.textContent=lang==="ar"?"جارٍ الفحص محلياً…":"Scanning locally…";
+ let qrHashLine="SHA-256: NOT AVAILABLE";
+ try{qrHashLine="SHA-256: "+await sha256File(file)+" | Hash scope: exact QR image file bytes";}catch(hashError){qrHashLine+=" ("+(hashError&&hashError.message?hashError.message:"hash unavailable")+")";}
+ reportData.qr.push(qrHashLine,sha256MeaningLine());
  try{
   const decoded=await window.VIRIFIXOQrImage.decode(file);
-  if(!decoded.ok){out.textContent=(lang==="ar"?"تعذر فحص الصورة: ":"Could not scan image: ")+decoded.error;return;}
-  if(!decoded.payloads.length){out.textContent=lang==="ar"?"لم يتم العثور على رمز QR قابل للمراجعة.":"No reviewable QR code was detected.";return;}
+  if(!decoded.ok){out.textContent=(lang==="ar"?"تعذر فحص الصورة: ":"Could not scan image: ")+decoded.error;reportData.qr=[qrHashLine,sha256MeaningLine(),"Status: ERROR","QR image decoding failed: "+decoded.error];return;}
+  if(!decoded.payloads.length){out.textContent=lang==="ar"?"لم يتم العثور على رمز QR قابل للمراجعة.":"No reviewable QR code was detected.";reportData.qr=[qrHashLine,sha256MeaningLine(),"Status: NOT_DETECTED","QR decoder completed; no reviewable QR code was found in this image."];return;}
   out.textContent=(lang==="ar"?"تم العثور على ":"Detected ")+decoded.payloads.length+(lang==="ar"?" رمزاً. المحتوى لم يغادر الجهاز.":" QR code(s). Payloads stayed on this device.");
   decoded.payloads.forEach((payload,index)=>{
    const review=window.VIRIFIXOQrShield.analyzePayload(payload);
@@ -151,14 +290,31 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
    card.className="status";
    head.textContent=(lang==="ar"?"الرمز ":"Code ")+(index+1)+" — "+review.type+" / "+review.verdict;
    body.textContent=(review.indicators||[]).join("\n");
-   reportData.qr.push(review.type+" / "+review.verdict+" — "+(review.indicators||[]).join(" | "));
+   const qrStatus=review.verdict==="HIGH_RISK"||review.verdict==="BLOCK"?"INDICATOR":review.verdict==="CAUTION"?"CAUTION":review.verdict==="SENSITIVE"?"SENSITIVE_DATA":review.verdict==="INVALID"||review.verdict==="REJECTED"?"ERROR":"REVIEWED";
+   reportData.qr.push("Status: "+qrStatus+" — "+review.type+" / "+review.verdict+" — "+(review.indicators||[]).join(" | "));
    card.append(head,body);results.appendChild(card);
   });
   if(decoded.oversizedCount)out.textContent+=" "+decoded.oversizedCount+" oversized payload(s) skipped.";
   if(decoded.truncated)out.textContent+=" Additional codes were omitted due to the limit.";
  }catch(e){
-  out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";
+  out.textContent=lang==="ar"?"حدث خطأ أثناء الفحص المحلي.":"Local scan failed.";reportData.qr=[qrHashLine,sha256MeaningLine(),"Status: ERROR","Local QR scan failed; no conclusion is available."];
  }finally{button.disabled=false;}
+});
+document.getElementById("reviewCreator").addEventListener("click",()=>{
+ const out=document.getElementById("creatorStatus"),channel=document.getElementById("creatorChannel").value.trim();
+ const consent=document.getElementById("creatorConsent").checked;
+ const fields=[["Website",document.getElementById("creatorWebsite").value.trim(),/^https:\/\//i],["Facebook",document.getElementById("creatorFacebook").value.trim(),/^https:\/\/(?:www\.)?(?:facebook\.com|m\.facebook\.com|fb\.com)\//i],["WhatsApp Business",document.getElementById("creatorWhatsapp").value.trim(),/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i]];
+ const phone=document.getElementById("creatorPhone").value.trim(),email=document.getElementById("creatorEmail").value.trim();
+ if(!consent){out.textContent=lang==="ar"?"يرجى تأكيد أن بيانات التواصل منشورة علناً أو قُدمت بموافقة صاحبها.":"Confirm that contact details are public or owner-authorized.";return;}
+ if(channel){try{const u=new URL(channel);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error();}catch{out.textContent=lang==="ar"?"رابط YouTube غير صالح.":"Invalid YouTube URL.";return;}}
+ const rows=[];
+ if(channel)rows.push("YouTube URL — User-provided; channel ownership not independently verified: "+channel);
+ for(const [label,value,pattern] of fields){if(!value)continue;try{const u=new URL(value);if(!pattern.test(value)||u.username||u.password)throw new Error();rows.push(label+" — User-provided; destination/ownership not independently verified: "+value);}catch{out.textContent=(lang==="ar"?"رابط غير صالح أو غير مدعوم: ":"Invalid or unsupported link: ")+label;return;}}
+ if(phone){if(!/^\+?[0-9 ()-]{7,32}$/.test(phone)){out.textContent=lang==="ar"?"صيغة رقم الهاتف غير صالحة.":"Invalid phone number format.";return;}rows.push("Public business phone — User-provided; not independently verified: "+phone);}
+ if(email){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){out.textContent=lang==="ar"?"صيغة البريد غير صالحة.":"Invalid email format.";return;}rows.push("Public business email — User-provided; not independently verified: "+email);}
+ if(!rows.length){out.textContent=lang==="ar"?"أدخل رابطاً أو وسيلة تواصل عامة أولاً.":"Enter a public URL or contact route first.";return;}
+ reportData.creator={lines:rows};
+ out.textContent=(lang==="ar"?"تمت مراجعة التنسيق فقط. جميع البيانات التالية مقدمة من المستخدم وغير مؤكدة: ":"Format review only. The following details are user-provided and unverified: ")+rows.join("\n");
 });
 document.getElementById("validateUrl").addEventListener("click",()=>{const raw=document.getElementById("youtubeUrl").value.trim();const out=document.getElementById("youtubeStatus");try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");out.textContent="URL format looks valid. Demo only — no YouTube API request was sent.";
  reportData.youtube={input:raw,status:"URL format valid",api:"YouTube metadata/API check was not performed; no claim about video safety, channel owner, hackers, or malware can be made."};}catch(e){out.textContent=e.message||"Please enter a valid URL.";reportData.youtube={input:raw,status:"Invalid or unsupported URL",api:"No YouTube API request was sent."}; }});
@@ -173,7 +329,7 @@ function readJpegExif(buffer){
   if(marker===0xe1){
    const start=p+4;
    if(!has(start,14))return ["EXIF metadata segment is incomplete."];
-   if(view.getUint32(start)!==0x45786966||view.getUint16(start+4)!==0)return ["No readable EXIF header found."];
+   if(view.getUint32(start)!==0x45786966||view.getUint16(start+4)!==0){p+=2+len;continue;}
    const t=start+6;
    if(!has(t,8))return ["EXIF TIFF header is incomplete."];
    const byteOrder=view.getUint16(t),little=byteOrder===0x4949;
@@ -181,21 +337,38 @@ function readJpegExif(buffer){
    const u16=o=>has(o,2)?view.getUint16(o,little):null;
    const u32=o=>has(o,4)?view.getUint32(o,little):null;
    if(u16(t+2)!==42)return ["EXIF TIFF marker is invalid."];
-   const offset=u32(t+4);
-   if(offset===null||offset>view.byteLength-t)return ["EXIF directory offset is invalid."];
-   const ifd=t+offset,count=u16(ifd);
-   if(count===null||!has(ifd+2,count*12))return ["EXIF directory is truncated."];
-   const tags={0x010f:"Camera make",0x0110:"Camera model",0x0131:"Software",0x9003:"Date/time original"};
-   const out=[];
-   for(let i=0;i<count;i++){
-    const e=ifd+2+i*12,tag=u16(e),type=u16(e+2),n=u32(e+4);
-    if(tag===0x8825){out.push("GPS metadata: present");continue;}
-    if(!tags[tag]||type!==2||n===null||n<1||n>=512)continue;
-    const valueOffset=u32(e+8),off=n<=4?e+8:(valueOffset===null||valueOffset>view.byteLength-t?-1:t+valueOffset);
-    if(off<0||!has(off,n))continue;
-    let value="";for(let j=0;j<n&&view.getUint8(off+j)!==0;j++)value+=String.fromCharCode(view.getUint8(off+j));
-    if(value)out.push(tags[tag]+": "+value);
+   const tags={0x010f:"Camera make",0x0110:"Camera model",0x0131:"Software",0x0132:"Date/time",0x9003:"Date/time original",0x9004:"Date/time digitized"};
+   const readIfd=offset=>{
+    if(offset===null||offset>view.byteLength-t)return null;
+    const ifd=t+offset,count=u16(ifd);
+    if(count===null||count>4096||!has(ifd+2,count*12))return null;
+    const values=[],seen=new Set();let exifOffset=null,gpsPresent=false;
+    for(let i=0;i<count;i++){
+     const e=ifd+2+i*12,tag=u16(e),type=u16(e+2),n=u32(e+4);
+     if(tag===0x8825){gpsPresent=true;continue;}
+     if(tag===0x8769&&type===4&&n===1){exifOffset=u32(e+8);continue;}
+     if(tag===0x0112&&type===3&&n===1){
+      const orientation=u16(e+8),labels={1:"Normal",3:"Rotate 180°",6:"Rotate 90° clockwise",8:"Rotate 270° clockwise"};
+      if(orientation!==null)values.push("Orientation: "+(labels[orientation]||String(orientation)));
+      continue;
+     }
+     if(!Object.prototype.hasOwnProperty.call(tags,tag)||type!==2||n===null||n<1||n>1024)continue;
+     const valueOffset=u32(e+8),off=n<=4?e+8:(valueOffset===null||valueOffset>view.byteLength-t?-1:t+valueOffset);
+     if(off<0||!has(off,n))continue;
+     let value="";for(let j=0;j<n&&view.getUint8(off+j)!==0;j++)value+=String.fromCharCode(view.getUint8(off+j));
+     const label=tags[tag];if(value&&!seen.has(label)){values.push(label+": "+value);seen.add(label);}
+    }
+    return {values,exifOffset,gpsPresent};
+   };
+   const first=readIfd(u32(t+4));
+   if(!first)return ["EXIF primary directory is invalid or truncated."];
+   const out=[...first.values];let gpsPresent=first.gpsPresent;
+   if(first.exifOffset!==null){
+    const exifIfd=readIfd(first.exifOffset);
+    if(exifIfd){out.push(...exifIfd.values);gpsPresent=gpsPresent||exifIfd.gpsPresent;}
+    else out.push("EXIF subdirectory is invalid or truncated.");
    }
+   if(gpsPresent)out.push("GPS metadata: present (coordinates not extracted).");
    return out.length?out:["No supported EXIF fields found."];
   }
   if(marker===0xda||marker===0xd9)break;
@@ -236,7 +409,7 @@ const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 mediaPicker.addEventListener("change",()=>{
- selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;
+ selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;document.getElementById("reportSummary").textContent=lang==="ar"?"تم تغيير الملف؛ أعد التحليل لتحديث التقرير.":"File selection changed; analyze it to refresh the report."; 
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
  preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
@@ -244,6 +417,14 @@ mediaPicker.addEventListener("change",()=>{
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
  mediaInfo.textContent="Selected: "+selectedMediaFile.name+" | Type: "+(selectedMediaFile.type||"unknown")+" | Size: "+(selectedMediaFile.size/1048576).toFixed(2)+" MB. Press Analyze to begin.";
 });
+function sha256MeaningLine(){return lang==="ar"?"دلالة SHA-256: بصمة محسوبة من بايتات الملف المحدد؛ تطابق البصمة يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.":"SHA-256 meaning: a fingerprint of the selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free.";}
+function exifMeaningLine(){return lang==="ar"?"حدود EXIF: قد تكون البيانات غائبة أو معدلة أو محذوفة، ولا تثبت وحدها هوية المصور أو صحة وقت ومكان الالتقاط.":"EXIF limitation: metadata may be absent, edited, or stripped; by itself it does not prove the photographer's identity or that capture time/location is genuine.";}
+async function sha256File(file){
+ if(!globalThis.crypto?.subtle)throw new Error("Web Crypto SHA-256 is unavailable in this context.");
+ const bytes=await file.arrayBuffer();
+ const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;
  if(!file)return;
@@ -255,6 +436,9 @@ analyzeButton.addEventListener("click",async()=>{
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent="Name: "+file.name+" | Type: "+(file.type||"unknown")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";
+ let sha256Line=lang==="ar"?"بصمة SHA-256: NOT AVAILABLE":"SHA-256: NOT AVAILABLE";
+ try{sha256Line=(lang==="ar"?"بصمة SHA-256: ":"SHA-256: ")+(lang==="ar"?"\u2066":"")+await sha256File(file)+(lang==="ar"?"\u2069":"");}
+ catch(hashError){sha256Line+=(hashError&&hashError.message?" ("+hashError.message+")":"");}
  try{
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
@@ -263,13 +447,13 @@ analyzeButton.addEventListener("click",async()=>{
    let exifLines=[];
    if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB","Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),exifMeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
    await sampleVideoFrames(video);
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB","Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
-  }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.","Malware scan: NOT PERFORMED"]};}
- }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),"Malware scan: NOT PERFORMED"]};}
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+  }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED"]};}
+ }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};}
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
