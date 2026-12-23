@@ -397,6 +397,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
  .file-picker-group input[type="file"] { display:block; }
 .file-drop-zone{margin:14px 0;padding:22px 16px;border:2px dashed #5b91c7;border-radius:14px;background:#101f33;text-align:center;transition:background .15s,border-color .15s}
 .file-drop-zone.is-dragging{border-color:#7dd3fc;background:#173653}
+.media-analysis-panel.is-dragging{outline:3px solid #7dd3fc;outline-offset:3px;background:rgba(23,54,83,.22)}
 .file-drop-zone p{margin:4px 0 12px;line-height:1.7}
 .file-drop-zone button,.social-link-tools button{min-height:42px;padding:9px 16px;border:1px solid #6ba7e8;border-radius:9px;background:#1766ad;color:#fff;font-weight:bold;cursor:pointer}
 .social-link-tools{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}
@@ -570,7 +571,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel media-analysis-panel" id="mediaAnalysisPanel">
   <h2>📁 Image or Video File Analysis | تحليل ملف فيديو أو صورة</h2>
 
   <div class="file-picker-group">
@@ -1162,8 +1163,9 @@ async function handleSelectedMediaFile(file) {
 
 $("file").addEventListener("change", event => handleSelectedMediaFile(event.target.files[0]));
 
-// Accessible drag-and-drop: reuse the same local-file workflow.
+// Accessible drag-and-drop across the entire media-analysis panel.
 const fileDropZone = $("fileDropZone");
+const mediaAnalysisPanel = $("mediaAnalysisPanel");
 $("chooseMediaFile").addEventListener("click", () => $("file").click());
 fileDropZone.addEventListener("keydown", event => {
   if (event.target === fileDropZone && (event.key === "Enter" || event.key === " ")) {
@@ -1171,19 +1173,26 @@ fileDropZone.addEventListener("keydown", event => {
     $("file").click();
   }
 });
-["dragenter", "dragover"].forEach(type => fileDropZone.addEventListener(type, event => {
+["dragenter", "dragover"].forEach(type => mediaAnalysisPanel.addEventListener(type, event => {
   event.preventDefault();
   if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  mediaAnalysisPanel.classList.add("is-dragging");
   fileDropZone.classList.add("is-dragging");
 }));
-["dragleave", "dragend", "drop"].forEach(type => fileDropZone.addEventListener(type, event => {
+mediaAnalysisPanel.addEventListener("dragleave", event => {
   event.preventDefault();
+  if (!mediaAnalysisPanel.contains(event.relatedTarget)) {
+    mediaAnalysisPanel.classList.remove("is-dragging");
+    fileDropZone.classList.remove("is-dragging");
+  }
+});
+mediaAnalysisPanel.addEventListener("drop", event => {
+  event.preventDefault();
+  mediaAnalysisPanel.classList.remove("is-dragging");
   fileDropZone.classList.remove("is-dragging");
-}));
-fileDropZone.addEventListener("drop", event => {
   const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
   if (file) handleSelectedMediaFile(file);
-  else $("fileInfo").textContent = "No file was detected in the drop. | لم يتم العثور على ملف في منطقة الإفلات.";
+  else $("fileInfo").textContent = "No file was detected in the media-analysis area. | لم يتم العثور على ملف داخل قسم فحص الوسائط.";
 });
 
 // Link helper validates the URL only; it does not fetch or upload video content.
