@@ -9,7 +9,7 @@
 1. Open the Android app and show the product identity, language, and privacy notice.
 2. Run a public YouTube URL check. Show only metadata actually returned by YouTube Data API; explain that metadata retrieval does not inspect the video's audiovisual bytes or prove the channel owner's real-world identity.
 3. Open the Smart Report Center and walk through all ten sections.
-4. Run local image and video checks only where the current build exposes those controls. Show the exact technical indicators collected and label unsupported AI/manipulation conclusions as pending.
+4. Run local image and video checks only where the current build exposes those controls. Show file size, image/video dimensions, video duration, available EXIF, and the exact-file SHA-256 fingerprint. Explain that these are descriptive evidence fields, not safety or authenticity verdicts. Do not demonstrate video frame extraction; it is intentionally removed from the current workflow.
 5. Run SafeLink against benign and deliberately suspicious **non-live test strings**. Do not open the URLs. Explain that local URL heuristics are not a threat-intelligence lookup or antivirus scan.
 6. Demonstrate QR text/image handling only if the device build supports it; do not automatically open a decoded destination.
 7. Finish with limitations, privacy/data-flow explanation, and reproducibility evidence.
@@ -20,12 +20,12 @@ Use original, permission-cleared fixtures created specifically for the demonstra
 
 | ID | Fixture | What the evaluator should see | Honest expected status |
 |---|---|---|---|
-| IMG-01 | Clearly labeled AI-generated factory interior image | Image dimensions, file type, locally available metadata, and any implemented analysis output | AI-generation classification remains **NOT ANALYZED** unless a validated detector is actually integrated |
-| IMG-02 | Composite image made from two factory photographs | Metadata and any implemented image-analysis indicators | Composite/manipulation verdict remains **NOT ESTABLISHED** unless a validated detector identifies it |
+| IMG-01 | Clearly labeled AI-generated factory interior image | Image dimensions, file size/type, locally available metadata, and SHA-256 | AI-generation classification remains **NOT ANALYZED** unless a validated detector is actually integrated |
+| IMG-02 | Composite image made from two factory photographs | Metadata, pixel dimensions, file size, and SHA-256; no forensic image classifier is claimed | Composite/manipulation verdict remains **NOT ESTABLISHED** unless a validated detector identifies it |
 | IMG-03 | Untouched camera photograph of a factory | Baseline metadata and image handling | No claim of authenticity based only on EXIF or appearance |
-| VID-01 | Short, clearly labeled AI-generated factory video | Supported file details, frame sampling, and any implemented local indicators | AI-video detection remains **NOT ANALYZED** unless a validated detector is integrated |
-| VID-02 | Edited video assembled from permitted factory clips | Frame sampling and technical details actually produced by the app | Editing/fabrication verdict remains **NOT ESTABLISHED** |
-| VID-03 | Ordinary unedited sample video | Baseline file handling and report generation | No claim that the depicted event is true |
+| VID-01 | Short, clearly labeled AI-generated factory video | File size/type, duration, dimensions, SHA-256, and explicit NOT TESTED states; no frame extraction | AI-video detection remains **NOT ANALYZED** unless a validated detector is integrated |
+| VID-02 | Edited video assembled from permitted factory clips | File properties, duration, dimensions, and SHA-256 only; no frame extraction or forensic visual classification | Editing/fabrication verdict remains **NOT ESTABLISHED** |
+| VID-03 | Ordinary unedited sample video | Baseline file handling and metadata-only report generation | No claim that the depicted event is true |
 
 For every media fixture, preserve the original file and compare its SHA-256 before and after testing. Do not upload local media unless a separately reviewed feature and explicit user consent authorize it.
 
