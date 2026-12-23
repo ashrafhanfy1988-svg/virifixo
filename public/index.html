@@ -1231,7 +1231,7 @@ async function analyzeExif(file) {
 // Local, limited inspection: reports URL-like strings and active SVG markers.
 // This is not antivirus, malware scanning, or a reliable AI-image detector.
 async function inspectImageFileIndicators(file) {
-  const result = { urls: [], activeMarkers: [], cameraIndicators: [], aiIndicators: [] };
+  const result = { urls: [], metadataReferences: [], activeMarkers: [], cameraIndicators: [], aiIndicators: [] };
   const exif = imageExifData || {};
   const exifText = Object.entries(exif).map(([k,v]) => k + " " + String(v ?? "")).join("\\n");
   const cameraText = exifText + " " + file.name;
@@ -1255,8 +1255,17 @@ async function inspectImageFileIndicators(file) {
       else binaryText += " ";
     }
     const combined = exifText + "\\n" + binaryText;
-    const urls = combined.match(/https?:\/\/[^\s"'<>\x00-\x1f]{4,500}/gi) || [];
-    result.urls = [...new Set(urls)].slice(0, 30);
+    const urls = [...new Set(combined.match(/https?:\/\/[^\s"'<>\x00-\x1f]{4,500}/gi) || [])].slice(0, 30);
+    const metadataReferenceHost = /^(www\.)?(w3\.org|cv\.iptc\.org|crt-c2pa\.ssl\.com|ocsp-c2pa\.ssl\.com)$/i;
+    urls.forEach(raw => {
+      try {
+        const parsed = new URL(raw);
+        if (metadataReferenceHost.test(parsed.hostname)) result.metadataReferences.push(raw);
+        else result.urls.push(raw);
+      } catch (_) {
+        result.urls.push(raw);
+      }
+    });
     if (/\.svg$/i.test(file.name) || /<svg[\s>]/i.test(binaryText)) {
       if (/<script[\s>]|onload\s*=|onerror\s*=|javascript:/i.test(binaryText)) result.activeMarkers.push("Active SVG/script-like markup detected. Treat this file as potentially active content and do not open it in an untrusted viewer. | تم رصد علامات SVG أو تعليمات نشطة؛ تعامل مع الملف كمحتوى نشط محتمل.");
     }
@@ -1283,7 +1292,8 @@ async function buildImageVerificationReport(file) {
   const reportData = {
     "AI generation assessment | تقييم التوليد بالذكاء الاصطناعي": indicators.aiIndicators.join(" "),
     "Natural camera-origin indicators | مؤشرات مصدر الكاميرا": indicators.cameraIndicators.join(" "),
-    "Hidden links / URLs | الروابط المخفية": indicators.urls.length ? indicators.urls.join(" | ") : "No readable URL strings found in the inspected portion. This does not rule out encoded or external links. | لم يتم العثور على روابط نصية واضحة ضمن الجزء المفحوص؛ ولا ينفي ذلك وجود روابط مشفرة أو خارجية.",
+    "Other URL-like strings for manual review | نصوص أخرى تشبه الروابط وتحتاج مراجعة يدوية": indicators.urls.length ? indicators.urls.join(" | ") + " | URL-like text is not proof of an active or malicious link. | النص الذي يشبه الرابط لا يثبت أنه رابط نشط أو ضار." : "No other URL-like strings were identified in the inspected portion. This does not rule out encoded or external references. | لم يتم تحديد نصوص أخرى تشبه الروابط ضمن الجزء المفحوص؛ ولا ينفي ذلك وجود مراجع مشفرة أو خارجية.",
+    "Recognized metadata / standards references | مراجع بيانات وصفية ومعايير معروفة": indicators.metadataReferences.length ? indicators.metadataReferences.join(" | ") + " | These may be embedded standards, attribution, or certificate-service references; their presence alone is not evidence of a malicious link. | قد تكون مراجع معايير أو إسناد أو خدمات شهادات مضمّنة؛ ووجودها وحده ليس دليلاً على رابط ضار." : "No recognized metadata-reference hosts found in the inspected portion. | لم يتم العثور على نطاقات معروفة لمراجع البيانات الوصفية ضمن الجزء المفحوص.",
     "Suspicious active-content indicators | مؤشرات محتوى نشط مشبوه": indicators.activeMarkers.length ? indicators.activeMarkers.join(" | ") : "No listed script-like indicators found in the limited local text scan. This is not an antivirus scan. | لم تظهر المؤشرات النصية المحددة في الفحص المحلي المحدود؛ وهذا ليس فحصاً مضاداً للفيروسات.",
     "Malware / hacker assessment | تقييم البرمجيات الضارة أو الاختراق": "NOT SCANNED. This browser feature does not execute or scan the file with an antivirus engine. An image file alone cannot establish that a device or account was hacked. | لم يتم الفحص. هذه الميزة لا تفحص الملف بمحرك مضاد للفيروسات. ولا يثبت ملف الصورة وحده اختراق جهاز أو حساب.",
     "Report ID | رقم التقرير": createReportId(),
