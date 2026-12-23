@@ -129,7 +129,10 @@ test("root landing page retains a complete, syntactically valid inline script", 
 test("local media picker supports drag-and-drop and keyboard-accessible file selection", () => {
   assert.ok(html.includes('id="fileDropZone"'));
   assert.ok(html.includes('id="chooseMediaFile"'));
-  assert.ok(script.includes('fileDropZone.addEventListener("drop"'));
+  assert.ok(html.includes('id="mediaAnalysisPanel"'));
+  assert.ok(script.includes('mediaAnalysisPanel.addEventListener("drop"'));
+  assert.ok(script.includes('mediaAnalysisPanel.addEventListener(type'));
+  assert.ok(script.includes('handleSelectedMediaFile(file)'));
   assert.ok(script.includes('fileDropZone.addEventListener("keydown"'));
   assert.ok(script.includes('handleSelectedMediaFile(file)'));
   assert.ok(script.includes('handleSelectedMediaFile(event.target.files[0])'));
