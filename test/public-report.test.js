@@ -168,3 +168,17 @@ test("local media workflow presents one visible file picker instead of duplicate
   assert.ok(!html.includes('id="chooseMediaFile"'));
   assert.ok(!script.includes('$("chooseMediaFile")'));
 });
+
+
+test("public page keeps one concise About description and removes duplicated feature explanations", () => {
+  assert.equal((html.match(/About VIRIFIXO \\| عن VIRIFIXO/g) || []).length, 1);
+  assert.ok(html.includes("Local image preview, available EXIF metadata, and SHA-256 file fingerprint."));
+  assert.ok(!html.includes("VIRIFIXO combines initial review tools with an organized interface"));
+  assert.ok(!html.includes("Investment &amp; Growth | استثمار وتوسع"));
+});
+
+test("roadmap and business model navigation anchors remain available after content simplification", () => {
+  assert.ok(html.includes('id="about-project"'));
+  assert.ok(html.includes('id="roadmap"'));
+  assert.ok(html.includes('id="business-model"'));
+});
