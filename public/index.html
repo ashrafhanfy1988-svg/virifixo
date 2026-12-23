@@ -603,8 +603,10 @@ button:focus-visible,input:focus-visible,a:focus-visible,
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
   <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
+  <p class="status" id="imageReportSummary" dir="auto"></p>
   <div id="imageReportPreview"></div>
   <div id="imageReportFields"></div>
+  <div id="imageRiskSummary" class="warning" dir="auto"></div>
   <div class="warning" dir="auto">
     EXIF metadata and file properties are supporting indicators only. They can be missing, altered, or incomplete and do not independently prove image authenticity or manipulation. | بيانات EXIF وخصائص الملف مؤشرات مساعدة فقط؛ فقد تكون مفقودة أو معدلة أو غير مكتملة، ولا تثبت بمفردها أصالة الصورة أو التلاعب بها.
   </div>
@@ -1379,6 +1381,22 @@ function buildImageVerificationReport(file) {
     span.textContent = value == null || value === "" ? "Not available | غير متوفر" : String(value);
     item.append(strong, span); fields.appendChild(item);
   });
+  $("imageReportSummary").textContent =
+    "Local image review complete. " + (selectedMediaSha256 ? "SHA-256 calculated." : "SHA-256 unavailable.") +
+    " AI-generation, malware, embedded-link, and manipulation checks were NOT TESTED; device/account compromise was NOT CHECKED. Verify the source and use trusted security software if you are concerned before opening or sharing. | " +
+    "اكتملت مراجعة الصورة محلياً. " + (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
+    " لم يتم فحص التوليد بالذكاء الاصطناعي أو الفيروسات أو الروابط المضمنة أو التلاعب بالصورة، ولم يتم فحص اختراق الجهاز أو الحساب. تحقق من المصدر واستخدم برنامج حماية موثوقاً عند الحاجة قبل فتح الملف أو مشاركته.";
+  $("imageRiskSummary").textContent =
+    "Risk review | مراجعة المخاطر: " +
+    "AI-generated image detection: NOT TESTED — no specialized detector is implemented. | " +
+    "كشف الصور المولدة بالذكاء الاصطناعي: لم يُفحص — لا يوجد كاشف متخصص منفذ. " +
+    "Virus/malware scan: NOT TESTED — the file is not scanned by antivirus software. | " +
+    "فحص الفيروسات والبرمجيات الضارة: لم يُفحص — لم يتم تمرير الملف على برنامج مضاد للفيروسات. " +
+    "Embedded links or QR destinations: NOT TESTED in this image report; use QR Shield for local QR decoding, but destination reputation is not checked. | " +
+    "الروابط المضمنة أو وجهات QR: لم تُفحص في تقرير الصورة؛ يمكن استخدام QR Shield لفك رمز QR محلياً، لكن سمعة الوجهة لا تُفحص. " +
+    "Composite/manipulated imagery: NOT TESTED — no visual forensic classifier or source comparison is implemented. | " +
+    "الصور المركبة أو المعدلة: لم تُفحص — لا يوجد محلل جنائي بصري أو مقارنة بالمصدر. " +
+    "Device/account compromise: NOT CHECKED. | اختراق الجهاز أو الحساب: لم يتم التحقق منه.";
   $("imageReportTime").dir = "auto";
   $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
@@ -1458,13 +1476,14 @@ function buildVideoVerificationReport(file, duration) {
     "Hidden or malicious links in video/description: NOT TESTED — links are not extracted and destinations are not checked. | " +
     "الروابط المخفية أو الضارة داخل الفيديو أو وصفه: لم تُفحص — لم يتم استخراج الروابط وفحص وجهاتها. " +
     "Misleading, composite, or out-of-context imagery: NOT TESTED — no visual forensic classifier or source-context comparison is implemented. | " +
-    "الصور المضللة أو المركبة أو الخارجة عن سياقها: لم تُفحص — لا يوجد محلل جنائي بصري أو مقارنة بسياق المصدر.";
+    "الصور المضللة أو المركبة أو الخارجة عن سياقها: لم تُفحص — لا يوجد محلل جنائي بصري أو مقارنة بسياق المصدر. " +
+    "Malware/virus scan: NOT TESTED. Device/account compromise: NOT CHECKED. | فحص الفيروسات: لم يُفحص. اختراق الجهاز أو الحساب: لم يتم التحقق منه.";
   fields.appendChild(riskSummary);
   $("videoReportSummary").textContent =
     "Local file review complete. " + (selectedMediaSha256 ? "SHA-256 calculated." : "SHA-256 unavailable.") +
-    " AI-generation, malicious-link, malware, and visual-authenticity checks were NOT TESTED. Verify the original source independently before relying on or sharing this video. | " +
+    " AI-generation, malicious-link, malware, and visual-authenticity checks were NOT TESTED; device/account compromise was NOT CHECKED. Verify the original source and use trusted security software if concerned before opening or sharing. | " +
     "اكتملت مراجعة خصائص الملف محلياً. " + (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
-    " لم يتم فحص التوليد بالذكاء الاصطناعي أو الروابط الضارة أو البرمجيات الخبيثة أو أصالة المحتوى بصرياً. تحقق من المصدر الأصلي بصورة مستقلة قبل الاعتماد على الفيديو أو مشاركته.";
+    " لم يتم فحص التوليد بالذكاء الاصطناعي أو الروابط الضارة أو البرمجيات الخبيثة أو أصالة المحتوى بصرياً، ولم يتم فحص اختراق الجهاز أو الحساب. تحقق من المصدر واستخدم برنامج حماية موثوقاً عند الحاجة قبل فتح الفيديو أو مشاركته.";
   $("videoReportTime").dir = "auto";
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
