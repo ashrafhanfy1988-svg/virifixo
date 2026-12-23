@@ -53,24 +53,28 @@ test("image and video workflows both fingerprint the exact selected file bytes",
 });
 
 
-test("video report has its own report container, ID, timestamp, and bilingual fields", () => {
+test("video report is concise and keeps only user-relevant evidence", () => {
   assert.ok(html.includes('id="videoResult"'));
+  assert.ok(html.includes('id="videoReportSummary"'));
+  assert.ok(html.includes('id="videoRiskSummary"'));
   assert.ok(html.includes('id="videoReportFields"'));
-  assert.ok(html.includes('id="videoReportFrames"'));
-  assert.ok(script.includes("function buildVideoVerificationReport(file, frames, duration, extractionError)"));
+  assert.ok(script.includes("function buildVideoVerificationReport(file, duration)"));
   assert.ok(script.includes('"Report ID | رقم التقرير": createReportId()'));
-  assert.ok(script.includes('"Video Duration | مدة الفيديو"'));
-  assert.ok(script.includes('"Video Dimensions | أبعاد الفيديو"'));
-  assert.ok(script.includes('"Sample Frames | الإطارات المستخرجة"'));
-  assert.ok(script.includes('$("videoReportTime").textContent = "Report generated'));
+  assert.ok(script.includes('"SHA-256 | بصمة الملف": selectedMediaSha256'));
+  assert.ok(script.includes('"Hash scope | نطاق البصمة"'));
+  assert.ok(script.includes('$("videoReportTime").textContent = "Report date'));
+  assert.doesNotMatch(html, /Video Verification Report|File details and SHA-256 fingerprint are shown below/);
+  assert.doesNotMatch(script, /"File Name \| اسم الملف"|"File Type \| نوع الملف"|"File Size \| حجم الملف"|"Last Modified|"Video Duration|"Video Dimensions/);
 });
 
-test("video report includes the exact-file SHA-256 scope and extracted sample frames", () => {
-  assert.ok(script.includes('"SHA-256 | بصمة الملف": selectedMediaSha256'));
-  assert.ok(script.includes('"Hash Scope | نطاق البصمة"'));
-  assert.ok(script.includes('frames.forEach((source, index) =>'));
-  assert.ok(script.includes('image.src = source'));
-  assert.ok(html.includes("Sample frames support human review only"));
+test("video report explicitly discloses unperformed checks and does not extract frames", () => {
+  assert.match(script, /AI-generated media: NOT TESTED/);
+  assert.match(script, /Virus\/malware scan: NOT PERFORMED/);
+  assert.match(script, /Composite\/manipulated imagery: NOT TESTED/);
+  assert.match(script, /Hidden links in video\/description: NOT TESTED/);
+  assert.match(script, /Device\/account compromise: NOT CHECKED/);
+  assert.doesNotMatch(html, /videoReportFrames|frame-card/);
+  assert.doesNotMatch(script, /frames\.forEach|canvas\.toDataURL|sampleVideoFrames/);
 });
 
 test("video report supports print and PDF through a report-only print view", () => {
@@ -84,16 +88,15 @@ test("video report supports print and PDF through a report-only print view", () 
 test("video report is cleared when a new file is selected or the workflow is reset", () => {
   assert.ok(script.includes('$("videoResult").style.display = "none"'));
   assert.ok(script.includes('$("videoReportFields").replaceChildren()'));
-  assert.ok(script.includes('buildVideoVerificationReport(selectedMediaFile, extractedFrames, video.duration, frameExtractionError)'));
+  assert.ok(script.includes('buildVideoVerificationReport(selectedMediaFile, video.duration)'));
 });
 
-
-test("video report puts its observed outcome and limits before the detailed fields", () => {
+test("video report puts the practical status and next action before risk details", () => {
   assert.ok(html.includes('id="videoReportSummary"'));
-  assert.ok(script.includes('$("videoReportSummary").textContent = "Local review: "'));
-  assert.ok(script.includes("This is not an authenticity or malware verdict."));
+  assert.ok(script.includes("Status: INSUFFICIENT CHECKS"));
+  assert.ok(script.includes("verify the original source"));
+  assert.ok(script.includes('const riskSummary = $("videoRiskSummary")'));
 });
-
 
 test("image and video reports expose dedicated bilingual copy controls", () => {
   assert.ok(html.includes('id="copyImageReport"'));
