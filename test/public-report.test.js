@@ -130,8 +130,10 @@ test("local media picker supports drag-and-drop and keyboard-accessible file sel
   assert.ok(html.includes('id="fileDropZone"'));
   assert.ok(html.includes('id="chooseMediaFile"'));
   assert.ok(html.includes('id="mediaAnalysisPanel"'));
-  assert.ok(script.includes('mediaAnalysisPanel.addEventListener("drop"'));
-  assert.ok(script.includes('mediaAnalysisPanel.addEventListener(type'));
+  assert.ok(script.includes('document.addEventListener("drop"'));
+  assert.ok(script.includes('document.addEventListener("dragover"'));
+  assert.ok(script.includes('isExternalFileDrag(event)'));
+  assert.ok(script.includes('target.closest("#mediaAnalysisPanel")'));
   assert.ok(script.includes('handleSelectedMediaFile(file)'));
   assert.ok(script.includes('fileDropZone.addEventListener("keydown"'));
   assert.ok(script.includes('handleSelectedMediaFile(file)'));
