@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+<title id="title">VIRIFIXO independent media verification</title>
+<desc id="desc">An original illustration of a magnifying glass examining an image, with a verification shield, video frame, and connected globe.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102d55"/><stop offset=".55" stop-color="#0755a8"/><stop offset="1" stop-color="#071b39"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7f8ff"/><stop offset=".45" stop-color="#64cfff"/><stop offset="1" stop-color="#1262c7"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7fdff"/><stop offset=".4" stop-color="#8abde5"/><stop offset=".7" stop-color="#e9f8ff"/><stop offset="1" stop-color="#3976ae"/></linearGradient>
+ <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3ad8ff"/><stop offset="1" stop-color="#0750c5"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+ <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#8ddfff" opacity=".26"/></pattern>
+</defs>
+<rect width="1200" height="520" rx="30" fill="url(#bg)"/>
+<rect width="1200" height="520" rx="30" fill="url(#dots)"/>
+<ellipse cx="600" cy="465" rx="420" ry="22" fill="#28baff" opacity=".25" filter="url(#shadow)"/>
+<g fill="none" stroke="#39bfff" opacity=".42"><path d="M40 390 C240 250 330 500 510 360 S850 210 1160 350" stroke-width="2"/><path d="M55 420 C255 280 340 520 520 390 S870 250 1140 390" stroke-width="1.5"/></g>
+<g transform="translate(90 130)">
+ <rect x="0" y="0" width="280" height="190" rx="22" fill="#0b2448" stroke="#9bdfff" stroke-width="5"/>
+ <rect x="16" y="16" width="248" height="158" rx="12" fill="#0c3970"/>
+ <path d="M18 145 L95 72 L145 118 L190 78 L262 145 V172 H18Z" fill="#2589dc"/>
+ <path d="M18 154 L110 92 L163 132 L211 103 L262 150 V172 H18Z" fill="#63caff"/>
+ <circle cx="220" cy="52" r="15" fill="#c8f2ff"/>
+ <path d="M116 0 V-25 H165 V0" fill="none" stroke="#b5eaff" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g transform="translate(850 55)">
+ <circle cx="150" cy="150" r="130" fill="#0c3d79" stroke="#4cbcff" stroke-width="3"/>
+ <circle cx="150" cy="150" r="111" fill="none" stroke="#75d8ff" stroke-width="2" opacity=".6"/>
+ <ellipse cx="150" cy="150" rx="55" ry="130" fill="none" stroke="#75d8ff" stroke-width="2" opacity=".55"/>
+ <ellipse cx="150" cy="150" rx="105" ry="48" fill="none" stroke="#75d8ff" stroke-width="2" opacity=".55"/>
+ <path d="M40 150 H260 M150 20 V280" stroke="#75d8ff" stroke-width="1.5" opacity=".35"/>
+ <g fill="#9beaff"><circle cx="70" cy="92" r="5"/><circle cx="222" cy="110" r="5"/><circle cx="190" cy="225" r="5"/><circle cx="98" cy="218" r="4"/></g>
+ <g stroke="#53caff" stroke-width="2" opacity=".7"><path d="M70 92 L150 150 L222 110 L190 225 L98 218 L70 92"/></g>
+</g>
+<g transform="translate(335 52)">
+ <circle cx="265" cy="205" r="175" fill="#00142e" opacity=".42" filter="url(#shadow)"/>
+ <circle cx="250" cy="190" r="166" fill="#092b58" stroke="url(#metal)" stroke-width="17"/>
+ <circle cx="250" cy="190" r="145" fill="url(#glass)" stroke="#d8f5ff" stroke-width="5"/>
+ <rect x="145" y="100" width="210" height="150" rx="15" fill="#e9f8ff" stroke="#ffffff" stroke-width="5" transform="rotate(-8 250 175)"/>
+ <g transform="rotate(-8 250 175)"><rect x="157" y="112" width="186" height="126" rx="9" fill="#1b6eb3"/><path d="M157 220 L220 158 L260 195 L294 164 L343 210 V238 H157Z" fill="#72d6ff"/><circle cx="306" cy="139" r="12" fill="#d9f8ff"/></g>
+ <path d="M370 310 L492 432" stroke="url(#metal)" stroke-width="48" stroke-linecap="round"/>
+ <path d="M374 311 L495 432" stroke="#0b3264" stroke-width="33" stroke-linecap="round"/>
+ <path d="M372 309 L490 427" stroke="#66caff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+</g>
+<g transform="translate(635 220)">
+ <path d="M90 0 L170 30 V100 C170 160 128 205 90 222 C52 205 10 160 10 100 V30Z" fill="#052c68" stroke="#c6f4ff" stroke-width="9"/>
+ <path d="M90 12 L156 37 V99 C156 147 124 182 90 199 C56 182 24 147 24 99 V37Z" fill="url(#shield)" stroke="#6bdcff" stroke-width="3"/>
+ <path d="M53 105 L79 132 L130 76" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g fill="#b8efff"><circle cx="420" cy="60" r="5"/><circle cx="760" cy="60" r="4"/><circle cx="800" cy="430" r="5"/><circle cx="1110" cy="290" r="4"/></g>
+</svg>
