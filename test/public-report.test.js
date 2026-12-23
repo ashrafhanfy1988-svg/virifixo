@@ -47,7 +47,7 @@ test("SHA-256 helper matches the standard known digest for abc", async () => {
 test("image and video workflows both fingerprint the exact selected file bytes", () => {
   assert.ok(script.includes('"SHA-256 | بصمة الملف": selectedMediaSha256'));
   assert.ok(script.includes("selectedMediaSha256 = await sha256File(selectedImageFile)"));
-  assert.ok(script.includes("selectedMediaSha256 = await sha256File(selectedMediaFile)"));
+  assert.ok(script.includes("selectedMediaSha256 = await sha256File(file)"));
   assert.ok(script.includes("Exact selected file bytes"));
   assert.ok(script.includes("لا يثبت الأصالة أو المؤلف أو المصدر"));
 });
@@ -91,7 +91,7 @@ test("video report supports print and PDF through a report-only print view", () 
 test("video report is cleared when a new file is selected or the workflow is reset", () => {
   assert.ok(script.includes('$("videoResult").style.display = "none"'));
   assert.ok(script.includes('$("videoReportFields").replaceChildren()'));
-  assert.ok(script.includes('buildVideoVerificationReport(selectedMediaFile, video.duration)'));
+  assert.ok(script.includes('buildVideoVerificationReport(file, video.duration)'));
 });
 
 test("video report puts the practical status and next action before risk details", () => {
@@ -132,17 +132,17 @@ test("root landing page retains a complete, syntactically valid inline script", 
 });
 
 
-test("local media picker supports drag-and-drop and keyboard-accessible file selection", () => {
+test("local media picker supports one accessible picker and drag-and-drop", () => {
   assert.ok(html.includes('id="fileDropZone"'));
-  assert.ok(html.includes('id="chooseMediaFile"'));
   assert.ok(html.includes('id="mediaAnalysisPanel"'));
+  assert.ok(html.includes('id="file" type="file"'));
+  assert.ok(!html.includes('id="chooseMediaFile"'));
   assert.ok(script.includes('document.addEventListener("drop"'));
   assert.ok(script.includes('document.addEventListener("dragover"'));
   assert.ok(script.includes('isExternalFileDrag(event)'));
   assert.ok(script.includes('target.closest("#mediaAnalysisPanel")'));
   assert.ok(script.includes('handleSelectedMediaFile(file)'));
   assert.ok(script.includes('fileDropZone.addEventListener("keydown"'));
-  assert.ok(script.includes('handleSelectedMediaFile(file)'));
   assert.ok(script.includes('handleSelectedMediaFile(event.target.files[0])'));
 });
 
@@ -177,9 +177,8 @@ test("local media workflow presents one visible file picker instead of duplicate
 
 
 test("public page keeps one concise About description and removes duplicated feature explanations", () => {
-  assert.equal(html.split("<summary>PROJECT DETAILS | تفاصيل المشروع</summary>").length - 1, 1);
-  assert.ok(html.includes("Project Information | معلومات المشروع"));
-  assert.ok(!html.includes("<summary>ABOUT VIRIFIXO | عن VIRIFIXO</summary>"));
+  assert.equal(html.split("<summary>About VIRIFIXO | عن المشروع</summary>").length - 1, 1);
+  assert.ok(!html.includes("<summary>PROJECT DETAILS | تفاصيل المشروع</summary>"));
   assert.ok(!html.includes("ABOUT THE PLATFORM"));
   assert.ok(html.includes("Local image preview, available EXIF metadata, and SHA-256 file fingerprint."));
   assert.ok(!html.includes("VIRIFIXO combines initial review tools with an organized interface"));
