@@ -552,12 +552,9 @@ button:focus-visible,input:focus-visible,a:focus-visible,
     <a id="openSocialLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original link | افتح الرابط الأصلي</a>
   </div>
 
-  <p class="muted" id="fileSelectionHelp">Choose an image to review available EXIF metadata, or a video to preview its properties and calculate a local SHA-256 fingerprint. | اختر صورة لمراجعة بيانات EXIF المتاحة، أو فيديو لمعاينة خصائصه وحساب بصمة SHA-256 محلياً.</p>
+  <p class="muted" id="fileSelectionHelp">Choose an image or video to begin. | اختر صورة أو فيديو للبدء.</p>
 
-  <p class="muted">
-    Files are previewed and their basic information is analyzed locally in your browser. | تتم معاينة الملفات وتحليل بياناتها الأساسية محلياً داخل المتصفح.
-    This page does not upload the selected file to the server. | لا يتم رفع الملف إلى الخادم بواسطة هذه الصفحة.
-  </p>
+  <p class="muted">Your file stays in this browser; this page does not upload it to the server. | يبقى ملفك داخل هذا المتصفح؛ هذه الصفحة لا ترفعه إلى الخادم.</p>
 
   <div id="fileInfo" class="status">
     No file selected. | لم يتم اختيار ملف.
@@ -572,10 +569,10 @@ button:focus-visible,input:focus-visible,a:focus-visible,
 
 <section class="panel result" id="videoResult" aria-labelledby="videoReportTitle">
   <h2 id="videoReportTitle">🎞️ Video Verification Report | تقرير فحص الفيديو</h2>
-  <p class="muted">This report records local file properties and the SHA-256 fingerprint when available. No video frames are extracted. | يسجل هذا التقرير خصائص الملف محلياً وبصمة SHA-256 عند توافرها. لا يتم استخراج إطارات من الفيديو.</p>
+  <p class="muted">File details and SHA-256 fingerprint are shown below. Video frames are not analyzed. | تظهر أدناه تفاصيل الملف وبصمة SHA-256. لا يتم تحليل إطارات الفيديو.</p>
   <p class="status" id="videoReportSummary" dir="auto"></p>
   <div id="videoReportFields"></div>
-  <div class="warning" dir="auto">This is a limited local file review, not an authenticity verdict, AI detector, antivirus scan, or external link-reputation check. SHA-256 identifies the exact selected file bytes but does not prove authenticity, authorship, source, capture time, or that the file is malware-free. | هذه مراجعة محلية محدودة لخصائص الملف وليست حكماً على الأصالة أو كاشفاً للذكاء الاصطناعي أو فحصاً لمكافحة الفيروسات أو فحصاً خارجياً لسمعة الروابط. بصمة SHA-256 تحدد بايتات الملف المحدد ولا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+  <div class="warning" dir="auto">This report reviews file properties and SHA-256 only. It does not prove authenticity or that the file is malware-free. | يراجع هذا التقرير خصائص الملف وبصمة SHA-256 فقط، ولا يثبت أصالة المحتوى أو خلو الملف من البرمجيات الضارة.</div>
   <p class="muted" id="videoReportTime" dir="auto"></p>
   <div class="actions no-print">
     <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
@@ -1137,10 +1134,9 @@ async function handleSelectedMediaFile(file) {
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
   $("fileInfo").textContent =
-    "File name | اسم الملف: " + file.name +
-    "\nType | النوع: " + file.type +
-    "\nSize | الحجم: " + bytes(file.size) +
-    "\nLast modified | تاريخ التعديل: " + new Date(file.lastModified).toLocaleString("en-GB");
+    "Selected file | الملف المحدد: " + file.name +
+    "\nType | النوع: " + (file.type || "Not available | غير متوفر") +
+    "\nSize | الحجم: " + bytes(file.size);
 
   $("imagePreview").style.display = "none";
   $("videoPreview").style.display = "none";
@@ -1486,10 +1482,10 @@ function buildVideoVerificationReport(file, duration) {
     "Malware/virus scan: NOT TESTED. Device/account compromise: NOT CHECKED. | فحص الفيروسات: لم يُفحص. اختراق الجهاز أو الحساب: لم يتم التحقق منه.";
   fields.appendChild(riskSummary);
   $("videoReportSummary").textContent =
-    "Local file review complete. " + (selectedMediaSha256 ? "SHA-256 calculated." : "SHA-256 unavailable.") +
-    " AI-generation, malicious-link, malware, and visual-authenticity checks were NOT TESTED; device/account compromise was NOT CHECKED. Verify the original source and use trusted security software if concerned before opening or sharing. | " +
-    "اكتملت مراجعة خصائص الملف محلياً. " + (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
-    " لم يتم فحص التوليد بالذكاء الاصطناعي أو الروابط الضارة أو البرمجيات الخبيثة أو أصالة المحتوى بصرياً، ولم يتم فحص اختراق الجهاز أو الحساب. تحقق من المصدر واستخدم برنامج حماية موثوقاً عند الحاجة قبل فتح الفيديو أو مشاركته.";
+    "Local review complete. " + (selectedMediaSha256 ? "SHA-256 fingerprint calculated." : "SHA-256 fingerprint unavailable.") +
+    " Authenticity and security checks were not performed. Verify the source before relying on or sharing this video. | " +
+    "اكتملت المراجعة المحلية. " + (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
+    " لم يتم التحقق من أصالة الفيديو أو سلامته أمنياً. تحقق من المصدر قبل الاعتماد عليه أو مشاركته.";
   $("videoReportTime").dir = "auto";
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
