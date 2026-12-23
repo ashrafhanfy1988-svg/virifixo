@@ -394,7 +394,17 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .url-field label { margin:0 0 7px; }
 .file-picker-group { margin-top:4px; }
 .file-picker-group > label { margin:0 0 7px; }
-.file-picker-group input[type="file"] { display:block; }
+ .file-picker-group input[type="file"] { display:block; }
+.file-drop-zone{margin:14px 0;padding:22px 16px;border:2px dashed #5b91c7;border-radius:14px;background:#101f33;text-align:center;transition:background .15s,border-color .15s}
+.file-drop-zone.is-dragging{border-color:#7dd3fc;background:#173653}
+.file-drop-zone p{margin:4px 0 12px;line-height:1.7}
+.file-drop-zone button,.social-link-tools button{min-height:42px;padding:9px 16px;border:1px solid #6ba7e8;border-radius:9px;background:#1766ad;color:#fff;font-weight:bold;cursor:pointer}
+.social-link-tools{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}
+.social-link-tools label{display:block;margin-bottom:8px}
+.social-link-tools input{width:100%;box-sizing:border-box;min-height:44px;padding:10px;border:1px solid #60758e;border-radius:8px;background:#081321;color:#fff}
+.social-link-tools .status{margin-top:10px;white-space:pre-line}
+.social-link-tools a{display:inline-block;margin-top:8px;color:#8ecbff}
+@media(max-width:600px){.file-drop-zone{padding:18px 10px}}
 .bilingual-note { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
 #imageReportFields .item,#imageReportTime,#imageResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
 #imageReportFields .item{break-inside:avoid}
@@ -568,6 +578,20 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <input id="file" type="file"
       accept="video/*,image/jpeg,image/png,image/webp"
       aria-describedby="fileSelectionHelp">
+  </div>
+
+  <div id="fileDropZone" class="file-drop-zone" role="group" aria-label="Drop an image or video file here | اسحب صورة أو فيديو إلى هنا" tabindex="0">
+    <p><strong>Drag &amp; drop a video or image here | اسحب الفيديو أو الصورة وأفلتها هنا</strong></p>
+    <p class="muted">Or use the file picker below. Files stay in this browser. | أو استخدم اختيار الملف. تظل الملفات داخل هذا المتصفح.</p>
+    <button id="chooseMediaFile" type="button">Choose file | اختر ملفاً</button>
+  </div>
+
+  <div class="social-link-tools" aria-labelledby="socialLinkTitle">
+    <label id="socialLinkTitle" for="socialVideoUrl"><strong>Paste a TikTok or Facebook video link | الصق رابط فيديو TikTok أو Facebook</strong></label>
+    <input id="socialVideoUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://www.tiktok.com/... or https://www.facebook.com/...">
+    <button id="prepareSocialLink" type="button" style="margin-top:10px">Check link format | تحقق من صيغة الرابط</button>
+    <div id="socialLinkStatus" class="status" role="status" aria-live="polite">A link alone does not provide the video file for local analysis. | الرابط وحده لا يوفر ملف الفيديو للفحص المحلي.</div>
+    <a id="openSocialLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original link | افتح الرابط الأصلي</a>
   </div>
 
   <p class="muted" id="fileSelectionHelp">Choose one image to enable EXIF analysis, or a video to preview it and extract sample frames. | اختر صورة لتفعيل تحليل EXIF، أو فيديو لمعاينته واستخراج إطارات منه.</p>
@@ -1057,8 +1081,7 @@ $("verify").addEventListener("click", async () => {
 });
 
 // تحليل الملفات المحلية
-$("file").addEventListener("change", async event => {
-  const file = event.target.files[0];
+async function handleSelectedMediaFile(file) {
   if (!file) return;
   selectedMediaFile = null;
   selectedMediaSha256 = null;
@@ -1135,6 +1158,60 @@ $("file").addEventListener("change", async event => {
     $("exifInfo").textContent =
       "Video selected. Image EXIF metadata does not apply to this file. | تم اختيار فيديو. بيانات EXIF الخاصة بالصور غير متاحة لهذا الملف.";
   }
+}
+
+$("file").addEventListener("change", event => handleSelectedMediaFile(event.target.files[0]));
+
+// Accessible drag-and-drop: reuse the same local-file workflow.
+const fileDropZone = $("fileDropZone");
+$("chooseMediaFile").addEventListener("click", () => $("file").click());
+fileDropZone.addEventListener("keydown", event => {
+  if (event.target === fileDropZone && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    $("file").click();
+  }
+});
+["dragenter", "dragover"].forEach(type => fileDropZone.addEventListener(type, event => {
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+  fileDropZone.classList.add("is-dragging");
+}));
+["dragleave", "dragend", "drop"].forEach(type => fileDropZone.addEventListener(type, event => {
+  event.preventDefault();
+  fileDropZone.classList.remove("is-dragging");
+}));
+fileDropZone.addEventListener("drop", event => {
+  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file) handleSelectedMediaFile(file);
+  else $("fileInfo").textContent = "No file was detected in the drop. | لم يتم العثور على ملف في منطقة الإفلات.";
+});
+
+// Link helper validates the URL only; it does not fetch or upload video content.
+$("prepareSocialLink").addEventListener("click", () => {
+  const raw = $("socialVideoUrl").value.trim();
+  const status = $("socialLinkStatus");
+  const openLink = $("openSocialLink");
+  openLink.hidden = true;
+  if (!raw) {
+    status.textContent = "Paste a TikTok or Facebook video URL first. | الصق رابط فيديو TikTok أو Facebook أولاً.";
+    return;
+  }
+  let parsed;
+  try { parsed = new URL(raw); } catch (_) {
+    status.textContent = "The link format is invalid. Check the copied URL and try again. | صيغة الرابط غير صحيحة. راجع الرابط المنسوخ وحاول مرة أخرى.";
+    return;
+  }
+  const host = parsed.hostname.toLowerCase();
+  const supportedHost = host === "fb.watch" || host.endsWith(".fb.watch") ||
+    host === "tiktok.com" || host.endsWith(".tiktok.com") ||
+    host === "facebook.com" || host.endsWith(".facebook.com");
+  if (!["https:", "http:"].includes(parsed.protocol) || !supportedHost) {
+    status.textContent = "Only TikTok and Facebook links are supported here. | هذه الأداة تقبل روابط TikTok وFacebook فقط.";
+    return;
+  }
+  openLink.href = parsed.href;
+  openLink.hidden = false;
+  status.textContent = "Link format recognized. VIRIFIXO has not downloaded or analyzed the video from this link. Open the original post, use the platform's permitted save/share option if available, then choose the saved video above for local review. | تم التعرف على صيغة الرابط. لم يقم VIRIFIXO بتنزيل الفيديو أو فحصه من الرابط. افتح المنشور الأصلي واستخدم خيار الحفظ أو المشاركة المسموح به من المنصة إن توفر، ثم اختر الفيديو المحفوظ أعلاه للفحص المحلي.";
 });
 
 // تحليل EXIF
