@@ -5,6 +5,8 @@ on:
   pull_request:
     branches:
       - android/google-play-prep
+      - feature/security-authenticity-report
+      - design/android-about-2026-12-23
     paths:
       - "mobile/**"
       - "test/**"
