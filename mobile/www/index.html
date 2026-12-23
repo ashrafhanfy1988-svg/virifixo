@@ -10,6 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3556,var(--bg) 55%);color:var(--text);font:15px/1.65 system-ui,Arial,sans-serif}
 .app{max-width:520px;min-height:100vh;margin:auto;padding:18px 16px 92px}
 header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 20px}
+.header-actions{display:flex;align-items:center;gap:8px}.about-button{padding:7px 10px;font-size:12px;background:#142a43;border-color:#355574;color:var(--cyan)}
 .brand{font-size:23px;font-weight:900;letter-spacing:2px;color:var(--cyan)}
 button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--text);background:#1a304b}
 button.primary{background:linear-gradient(110deg,#287ce9,#5369e8);border:0;font-weight:700;width:100%;margin-top:12px}
@@ -54,7 +55,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">VIRIFIXO</div><button class="lang" id="language" type="button">العربية</button></header>
+<header><div class="brand">VIRIFIXO</div><div class="header-actions"><button class="about-button" type="button" data-go="about"><span aria-hidden="true">ⓘ</span> <span data-en="About" data-ar="عن المشروع">About</span></button><button class="lang" id="language" type="button">العربية</button></div></header>
 <main>
 <section class="screen" id="home">
  <div class="eyebrow" data-en="INDEPENDENT MEDIA VERIFICATION" data-ar="منصة مستقلة لمراجعة الوسائط">INDEPENDENT MEDIA VERIFICATION</div>
@@ -67,6 +68,34 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  </div>
  <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="مؤشرات وليست أحكاماً">Evidence, not assumptions</h2><p data-en="Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated." data-ar="بيانات المنصة وخصائص الملفات مؤشرات مساعدة، ولا تثبت بمفردها أصالة المحتوى أو التلاعب به.">Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated.</p></div>
  <div class="note" data-en="Prototype only: no account service, live YouTube API request, cloud upload, or payment is connected." data-ar="نموذج أولي فقط: لا يوجد اتصال بحسابات أو طلب فعلي إلى YouTube API أو رفع سحابي أو دفع.">Prototype only: no account service, live YouTube API request, cloud upload, or payment is connected.</div>
+</section>
+<section class="screen" id="about" hidden>
+ <div class="eyebrow" data-en="INDEPENDENT MEDIA VERIFICATION" data-ar="منصة مستقلة لمراجعة الوسائط">INDEPENDENT MEDIA VERIFICATION</div>
+ <h1 data-en="About VIRIFIXO" data-ar="عن VIRIFIXO">About VIRIFIXO</h1>
+ <p data-en="VIRIFIXO is an independent media-review prototype designed to organize observable file properties, public platform information and local safety indicators into a clear evidence report." data-ar="VIRIFIXO نموذج مستقل لمراجعة الوسائط، يهدف إلى تنظيم خصائص الملفات والمعلومات العامة للمنصات ومؤشرات السلامة المحلية في تقرير أدلة واضح.">VIRIFIXO is an independent media-review prototype designed to organize observable file properties, public platform information and local safety indicators into a clear evidence report.</p>
+ <div class="card">
+  <h2 data-en="Our principle" data-ar="مبدأ العمل">Our principle</h2>
+  <p><strong>Evidence, not assumptions.</strong></p>
+  <p data-en="Show what was checked, what was found, what was not checked, and the limits of each result. VIRIFIXO supports human review; it does not replace professional forensic examination." data-ar="نعرض ما تم فحصه وما ظهر وما لم يتم فحصه وحدود كل نتيجة. يدعم VIRIFIXO المراجعة البشرية ولا يحل محل الفحص الجنائي الرقمي المتخصص.">Show what was checked, what was found, what was not checked, and the limits of each result. VIRIFIXO supports human review; it does not replace professional forensic examination.</p>
+ </div>
+ <div class="card">
+  <h2 data-en="Current prototype" data-ar="الإمكانات الحالية في النموذج">Current prototype</h2>
+  <div class="plan"><div><strong data-en="Local image and video review" data-ar="مراجعة الصور والفيديو محلياً">Local image and video review</strong><p data-en="File properties, supported JPEG EXIF fields and five sampled video frames." data-ar="خصائص الملف وحقول EXIF المدعومة لصور JPEG وخمس عينات من إطارات الفيديو.">File properties, supported JPEG EXIF fields and five sampled video frames.</p></div></div>
+  <div class="plan"><div><strong data-en="SHA-256 evidence fingerprint" data-ar="بصمة الأدلة SHA-256">SHA-256 evidence fingerprint</strong><p data-en="Calculated locally over selected file bytes; it does not prove authenticity." data-ar="تُحسب محلياً من بايتات الملف المحدد ولا تثبت أصالة المحتوى.">Calculated locally over selected file bytes; it does not prove authenticity.</p></div></div>
+  <div class="plan"><div><strong>SafeLink & QR Shield</strong><p data-en="Limited local URL indicators and QR image decoding; no external reputation or antivirus scan." data-ar="مؤشرات محدودة للروابط وفك رموز QR محلياً، دون فحص سمعة خارجي أو مضاد فيروسات.">Limited local URL indicators and QR image decoding; no external reputation or antivirus scan.</p></div></div>
+  <div class="plan"><div><strong data-en="Evidence report" data-ar="تقرير الأدلة">Evidence report</strong><p data-en="Bilingual findings, explicit NOT TESTED states and local JSON export." data-ar="نتائج بالعربية والإنجليزية وحالات واضحة لما لم يُفحص وتصدير JSON محلي.">Bilingual findings, explicit NOT TESTED states and local JSON export.</p></div></div>
+  <div class="note" data-en="Android prototype limitation: YouTube currently validates URL format only; no live YouTube API verification is performed by this app build." data-ar="حدود نموذج Android: يتحقق حالياً من تنسيق رابط YouTube فقط؛ ولا ينفذ هذا الإصدار فحصاً فعلياً عبر YouTube API.">Android prototype limitation: YouTube currently validates URL format only; no live YouTube API verification is performed by this app build.</div>
+ </div>
+ <div class="card">
+  <h2 data-en="Proposed development" data-ar="التطوير المقترح">Proposed development</h2>
+  <p data-en="Media provenance integrations, evaluated manipulation indicators, authorized public-source verification, stronger report workflows and enterprise review tools are proposals only. Each requires technical validation, privacy and policy review, and measured testing before being described as available." data-ar="تكاملات مصدر الوسائط ومؤشرات التلاعب التي يتم تقييمها والتحقق من المصادر العامة المصرح بها وتطوير التقارير وأدوات المؤسسات كلها مقترحات فقط. ويتطلب كل منها تحققاً تقنياً ومراجعة للخصوصية والسياسات واختبارات قبل وصفه كميزة متاحة.">Media provenance integrations, evaluated manipulation indicators, authorized public-source verification, stronger report workflows and enterprise review tools are proposals only. Each requires technical validation, privacy and policy review, and measured testing before being described as available.</p>
+ </div>
+ <div class="card">
+  <h2 data-en="Strategic review" data-ar="المراجعة الاستراتيجية">Strategic review</h2>
+  <p data-en="VIRIFIXO is being prepared for independent technical evaluation and potential licensing, partnership or acquisition discussions with relevant technology and media organizations. No relationship, endorsement or acquisition interest is implied." data-ar="يجري إعداد VIRIFIXO للتقييم الفني المستقل ومناقشات محتملة بشأن الترخيص أو الشراكة أو الاستحواذ مع الجهات التقنية والإعلامية ذات الصلة. ولا يعني ذلك وجود علاقة أو اعتماد أو اهتمام مؤكد بالاستحواذ.">VIRIFIXO is being prepared for independent technical evaluation and potential licensing, partnership or acquisition discussions with relevant technology and media organizations. No relationship, endorsement or acquisition interest is implied.</p>
+  <p data-en="VIRIFIXO is independently developed and is not affiliated with or endorsed by YouTube, Google, Meta or any other company." data-ar="تم تطوير VIRIFIXO بصورة مستقلة، ولا يتبع YouTube أو Google أو Meta أو أي شركة أخرى ولا يحظى باعتمادها.">VIRIFIXO is independently developed and is not affiliated with or endorsed by YouTube, Google, Meta or any other company.</p>
+ </div>
+ <button class="primary" type="button" data-go="home" data-en="Back to home" data-ar="العودة للرئيسية">Back to home</button>
 </section>
 <section class="screen" id="safelink" hidden>
  <div class="eyebrow" data-en="LOCAL LINK REVIEW" data-ar="مراجعة الرابط محلياً">LOCAL LINK REVIEW</div><h1 data-en="SafeLink" data-ar="SafeLink">SafeLink</h1>
