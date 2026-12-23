@@ -384,6 +384,21 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 @media(max-width:760px){.feature-grid{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.site-nav{align-items:flex-start;flex-direction:column}.site-nav nav{gap:14px}.container{padding:0 12px}header{padding:35px 8px 28px}}
 @media print{.site-nav,.hero-actions,.partnership a{display:none!important}.feature-card,.roadmap-card{break-inside:avoid;background:white;color:#111}.feature-card p,.roadmap-card ul{color:#333}.investment{break-inside:avoid}}
 
+/* Tighten the gap between the version label and the independent-verification eyebrow. */
+header{padding-bottom:8px}
+.hero-intro{margin-top:4px;padding-top:4px}
+.hero-intro>.eyebrow{margin-top:0;margin-bottom:8px}
+@media(max-width:760px){
+  header{padding-bottom:8px}
+  .hero-intro{padding-top:4px}
+}
+
+/* Keep the main hero headline on one line across screen sizes. */
+.hero-intro h1{
+  white-space:nowrap;
+  font-size:clamp(16px,4.2vw,43px);
+}
+
 
 /* Bilingual release: English-first navigation and mixed-language controls. */
 html[dir="ltr"] body { direction:ltr; }
