@@ -971,8 +971,8 @@ $("file").addEventListener("change", async event => {
   if (!file) return;
 
   const fileName = file.name.toLowerCase();
-  const imageByExtension = /\\.(jpe?g|png|webp)$/i.test(fileName);
-  const videoByExtension = /\\.(mp4|webm|mov|m4v|ogv)$/i.test(fileName);
+  const imageByExtension = /\.(jpe?g|png|webp)$/i.test(fileName);
+  const videoByExtension = /\.(mp4|webm|mov|m4v|ogv)$/i.test(fileName);
   // بعض المتصفحات أو الملفات المنقولة قد لا توفر MIME type موثوقاً.
   const isImage = file.type.startsWith("image/") || (!file.type || file.type === "application/octet-stream") && imageByExtension;
   const isVideo = file.type.startsWith("video/") || (!file.type || file.type === "application/octet-stream") && videoByExtension;
@@ -1034,7 +1034,7 @@ $("file").addEventListener("change", async event => {
 
     video.onerror = () => {
       $("fileInfo").textContent +=
-        "\\nتعذر تشغيل معاينة الفيديو في هذا المتصفح أو أن صيغة الترميز غير مدعومة. جرّب ملف MP4 بترميز H.264.";
+        "\nتعذر تشغيل معاينة الفيديو في هذا المتصفح أو أن صيغة الترميز غير مدعومة. جرّب ملف MP4 بترميز H.264.";
     };
 
     $("exifInfo").textContent =
