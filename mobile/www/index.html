@@ -193,6 +193,17 @@ function renderReport(){
  const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null,reportData.creator].filter(Boolean).length;
  summary.dir="auto";summary.textContent=lang==="ar"?"حالة التقرير: فحوص غير مكتملة. توجد نتائج من "+done+" من 5 أقسام، لكن لا يوجد فحص شامل للبرمجيات الخبيثة أو سمعة الروابط أو كشف الصور المولدة/المركبة أو إثبات هوية الحسابات. لا تعتبر النتيجة ضماناً للسلامة.":"OVERALL STATUS: INSUFFICIENT CHECKS. Results are available in "+done+" of 5 sections, but comprehensive malware scanning, external URL reputation, AI/composite-media detection, and account-ownership verification are NOT TESTED. This is not a safety guarantee.";
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.dir="auto";p.dir="auto";p.className="report-text";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
+ add(lang==="ar"?"ملخص مراجعة المخاطر":"Risk review summary",lang==="ar"?[
+  "محتوى مولّد بالذكاء الاصطناعي: NOT TESTED — لا يتوفر حالياً كاشف متخصص في هذا التطبيق.",
+  "روابط مخفية أو ضارة داخل الفيديو/الوصف: NOT TESTED — لم يتم استخراج الروابط من الفيديو أو وصفه وفحص وجهتها.",
+  "صورة مضللة أو مركبة أو خارج السياق: NOT TESTED — معاينة الإطارات لا تثبت صحة الصورة أو سياقها.",
+  "هذه الحالات غير المختبرة ليست نتائج سلبية ولا تعني أن المحتوى آمن."
+ ]:[
+  "AI-generated content: NOT TESTED — this app does not currently include a specialized detector.",
+  "Hidden or malicious links in the video/description: NOT TESTED — links were not extracted from the video or its description and their destinations were not checked.",
+  "Misleading, composite, or out-of-context imagery: NOT TESTED — frame previews do not establish image authenticity or context.",
+  "These untested items are not negative findings and do not mean the content is safe."
+ ]);
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
@@ -231,11 +242,17 @@ document.getElementById("exportEvidence").addEventListener("click",()=>{
    qr:reportData.qr,
    creator_public_details:reportData.creator
   },
+  risk_review:{
+   ai_generated_media:{status:"NOT_TESTED",reason:"No specialized AI-generated media detector is currently implemented in this app."},
+   embedded_video_or_description_links:{status:"NOT_TESTED",reason:"Links are not extracted from the video or its description and their destinations are not checked."},
+   misleading_or_composite_imagery:{status:"NOT_TESTED",reason:"Frame previews do not establish image authenticity, manipulation, or context."}
+  },
   checks_not_performed:[
    "Antivirus and malware scanning",
    "External URL reputation and threat-intelligence lookup",
    "AI-generated image/video detection",
    "Composite-image and forensic manipulation detection",
+   "Extraction and destination checking of links embedded in video/description",
    "YouTube/Facebook/WhatsApp account ownership verification",
    "Audio analysis and audio/video synchronization"
   ],
