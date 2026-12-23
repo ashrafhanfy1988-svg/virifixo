@@ -50,6 +50,14 @@ test("About accurately discloses that this Android prototype only validates YouT
   assert.match(aboutMarkup, /no live YouTube API verification is performed/);
 });
 
+test("Evidence report explicitly separates AI, embedded-link, and misleading-image checks as NOT TESTED", () => {
+  assert.match(script, /AI-generated content: NOT TESTED/);
+  assert.match(script, /Hidden or malicious links in the video\/description: NOT TESTED/);
+  assert.match(script, /Misleading, composite, or out-of-context imagery: NOT TESTED/);
+  assert.match(script, /risk_review:/);
+  assert.match(script, /embedded_video_or_description_links:\{status:"NOT_TESTED"/);
+});
+
 test("About navigation uses the existing screen router and has no external side effects", () => {
   assert.ok(script.includes('document.querySelectorAll("[data-go]")'));
   assert.match(script, /function go\(id\)/);
