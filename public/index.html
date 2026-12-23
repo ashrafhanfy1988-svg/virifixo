@@ -1502,6 +1502,21 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     gallery.appendChild(card);
   });
 
+  // Risk categories are disclosed separately from the checks actually performed.
+  const riskSummary = document.createElement("div");
+  riskSummary.className = "warning";
+  riskSummary.dir = "auto";
+  riskSummary.style.unicodeBidi = "plaintext";
+  riskSummary.textContent =
+    "Risk review | مراجعة المخاطر: " +
+    "AI-generated media: NOT TESTED — no specialized detector is implemented. | " +
+    "المحتوى المولّد بالذكاء الاصطناعي: لم يُفحص — لا يوجد كاشف متخصص منفذ. " +
+    "Hidden or malicious links in video/description: NOT TESTED — links are not extracted and destinations are not checked. | " +
+    "الروابط المخفية أو الضارة داخل الفيديو أو وصفه: لم تُفحص — لم يتم استخراج الروابط وفحص وجهاتها. " +
+    "Misleading, composite, or out-of-context imagery: NOT TESTED — sample frames do not establish authenticity or context. | " +
+    "الصور المضللة أو المركبة أو الخارجة عن سياقها: لم تُفحص — الإطارات وحدها لا تثبت الأصالة أو السياق.";
+  fields.appendChild(riskSummary);
+
   const frameOutcome = extractionError
     ? frames.length + "/5 sample frames extracted; extraction was incomplete | تم استخراج " + frames.length + " من 5 إطارات؛ الاستخراج غير مكتمل"
     : "5/5 sample frames extracted | تم استخراج 5 من 5 إطارات";
