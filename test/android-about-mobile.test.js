@@ -64,6 +64,15 @@ test("About navigation uses the existing screen router and has no external side 
   assert.doesNotMatch(aboutMarkup, /href="https?:|window\.open|fetch\s*\(|XMLHttpRequest/);
 });
 
+
+test("local video review reports file metadata without extracting sample frames", () => {
+  assert.match(html, /id="mediaFile" type="file" accept="image\\/\\*,video\\/\\*"/);
+  assert.doesNotMatch(html, /sampleVideoFrames|videoFrames|frameGrid|canvas\\.toDataURL/);
+  assert.match(script, /Video duration: "\\+video\\.duration\\.toFixed\\(2\\)\\+" seconds/);
+  assert.match(script, /Dimensions: "\\+video\\.videoWidth\\+" × "\\+video\\.videoHeight/);
+  assert.match(script, /Frame extraction: NOT PERFORMED/);
+});
+
 test("About content is bilingual and has a route back to the home screen", () => {
   assert.match(aboutMarkup, /data-ar=/);
   assert.match(aboutMarkup, /data-en="Back to home" data-ar="العودة للرئيسية"/);
