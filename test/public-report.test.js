@@ -156,3 +156,15 @@ test("rejected local media files do not clear the previous valid selection state
   assert.ok(handler.indexOf("file.size > 500 * 1024 * 1024") < handler.indexOf("selectedMediaFile = null"));
   assert.ok(handler.includes("previous valid selection, if any, is unchanged"));
 });
+
+test("EXIF controls are shown only for image selections, not video selections", () => {
+  assert.ok(html.includes('id="exifPanel"'));
+  assert.ok(html.includes('class="panel hidden" id="exifPanel"'));
+  assert.ok(script.includes('$("exifPanel").classList.toggle("hidden", !isImage)'));
+});
+
+test("local media workflow presents one visible file picker instead of duplicate picker buttons", () => {
+  assert.ok(html.includes('id="file" type="file"'));
+  assert.ok(!html.includes('id="chooseMediaFile"'));
+  assert.ok(!script.includes('$("chooseMediaFile")'));
+});
