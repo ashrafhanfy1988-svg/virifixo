@@ -5,6 +5,7 @@ on:
     branches:
       - fix/public-report-bidi-sha256-2026-12-21
       - fix/restore-root-index-tail-2026-12-22
+      - fix/easier-local-media-input-2026-12-23
   pull_request:
     branches:
       - main
