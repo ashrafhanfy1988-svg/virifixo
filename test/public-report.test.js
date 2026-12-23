@@ -129,3 +129,34 @@ test("successful image analysis scrolls the generated report into view on mobile
   assert.ok(script.includes('$("imageResult").scrollIntoView({behavior:"smooth", block:"start"})'));
   assert.ok(!script.includes('$("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"})'));
 });
+
+
+const imageInspectorStart = script.indexOf("async function inspectImageFileIndicators(file) {");
+const imageInspectorEnd = script.indexOf("\\nasync function buildImageVerificationReport(file)", imageInspectorStart);
+assert.ok(imageInspectorStart >= 0 && imageInspectorEnd > imageInspectorStart, "image indicator inspector must exist");
+const inspectImageFileIndicators = new Function(
+  "imageExifData",
+  "return (" + script.slice(imageInspectorStart, imageInspectorEnd) + ");"
+)({});
+
+test("image URL inspection separates recognized metadata hosts from other URLs", async () => {
+  const sample = [
+    "https://www.w3.org/ns/credentials",
+    "https://cv.iptc.org/newscodes/",
+    "https://crt-c2pa.ssl.com/manifest",
+    "https://ocsp-c2pa.ssl.com/status",
+    "https://example.test/inspect",
+    "https://w3.org.example.test/not-a-trusted-host",
+    "https://evil-w3.org/not-a-trusted-host"
+  ].join("\\n");
+  const bytes = new TextEncoder().encode(sample);
+  const result = await inspectImageFileIndicators({
+    name: "metadata-fixture.jpg",
+    arrayBuffer: async () => bytes.buffer
+  });
+  assert.equal(result.metadataReferences.length, 4);
+  assert.equal(result.urls.length, 3);
+  assert.ok(result.urls.some(url => url.includes("example.test")));
+  assert.ok(result.urls.some(url => url.includes("w3.org.example.test")));
+  assert.ok(result.urls.some(url => url.includes("evil-w3.org")));
+});
