@@ -132,7 +132,7 @@ test("successful image analysis scrolls the generated report into view on mobile
 
 
 const imageInspectorStart = script.indexOf("async function inspectImageFileIndicators(file) {");
-const imageInspectorEnd = script.indexOf("\\nasync function buildImageVerificationReport(file)", imageInspectorStart);
+const imageInspectorEnd = script.indexOf("\nasync function buildImageVerificationReport(file)", imageInspectorStart);
 assert.ok(imageInspectorStart >= 0 && imageInspectorEnd > imageInspectorStart, "image indicator inspector must exist");
 const inspectImageFileIndicators = new Function(
   "imageExifData",
@@ -148,7 +148,7 @@ test("image URL inspection separates recognized metadata hosts from other URLs",
     "https://example.test/inspect",
     "https://w3.org.example.test/not-a-trusted-host",
     "https://evil-w3.org/not-a-trusted-host"
-  ].join("\\n");
+  ].join("\n");
   const bytes = new TextEncoder().encode(sample);
   const result = await inspectImageFileIndicators({
     name: "metadata-fixture.jpg",
