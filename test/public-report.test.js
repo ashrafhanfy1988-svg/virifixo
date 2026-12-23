@@ -124,3 +124,21 @@ test("root landing page retains a complete, syntactically valid inline script", 
   assert.ok(rootHtml.trimEnd().endsWith("</html>"), "root page closing HTML tag must be present");
   assert.ok(rootHtml.includes('id="captureFrames"'), "root page video frame control must remain present");
 });
+
+
+test("local media picker supports drag-and-drop and keyboard-accessible file selection", () => {
+  assert.ok(html.includes('id="fileDropZone"'));
+  assert.ok(html.includes('id="chooseMediaFile"'));
+  assert.ok(script.includes('fileDropZone.addEventListener("drop"'));
+  assert.ok(script.includes('fileDropZone.addEventListener("keydown"'));
+  assert.ok(script.includes('handleSelectedMediaFile(file)'));
+  assert.ok(script.includes('handleSelectedMediaFile(event.target.files[0])'));
+});
+
+test("TikTok and Facebook link helper validates URLs without claiming to download or analyze video", () => {
+  assert.ok(html.includes('id="socialVideoUrl"'));
+  assert.ok(html.includes('id="prepareSocialLink"'));
+  assert.ok(script.includes('host.endsWith(".tiktok.com")'));
+  assert.ok(script.includes('host.endsWith(".facebook.com")'));
+  assert.ok(script.includes("has not downloaded or analyzed the video"));
+});
