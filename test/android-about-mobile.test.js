@@ -20,6 +20,9 @@ const script = scriptMatch[1];
 test("About is reachable from the app header without adding another bottom-navigation tab", () => {
   assert.match(header, /data-go="about"/);
   assert.match(header, /data-en="About" data-ar="عن المشروع"/);
+  assert.match(header, /<svg class="about-icon" viewBox="0 0 24 24"/);
+  assert.match(header, /<path d="M12 2\.5 20 5\.7/);
+  assert.match(header, /<circle cx="11" cy="10\.5" r="3\.1"/);
   const navStart = html.indexOf('<nav aria-label="Main navigation">');
   const navEnd = html.indexOf("</nav>", navStart);
   const nav = html.slice(navStart, navEnd);
