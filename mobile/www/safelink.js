@@ -13,7 +13,21 @@
     const [x,y] = a;
     return x===0 || x===10 || x===127 || x>=224 || (x===169&&y===254) ||
       (x===172&&y>=16&&y<=31) || (x===192&&y===168) || (x===100&&y>=64&&y<=127) ||
-      (x===198&&(y===18||y===19)) || (x===192&&y===0) || (x===203&&y===0);
+      (x===198&&(y===18||y===19||y===51)) || (x===203&&y===0) ||
+      (x===192&&y===0) || (x===192&&y===88&&a[2]===99);
+  }
+  function privateIPv6(host) {
+    if (host==="::" || host==="::1" || /^f[cd]/i.test(host) ||
+        /^fe[89ab]/i.test(host) || /^fe[c-f]/i.test(host) ||
+        /^ff/i.test(host) || host.startsWith("2001:db8:")) return true;
+    if (!host.startsWith("::ffff:")) return false;
+    const mapped=host.slice(7);
+    if (mapped.includes(".")) return privateIPv4(mapped);
+    const groups=mapped.split(":");
+    if (groups.length<2) return false;
+    const high=parseInt(groups[groups.length-2],16), low=parseInt(groups[groups.length-1],16);
+    if (![high,low].every(n=>Number.isInteger(n)&&n>=0&&n<=65535)) return false;
+    return privateIPv4([high>>8,high&255,low>>8,low&255].join("."));
   }
   function analyzeUrl(input) {
     if (typeof input !== "string" || !input.trim()) return {ok:false,error:"Enter a URL to review."};
@@ -27,7 +41,7 @@
     const local=host==="localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host==="metadata.google.internal";
     const ipv4=/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host);
     const ipv6=host.includes(":");
-    if (local || (ipv4&&privateIPv4(host)) || (ipv6&&(host==="::"||host==="::1"||/^f[cd]/i.test(host)||/^fe[89ab]/i.test(host)||host.startsWith("2001:db8:"))))
+    if (local || (ipv4&&privateIPv4(host)) || (ipv6&&privateIPv6(host)))
       return {ok:false,blocked:true,error:"Local, private, or special-purpose network destinations are blocked."};
     const flags=[];
     const add=(code,detail,severity="caution")=>flags.push({code,detail,severity});

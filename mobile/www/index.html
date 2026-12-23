@@ -32,6 +32,7 @@ nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius
 .screen[hidden]{display:none}
 .plan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .plan:last-child{border:0}.tag{font-size:11px;color:var(--gold)}
+.card p{white-space:pre-wrap;overflow-wrap:anywhere}
 footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 [dir=rtl] .note{border-left:0;border-right:3px solid var(--gold)}[dir=rtl] .action{text-align:right}
 </style>
@@ -46,7 +47,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <p data-en="Check public YouTube metadata or inspect image and video files locally on your device." data-ar="افحص البيانات العامة لقنوات وفيديوهات YouTube أو حلّل الصور والفيديو محلياً على جهازك.">Check public YouTube metadata or inspect image and video files locally on your device.</p>
  <div class="actions">
   <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube check" data-ar="فحص YouTube">YouTube check</strong><small data-en="Channel or video URL" data-ar="رابط قناة أو فيديو">Channel or video URL</small></button><button class="action" data-go="report"><span class="ico">▤</span><strong data-en="Report" data-ar="تقرير">Report</strong><small data-en="Combined safety findings" data-ar="تقرير شامل عن نتائج الفحص">Combined safety findings</small></button>
-  <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="تحليل ملف محلي">Local media</strong><small data-en="Image, video, EXIF" data-ar="صورة وفيديو وبيانات EXIF">Image, video, EXIF</small></button><button class="action" data-go="safelink"><span class="ico">⌁</span><strong data-en="SafeLink" data-ar="فحص الروابط">SafeLink</strong><small data-en="Local URL indicators" data-ar="مؤشرات الرابط محلياً">Local URL indicators</small></button><button class="action" data-go="qrshield"><span class="ico">▦</span><strong data-en="QR Shield" data-ar="حماية QR">QR Shield</strong><small data-en="Offline image scan" data-ar="فحص الصور دون إنترنت">Offline image scan</small></button>
+  <button class="action" data-go="trustgate"><span class="ico">盾</span><strong>TRUST GATE</strong><small>Pre-click / pre-upload</small></button><button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="تحليل ملف محلي">Local media</strong><small data-en="Image, video, EXIF" data-ar="صورة وفيديو وبيانات EXIF">Image, video, EXIF</small></button><button class="action" data-go="safelink"><span class="ico">⌁</span><strong data-en="SafeLink" data-ar="فحص الروابط">SafeLink</strong><small data-en="Local URL indicators" data-ar="مؤشرات الرابط محلياً">Local URL indicators</small></button><button class="action" data-go="qrshield"><span class="ico">▦</span><strong data-en="QR Shield" data-ar="حماية QR">QR Shield</strong><small data-en="Offline image scan" data-ar="فحص الصور دون إنترنت">Offline image scan</small></button>
  </div>
  <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="مؤشرات وليست أحكاماً">Evidence, not assumptions</h2><p data-en="Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated." data-ar="بيانات المنصة وخصائص الملفات مؤشرات مساعدة، ولا تثبت بمفردها أصالة المحتوى أو التلاعب به.">Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated.</p></div>
  <div class="note" data-en="Prototype only: no account service, live YouTube API request, cloud upload, or payment is connected." data-ar="نموذج أولي فقط: لا يوجد اتصال بحسابات أو طلب فعلي إلى YouTube API أو رفع سحابي أو دفع.">Prototype only: no account service, live YouTube API request, cloud upload, or payment is connected.</div>
@@ -58,7 +59,21 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="analyzeSafeLink" type="button" data-en="Review URL locally" data-ar="فحص الرابط محلياً">Review URL locally</button><div class="status" id="safeLinkStatus" aria-live="polite">No URL has been reviewed.</div>
  <div class="note" data-en="Heuristic indicators only. This is not an antivirus or malware scanner, does not check reputation or redirects, and cannot guarantee safety." data-ar="مؤشرات استدلالية فقط. هذه ليست أداة مضاد فيروسات أو فحص برمجيات خبيثة، ولا تفحص السمعة أو التحويلات ولا تضمن السلامة.">Heuristic indicators only. This is not an antivirus or malware scanner, does not check reputation or redirects, and cannot guarantee safety.</div>
 </section>
-<section class="screen" id="qrshield" hidden>\n <div class="eyebrow" data-en="OFFLINE QR REVIEW" data-ar="فحص QR دون اتصال">OFFLINE QR REVIEW</div><h1>QR Shield</h1>\n <p data-en="Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded." data-ar="اختر صورة تحتوي على رموز QR. فك الترميز ومراجعة المحتوى يتمان على الجهاز ولا يتم رفع الصورة أو المحتوى.">Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded.</p>\n <label class="field" for="qrImageInput" data-en="Choose QR image (JPEG, PNG, WebP; max 10 MB)" data-ar="اختر صورة QR (JPEG أو PNG أو WebP؛ بحد أقصى 10 ميجابايت)">Choose QR image (JPEG, PNG, WebP; max 10 MB)</label><input id="qrImageInput" type="file" accept="image/jpeg,image/png,image/webp">\n <button class="primary" id="scanQrImage" type="button" data-en="Scan image locally" data-ar="فحص الصورة محلياً">Scan image locally</button><div class="status" id="qrStatus" aria-live="polite">No image selected.</div><div id="qrResults"></div>\n <div class="note" data-en="QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee." data-ar="لا يفتح QR Shield الروابط ولا يتصل بشبكات Wi-Fi ولا يرسل رسائل أو يحفظ جهات اتصال أو ينفذ إجراءات. يقدم مؤشرات فقط ولا يضمن الحماية من الفيروسات.">QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee.</div>\n</section>\n<section class="screen" id="youtube" hidden>
+<section class="screen" id="qrshield" hidden>
+ <div class="eyebrow" data-en="OFFLINE QR REVIEW" data-ar="فحص QR دون اتصال">OFFLINE QR REVIEW</div><h1>QR Shield</h1>
+ <p data-en="Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded." data-ar="اختر صورة تحتوي على رموز QR. فك الترميز ومراجعة المحتوى يتمان على الجهاز ولا يتم رفع الصورة أو المحتوى.">Select an image containing QR codes. Decoding and payload review happen on this device; no image or decoded value is uploaded.</p>
+ <label class="field" for="qrImageInput" data-en="Choose QR image (JPEG, PNG, WebP; max 10 MB)" data-ar="اختر صورة QR (JPEG أو PNG أو WebP؛ بحد أقصى 10 ميجابايت)">Choose QR image (JPEG, PNG, WebP; max 10 MB)</label><input id="qrImageInput" type="file" accept="image/jpeg,image/png,image/webp">
+ <button class="primary" id="scanQrImage" type="button" data-en="Scan image locally" data-ar="فحص الصورة محلياً">Scan image locally</button><div class="status" id="qrStatus" aria-live="polite">No image selected.</div><div id="qrResults"></div>
+ <div class="note" data-en="QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee." data-ar="لا يفتح QR Shield الروابط ولا يتصل بشبكات Wi-Fi ولا يرسل رسائل أو يحفظ جهات اتصال أو ينفذ إجراءات. يقدم مؤشرات فقط ولا يضمن الحماية من الفيروسات.">QR Shield does not open links, join Wi-Fi, send messages, save contacts, or execute actions. It provides indicators only, not an antivirus guarantee.</div>
+</section>
+<section class="screen" id="trustgate" hidden>
+ <div class="eyebrow" data-en="PRE-ACTION PROTECTION" data-ar="الحماية قبل الإجراء">PRE-ACTION PROTECTION</div><h1 data-en="VIRIFIXO TRUST GATE" data-ar="بوابة الثقة VIRIFIXO">VIRIFIXO TRUST GATE</h1>
+ <p data-en="Review a link before opening it, or fingerprint a file before upload. Checks run locally; the destination is not opened and the file is not uploaded." data-ar="راجع الرابط قبل فتحه، أو أنشئ بصمة للملف قبل رفعه. تتم الفحوص محلياً؛ لا يتم فتح الرابط أو رفع الملف.">Review a link before opening it, or fingerprint a file before upload. Checks run locally; the destination is not opened and the file is not uploaded.</p>
+ <section class="card"><h2 data-en="Pre-click link review" data-ar="مراجعة الرابط قبل فتحه">Pre-click link review</h2><label class="field" for="trustGateUrl" data-en="URL to review" data-ar="الرابط المطلوب مراجعته">URL to review</label><textarea id="trustGateUrl" maxlength="2048" placeholder="https://example.com"></textarea><button class="primary" id="trustGateCheckUrl" type="button" data-en="Review link locally" data-ar="مراجعة الرابط محلياً">Review link locally</button><div class="status" id="trustGateUrlResult" aria-live="polite" data-en="No link reviewed." data-ar="لم تتم مراجعة أي رابط.">No link reviewed.</div></section>
+ <section class="card"><h2 data-en="Pre-upload file fingerprint" data-ar="بصمة الملف قبل رفعه">Pre-upload file fingerprint</h2><p data-en="Select a file to calculate its SHA-256 fingerprint locally. This is not a malware scan." data-ar="اختر ملفاً لحساب بصمة SHA-256 محلياً. هذا ليس فحصاً للبرمجيات الخبيثة.">Select a file to calculate its SHA-256 fingerprint locally. This is not a malware scan.</p><label class="field" for="trustGateFile" data-en="Choose file (max 100 MB)" data-ar="اختر ملفاً (بحد أقصى 100 ميجابايت)">Choose file (max 100 MB)</label><input id="trustGateFile" type="file"><button class="primary" id="trustGateCheckFile" type="button" data-en="Fingerprint file locally" data-ar="إنشاء بصمة الملف محلياً">Fingerprint file locally</button><div class="status" id="trustGateFileResult" aria-live="polite" data-en="No file fingerprinted." data-ar="لم يتم إنشاء بصمة لأي ملف.">No file fingerprinted.</div></section>
+ <div class="note" data-en="Only a short file-header signature check is performed; full file-structure validation, URL reputation, redirect inspection, antivirus, and malware scanning are not connected. “No indicators found” and a file hash do not mean safe." data-ar="يتم فحص ترويسة الملف القصيرة فقط؛ ولا يوجد تحقق كامل من بنية الملف أو سمعة الروابط أو التحويلات أو مضاد فيروسات أو ماسح برمجيات خبيثة. عدم ظهور مؤشرات أو وجود بصمة لا يعني أن الملف آمن.">No URL reputation provider, redirect inspection, antivirus engine, or malware scanner is connected. “No indicators found” and a file hash do not mean safe.</div>
+</section>
+<section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
  <p data-en="Enter one public channel or video URL. This prototype validates the format only." data-ar="أدخل رابط قناة عامة أو فيديو. هذا النموذج يتحقق من شكل الرابط فقط.">Enter one public channel or video URL. This prototype validates the format only.</p>
  <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/@channel">
@@ -79,8 +94,37 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
  <p data-en="A combined summary of the latest checks performed in this app on this device." data-ar="ملخص موحد لآخر الفحوص التي أجراها التطبيق على هذا الجهاز.">A combined summary of the latest checks performed in this app on this device.</p>
  <div class="note" data-en="A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked." data-ar="يحدد التقرير المؤشرات ولا يثبت أن شخصاً مخترق أو أن الفيديو يحتوي برمجية ضارة. ستظهر العناصر التي لم تُفحص بوضوح.">A report can identify indicators, not prove that a person is a hacker or that a video contains malware. Unchecked items are clearly marked.</div>
+ <section class="card" aria-labelledby="sourceContextTitle">
+  <h2 id="sourceContextTitle" data-en="Account & source context" data-ar="بيانات الحساب ومصدر المحتوى">Account & source context</h2>
+  <p data-en="Optional manual notes about a public Facebook or WhatsApp source. VIRIFIXO does not fetch private profile data or identify the real person behind an account." data-ar="ملاحظات اختيارية تدخلها يدوياً عن مصدر عام على Facebook أو WhatsApp. لا يجلب VIRIFIXO بيانات خاصة ولا يحدد الهوية الحقيقية لصاحب الحساب.">Optional manual notes about a public Facebook or WhatsApp source. VIRIFIXO does not fetch private profile data or identify the real person behind an account.</p>
+  <label class="field" for="sourcePlatform" data-en="Platform" data-ar="المنصة">Platform</label>
+  <select id="sourcePlatform" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+   <option value="Facebook">Facebook</option><option value="WhatsApp">WhatsApp</option>
+  </select>
+  <label class="field" for="sourceUrl" data-en="Public profile or post URL" data-ar="رابط عام للحساب أو المنشور">Public profile or post URL</label>
+  <input id="sourceUrl" type="url" placeholder="https://www.facebook.com/..." autocomplete="off">
+  <label class="field" for="sourceDisplayName" data-en="Visible display name (optional)" data-ar="الاسم الظاهر (اختياري)">Visible display name (optional)</label>
+  <input id="sourceDisplayName" type="text" maxlength="120" autocomplete="off" placeholder="Public page / business name">
+  <label class="field" for="sourceDescription" data-en="Public post context (optional)" data-ar="سياق المنشور العام (اختياري)">Public post context (optional)</label>
+  <textarea id="sourceDescription" maxlength="500" placeholder="Short factual note; do not enter private messages or phone numbers."></textarea>
+  <button class="primary" id="saveSourceContext" type="button" data-en="Add context to this report" data-ar="إضافة البيانات إلى التقرير">Add context to this report</button>
+  <div class="status" id="sourceContextStatus" aria-live="polite">No account context added.</div>
+  <div class="note" data-en="Manual/user-provided only. The account holder's real-world identity is not verified. Private WhatsApp data, contacts, messages and hidden profile details are not accessed. URL query parameters are removed from the report to reduce accidental token exposure." data-ar="بيانات يدوية يقدمها المستخدم فقط. لا يتم التحقق من الهوية الحقيقية لصاحب الحساب، ولا يتم الوصول إلى بيانات WhatsApp الخاصة أو جهات الاتصال أو الرسائل أو تفاصيل الحساب المخفية. تُحذف معاملات الرابط الإضافية من التقرير لتقليل كشف الرموز السرية بالخطأ.">Manual/user-provided only. The account holder's real-world identity is not verified. Private WhatsApp data, contacts, messages and hidden profile details are not accessed. URL query parameters are removed from the report to reduce accidental token exposure.</div>
+ </section>
  <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
+ <button class="primary" id="createEvidencePassport" type="button" data-en="Create Evidence Passport (JSON)" data-ar="إنشاء جواز الأدلة (JSON)">Create Evidence Passport (JSON)</button>
+ <div class="status" id="passportStatus" aria-live="polite">Select and analyze a media file before exporting.</div>
+ <section class="card" aria-labelledby="verifyPassportTitle">
+  <h2 id="verifyPassportTitle" data-en="Verify an Evidence Passport" data-ar="التحقق من جواز الأدلة">Verify an Evidence Passport</h2>
+  <p data-en="Choose an exported JSON passport. Optionally select the original media to compare its SHA-256 fingerprint. Verification is performed locally." data-ar="اختر ملف جواز الأدلة بصيغة JSON. ويمكنك اختيار الملف الأصلي اختيارياً لمقارنة بصمة SHA-256. يتم التحقق محلياً.">Choose an exported JSON passport. Optionally select the original media to compare its SHA-256 fingerprint. Verification is performed locally.</p>
+  <label class="field" for="passportFile" data-en="Evidence Passport JSON" data-ar="ملف جواز الأدلة JSON">Evidence Passport JSON</label>
+  <input id="passportFile" type="file" accept=".json,application/json">
+  <label class="field" for="passportOriginalFile" data-en="Original media (optional)" data-ar="الملف الأصلي (اختياري)">Original media (optional)</label>
+  <input id="passportOriginalFile" type="file" accept="image/*,video/*,audio/*">
+  <button class="primary" id="verifyEvidencePassport" type="button" data-en="Verify package" data-ar="التحقق من الحزمة">Verify package</button>
+  <div class="status" id="passportVerifyStatus" aria-live="polite">No package selected.</div>
+ </section>
 </section>
 <section class="screen" id="account" hidden>
  <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
@@ -99,31 +143,113 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </div>
 <nav aria-label="Main navigation">
  <button data-go="home" aria-current="page">⌂<br><span data-en="Home" data-ar="الرئيسية">Home</span></button>
- <button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
+ <button data-go="trustgate">盾<br><span>TRUST GATE</span></button><button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
  <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
  <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
 </nav>
-<script src="vendor/jsQR.js"></script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script>
+<script src="vendor/jsQR.js"></script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script><script src="trust-gate.js"></script><script src="account-source.js"></script><script src="evidence-passport.js"></script>
 <script>
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null;
-const reportData={youtube:null,media:null,safeLink:null,qr:[]};
+const reportData={youtube:null,media:null,safeLink:null,trustGateUrl:null,trustGateFile:null,qr:[],sourceContext:null};
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");details.replaceChildren();
- const done=[reportData.youtube,reportData.media,reportData.safeLink,reportData.qr.length?reportData.qr:null].filter(Boolean).length;
- summary.textContent=lang==="ar"?"الفحوص ذات النتائج: "+done+" من 4. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Checks with results: "+done+" of 4. This report shows indicators and does not guarantee safety.";
+ const trustGateDone=Boolean((reportData.trustGateUrl&&reportData.trustGateUrl.length)||(reportData.trustGateFile&&reportData.trustGateFile.length));
+ const done=[reportData.youtube,reportData.media,reportData.safeLink,trustGateDone,reportData.qr.length?reportData.qr:null,reportData.sourceContext].filter(Boolean).length;
+ summary.textContent=lang==="ar"?"الأقسام ذات النتائج: "+done+" من 6. التقرير يعرض مؤشرات ولا يضمن السلامة.":"Sections with results: "+done+" of 6. This report shows indicators and does not guarantee safety.";
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
+ const trustGateLines=[...(reportData.trustGateUrl||[]),...(reportData.trustGateFile||[])];
+ add("VIRIFIXO TRUST GATE",trustGateLines.length?trustGateLines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("QR Shield",reportData.qr.length?reportData.qr:[lang==="ar"?"لم يتم فحص صورة QR.":"No QR image has been scanned."]);
+ add(lang==="ar"?"بيانات الحساب والمصدر":"Account & source context",reportData.sourceContext?reportData.sourceContext.lines:[lang==="ar"?"لم تتم إضافة بيانات حساب أو مصدر.":"No account or source context was added."]);
  const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات وعينات الإطارات فقط. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics, file properties and sampled frames only. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
+document.getElementById("verifyEvidencePassport").addEventListener("click",async()=>{
+ const status=document.getElementById("passportVerifyStatus");
+ const passportFile=document.getElementById("passportFile").files?.[0];
+ const originalFile=document.getElementById("passportOriginalFile").files?.[0]||null;
+ if(!passportFile){status.textContent=lang==="ar"?"اختر ملف جواز الأدلة أولاً.":"Choose an Evidence Passport JSON file first.";return;}
+ status.textContent=lang==="ar"?"جارٍ التحقق محلياً…":"Verifying locally…";
+ try{
+  if(passportFile.size>5*1024*1024)throw new Error("Passport JSON exceeds the 5 MB safety limit.");
+  const passport=JSON.parse(await passportFile.text());
+  const result=await window.VIRIFIXOEvidencePassport.verifyPassport(passport,originalFile);
+  if(!result.ok){status.textContent=(lang==="ar"?"فشل التحقق: ":"Verification failed: ")+(result.error||"Integrity check failed.");return;}
+  const mediaMatch=result.originalFileMatch===null?(lang==="ar"?"لم يتم اختيار الملف الأصلي":"Original media not supplied"):(result.originalFileMatch?(lang==="ar"?"بصمة الملف الأصلي مطابقة":"Original media hash matches"):(lang==="ar"?"بصمة الملف الأصلي لا تطابق":"Original media hash does NOT match"));
+  status.textContent=(lang==="ar"?"سلسلة الأحداث سليمة. ":"Event chain is valid. ")+mediaMatch+". Case ID: "+String(passport.caseId||"unknown");
+ }catch(error){status.textContent=(lang==="ar"?"تعذر التحقق: ":"Could not verify: ")+(error.message||"Invalid package.");}
+});
+document.getElementById("createEvidencePassport").addEventListener("click",async()=>{
+ const button=document.getElementById("createEvidencePassport"),status=document.getElementById("passportStatus");
+ if(!selectedMediaFile){status.textContent=lang==="ar"?"اختر وحلّل صورة أو فيديو أولاً.":"Select and analyze an image or video first.";return;}
+ button.disabled=true;status.textContent=lang==="ar"?"جارٍ إنشاء جواز الأدلة محلياً…":"Creating Evidence Passport locally…";
+ try{
+  renderReport();
+  const passport=await window.VIRIFIXOEvidencePassport.createPassport({
+   file:selectedMediaFile,
+   report:reportData,
+   sourceContext:reportData.sourceContext
+  });
+  const blob=new Blob([JSON.stringify(passport,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=passport.caseId.toLowerCase()+"-evidence-passport.json";
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent=(lang==="ar"?"تم إنشاء الملف محلياً. رقم الحالة: ":"Created locally. Case ID: ")+passport.caseId+" | SHA-256: "+passport.evidence.sha256+" | "+passport.eventLog.length+" linked events. No media upload.";
+ }catch(error){status.textContent=(lang==="ar"?"تعذر إنشاء جواز الأدلة: ":"Could not create Evidence Passport: ")+(error.message||"Unknown error.");}
+ finally{button.disabled=false;}
+});
+
+document.getElementById("saveSourceContext").addEventListener("click",()=>{
+ const result=window.VIRIFIXOAccountSource.capture({
+  platform:document.getElementById("sourcePlatform").value,
+  url:document.getElementById("sourceUrl").value,
+  displayName:document.getElementById("sourceDisplayName").value,
+  description:document.getElementById("sourceDescription").value
+ });
+ const out=document.getElementById("sourceContextStatus");
+ if(!result.ok){out.textContent=result.error;return;}
+ const r=result.record;
+ const lines=["Platform: "+r.platform,"Submitted public URL: "+r.url+(r.queryOrFragmentRemoved?" [query/fragment removed]":""),"Collection method: "+r.collectionMethod,"Observed at: "+r.observedAt,"Visible display name: "+(r.displayName||"NOT PROVIDED"),"Public context note: "+(r.description||"NOT PROVIDED"),"Real-world account-holder identity: "+r.identityStatus,"Private account data: "+r.privateDataStatus];
+ reportData.sourceContext={lines};
+ out.textContent=lang==="ar"?"تمت إضافة السياق المقدم يدوياً إلى التقرير. لم يتم جلب بيانات من المنصة.":"User-provided context added to the report. No platform data was fetched.";
+});
+
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
+
+document.getElementById("trustGateCheckUrl").addEventListener("click",async()=>{
+ const out=document.getElementById("trustGateUrlResult");out.textContent=lang==="ar"?"جارٍ الفحص محلياً…":"Reviewing locally…";
+ try{
+  const r=await window.VIRIFIXOTrustGate.reviewUrl(document.getElementById("trustGateUrl").value);
+  if(!r.ok){const message=lang==="ar"?"تعذر إكمال مراجعة الرابط. تحقق من صيغة الرابط وحاول مرة أخرى.":r.error;out.textContent=message;reportData.trustGateUrl=[(lang==="ar"?"فشل فحص ما قبل الفتح: ":"Pre-click review failed: ")+message];return;}
+  const arabicVerdicts={HIGH_RISK:"مخاطر مرتفعة",CAUTION:"يتطلب الحذر",NO_KNOWN_INDICATORS:"لم تظهر مؤشرات معروفة ضمن الفحص المحدود"};
+  const arabicSignals={HTTP_NOT_ENCRYPTED:"الرابط لا يستخدم اتصال HTTPS المشفر",IP_ADDRESS_HOST:"الرابط يستخدم عنوان IP بدلاً من اسم نطاق معروف",PUNYCODE_HOST:"اسم النطاق يحتوي على أحرف دولية قد تُستخدم في أسماء متشابهة",SHORTENED_URL:"الرابط مختصر ولم يتم التحقق من وجهته النهائية",UNCOMMON_PORT:"الرابط يستخدم منفذاً غير معتاد",MANY_SUBDOMAINS:"اسم المضيف يحتوي على نطاقات فرعية عديدة",POSSIBLE_BRAND_IMPERSONATION:"قد يحتوي اسم النطاق على تقليد لعلامة تجارية",SENSITIVE_PARAMETER:"قد يحتوي الرابط على رمز وصول أو معلومة سرية؛ تم إخفاء قيمتها"};
+  const lines=lang==="ar"
+   ?["نتيجة مراجعة ما قبل الفتح: "+(arabicVerdicts[r.verdict]||"غير محددة"),"المضيف: "+r.hostname,...r.signals.map(x=>arabicSignals[x.code]||"مؤشر إضافي: "+x.code),"فحص التحويلات: لم يتم","سمعة الرابط خارجياً: غير متصلة","فحص البرمجيات الخبيثة: لم يتم",r.flags.length?"ظهرت مؤشرات تستدعي الحذر. لا تفتح الرابط اعتماداً على هذا الفحص وحده.":"لم تظهر مؤشرات ضمن هذه الفحوص المحلية المحدودة، وهذا لا يثبت أن الرابط آمن."]
+   :["Pre-click verdict: "+r.verdict,"Host: "+r.hostname,...r.signals.map(x=>x.code+": "+x.detail),"Redirect inspection: NOT PERFORMED","External reputation: NOT CONNECTED","Malware scan: NOT PERFORMED",r.message];
+  out.textContent=lines.join("\n");reportData.trustGateUrl=lines;
+ }catch(e){const message=lang==="ar"?"حدث خطأ أثناء مراجعة الرابط محلياً.":"Could not review this URL locally.";out.textContent=message;reportData.trustGateUrl=[message];}
+});
+document.getElementById("trustGateCheckFile").addEventListener("click",async()=>{
+ const out=document.getElementById("trustGateFileResult"),file=document.getElementById("trustGateFile").files?.[0];
+ if(!file){out.textContent=lang==="ar"?"اختر ملفاً أولاً.":"Choose a file first.";return;}
+ out.textContent=lang==="ar"?"جارٍ إنشاء البصمة محلياً…":"Fingerprinting locally…";
+ try{
+  const r=await window.VIRIFIXOTrustGate.fingerprintFile(file);
+  if(!r.ok){const message=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":r.error;out.textContent=message;reportData.trustGateFile=[(lang==="ar"?"فشلت مراجعة ما قبل الرفع: ":"Pre-upload review failed: ")+message];return;}
+  const lines=lang==="ar"
+   ?["تم إنشاء بصمة ما قبل الرفع","الملف: "+r.name,"النوع: "+r.mimeType,"الحجم: "+r.sizeBytes+" بايت","SHA-256: "+r.sha256,"مراجعة البيانات الوصفية: خصائص أساسية فقط","توقيع الملف: "+r.signature.detectedType+" ("+({recognized:"تم التعرف عليه",mismatch:"عدم تطابق",unrecognized:"غير معروف"}[r.signature.status]||"غير محسوم")+")","تطابق الامتداد ونوع MIME: "+(r.signature.mismatch?"يوجد اختلاف":r.signature.status==="unrecognized"?"غير محسوم":"لا يوجد اختلاف معروف"),"التحقق الكامل من بنية الملف: لم يتم","فحص البرمجيات الخبيثة: لم يتم","الحكم: لم يتم فحص الأمان","تم إنشاء بصمة محلية فقط؛ لم يتم رفع الملف أو فحصه بحثاً عن برمجيات خبيثة."]
+   :["Pre-upload fingerprint created","File: "+r.name,"Type: "+r.mimeType,"Size: "+r.sizeBytes+" bytes","SHA-256: "+r.sha256,"Metadata review: BASIC PROPERTIES ONLY","File signature: "+r.signature.detectedType+" ("+r.signature.status.toUpperCase()+")","Extension/MIME consistency: "+(r.signature.mismatch?"MISMATCH":r.signature.status==="unrecognized"?"INCONCLUSIVE":"NO KNOWN MISMATCH"),"Full file structure validation: NOT PERFORMED","Malware scan: NOT PERFORMED","Verdict: NOT SECURITY SCANNED",r.message];
+  out.textContent=lines.join("\n");reportData.trustGateFile=lines;
+ }catch(e){const message=lang==="ar"?"تعذر إنشاء بصمة الملف. تحقق من الملف ومساحته ثم حاول مرة أخرى.":"Fingerprint failed: "+(e.message||"Unknown error.");out.textContent=message;reportData.trustGateFile=[message];}
+});
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  const result=window.VIRIFIXOSafeLink.analyzeUrl(document.getElementById("safeLinkInput").value);
  const out=document.getElementById("safeLinkStatus");
