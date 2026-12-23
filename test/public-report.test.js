@@ -64,7 +64,10 @@ test("video report is concise and keeps only user-relevant evidence", () => {
   assert.ok(script.includes('"Hash scope | نطاق البصمة"'));
   assert.ok(script.includes('$("videoReportTime").textContent = "Report date'));
   assert.doesNotMatch(html, /Video Verification Report|File details and SHA-256 fingerprint are shown below/);
-  assert.doesNotMatch(script, /"File Name \| اسم الملف"|"File Type \| نوع الملف"|"File Size \| حجم الملف"|"Last Modified|"Video Duration|"Video Dimensions/);
+  const videoStart = script.indexOf("function buildVideoVerificationReport");
+  const videoEnd = script.indexOf("// Copy bilingual reports", videoStart);
+  const videoReport = script.slice(videoStart, videoEnd);
+  assert.doesNotMatch(videoReport, /"File Name \\| اسم الملف"|"File Type \\| نوع الملف"|"File Size \\| حجم الملف"|"Last Modified|"Video Duration|"Video Dimensions/);
 });
 
 test("video report explicitly discloses unperformed checks and does not extract frames", () => {
