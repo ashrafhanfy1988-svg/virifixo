@@ -56,6 +56,8 @@ test("Evidence report explicitly separates AI, embedded-link, and misleading-ima
   assert.match(script, /Misleading, composite, or out-of-context imagery: NOT TESTED/);
   assert.match(script, /risk_review:/);
   assert.match(script, /embedded_video_or_description_links:\{status:"NOT_TESTED"/);
+  assert.match(script, /device_or_account_compromise:\{status:"NOT_CHECKED"/);
+  assert.match(script, /Device\/account compromise: NOT CHECKED/);
 });
 
 test("About navigation uses the existing screen router and has no external side effects", () => {
