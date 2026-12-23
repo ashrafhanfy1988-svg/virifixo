@@ -171,7 +171,7 @@ test("local media workflow presents one visible file picker instead of duplicate
 
 
 test("public page keeps one concise About description and removes duplicated feature explanations", () => {
-  assert.equal((html.match(/About VIRIFIXO \\| عن VIRIFIXO/g) || []).length, 1);
+  assert.equal((html.match(/<summary>ABOUT VIRIFIXO \\| حول VIRIFIXO<\\/summary>/g) || []).length, 1);
   assert.ok(html.includes("Local image preview, available EXIF metadata, and SHA-256 file fingerprint."));
   assert.ok(!html.includes("VIRIFIXO combines initial review tools with an organized interface"));
   assert.ok(!html.includes("Investment &amp; Growth | استثمار وتوسع"));
