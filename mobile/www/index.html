@@ -197,11 +197,13 @@ function renderReport(){
   "محتوى مولّد بالذكاء الاصطناعي: NOT TESTED — لا يتوفر حالياً كاشف متخصص في هذا التطبيق.",
   "روابط مخفية أو ضارة داخل الفيديو/الوصف: NOT TESTED — لم يتم استخراج الروابط من الفيديو أو وصفه وفحص وجهتها.",
   "صورة مضللة أو مركبة أو خارج السياق: NOT TESTED — لا يتوفر محلل جنائي بصري أو مقارنة بسياق المصدر لإثبات أصالة الصورة أو سياقها.",
+  "اختراق الجهاز أو الحساب: NOT CHECKED — لا يفحص هذا التطبيق أمان الجهاز أو جلسات الحساب.",
   "هذه الحالات غير المختبرة ليست نتائج سلبية ولا تعني أن المحتوى آمن."
  ]:[
   "AI-generated content: NOT TESTED — this app does not currently include a specialized detector.",
   "Hidden or malicious links in the video/description: NOT TESTED — links were not extracted from the video or its description and their destinations were not checked.",
   "Misleading, composite, or out-of-context imagery: NOT TESTED — no visual forensic classifier or source-context comparison is implemented.",
+  "Device/account compromise: NOT CHECKED — this app does not inspect device security or account sessions.",
   "These untested items are not negative findings and do not mean the content is safe."
  ]);
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
@@ -245,7 +247,8 @@ document.getElementById("exportEvidence").addEventListener("click",()=>{
   risk_review:{
    ai_generated_media:{status:"NOT_TESTED",reason:"No specialized AI-generated media detector is currently implemented in this app."},
    embedded_video_or_description_links:{status:"NOT_TESTED",reason:"Links are not extracted from the video or its description and their destinations are not checked."},
-   misleading_or_composite_imagery:{status:"NOT_TESTED",reason:"No visual forensic classifier or source-context comparison is implemented."}
+   misleading_or_composite_imagery:{status:"NOT_TESTED",reason:"No visual forensic classifier or source-context comparison is implemented."},
+   device_or_account_compromise:{status:"NOT_CHECKED",reason:"This app does not inspect device security, account sessions, or signs of account compromise."}
   },
   checks_not_performed:[
    "Antivirus and malware scanning",
@@ -253,6 +256,7 @@ document.getElementById("exportEvidence").addEventListener("click",()=>{
    "AI-generated image/video detection",
    "Composite-image and forensic manipulation detection",
    "Extraction and destination checking of links embedded in video/description",
+   "Device/account compromise and session-security checks",
    "YouTube/Facebook/WhatsApp account ownership verification",
    "Audio analysis and audio/video synchronization"
   ],
