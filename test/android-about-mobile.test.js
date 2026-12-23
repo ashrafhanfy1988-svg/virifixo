@@ -69,7 +69,7 @@ test("About navigation uses the existing screen router and has no external side 
 });
 
 
-test("local video review reports file metadata without extracting sample frames", () => {
+test("local video review reports a concise result without extracting sample frames", () => {
   assert.ok(html.includes('id="mediaFile" type="file" accept="image/*,video/*"'));
   assert.doesNotMatch(html, /sampleVideoFrames|videoFrames|frameGrid|canvas\.toDataURL/);
   assert.match(script, /Video preview is ready locally/);
