@@ -80,7 +80,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  </div>
  <div class="card">
   <h2 data-en="Current prototype" data-ar="الإمكانات الحالية في النموذج">Current prototype</h2>
-  <div class="plan"><div><strong data-en="Local image and video review" data-ar="مراجعة الصور والفيديو محلياً">Local image and video review</strong><p data-en="File properties, supported JPEG EXIF fields and five sampled video frames." data-ar="خصائص الملف وحقول EXIF المدعومة لصور JPEG وخمس عينات من إطارات الفيديو.">File properties, supported JPEG EXIF fields and five sampled video frames.</p></div></div>
+  <div class="plan"><div><strong data-en="Local image and video review" data-ar="مراجعة الصور والفيديو محلياً">Local image and video review</strong><p data-en="File properties, supported JPEG EXIF fields, and video duration/dimensions." data-ar="خصائص الملف وحقول EXIF المدعومة لصور JPEG ومدة الفيديو وأبعاده.">File properties, supported JPEG EXIF fields, and video duration/dimensions.</p></div></div>
   <div class="plan"><div><strong data-en="SHA-256 evidence fingerprint" data-ar="بصمة الأدلة SHA-256">SHA-256 evidence fingerprint</strong><p data-en="Calculated locally over selected file bytes; it does not prove authenticity." data-ar="تُحسب محلياً من بايتات الملف المحدد ولا تثبت أصالة المحتوى.">Calculated locally over selected file bytes; it does not prove authenticity.</p></div></div>
   <div class="plan"><div><strong>SafeLink & QR Shield</strong><p data-en="Limited local URL indicators and QR image decoding; no external reputation or antivirus scan." data-ar="مؤشرات محدودة للروابط وفك رموز QR محلياً، دون فحص سمعة خارجي أو مضاد فيروسات.">Limited local URL indicators and QR image decoding; no external reputation or antivirus scan.</p></div></div>
   <div class="plan"><div><strong data-en="Evidence report" data-ar="تقرير الأدلة">Evidence report</strong><p data-en="Bilingual findings, explicit NOT TESTED states and local JSON export." data-ar="نتائج بالعربية والإنجليزية وحالات واضحة لما لم يُفحص وتصدير JSON محلي.">Bilingual findings, explicit NOT TESTED states and local JSON export.</p></div></div>
@@ -145,8 +145,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <p data-en="Choose an image or video. The prototype previews it locally and does not upload it." data-ar="اختر صورة أو فيديو. يعرض النموذج الملف محلياً ولا يرفعه إلى أي خادم.">Choose an image or video. The prototype previews it locally and does not upload it.</p>
  <label class="field" for="mediaFile" data-en="Select a file" data-ar="اختر ملفاً">Select a file</label><input id="mediaFile" type="file" accept="image/*,video/*">
  <button class="primary" id="analyzeMedia" type="button" disabled data-en="Analyze selected media" data-ar="تحليل الملف المحدد">Analyze selected media</button>
- <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div><div id="videoFrames" class="card" hidden><h2 data-en="Video frame samples" data-ar="عينات إطارات الفيديو">Video frame samples</h2><p data-en="Five frames sampled locally at evenly spaced points." data-ar="استخراج خمسة إطارات محلياً عند نقاط زمنية متباعدة بالتساوي.">Five frames sampled locally at evenly spaced points.</p><div id="frameGrid" class="actions"></div></div>
- <div class="note" data-en="Local prototype: JPEG EXIF fields and five video-frame samples are read on-device only. Results are indicative and do not prove authenticity." data-ar="يقرأ النموذج بعض حقول EXIF لصور JPEG ويستخرج محلياً خمس عينات من إطارات الفيديو. النتائج مؤشرات مساعدة ولا تثبت أصالة المحتوى.">JPEG EXIF fields and five evenly spaced video-frame samples are read locally on this device. Results are indicative only and do not prove authenticity.</div>
+ <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div>
+ <div class="note" data-en="Local prototype: supported JPEG EXIF fields and video file properties are reviewed on-device only. No frame extraction, antivirus scan, or authenticity verdict is provided." data-ar="يراجع النموذج حقول EXIF المدعومة لصور JPEG وخصائص الفيديو محلياً فقط. لا يستخرج إطارات ولا يجري فحصاً مضاداً للفيروسات أو حكماً على الأصالة.">Supported JPEG EXIF fields and video file properties are reviewed locally on this device. No video frames are extracted.</div>
 </section>
 <section class="screen" id="report" hidden>
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
@@ -196,12 +196,12 @@ function renderReport(){
  add(lang==="ar"?"ملخص مراجعة المخاطر":"Risk review summary",lang==="ar"?[
   "محتوى مولّد بالذكاء الاصطناعي: NOT TESTED — لا يتوفر حالياً كاشف متخصص في هذا التطبيق.",
   "روابط مخفية أو ضارة داخل الفيديو/الوصف: NOT TESTED — لم يتم استخراج الروابط من الفيديو أو وصفه وفحص وجهتها.",
-  "صورة مضللة أو مركبة أو خارج السياق: NOT TESTED — معاينة الإطارات لا تثبت صحة الصورة أو سياقها.",
+  "صورة مضللة أو مركبة أو خارج السياق: NOT TESTED — لا يتوفر محلل جنائي بصري أو مقارنة بسياق المصدر لإثبات أصالة الصورة أو سياقها.",
   "هذه الحالات غير المختبرة ليست نتائج سلبية ولا تعني أن المحتوى آمن."
  ]:[
   "AI-generated content: NOT TESTED — this app does not currently include a specialized detector.",
   "Hidden or malicious links in the video/description: NOT TESTED — links were not extracted from the video or its description and their destinations were not checked.",
-  "Misleading, composite, or out-of-context imagery: NOT TESTED — frame previews do not establish image authenticity or context.",
+  "Misleading, composite, or out-of-context imagery: NOT TESTED — no visual forensic classifier or source-context comparison is implemented.",
   "These untested items are not negative findings and do not mean the content is safe."
  ]);
  add(lang==="ar"?"فيديو / قناة YouTube":"YouTube video / channel",reportData.youtube?[reportData.youtube.input,reportData.youtube.status,reportData.youtube.api]:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
@@ -210,7 +210,7 @@ function renderReport(){
  add("QR Shield",reportData.qr.length?reportData.qr:[lang==="ar"?"لم يتم فحص صورة QR.":"No QR image has been scanned."]);
  add(lang==="ar"?"هوية صاحب القناة ووسائل التواصل العامة":"Creator identity & public contact",reportData.creator?reportData.creator.lines:[lang==="ar"?"لم تُدخل بيانات عامة. لم يتم البحث عن بيانات خاصة أو التحقق من حسابات خارجية.":"No public details entered. No private data lookup or external account verification was performed."]);
  add(lang==="ar"?"فحوص لم تُنفذ (NOT TESTED)":"Checks not performed (NOT TESTED)",lang==="ar"?["فحص مضاد الفيروسات والبرمجيات الخبيثة: NOT TESTED","فحص سمعة الروابط وقواعد بيانات التهديدات: NOT TESTED","كشف الصور/الفيديو المولدة بالذكاء الاصطناعي: NOT TESTED","كشف الصور المركبة أو التعديلات الجنائية: NOT TESTED","التحقق من ملكية حسابات YouTube/Facebook/WhatsApp: NOT TESTED","تحليل الصوت ومزامنة الصوت والفيديو: NOT TESTED"]:["Antivirus and malware scanning: NOT TESTED","External URL reputation and threat-intelligence lookup: NOT TESTED","AI-generated image/video detection: NOT TESTED","Composite-image and forensic manipulation detection: NOT TESTED","YouTube/Facebook/WhatsApp account ownership verification: NOT TESTED","Audio analysis and audio/video synchronization: NOT TESTED"]);
- const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات وعينات الإطارات فقط. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics, file properties and sampled frames only. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
+ const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات فقط؛ لا يتم استخراج إطارات الفيديو. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics and file properties only; no video frame extraction is performed. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
@@ -245,7 +245,7 @@ document.getElementById("exportEvidence").addEventListener("click",()=>{
   risk_review:{
    ai_generated_media:{status:"NOT_TESTED",reason:"No specialized AI-generated media detector is currently implemented in this app."},
    embedded_video_or_description_links:{status:"NOT_TESTED",reason:"Links are not extracted from the video or its description and their destinations are not checked."},
-   misleading_or_composite_imagery:{status:"NOT_TESTED",reason:"Frame previews do not establish image authenticity, manipulation, or context."}
+   misleading_or_composite_imagery:{status:"NOT_TESTED",reason:"No visual forensic classifier or source-context comparison is implemented."}
   },
   checks_not_performed:[
    "Antivirus and malware scanning",
@@ -388,42 +388,14 @@ function readJpegExif(buffer){
  }
  return ["No readable JPEG EXIF segment found."];
 }
-async function waitForVideoEvent(video,successEvent,errorMessage,timeoutMs=10000,trigger=()=>{}){
- await new Promise((resolve,reject)=>{
-  let timer;const cleanup=()=>{clearTimeout(timer);video.removeEventListener(successEvent,done);video.removeEventListener("error",fail);};
-  const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error(errorMessage));};
-  video.addEventListener(successEvent,done,{once:true});video.addEventListener("error",fail,{once:true});
-  timer=setTimeout(()=>{cleanup();reject(new Error("Video processing timed out. Try a shorter or supported video."));},timeoutMs);
-  try{trigger();}catch(error){cleanup();reject(error);}
- });
-}
-async function sampleVideoFrames(video){
- const wrap=document.getElementById("videoFrames"),grid=document.getElementById("frameGrid");grid.replaceChildren();wrap.hidden=false;
- if(video.readyState<1)await waitForVideoEvent(video,"loadedmetadata","Video metadata could not be read.");
- if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error("Video duration is unavailable.");
- if(!video.videoWidth||!video.videoHeight)throw new Error("Video dimensions are unavailable or unsupported.");
- const times=[1,2,3,4,5].map(n=>video.duration*n/6);
- try{
-  for(let i=0;i<times.length;i++){
-   await waitForVideoEvent(video,"seeked","Could not seek this video frame.",10000,()=>{video.currentTime=times[i];});
-   const canvas=document.createElement("canvas");canvas.width=Math.min(video.videoWidth,480);canvas.height=Math.max(1,Math.round(video.videoHeight*(canvas.width/video.videoWidth)));
-   const context=canvas.getContext("2d");if(!context)throw new Error("Video frame canvas is unavailable.");
-   context.drawImage(video,0,0,canvas.width,canvas.height);
-   const tile=document.createElement("div"),img=document.createElement("img");img.className="preview";img.src=canvas.toDataURL("image/jpeg",0.75);img.alt="Video frame "+(i+1);
-   const caption=document.createElement("small");caption.textContent="Frame "+(i+1)+" — "+times[i].toFixed(2)+" s";tile.append(img,caption);grid.appendChild(tile);
-  }
- }finally{
-  try{video.currentTime=0;}catch{}
- }
-}
 let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 mediaPicker.addEventListener("change",()=>{
  selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;document.getElementById("reportSummary").textContent=lang==="ar"?"تم تغيير الملف؛ أعد التحليل لتحديث التقرير.":"File selection changed; analyze it to refresh the report."; 
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  analyzeButton.disabled=!selectedMediaFile;
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
@@ -443,8 +415,8 @@ analyzeButton.addEventListener("click",async()=>{
  reportData.media={lines:["Analysis started: "+file.name]};
  analyzeButton.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent="Name: "+file.name+" | Type: "+(file.type||"unknown")+" | Size: "+(file.size/1048576).toFixed(2)+" MB";
@@ -462,8 +434,10 @@ analyzeButton.addEventListener("click",async()=>{
    reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Dimensions: "+img.naturalWidth+" × "+img.naturalHeight,"EXIF: "+exifLines.join(" | "),exifMeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
-   await sampleVideoFrames(video);
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Video duration: "+(Number.isFinite(video.duration)?video.duration.toFixed(2)+" seconds":"unavailable"),"Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame samples: "+document.querySelectorAll("#frameGrid img").length,"Malware scan: NOT PERFORMED","Audio/content analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+   if(video.readyState<1)await new Promise((resolve,reject)=>{video.addEventListener("loadedmetadata",resolve,{once:true});video.addEventListener("error",()=>reject(new Error("Video metadata could not be read.")),{once:true});});
+   if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth||!video.videoHeight)throw new Error("Video duration or dimensions are unavailable.");
+   mediaInfo.textContent+=" | Duration: "+video.duration.toFixed(2)+" seconds | Dimensions: "+video.videoWidth+" × "+video.videoHeight;
+   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Video duration: "+video.duration.toFixed(2)+" seconds","Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Frame extraction: NOT PERFORMED","Malware scan: NOT PERFORMED","AI/content authenticity analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED"]};}
  }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};}
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
