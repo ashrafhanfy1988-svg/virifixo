@@ -970,8 +970,12 @@ $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
 
-  const isImage = file.type.startsWith("image/");
-  const isVideo = file.type.startsWith("video/");
+  const fileName = file.name.toLowerCase();
+  const imageByExtension = /\\.(jpe?g|png|webp)$/i.test(fileName);
+  const videoByExtension = /\\.(mp4|webm|mov|m4v|ogv)$/i.test(fileName);
+  // بعض المتصفحات أو الملفات المنقولة قد لا توفر MIME type موثوقاً.
+  const isImage = file.type.startsWith("image/") || (!file.type || file.type === "application/octet-stream") && imageByExtension;
+  const isVideo = file.type.startsWith("video/") || (!file.type || file.type === "application/octet-stream") && videoByExtension;
 
   if (!isImage && !isVideo) {
     $("fileInfo").textContent = "نوع الملف غير مدعوم.";
@@ -1026,6 +1030,11 @@ $("file").addEventListener("change", async event => {
         "\nمدة الفيديو: " + video.duration.toFixed(2) + " ثانية" +
         "\nالعرض: " + video.videoWidth +
         "\nالارتفاع: " + video.videoHeight;
+    };
+
+    video.onerror = () => {
+      $("fileInfo").textContent +=
+        "\\nتعذر تشغيل معاينة الفيديو في هذا المتصفح أو أن صيغة الترميز غير مدعومة. جرّب ملف MP4 بترميز H.264.";
     };
 
     $("exifInfo").textContent =
