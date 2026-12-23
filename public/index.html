@@ -212,33 +212,6 @@ input[type="file"] { cursor:pointer; }
   margin-top:15px;
 }
 
-.frame-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
-  gap:12px;
-  margin-top:15px;
-}
-
-.frame-card {
-  background:var(--panel2);
-  padding:7px;
-  border-radius:9px;
-  border:1px solid var(--border);
-}
-
-.frame-card img {
-  display:block;
-  width:100%;
-  border-radius:6px;
-}
-
-.frame-card small {
-  display:block;
-  color:var(--muted);
-  text-align:center;
-  margin-top:5px;
-}
-
 .actions {
   display:flex;
   flex-wrap:wrap;
@@ -312,7 +285,7 @@ footer {
   body.print-video-report #videoResult { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
   body.print-video-report #videoResult .item,
   body.print-video-report #videoResult .warning,
-  body.print-video-report #videoResult .frame-card { break-inside:avoid; }
+
   body.print-video-report #videoResult h2,
   body.print-video-report #videoResult h3 { color:#111; }
 }
@@ -435,7 +408,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 #videoReportFields .item,#videoReportTime,#videoResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
 #videoReportFields .item{break-inside:avoid}
 #videoReportFields .item strong,#videoReportFields .item span{unicode-bidi:isolate}
-#videoReportFrames .frame-card{break-inside:avoid}
+
 @media print{
  @page{size:auto;margin:12mm}
  body.print-image-report{background:#fff!important;color:#111!important}
@@ -579,7 +552,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,
     <a id="openSocialLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original link | افتح الرابط الأصلي</a>
   </div>
 
-  <p class="muted" id="fileSelectionHelp">Choose one image to enable EXIF analysis, or a video to preview it and extract sample frames. | اختر صورة لتفعيل تحليل EXIF، أو فيديو لمعاينته واستخراج إطارات منه.</p>
+  <p class="muted" id="fileSelectionHelp">Choose an image to review available EXIF metadata, or a video to preview its properties and calculate a local SHA-256 fingerprint. | اختر صورة لمراجعة بيانات EXIF المتاحة، أو فيديو لمعاينة خصائصه وحساب بصمة SHA-256 محلياً.</p>
 
   <p class="muted">
     Files are previewed and their basic information is analyzed locally in your browser. | تتم معاينة الملفات وتحليل بياناتها الأساسية محلياً داخل المتصفح.
@@ -595,25 +568,14 @@ button:focus-visible,input:focus-visible,a:focus-visible,
 
   <img id="imagePreview" class="preview" alt="Image preview | معاينة الصورة">
 
-  <div id="frameSection" class="hidden">
-    <h3>🎞️ Video Frame Extraction | استخراج إطارات الفيديو</h3>
-    <p class="muted">
-      Extract visual samples from the video for human review. | استخراج عينات مرئية من الفيديو للمراجعة البشرية.
-    </p>
-    <div id="frames" class="frame-grid"></div>
-    <button id="captureFrames" class="secondary" type="button">
-      Extract Frames | استخراج الإطارات
-    </button>
-  </div>
 </section>
 
 <section class="panel result" id="videoResult" aria-labelledby="videoReportTitle">
   <h2 id="videoReportTitle">🎞️ Video Verification Report | تقرير فحص الفيديو</h2>
-  <p class="muted">This report records local file properties, the SHA-256 fingerprint when available, and the sample frames extracted in this browser. | يسجل هذا التقرير خصائص الملف محلياً وبصمة SHA-256 عند توافرها والإطارات المستخرجة داخل المتصفح.</p>
+  <p class="muted">This report records local file properties and the SHA-256 fingerprint when available. No video frames are extracted. | يسجل هذا التقرير خصائص الملف محلياً وبصمة SHA-256 عند توافرها. لا يتم استخراج إطارات من الفيديو.</p>
   <p class="status" id="videoReportSummary" dir="auto"></p>
   <div id="videoReportFields"></div>
-  <div id="videoReportFrames" class="frame-grid"></div>
-  <div class="warning" dir="auto">Sample frames support human review only; they are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes but does not prove authenticity, authorship, source, capture time, or that the file is malware-free. | الإطارات المستخرجة عينات للمراجعة البشرية فقط وليست تحليلاً جنائياً كاملاً للفيديو. بصمة SHA-256 تحدد بايتات الملف المحدد ولا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+  <div class="warning" dir="auto">This is a limited local file review, not an authenticity verdict, AI detector, antivirus scan, or external link-reputation check. SHA-256 identifies the exact selected file bytes but does not prove authenticity, authorship, source, capture time, or that the file is malware-free. | هذه مراجعة محلية محدودة لخصائص الملف وليست حكماً على الأصالة أو كاشفاً للذكاء الاصطناعي أو فحصاً لمكافحة الفيروسات أو فحصاً خارجياً لسمعة الروابط. بصمة SHA-256 تحدد بايتات الملف المحدد ولا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
   <p class="muted" id="videoReportTime" dir="auto"></p>
   <div class="actions no-print">
     <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
@@ -702,7 +664,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,
         <article class="feature-card">
           <div class="symbol" aria-hidden="true">🎞️</div>
           <h3>Video Review | فحص الفيديو</h3>
-          <p>Local video preview, five sample frames, and SHA-256 file fingerprint. | معاينة الفيديو محلياً واستخراج خمس عينات إطارات وحساب بصمة SHA-256.</p>
+          <p>Local video preview, file properties, and SHA-256 file fingerprint. | معاينة الفيديو محلياً وخصائص الملف وحساب بصمة SHA-256.</p>
         </article>
         <article class="feature-card">
           <div class="symbol" aria-hidden="true">🔎</div>
@@ -727,7 +689,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,
           <h3>Current Capabilities | الإمكانيات الحالية</h3>
           <ul>
             <li>YouTube public channel/video information review. | مراجعة معلومات قنوات وفيديوهات YouTube العامة.</li>
-            <li>Local image and video preview, image EXIF, five video sample frames, and SHA-256 reports. | معاينة الصور والفيديو محلياً وقراءة EXIF واستخراج خمس إطارات وتقارير SHA-256.</li>
+            <li>Local image and video preview, image EXIF, file properties, and SHA-256 reports. | معاينة الصور والفيديو محلياً وقراءة EXIF وخصائص الملفات وتقارير SHA-256.</li>
           </ul>
         </article>
         <article class="roadmap-card future">
@@ -783,7 +745,6 @@ let selectedMediaSha256 = null;
 let selectedMediaHashError = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
-let extractedFrames = [];
 
 function status(message, type = "") {
   const el = $("status");
@@ -1160,7 +1121,6 @@ async function handleSelectedMediaFile(file) {
   if (currentFileURL) URL.revokeObjectURL(currentFileURL);
 
   currentFileURL = URL.createObjectURL(file);
-  extractedFrames = [];
   selectedMediaFile = file;
   selectedImageFile = isImage ? file : null;
   selectedImageDimensions = null;
@@ -1168,15 +1128,11 @@ async function handleSelectedMediaFile(file) {
   $("imageResult").style.display = "none";
   $("videoResult").style.display = "none";
   $("videoReportFields").replaceChildren();
-  $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("exifPanel").classList.toggle("hidden", !isImage);
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
-
-  $("frames").replaceChildren();
-  $("frameSection").classList.toggle("hidden", !isVideo);
 
   $("fileInfo").textContent =
     "File name | اسم الملف: " + file.name +
@@ -1206,11 +1162,21 @@ async function handleSelectedMediaFile(file) {
     video.src = currentFileURL;
     video.style.display = "block";
 
-    video.onloadedmetadata = () => {
+    video.onloadedmetadata = async () => {
+      if (selectedMediaFile !== file) return;
       $("fileInfo").textContent +=
         "\nDuration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
         "\nWidth | العرض: " + video.videoWidth +
         "\nHeight | الارتفاع: " + video.videoHeight;
+      try {
+        selectedMediaSha256 = await sha256File(file);
+        selectedMediaHashError = null;
+      } catch (hashError) {
+        selectedMediaSha256 = null;
+        selectedMediaHashError = hashError.message || "SHA-256 unavailable";
+      }
+      if (selectedMediaFile !== file) return;
+      buildVideoVerificationReport(file, video.duration);
     };
 
     $("exifInfo").textContent =
@@ -1450,15 +1416,12 @@ $("analyzeImage").addEventListener("click", async () => {
   }
 });
 
-// إنشاء تقرير مستقل للفيديو بعد محاولة استخراج الإطارات.
-function buildVideoVerificationReport(file, frames, duration, extractionError) {
-  if (!file) return;
+// Build the local video file report without extracting or displaying frames.
+function buildVideoVerificationReport(file, duration) {
+  if (!file || selectedMediaFile !== file) return;
   const result = $("videoResult");
   const fields = $("videoReportFields");
-  const gallery = $("videoReportFrames");
   fields.replaceChildren();
-  gallery.replaceChildren();
-
   const reportData = {
     "Report ID | رقم التقرير": createReportId(),
     "File Name | اسم الملف": file.name,
@@ -1467,13 +1430,10 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Video Duration | مدة الفيديو": Number.isFinite(duration) ? duration.toFixed(2) + " sec | ثانية" : "Not available | غير متوفر",
     "Video Dimensions | أبعاد الفيديو": $("videoPreview").videoWidth + " × " + $("videoPreview").videoHeight + " px | بكسل",
-    "Sample Frames | الإطارات المستخرجة": frames.length + " / 5",
-    "Frame Extraction | نتيجة استخراج الإطارات": extractionError ? "Partial or failed | تعذر الاكتمال: " + extractionError : "Completed | اكتمل استخراج 5 إطارات",
     "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
     "Hash Scope | نطاق البصمة": "Exact selected video file bytes | بايتات ملف الفيديو المحدد بالكامل",
     "SHA-256 Meaning and Limits | دلالة البصمة وحدودها": sha256Meaning()
   };
-
   Object.entries(reportData).forEach(([key, value]) => {
     const item = document.createElement("div");
     item.className = "item";
@@ -1487,22 +1447,6 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     item.append(strong, span);
     fields.appendChild(item);
   });
-
-  frames.forEach((source, index) => {
-    const card = document.createElement("div");
-    card.className = "frame-card";
-    const image = document.createElement("img");
-    image.src = source;
-    image.alt = "Video sample frame " + (index + 1) + " | عينة إطار فيديو " + (index + 1);
-    const label = document.createElement("small");
-    const time = Number.isFinite(duration) ? duration * (index + 1) / 6 : null;
-    label.textContent = "Frame " + (index + 1) + " | الإطار " + (index + 1) +
-      (time === null ? "" : " · " + time.toFixed(2) + " sec | ثانية");
-    card.append(image, label);
-    gallery.appendChild(card);
-  });
-
-  // Risk categories are disclosed separately from the checks actually performed.
   const riskSummary = document.createElement("div");
   riskSummary.className = "warning";
   riskSummary.dir = "auto";
@@ -1513,142 +1457,18 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     "المحتوى المولّد بالذكاء الاصطناعي: لم يُفحص — لا يوجد كاشف متخصص منفذ. " +
     "Hidden or malicious links in video/description: NOT TESTED — links are not extracted and destinations are not checked. | " +
     "الروابط المخفية أو الضارة داخل الفيديو أو وصفه: لم تُفحص — لم يتم استخراج الروابط وفحص وجهاتها. " +
-    "Misleading, composite, or out-of-context imagery: NOT TESTED — sample frames do not establish authenticity or context. | " +
-    "الصور المضللة أو المركبة أو الخارجة عن سياقها: لم تُفحص — الإطارات وحدها لا تثبت الأصالة أو السياق.";
+    "Misleading, composite, or out-of-context imagery: NOT TESTED — no visual forensic classifier or source-context comparison is implemented. | " +
+    "الصور المضللة أو المركبة أو الخارجة عن سياقها: لم تُفحص — لا يوجد محلل جنائي بصري أو مقارنة بسياق المصدر.";
   fields.appendChild(riskSummary);
-
-  const frameOutcome = extractionError
-    ? frames.length + "/5 sample frames extracted; extraction was incomplete | تم استخراج " + frames.length + " من 5 إطارات؛ الاستخراج غير مكتمل"
-    : "5/5 sample frames extracted | تم استخراج 5 من 5 إطارات";
-  const hashOutcome = selectedMediaSha256
-    ? "SHA-256 calculated | تم حساب بصمة SHA-256"
-    : "SHA-256 unavailable | بصمة SHA-256 غير متاحة";
-  $("videoReportSummary").textContent = "Local review: " + frameOutcome + ". " + hashOutcome +
-    ". This is not an authenticity or malware verdict. | المراجعة محلية: تم استخراج " +
-    frames.length + " من 5 إطارات. " +
-    (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
-    " هذا ليس حكماً على أصالة الفيديو أو خلوه من البرمجيات الضارة.";
+  $("videoReportSummary").textContent =
+    "Local file review complete. " + (selectedMediaSha256 ? "SHA-256 calculated." : "SHA-256 unavailable.") +
+    " AI-generation, malicious-link, malware, and visual-authenticity checks were NOT TESTED. Verify the original source independently before relying on or sharing this video. | " +
+    "اكتملت مراجعة خصائص الملف محلياً. " + (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
+    " لم يتم فحص التوليد بالذكاء الاصطناعي أو الروابط الضارة أو البرمجيات الخبيثة أو أصالة المحتوى بصرياً. تحقق من المصدر الأصلي بصورة مستقلة قبل الاعتماد على الفيديو أو مشاركته.";
   $("videoReportTime").dir = "auto";
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
 }
-
-// استخراج إطارات الفيديو
-$("captureFrames").addEventListener("click", async () => {
-  const video = $("videoPreview");
-
-  if (!video.src || !Number.isFinite(video.duration) ||
-      video.duration <= 0) {
-    $("fileInfo").textContent = "Select a valid video first. | اختر فيديو صالحاً أولاً.";
-    return;
-  }
-
-  const button = $("captureFrames");
-  let videoHashLine = "SHA-256: NOT AVAILABLE | بصمة SHA-256: غير متاحة";
-  try {
-    if (!selectedMediaFile) throw new Error("No selected video file.");
-    selectedMediaSha256 = await sha256File(selectedMediaFile);
-    selectedMediaHashError = null;
-    videoHashLine = "SHA-256: " + selectedMediaSha256 + " | Hash scope: exact selected video file bytes | نطاق البصمة: بايتات ملف الفيديو المحدد بالكامل";
-  } catch (hashError) {
-    selectedMediaSha256 = null;
-    selectedMediaHashError = hashError.message || "SHA-256 unavailable";
-    videoHashLine += " — " + selectedMediaHashError;
-  }
-  button.disabled = true;
-  button.textContent = "Extracting frames... | جارٍ استخراج الإطارات...";
-
-  const canvas = document.createElement("canvas");
-  const maxWidth = 480;
-  const ratio = Math.min(1, maxWidth / video.videoWidth);
-
-  canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
-  canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
-
-  const context = canvas.getContext("2d");
-  const originalTime = video.currentTime;
-
-  $("frames").replaceChildren();
-  extractedFrames = [];
-  let frameExtractionError = null;
-
-  try {
-    for (let i = 1; i <= 5; i++) {
-      const time = video.duration * i / 6;
-
-      await new Promise((resolve, reject) => {
-        let settled = false;
-
-        const cleanup = () => {
-          clearTimeout(timeout);
-          video.removeEventListener("seeked", done);
-          video.removeEventListener("error", failed);
-        };
-
-        const finish = (error) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          if (error) reject(error);
-          else resolve();
-        };
-
-        const done = () => finish();
-        const failed = () => finish(new Error("Could not read a video frame. | تعذر قراءة إطار الفيديو."));
-        const timeout = setTimeout(
-          () => finish(new Error("Frame extraction timed out. | انتهت مهلة استخراج الإطار.")),
-          10000
-        );
-
-        // Register listeners before seeking so a fast seek cannot be missed.
-        video.addEventListener("seeked", done, {once:true});
-        video.addEventListener("error", failed, {once:true});
-
-        try {
-          video.currentTime = time;
-          if (Math.abs(video.currentTime - time) < 0.01 && !video.seeking) {
-            finish();
-          }
-        } catch (error) {
-          finish(error);
-        }
-      });
-
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      const image = canvas.toDataURL("image/jpeg", 0.85);
-      extractedFrames.push(image);
-
-      const card = document.createElement("div");
-      card.className = "frame-card";
-
-      const img = document.createElement("img");
-      img.src = image;
-      img.alt = "Video frame | إطار فيديو " + i;
-
-      const label = document.createElement("small");
-      label.textContent = "Frame " + i + " | الإطار " + i + " · " + time.toFixed(2) + " sec | ثانية";
-
-      card.append(img, label);
-      $("frames").appendChild(card);
-    }
-
-    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.\n" + videoHashLine + "\n" + sha256Meaning();
-
-  } catch (error) {
-    frameExtractionError = error.message || "Unknown frame extraction error";
-    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message + "\n" + videoHashLine + "\n" + sha256Meaning();
-  } finally {
-    try {
-      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
-    } catch (_) {
-      // Keep the extraction result even if restoring playback position fails.
-    }
-    button.disabled = false;
-    button.textContent = "Extract Frames | استخراج الإطارات";
-    buildVideoVerificationReport(selectedMediaFile, extractedFrames, video.duration, frameExtractionError);
-  }
-});
 
 // Copy bilingual reports with explicit direction metadata for Word and other rich-text editors.
 function reportClipboardContent(reportElement) {
@@ -1659,7 +1479,7 @@ function reportClipboardContent(reportElement) {
     const value = item.querySelector("span")?.textContent?.trim() || "";
     lines.push(label + " " + "\u2068" + value + "\u2069");
   });
-  reportElement.querySelectorAll(".status, .warning, .muted, .frame-card small").forEach(node => {
+  reportElement.querySelectorAll(".status, .warning, .muted").forEach(node => {
     const value = node.textContent?.trim();
     if (value && !lines.includes(value)) lines.push(value);
   });
@@ -1754,7 +1574,6 @@ $("reset").addEventListener("click", () => {
   $("imageResult").style.display = "none";
   $("videoResult").style.display = "none";
   $("videoReportFields").replaceChildren();
-  $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
@@ -1771,9 +1590,6 @@ $("reset").addEventListener("click", () => {
   $("videoPreview").removeAttribute("src");
   $("videoPreview").load();
   $("videoPreview").style.display = "none";
-
-  $("frameSection").classList.add("hidden");
-  $("frames").replaceChildren();
   $("exifInfo").textContent = "Waiting for an image selection. | بانتظار اختيار صورة.";
   $("fileInfo").textContent = "No file selected. | لم يتم اختيار ملف.";
 
@@ -1781,8 +1597,6 @@ $("reset").addEventListener("click", () => {
     URL.revokeObjectURL(currentFileURL);
     currentFileURL = null;
   }
-
-  extractedFrames = [];
   status("VIRIFIXO is ready for a new check. | VIRIFIXO جاهز لفحص جديد.");
   window.scrollTo({top:0,behavior:"smooth"});
 });
