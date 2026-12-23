@@ -13,7 +13,7 @@ const headerStart = html.indexOf("<header>");
 const headerEnd = html.indexOf("</header>", headerStart);
 assert.ok(headerStart >= 0 && headerEnd > headerStart, "App header must exist");
 const header = html.slice(headerStart, headerEnd);
-const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(scriptMatch, "Inline app script must exist");
 const script = scriptMatch[1];
 
@@ -39,7 +39,7 @@ test("About separates current prototype capabilities from proposed development",
   assert.match(aboutMarkup, /Proposed development/);
   assert.match(aboutMarkup, /SHA-256/);
   assert.match(aboutMarkup, /SafeLink & QR Shield/);
-  assert.match(aboutMarkup, /NOT TESTED|no external reputation or antivirus scan/);
+  assert.match(aboutMarkup, /no external reputation or antivirus scan/);
 });
 
 test("About accurately discloses that this Android prototype only validates YouTube URL format", () => {
@@ -48,7 +48,7 @@ test("About accurately discloses that this Android prototype only validates YouT
 });
 
 test("About navigation uses the existing screen router and has no external side effects", () => {
-  assert.match(script, /document\.querySelectorAll\("\\[data-go\\]"\)\.forEach/);
+  assert.ok(script.includes('document.querySelectorAll("[data-go]")'));
   assert.match(script, /function go\(id\)/);
   assert.doesNotMatch(aboutMarkup, /href="https?:|window\.open|fetch\s*\(|XMLHttpRequest/);
 });
