@@ -12,7 +12,6 @@ on:
   push:
     branches:
       - android/google-play-prep
-      - feature/security-authenticity-report
     paths:
       - "mobile/**"
       - "test/**"
