@@ -29,6 +29,19 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
 nav button{background:transparent;border:0;padding:7px 2px;font-size:11px;color:var(--muted)}
 nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius:9px}
+.menu-mark{width:22px;height:22px;display:inline-block;vertical-align:middle}
+.menu-list{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel2);margin:16px 0}
+.menu-row{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;padding:12px 15px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);text-align:left;text-decoration:none}
+.menu-row:last-child{border-bottom:0}
+.menu-row:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+.menu-row-icon{width:30px;flex:0 0 30px;text-align:center;font-size:21px;color:var(--cyan)}
+.menu-row>span:nth-child(2){flex:1;min-width:0}
+.menu-row strong,.menu-row small{display:block}
+.menu-row small{color:var(--muted);font-size:12px;margin-top:2px}
+.menu-chevron{font-size:24px;color:var(--muted)}
+[dir=rtl] .menu-row{text-align:right}
+[dir=rtl] .menu-chevron{transform:rotate(180deg)}
+
 .screen[hidden]{display:none}
 .plan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .plan:last-child{border:0}.tag{font-size:11px;color:var(--gold)}
@@ -130,8 +143,28 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="exportEvidence" type="button" data-en="Export evidence JSON" data-ar="تصدير ملف الأدلة JSON">Export evidence JSON</button>
  <p class="note" data-en="The export is generated locally on this device. It may include URLs and contact details entered by the user. Review the file before sharing; export does not add external verification." data-ar="يتم إنشاء ملف التصدير محلياً على هذا الجهاز. قد يتضمن روابط وبيانات تواصل أدخلها المستخدم. راجع الملف قبل مشاركته؛ فالتصدير لا يضيف تحققاً خارجياً.">The export is generated locally on this device. It may include URLs and contact details entered by the user. Review the file before sharing; export does not add external verification.</p>
 </section>
+<section class="screen" id="menu" hidden>
+ <div class="eyebrow" data-en="INFORMATION & SETTINGS" data-ar="المعلومات والإعدادات">INFORMATION & SETTINGS</div>
+ <h1 data-en="Menu" data-ar="القائمة">Menu</h1>
+ <p data-en="Project information, privacy, terms, and app preferences are kept here. Your verification tools remain directly accessible from the main screen." data-ar="تجد هنا معلومات المشروع والخصوصية والشروط وتفضيلات التطبيق. تظل أدوات الفحص متاحة مباشرة من الشاشة الرئيسية.">Project information, privacy, terms, and app preferences are kept here. Your verification tools remain directly accessible from the main screen.</p>
+ <div class="menu-list">
+  <button class="menu-row" type="button" data-go="about"><span class="menu-row-icon">ⓘ</span><span><strong data-en="About VIRIFIXO" data-ar="عن VIRIFIXO">About VIRIFIXO</strong><small data-en="Purpose, capabilities and evidence principles" data-ar="الهدف والوظائف ومبادئ الأدلة">Purpose, capabilities and evidence principles</small></span><span class="menu-chevron">›</span></button>
+  <a class="menu-row" href="privacy.html"><span class="menu-row-icon">◈</span><span><strong data-en="Privacy notice" data-ar="سياسة الخصوصية">Privacy notice</strong><small data-en="How local and public information is handled" data-ar="كيفية التعامل مع الملفات والمعلومات العامة">How local and public information is handled</small></span><span class="menu-chevron">›</span></a>
+  <a class="menu-row" href="terms.html"><span class="menu-row-icon">▤</span><span><strong data-en="Terms & limitations" data-ar="الشروط والحدود">Terms & limitations</strong><small data-en="Scope, limitations and responsible use" data-ar="نطاق الفحص والحدود والاستخدام المسؤول">Scope, limitations and responsible use</small></span><span class="menu-chevron">›</span></a>
+  <button class="menu-row" type="button" data-go="account"><span class="menu-row-icon">⚙</span><span><strong data-en="Plans & access" data-ar="الباقات وإمكانية الوصول">Plans & access</strong><small data-en="Current availability and future options" data-ar="التوفر الحالي والخيارات المستقبلية">Current availability and future options</small></span><span class="menu-chevron">›</span></button>
+ </div>
+ <div class="card"><h2 data-en="Language" data-ar="اللغة">Language</h2><p data-en="Use the language switch at the top of the app to change between English and Arabic." data-ar="استخدم زر اللغة أعلى التطبيق للتبديل بين العربية والإنجليزية.">Use the language switch at the top of the app to change between English and Arabic.</p><button type="button" id="menuLanguage" data-en="Change language" data-ar="تغيير اللغة">Change language</button></div>
+</section>
+<section class="screen" id="about" hidden>
+ <div class="eyebrow">INDEPENDENT MEDIA VERIFICATION</div>
+ <h1 data-en="About VIRIFIXO" data-ar="عن VIRIFIXO">About VIRIFIXO</h1>
+ <p data-en="VIRIFIXO is an independent workspace for reviewing available information about media files and public sources. It organizes evidence indicators to support careful human review before content is trusted or shared." data-ar="VIRIFIXO مساحة مستقلة لمراجعة المعلومات المتاحة عن ملفات الوسائط والمصادر العامة. ينظم مؤشرات الأدلة لدعم المراجعة البشرية قبل الوثوق بالمحتوى أو مشاركته.">VIRIFIXO is an independent workspace for reviewing available information about media files and public sources. It organizes evidence indicators to support careful human review before content is trusted or shared.</p>
+ <div class="card"><h2 data-en="Available tools" data-ar="الأدوات المتاحة">Available tools</h2><p data-en="YouTube public metadata review, local image and video preview, available image EXIF reading, sampled video frames, local SHA-256 fingerprints, SafeLink structural indicators, QR image decoding, and a combined evidence report." data-ar="مراجعة بيانات YouTube العامة، ومعاينة الصور والفيديو محلياً، وقراءة بيانات EXIF المتاحة، واستخراج عينات إطارات الفيديو، وبصمات SHA-256 المحلية، ومؤشرات SafeLink، وفك رموز QR، وتقرير أدلة موحد.">YouTube public metadata review, local image and video preview, available image EXIF reading, sampled video frames, local SHA-256 fingerprints, SafeLink structural indicators, QR image decoding, and a combined evidence report.</p></div>
+ <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="الأدلة لا الافتراضات">Evidence, not assumptions</h2><p data-en="A hash identifies exact file bytes; it does not prove authenticity. Metadata and sampled frames are supporting indicators, not final judgments. Antivirus scanning, AI-generated media detection, and external reputation checks are not claimed unless explicitly shown as performed." data-ar="تحدد البصمة بايتات الملف بدقة، لكنها لا تثبت الأصالة. البيانات الوصفية وعينات الإطارات مؤشرات مساعدة وليست أحكاماً نهائية. لا ندّعي فحص الفيروسات أو كشف المحتوى المولد بالذكاء الاصطناعي أو فحص السمعة الخارجية ما لم يظهر ذلك صراحة كفحص منفذ.">A hash identifies exact file bytes; it does not prove authenticity. Metadata and sampled frames are supporting indicators, not final judgments. Antivirus scanning, AI-generated media detection, and external reputation checks are not claimed unless explicitly shown as performed.</p></div>
+ <button class="primary" type="button" data-go="menu" data-en="Back to menu" data-ar="العودة إلى القائمة">Back to menu</button>
+</section>
 <section class="screen" id="account" hidden>
- <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
+ <div class="eyebrow" data-en="PLANS & ACCESS" data-ar="الباقات وإمكانية الوصول">PLANS & ACCESS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
  <p data-en="These are discussion placeholders, not purchasable subscriptions." data-ar="هذه أسعار افتراضية للنقاش وليست اشتراكات متاحة للشراء.">These are discussion placeholders, not purchasable subscriptions.</p>
  <div class="card">
   <div class="plan"><div><strong>Free</strong><p data-en="Usage limits under design" data-ar="حدود الاستخدام قيد التصميم">Usage limits under design</p></div><span class="tag" data-en="Not active" data-ar="غير مفعّل">Not active</span></div>
@@ -149,7 +182,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button data-go="home" aria-current="page">⌂<br><span data-en="Home" data-ar="الرئيسية">Home</span></button>
  <button data-go="creator">◎<br><span data-en="Creator" data-ar="الهوية">Creator</span></button><button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
  <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
- <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
+ <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="menu" aria-label="Menu"><svg class="menu-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 20 5.4v5.7c0 5.1-3.3 8.7-8 10.7-4.7-2-8-5.6-8-10.7V5.4L12 2.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="10.8" cy="10.8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13.1 13.1 3.1 3.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><br><span data-en="Menu" data-ar="القائمة">Menu</span></button>
 </nav>
 <script src="vendor/jsQR.js"></script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script>
 <script>
@@ -224,6 +257,7 @@ document.getElementById("exportEvidence").addEventListener("click",()=>{
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[lang]);});
+document.getElementById("menuLanguage").addEventListener("click",()=>document.getElementById("language").click());
 document.getElementById("safeLinkInput").addEventListener("input",()=>{reportData.safeLink=null;document.getElementById("safeLinkStatus").textContent=lang==="ar"?"تم تعديل الرابط؛ أعد الفحص لتحديث التقرير.":"URL changed; review it again to update the report.";});
 document.getElementById("analyzeSafeLink").addEventListener("click",()=>{
  const result=window.VIRIFIXOSafeLink.analyzeUrl(document.getElementById("safeLinkInput").value);
