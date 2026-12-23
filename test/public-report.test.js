@@ -156,3 +156,31 @@ test("rejected local media files do not clear the previous valid selection state
   assert.ok(handler.indexOf("file.size > 500 * 1024 * 1024") < handler.indexOf("selectedMediaFile = null"));
   assert.ok(handler.includes("previous valid selection, if any, is unchanged"));
 });
+
+test("EXIF controls are shown only for image selections, not video selections", () => {
+  assert.ok(html.includes('id="exifPanel"'));
+  assert.ok(html.includes('class="panel hidden" id="exifPanel"'));
+  assert.ok(script.includes('$("exifPanel").classList.toggle("hidden", !isImage)'));
+});
+
+test("local media workflow presents one visible file picker instead of duplicate picker buttons", () => {
+  assert.ok(html.includes('id="file" type="file"'));
+  assert.ok(!html.includes('id="chooseMediaFile"'));
+  assert.ok(!script.includes('$("chooseMediaFile")'));
+});
+
+
+test("public page keeps one concise About description and removes duplicated feature explanations", () => {
+  assert.equal(html.split("<summary>ABOUT VIRIFIXO | عن VIRIFIXO</summary>").length - 1, 1);
+  assert.ok(html.includes("Local image preview, available EXIF metadata, and SHA-256 file fingerprint."));
+  assert.ok(!html.includes("VIRIFIXO combines initial review tools with an organized interface"));
+  assert.ok(!html.includes("Investment &amp; Growth | استثمار وتوسع"));
+  assert.ok(!html.includes("VIRIFIXO 5.5"));
+  assert.ok(html.includes("Licensing, Partnerships &amp; Acquisition | التراخيص والشراكات والاستحواذ"));
+});
+
+test("roadmap and business model navigation anchors remain available after content simplification", () => {
+  assert.ok(html.includes('id="about-project"'));
+  assert.ok(html.includes('id="roadmap"'));
+  assert.ok(html.includes('id="business-model"'));
+});

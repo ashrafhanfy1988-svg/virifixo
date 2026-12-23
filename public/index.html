@@ -514,8 +514,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
   <div id="fileDropZone" class="file-drop-zone" role="group" aria-label="Drop an image or video file here | اسحب صورة أو فيديو إلى هنا" tabindex="0">
     <p><strong>Drag &amp; drop a video or image here | اسحب الفيديو أو الصورة وأفلتها هنا</strong></p>
-    <p class="muted">Or use the file picker below. Files stay in this browser. | أو استخدم اختيار الملف. تظل الملفات داخل هذا المتصفح.</p>
-    <button id="chooseMediaFile" type="button">Choose file | اختر ملفاً</button>
+    <p class="muted">Use the file picker above, or drop a file here. Files stay in this browser. | استخدم اختيار الملف أعلاه أو اسحب الملف إلى هنا. تظل الملفات داخل هذا المتصفح.</p>
   </div>
 
   <div class="social-link-tools" aria-labelledby="socialLinkTitle">
@@ -570,7 +569,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel hidden" id="exifPanel">
   <h2>🔬 EXIF Metadata Analysis | تحليل البيانات الوصفية EXIF</h2>
   <p class="muted">
     Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
@@ -624,16 +623,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
-  <h2>ℹ️ About VIRIFIXO | عن VIRIFIXO</h2>
-  <p>
-    VIRIFIXO is a media verification and digital analysis support platform designed to help journalists and media organizations collect and review indicators about image and video sources. | VIRIFIXO منصة مساعدة للتحقق الإعلامي والتحليل الرقمي، تهدف إلى مساعدة الصحفيين والمؤسسات الإعلامية على جمع المؤشرات المتعلقة بمصادر الصور والفيديوهات ومراجعتها.
-  </p>
-  <p class="muted">
-    Results are supporting indicators, not a final automated credibility judgment. | النتائج مؤشرات مساعدة وليست حكماً آلياً نهائياً على المصداقية.
-  </p>
-</section>
-
   <section class="hero-intro" aria-labelledby="hero-title">
     <p class="eyebrow">INDEPENDENT MEDIA VERIFICATION</p>
     <h1 id="hero-title">Examine Media. Review the Evidence.</h1>
@@ -647,102 +636,56 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
   <div class="settings-list home-features" aria-label="Verification sections | أقسام الفحص">
     <details class="settings-item">
-      <summary><span class="settings-icon" aria-hidden="true">🖼️</span><span class="settings-label">Image Review | فحص الصور</span><span class="settings-hint">Read more | اقرأ التفاصيل</span></summary>
-      <div class="settings-detail">
-        <p>Preview a selected image in your browser and review available file information. | اعرض الصورة التي تختارها داخل المتصفح وراجع بيانات الملف المتاحة.</p>
-        <p>When supported, VIRIFIXO reads embedded EXIF fields such as camera or date information and calculates a SHA-256 fingerprint for the exact selected file. | عند دعم الملف، يقرأ VIRIFIXO بيانات EXIF المضمنة مثل معلومات الكاميرا أو التاريخ، ويحسب بصمة SHA-256 للملف المحدد نفسه.</p>
-        <p>EXIF data may be missing, incomplete, or changed. A SHA-256 fingerprint identifies file bytes; it does not prove who created the image, where it came from, or whether it is authentic. | قد تكون بيانات EXIF مفقودة أو غير مكتملة أو معدلة. بصمة SHA-256 تحدد محتوى الملف، لكنها لا تثبت منشئ الصورة أو مصدرها أو أصالتها.</p>
-      </div>
+      <summary><span class="settings-icon" aria-hidden="true">🖼️</span><span class="settings-label">Image Review | فحص الصور</span><span class="settings-hint">Details | التفاصيل</span></summary>
+      <div class="settings-detail"><p>Local image preview, available EXIF metadata, and SHA-256 file fingerprint. | معاينة الصورة محلياً وقراءة بيانات EXIF المتاحة وحساب بصمة SHA-256.</p></div>
     </details>
     <details class="settings-item">
-      <summary><span class="settings-icon" aria-hidden="true">🎞️</span><span class="settings-label">Video Review | فحص الفيديو</span><span class="settings-hint">Read more | اقرأ التفاصيل</span></summary>
-      <div class="settings-detail">
-        <p>Preview a selected video locally in your browser and inspect its available basic properties. | عاين الفيديو الذي تختاره محلياً داخل المتصفح وراجع خصائصه الأساسية المتاحة.</p>
-        <p>You can extract sample frames to support visual review. The report records the selected file's SHA-256 fingerprint when calculation succeeds. | يمكنك استخراج إطارات كعينات للمراجعة البصرية. ويسجل التقرير بصمة SHA-256 للملف المحدد عند نجاح حسابها.</p>
-        <p>Sample frames are not a complete forensic examination. The fingerprint does not prove authenticity, source, capture time, or that a file is free of malware. | الإطارات المستخرجة ليست فحصاً جنائياً كاملاً. والبصمة لا تثبت الأصالة أو المصدر أو وقت التصوير أو خلو الملف من البرمجيات الضارة.</p>
-      </div>
+      <summary><span class="settings-icon" aria-hidden="true">🎞️</span><span class="settings-label">Video Review | فحص الفيديو</span><span class="settings-hint">Details | التفاصيل</span></summary>
+      <div class="settings-detail"><p>Local video preview, five sample frames, and SHA-256 file fingerprint. | معاينة الفيديو محلياً واستخراج خمس عينات إطارات وحساب بصمة SHA-256.</p></div>
     </details>
     <details class="settings-item">
-      <summary><span class="settings-icon" aria-hidden="true">🔎</span><span class="settings-label">YouTube Review | فحص YouTube</span><span class="settings-hint">Read more | اقرأ التفاصيل</span></summary>
-      <div class="settings-detail">
-        <p>Submit one public YouTube channel or video URL and review the information returned by the VIRIFIXO server through the YouTube Data API. | أدخل رابط قناة أو فيديو عام واحداً على YouTube، وراجع المعلومات التي يعيدها خادم VIRIFIXO عبر YouTube Data API.</p>
-        <p>The available result depends on the public information and API response at the time of the request. It is a review of returned information, not a guarantee that the video is true, safe, or authentic. | تعتمد النتيجة المتاحة على المعلومات العامة واستجابة API وقت الطلب. وهي مراجعة للمعلومات المسترجعة وليست ضماناً لصحة الفيديو أو سلامته أو أصالته.</p>
-        <p>VIRIFIXO does not ask you to place an API key on this page. Use only public links and follow YouTube's terms and the project's privacy policy. | لا يطلب منك VIRIFIXO وضع مفتاح API في هذه الصفحة. استخدم الروابط العامة فقط والتزم بشروط YouTube وسياسة خصوصية المشروع.</p>
-      </div>
+      <summary><span class="settings-icon" aria-hidden="true">🔎</span><span class="settings-label">YouTube Review | فحص YouTube</span><span class="settings-hint">Details | التفاصيل</span></summary>
+      <div class="settings-detail"><p>Review public channel or video information returned through the YouTube Data API. | مراجعة المعلومات العامة للقنوات أو الفيديوهات التي يعيدها YouTube Data API.</p></div>
     </details>
   </div>
 
   <details class="project-details" id="project-details">
-    <summary>ABOUT VIRIFIXO | حول VIRIFIXO</summary>
+    <summary>ABOUT VIRIFIXO | عن VIRIFIXO</summary>
     <section class="investment" id="about-project" aria-labelledby="project-title">
-  <div class="section-intro">
-    <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
-    <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
-    <p class="project-positioning">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
-    <p>VIRIFIXO combines initial review tools with an organized interface for examining source and file information, with a roadmap for more advanced media verification solutions. | يجمع VIRIFIXO بين أدوات فحص أولية وواجهة منظمة لمراجعة بيانات المصادر والملفات.</p>
-  </div>
-  <div class="feature-grid">
-    <article class="feature-card"><div class="symbol">🔎</div><h3>Source Review | مراجعة المصادر</h3><p>Submit YouTube channel or video URLs and review data returned by the verification server when available. | إدخال روابط قنوات وفيديوهات YouTube واستعراض البيانات التي يعيدها خادم الفحص عند توافره.</p></article>
-    <article class="feature-card"><div class="symbol">🖼️</div><h3>File Analysis | تحليل الملفات</h3><p>Preview image and video files locally in the browser and read available image EXIF metadata. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح، وقراءة بيانات EXIF المتاحة للصور.</p></article>
-    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Frame Extraction | استخراج إطارات الفيديو</h3><p>Extract visual samples from a video to support human review and frame comparison. | استخراج عينات مرئية من الفيديو لتسهيل المراجعة البشرية ومقارنة محتوى اللقطات.</p></article>
-  </div>
-  <div class="section-intro" id="roadmap" style="margin-top:38px">
-    <span class="eyebrow">PRODUCT STATUS & ROADMAP</span>
-    <h2>From Current Demo to Future Roadmap | من النسخة التجريبية إلى الرؤية المستقبلية</h2>
-    <p>This section distinguishes currently available demo features from proposed future capabilities. | نعرض هنا ما توفره الصفحة الحالية بشكل منفصل عن الخصائص المقترحة للتطوير.</p>
-  </div>
-  <div class="roadmap">
-    <article class="roadmap-card current">
-      <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
-      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
-      <ul>
-        <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
-        <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
-        <li>Read available image EXIF metadata, including camera, date, and location fields when present. | قراءة بيانات EXIF المتاحة في الصور، بما فيها بيانات الكاميرا والتاريخ والموقع عند وجودها.</li>
-        <li>Extract five sample video frames for visual review. | استخراج خمس عينات إطارات من الفيديو للمراجعة البصرية.</li>
-      </ul>
-    </article>
-    <article class="roadmap-card future">
-      <span class="tag">Proposed Future Development | رؤية تطويرية مقترحة</span>
-      <h3>VIRIFIXO · Future Roadmap</h3>
-      <ul>
-        <li>Integrate AI techniques to identify potential image and video manipulation indicators. | دمج تقنيات الذكاء الاصطناعي لرصد مؤشرات التلاعب بالصور والفيديو.</li>
-        <li>Conduct deeper metadata, source, temporal, and geographic-context analysis when supporting evidence is available. | تحليل أعمق للبيانات الوصفية ومؤشرات المصدر والسياق الزمني والجغرافي عند توافر الأدلة.</li>
-        <li>Analyze frames and clips and produce structured verification reports. | تحليل الإطارات والمقاطع وإنتاج تقارير تحقق منظمة.</li>
-        <li>Provide APIs and tailored integrations for media organizations and professional users. | واجهات API وتكاملات مخصصة للمؤسسات الإعلامية والجهات المهنية.</li>
-      </ul>
-    </article>
-  </div>
-  <div class="section-intro" id="business-model" style="margin-top:38px">
-    <span class="eyebrow">INVESTMENT & PARTNERSHIP</span>
-    <h2>Investment & Partnership Opportunities | فرص الاستثمار والشراكة</h2>
-    <p>VIRIFIXO seeks technical, media, and investment collaboration to develop the product, test it, and expand its use. | يستهدف المشروع بناء تعاون تقني وإعلامي واستثماري لتطوير المنتج واختباره وتوسيع نطاق استخدامه.</p>
-  </div>
-  <div class="feature-grid">
-    <article class="feature-card"><div class="symbol">🤝</div><h3>Technology Partnership | شراكة تقنية</h3><p>Joint development of the technical infrastructure and verification services under a defined scope and IP agreement. | تطوير مشترك للبنية التقنية وخدمات التحليل والتحقق، وفق نطاق عمل وحقوق ملكية محددة.</p></article>
-    <article class="feature-card"><div class="symbol">📡</div><h3>Media Partnership | شراكة إعلامية</h3><p>Testing with newsrooms and journalism teams to identify practical workflow needs. | تجربة الأدوات مع غرف الأخبار والفرق الصحفية، وجمع الملاحظات لتحديد احتياجات الاستخدام الفعلية.</p></article>
-    <article class="feature-card"><div class="symbol">📈</div><h3>Investment &amp; Growth | استثمار وتوسع</h3><p>Exploring funding and commercial growth opportunities based on product testing and market feedback. | بحث فرص التمويل والتوسع التجاري وبناء منتج مؤسسي قابل للتطوير وفق نتائج الاختبار والسوق.</p></article>
-  </div>
-  <div class="revenue-wrap">
-    <table class="revenue">
-      <thead><tr><th>Proposed Service | الخدمة المقترحة</th><th>Revenue Model | نموذج الإيراد</th></tr></thead>
-      <tbody>
-        <tr><td>Individual Use | الاستخدام الفردي</td><td>Monthly and annual subscriptions | اشتراكات شهرية وسنوية</td></tr>
-        <tr><td>Media Organizations | المؤسسات الإعلامية</td><td>Enterprise licenses | تراخيص مؤسسية</td></tr>
-        <tr><td>Advanced Verification Services | خدمات التحقق المتقدمة</td><td>Usage-based fees | رسوم حسب الاستخدام</td></tr>
-        <tr><td>API Integration | التكامل التقني API</td><td>Contracts and licenses | عقود وتراخيص</td></tr>
-        <tr><td>Specialized Reports | التقارير المتخصصة</td><td>Per-service fees | رسوم مقابل الخدمة</td></tr>
-        <tr><td>Custom Solutions | الحلول المخصصة</td><td>Development and operation contracts | عقود تطوير وتشغيل</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="ip-note"><strong>Intellectual Property &amp; Rights | الملكية الفكرية والحقوق:</strong> Project assets include the name, identity, designs, interfaces, code owned by the project, documentation, and independent developments. Rights to any joint development, license, or technical contribution must be defined in written agreements before work begins. | تشمل الأصول التي يملكها المشروع الاسم والهوية والتصميمات والواجهات والأكواد التي يملك حقوقها والوثائق والتطويرات المستقلة، وتُحدد الحقوق بعقود مكتوبة قبل بدء التعاون.</div>
-  <div class="partnership">
-    <div><h3>Seeking Partners for Media Verification | نبحث عن شركاء يؤمنون بأهمية التحقق الإعلامي</h3><p>An opportunity to work with investors, technology companies, and media organizations to develop VIRIFIXO and test its applications. | فرصة للتعاون مع المستثمرين والشركات التقنية والمؤسسات الإعلامية في تطوير VIRIFIXO واختبار تطبيقاته.</p></div>
-    <a href="#workspace">Try the Current Demo | جرّب النسخة الحالية</a>
-  </div>
-  <p class="muted" style="font-size:12px;margin-top:14px">Professional note: Metadata and platform information are supporting indicators, not conclusive proof that content is authentic or false. Roadmap items are proposed future capabilities and are not represented as currently available. | ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. والخصائص الواردة في خارطة التطوير مقترحات مستقبلية وليست متاحة حالياً.</p>
-</section>
+      <div class="section-intro">
+        <span class="eyebrow">ABOUT THE PLATFORM</span>
+        <h2 id="project-title">Independent Media Verification | التحقق الإعلامي المستقل</h2>
+        <p class="project-positioning">VIRIFIXO organizes available media and source indicators into clear reports that support human review. | ينظم VIRIFIXO مؤشرات الوسائط والمصادر المتاحة في تقارير واضحة تدعم المراجعة البشرية.</p>
+      </div>
+      <div class="section-intro" id="roadmap" style="margin-top:28px">
+        <span class="eyebrow">PRODUCT ROADMAP</span>
+        <h2>Current Demo &amp; Future Development | النسخة الحالية والتطوير المستقبلي</h2>
+      </div>
+      <div class="roadmap">
+        <article class="roadmap-card current">
+          <span class="tag">Available Now | متاح حالياً</span>
+          <h3>Current Capabilities | الإمكانيات الحالية</h3>
+          <ul>
+            <li>YouTube public channel/video information review. | مراجعة معلومات قنوات وفيديوهات YouTube العامة.</li>
+            <li>Local image and video preview, image EXIF, five video sample frames, and SHA-256 reports. | معاينة الصور والفيديو محلياً وقراءة EXIF واستخراج خمس إطارات وتقارير SHA-256.</li>
+          </ul>
+        </article>
+        <article class="roadmap-card future">
+          <span class="tag">Proposed | مقترح مستقبلي</span>
+          <h3>Future Development | التطوير المستقبلي</h3>
+          <ul>
+            <li>AI-assisted manipulation indicators and deeper source/context analysis. | مؤشرات تلاعب مدعومة بالذكاء الاصطناعي وتحليل أعمق للمصادر والسياق.</li>
+            <li>Professional APIs and integrations for media organizations. | واجهات API وتكاملات مهنية للمؤسسات الإعلامية.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="section-intro" id="business-model" style="margin-top:28px">
+        <span class="eyebrow">BUSINESS &amp; STRATEGIC OPPORTUNITIES</span>
+        <h2>Licensing, Partnerships &amp; Acquisition | التراخيص والشراكات والاستحواذ</h2>
+        <p>VIRIFIXO is open to strategic evaluation, licensing, technology partnerships, and acquisition discussions. | يرحب VIRIFIXO بالتقييم الاستراتيجي وفرص الترخيص والشراكات التقنية ومناقشات الاستحواذ.</p>
+      </div>
+      <div class="ip-note"><strong>Intellectual Property | الملكية الفكرية:</strong> Project-owned code, identity, designs, and documentation are part of the project assets. Any shared development or licensing terms require written agreement. | تشمل أصول المشروع الأكواد والهوية والتصميمات والوثائق المملوكة له، وتخضع أي مساهمة مشتركة أو ترخيص لاتفاق مكتوب.</div>
+    </section>
   </details>
 
 <footer>
@@ -1168,6 +1111,7 @@ async function handleSelectedMediaFile(file) {
   $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
+  $("exifPanel").classList.toggle("hidden", !isImage);
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
@@ -1219,7 +1163,6 @@ $("file").addEventListener("change", event => handleSelectedMediaFile(event.targ
 // Accessible drag-and-drop across the entire media-analysis panel.
 const fileDropZone = $("fileDropZone");
 const mediaAnalysisPanel = $("mediaAnalysisPanel");
-$("chooseMediaFile").addEventListener("click", () => $("file").click());
 fileDropZone.addEventListener("keydown", event => {
   if (event.target === fileDropZone && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
