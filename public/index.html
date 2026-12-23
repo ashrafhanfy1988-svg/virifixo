@@ -514,8 +514,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
   <div id="fileDropZone" class="file-drop-zone" role="group" aria-label="Drop an image or video file here | اسحب صورة أو فيديو إلى هنا" tabindex="0">
     <p><strong>Drag &amp; drop a video or image here | اسحب الفيديو أو الصورة وأفلتها هنا</strong></p>
-    <p class="muted">Or use the file picker below. Files stay in this browser. | أو استخدم اختيار الملف. تظل الملفات داخل هذا المتصفح.</p>
-    <button id="chooseMediaFile" type="button">Choose file | اختر ملفاً</button>
+    <p class="muted">Use the file picker above, or drop a file here. Files stay in this browser. | استخدم اختيار الملف أعلاه أو اسحب الملف إلى هنا. تظل الملفات داخل هذا المتصفح.</p>
   </div>
 
   <div class="social-link-tools" aria-labelledby="socialLinkTitle">
@@ -570,7 +569,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel hidden" id="exifPanel">
   <h2>🔬 EXIF Metadata Analysis | تحليل البيانات الوصفية EXIF</h2>
   <p class="muted">
     Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
@@ -1168,6 +1167,7 @@ async function handleSelectedMediaFile(file) {
   $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
+  $("exifPanel").classList.toggle("hidden", !isImage);
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
@@ -1219,7 +1219,6 @@ $("file").addEventListener("change", event => handleSelectedMediaFile(event.targ
 // Accessible drag-and-drop across the entire media-analysis panel.
 const fileDropZone = $("fileDropZone");
 const mediaAnalysisPanel = $("mediaAnalysisPanel");
-$("chooseMediaFile").addEventListener("click", () => $("file").click());
 fileDropZone.addEventListener("keydown", event => {
   if (event.target === fileDropZone && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
