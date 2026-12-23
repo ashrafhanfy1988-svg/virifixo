@@ -1173,27 +1173,58 @@ fileDropZone.addEventListener("keydown", event => {
     $("file").click();
   }
 });
-["dragenter", "dragover"].forEach(type => mediaAnalysisPanel.addEventListener(type, event => {
+// Capture file drag events at document level so browser defaults cannot swallow the drop.
+const isExternalFileDrag = event =>
+  !!(event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files"));
+
+document.addEventListener("dragenter", event => {
+  if (!isExternalFileDrag(event)) return;
+  if (event.target instanceof Element && event.target.closest("#mediaAnalysisPanel")) {
+    event.preventDefault();
+    mediaAnalysisPanel.classList.add("is-dragging");
+    fileDropZone.classList.add("is-dragging");
+  }
+}, true);
+
+document.addEventListener("dragover", event => {
+  if (!isExternalFileDrag(event)) return;
+  // Prevent the browser from navigating to the dropped file.
   event.preventDefault();
   if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-  mediaAnalysisPanel.classList.add("is-dragging");
-  fileDropZone.classList.add("is-dragging");
-}));
-mediaAnalysisPanel.addEventListener("dragleave", event => {
-  event.preventDefault();
-  if (!mediaAnalysisPanel.contains(event.relatedTarget)) {
-    mediaAnalysisPanel.classList.remove("is-dragging");
-    fileDropZone.classList.remove("is-dragging");
+  if (event.target instanceof Element && event.target.closest("#mediaAnalysisPanel")) {
+    mediaAnalysisPanel.classList.add("is-dragging");
+    fileDropZone.classList.add("is-dragging");
   }
-});
-mediaAnalysisPanel.addEventListener("drop", event => {
+}, true);
+
+document.addEventListener("dragleave", event => {
+  if (!isExternalFileDrag(event)) return;
+  if (event.target === mediaAnalysisPanel || event.target === fileDropZone) {
+    if (!mediaAnalysisPanel.contains(event.relatedTarget)) {
+      mediaAnalysisPanel.classList.remove("is-dragging");
+      fileDropZone.classList.remove("is-dragging");
+    }
+  }
+}, true);
+
+document.addEventListener("drop", event => {
+  if (!isExternalFileDrag(event)) return;
+  // Always suppress browser navigation for an external file drop.
   event.preventDefault();
+  const target = event.target instanceof Element ? event.target : null;
+  const droppedInsideMediaPanel = !!(target && target.closest("#mediaAnalysisPanel"));
+  if (!droppedInsideMediaPanel) return;
+
+  event.stopPropagation();
   mediaAnalysisPanel.classList.remove("is-dragging");
   fileDropZone.classList.remove("is-dragging");
-  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-  if (file) handleSelectedMediaFile(file);
-  else $("fileInfo").textContent = "No file was detected in the media-analysis area. | لم يتم العثور على ملف داخل قسم فحص الوسائط.";
-});
+  const file = event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file) {
+    handleSelectedMediaFile(file);
+  } else {
+    $("fileInfo").textContent = "No file was detected in the media-analysis area. | لم يتم العثور على ملف داخل قسم فحص الوسائط.";
+  }
+}, true);
 
 // Link helper validates the URL only; it does not fetch or upload video content.
 $("prepareSocialLink").addEventListener("click", () => {
