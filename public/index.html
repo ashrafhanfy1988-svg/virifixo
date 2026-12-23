@@ -497,6 +497,10 @@ button:focus-visible,input:focus-visible,a:focus-visible,
   body { background:#fff!important; }
 }
 
+
+/* Compact brand illustration: supporting visual, never the main hero. */
+.brand-visual{display:block;float:right;width:240px;max-width:30%;height:auto;aspect-ratio:1200/520;object-fit:contain;margin:0 0 10px 22px;border:0;border-radius:10px;box-shadow:none}
+@media(max-width:600px){.brand-visual{float:none;width:min(190px,52%);max-width:52%;margin:12px auto 0;border-radius:8px}}
 </style>
 </head>
 
@@ -506,7 +510,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,
 <div class="site-nav">
   <div class="brand">VIRIFIXO <span style="font-size:11px;color:var(--muted)">EN | AR</span></div>
   <nav aria-label="Main navigation | التنقل الرئيسي">
-    <a href="#about-project">About | عن المشروع</a>
+    <a href="#about-project">Project Information | معلومات المشروع</a>
     <a href="#roadmap">Roadmap | خارطة التطوير</a>
     <a href="#business-model">Business Model | نموذج العمل</a>
     <a href="#workspace">Try VIRIFIXO | جرّب المنصة</a>
@@ -521,6 +525,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,
   <div class="logo">VIRIFIXO</div>
   <div class="subtitle">Video, Image &amp; Media Source Verification | منصة التحقق من الفيديوهات والصور والمصادر الإعلامية</div>
   <p class="version">VERSION 6.0 · ENGLISH + ARABIC INTERFACE · ADVANCED MEDIA VERIFICATION</p>
+  <img class="brand-visual" src="assets/virifixo-verification-visual.svg" alt="VIRIFIXO media verification illustration showing a magnifying glass, image and video media, a verification shield, and a connected globe" width="1200" height="520" decoding="async">
 </header>
 
 <section class="panel" id="workspace">
@@ -704,10 +709,10 @@ button:focus-visible,input:focus-visible,a:focus-visible,
   </div>
 
   <details class="project-details" id="project-details">
-    <summary>ABOUT VIRIFIXO | عن VIRIFIXO</summary>
+    <summary>PROJECT DETAILS | تفاصيل المشروع</summary>
     <section class="investment" id="about-project" aria-labelledby="project-title">
       <div class="section-intro">
-        <span class="eyebrow">ABOUT THE PLATFORM</span>
+        <span class="eyebrow">PROJECT OVERVIEW</span>
         <h2 id="project-title">Independent Media Verification | التحقق الإعلامي المستقل</h2>
         <p class="project-positioning">VIRIFIXO organizes available media and source indicators into clear reports that support human review. | ينظم VIRIFIXO مؤشرات الوسائط والمصادر المتاحة في تقارير واضحة تدعم المراجعة البشرية.</p>
       </div>
