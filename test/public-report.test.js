@@ -147,3 +147,12 @@ test("TikTok and Facebook link helper validates URLs without claiming to downloa
   assert.ok(script.includes('host.endsWith(".facebook.com")'));
   assert.ok(script.includes("has not downloaded or analyzed the video"));
 });
+
+test("rejected local media files do not clear the previous valid selection state", () => {
+  const handlerStart = script.indexOf("async function handleSelectedMediaFile(file)");
+  const handlerEnd = script.indexOf('$("file").addEventListener("change"', handlerStart);
+  const handler = script.slice(handlerStart, handlerEnd);
+  assert.ok(handler.indexOf('if (!isImage && !isVideo)') < handler.indexOf("selectedMediaFile = null"));
+  assert.ok(handler.indexOf("file.size > 500 * 1024 * 1024") < handler.indexOf("selectedMediaFile = null"));
+  assert.ok(handler.includes("previous valid selection, if any, is unchanged"));
+});
