@@ -55,7 +55,7 @@ test("Evidence report explicitly separates AI, embedded-link, and misleading-ima
   assert.match(script, /Hidden or malicious links in the video\/description: NOT TESTED/);
   assert.match(script, /Misleading, composite, or out-of-context imagery: NOT TESTED/);
   assert.match(script, /risk_review:/);
-  assert.match(script, /malware_virus_scan:\{status:"NOT_TESTED"/);
+  assert.match(script, /malware_virus_scan:\{status:"NOT_PERFORMED"/);
   assert.match(script, /Virus\/malware scan: NOT PERFORMED/);
   assert.match(script, /embedded_video_or_description_links:\{status:"NOT_TESTED"/);
   assert.match(script, /device_or_account_compromise:\{status:"NOT_CHECKED"/);
