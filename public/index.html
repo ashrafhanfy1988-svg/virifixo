@@ -337,10 +337,6 @@ footer {
 .settings-detail{padding:0 18px 15px 57px}
 .settings-detail p{margin:0;color:#aebfd4;font-size:13px;line-height:1.8}
 @media(max-width:560px){.settings-item>summary{gap:9px;padding:10px 12px;font-size:14px}.settings-detail{padding:0 13px 13px 48px}.settings-hint{display:none}}
-.home-features .feature-card{padding:14px 16px}
-.home-features .feature-card .symbol{font-size:20px;line-height:1.2}
-.home-features .feature-card h3{font-size:15px;line-height:1.45;font-weight:600;margin:5px 0 4px}
-.home-features .feature-card p{font-size:13px;line-height:1.7}
 .project-details{margin:0 auto 28px;max-width:1050px;border:1px solid #293f5c;border-radius:14px;background:#0e1a2b}
 .project-details>summary{cursor:pointer;list-style:none;padding:16px 20px;color:#a9d5ff;font-weight:bold;text-align:center}
 .project-details>summary::-webkit-details-marker{display:none}
@@ -484,18 +480,30 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     </div>
   </section>
 
-  <div class="settings-list home-features" aria-label="Verification sections">
+  <div class="settings-list home-features" aria-label="Verification sections | أقسام الفحص">
     <details class="settings-item">
-      <summary><span class="settings-icon" aria-hidden="true">🖼️</span><span class="settings-label">Image Review | فحص الصور</span><span class="settings-hint">Details</span></summary>
-      <div class="settings-detail"><p>Preview images, inspect available EXIF data, and review the file's SHA-256 fingerprint when supported.</p></div>
+      <summary><span class="settings-icon" aria-hidden="true">🖼️</span><span class="settings-label">Image Review | فحص الصور</span><span class="settings-hint">Read more | اقرأ التفاصيل</span></summary>
+      <div class="settings-detail">
+        <p>Preview a selected image in your browser and review available file information. | اعرض الصورة التي تختارها داخل المتصفح وراجع بيانات الملف المتاحة.</p>
+        <p>When supported, VIRIFIXO reads embedded EXIF fields such as camera or date information and calculates a SHA-256 fingerprint for the exact selected file. | عند دعم الملف، يقرأ VIRIFIXO بيانات EXIF المضمنة مثل معلومات الكاميرا أو التاريخ، ويحسب بصمة SHA-256 للملف المحدد نفسه.</p>
+        <p>EXIF data may be missing, incomplete, or changed. A SHA-256 fingerprint identifies file bytes; it does not prove who created the image, where it came from, or whether it is authentic. | قد تكون بيانات EXIF مفقودة أو غير مكتملة أو معدلة. بصمة SHA-256 تحدد محتوى الملف، لكنها لا تثبت منشئ الصورة أو مصدرها أو أصالتها.</p>
+      </div>
     </details>
     <details class="settings-item">
-      <summary><span class="settings-icon" aria-hidden="true">🎞️</span><span class="settings-label">Video Review | فحص الفيديو</span><span class="settings-hint">Details</span></summary>
-      <div class="settings-detail"><p>Preview video files and extract sample frames for visual examination.</p></div>
+      <summary><span class="settings-icon" aria-hidden="true">🎞️</span><span class="settings-label">Video Review | فحص الفيديو</span><span class="settings-hint">Read more | اقرأ التفاصيل</span></summary>
+      <div class="settings-detail">
+        <p>Preview a selected video locally in your browser and inspect its available basic properties. | عاين الفيديو الذي تختاره محلياً داخل المتصفح وراجع خصائصه الأساسية المتاحة.</p>
+        <p>You can extract sample frames to support visual review. The report records the selected file's SHA-256 fingerprint when calculation succeeds. | يمكنك استخراج إطارات كعينات للمراجعة البصرية. ويسجل التقرير بصمة SHA-256 للملف المحدد عند نجاح حسابها.</p>
+        <p>Sample frames are not a complete forensic examination. The fingerprint does not prove authenticity, source, capture time, or that a file is free of malware. | الإطارات المستخرجة ليست فحصاً جنائياً كاملاً. والبصمة لا تثبت الأصالة أو المصدر أو وقت التصوير أو خلو الملف من البرمجيات الضارة.</p>
+      </div>
     </details>
     <details class="settings-item">
-      <summary><span class="settings-icon" aria-hidden="true">🔎</span><span class="settings-label">YouTube Review | فحص YouTube</span><span class="settings-hint">Details</span></summary>
-      <div class="settings-detail"><p>Review public channel or video information returned by the VIRIFIXO server.</p></div>
+      <summary><span class="settings-icon" aria-hidden="true">🔎</span><span class="settings-label">YouTube Review | فحص YouTube</span><span class="settings-hint">Read more | اقرأ التفاصيل</span></summary>
+      <div class="settings-detail">
+        <p>Submit one public YouTube channel or video URL and review the information returned by the VIRIFIXO server through the YouTube Data API. | أدخل رابط قناة أو فيديو عام واحداً على YouTube، وراجع المعلومات التي يعيدها خادم VIRIFIXO عبر YouTube Data API.</p>
+        <p>The available result depends on the public information and API response at the time of the request. It is a review of returned information, not a guarantee that the video is true, safe, or authentic. | تعتمد النتيجة المتاحة على المعلومات العامة واستجابة API وقت الطلب. وهي مراجعة للمعلومات المسترجعة وليست ضماناً لصحة الفيديو أو سلامته أو أصالته.</p>
+        <p>VIRIFIXO does not ask you to place an API key on this page. Use only public links and follow YouTube's terms and the project's privacy policy. | لا يطلب منك VIRIFIXO وضع مفتاح API في هذه الصفحة. استخدم الروابط العامة فقط والتزم بشروط YouTube وسياسة خصوصية المشروع.</p>
+      </div>
     </details>
   </div>
 
