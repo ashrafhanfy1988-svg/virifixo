@@ -12,6 +12,8 @@ const start = script.indexOf("function renderReport");
 const end = script.indexOf("function go(", start);
 assert.ok(start >= 0 && end > start, "Report renderer must exist");
 const report = script.slice(start, end);
+const exportStart = script.indexOf('getElementById("exportEvidence")');
+const exportEnd = script.indexOf('document.querySelectorAll("[data-go]")', exportStart);
 
 test("report defaults to insufficient checks rather than implying overall safety", () => {
   assert.match(report, /OVERALL STATUS: INSUFFICIENT CHECKS/);
@@ -63,7 +65,7 @@ test("QR scan distinguishes decoder errors from a completed scan with no QR code
 });
 
 test("QR payload verdicts are mapped to explicit indicator, caution, and sensitive-data statuses", () => {
-  assert.match(script, /review\.verdict===\"HIGH_RISK\"\|\|review\.verdict===\"BLOCK\"?\"INDICATOR\"/);
+  assert.match(script, /review\.verdict==="HIGH_RISK"\|\|review\.verdict==="BLOCK"\?"INDICATOR"/);
   assert.match(script, /review\.verdict===\"CAUTION\"\?\"CAUTION\"/);
   assert.match(script, /review\.verdict===\"SENSITIVE\"\?\"SENSITIVE_DATA\"/);
 });
@@ -76,13 +78,13 @@ test("changing media, URL, or QR image invalidates the previous finding", () => 
 
 
 test("QR hash is retained when decoding fails or no QR code is found", () => {
-  assert.match(script, /reportData\.qr=\[qrHashLine,"Status: ERROR","QR image decoding failed/);
-  assert.match(script, /reportData\.qr=\[qrHashLine,"Status: NOT_DETECTED","QR decoder completed/);
-  assert.match(script, /reportData\.qr=\[qrHashLine,"Status: ERROR","Local QR scan failed/);
+  assert.match(script, /reportData\.qr=\[qrHashLine,sha256MeaningLine\(\),"Status: ERROR","QR image decoding failed/);
+  assert.match(script, /reportData\.qr=\[qrHashLine,sha256MeaningLine\(\),"Status: NOT_DETECTED","QR decoder completed/);
+  assert.match(script, /reportData\.qr=\[qrHashLine,sha256MeaningLine\(\),"Status: ERROR","Local QR scan failed/);
 });
 
 test("media hash remains in the report when preview or metadata analysis fails", () => {
-  assert.match(script, /Analysis incomplete: .*sha256Line,"Hash scope: exact selected file bytes","Malware scan: NOT PERFORMED"/s);
+  assert.match(script, /Analysis incomplete: .*sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine\(\),"Malware scan: NOT PERFORMED"/s);
 });
 
 
