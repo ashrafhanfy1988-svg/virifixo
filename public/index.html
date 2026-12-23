@@ -443,6 +443,60 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
  body.print-image-report #imageResult .item,body.print-image-report #imageResult .warning{background:#fff!important;color:#111!important}
  body.print-image-report #imageResult .image-report-preview{max-height:150mm}
 }
+
+/* Unified VIRIFIXO brand palette — isolated visual review */
+:root {
+  --bg:#0b1220;
+  --panel:#141f31;
+  --panel2:#101a2b;
+  --border:#293b54;
+  --blue:#3185f5;
+  --light:#9bdcff;
+  --cyan:#59d5ff;
+  --violet:#59d5ff;
+  --surface:#111d30;
+  --surface2:#0d1727;
+  --text:#f4f7fc;
+  --muted:#aebed2;
+}
+body {
+  background:radial-gradient(ellipse at 50% -18%,#183452 0%,#0b1220 52%);
+}
+.logo {
+  background:linear-gradient(90deg,#c5eaff,#59d5ff,#5a9eff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:none;
+}
+.version { background:#14263d; border-color:#365474; color:#a9e4ff; }
+.panel,.feature-card,.roadmap-card,.project-details {
+  border-color:#2b405a;
+}
+.settings-list,.settings-item,.social-link-tools {
+  border-color:#2b405a;
+}
+.settings-item>summary:after,
+.settings-item>summary:focus-visible { color:#59d5ff; }
+.roadmap-card.future { border-top-color:#59d5ff; }
+.roadmap-card.future .tag { color:#a9e4ff; border-color:#477ba2; }
+.partnership {
+  background:linear-gradient(110deg,#142c48,#14243a);
+  border-color:#3b6287;
+}
+.hero-actions a.hero-primary {
+  background:linear-gradient(110deg,#287ce9,#3185f5);
+  box-shadow:0 8px 24px #287ce933;
+}
+.hero-actions a.hero-primary:hover { box-shadow:0 12px 30px #287ce955; }
+button:focus-visible,input:focus-visible,a:focus-visible,
+.file-drop-zone:focus-visible {
+  outline-color:#59d5ff;
+}
+@media print {
+  body { background:#fff!important; }
+}
+
 </style>
 </head>
 
@@ -630,7 +684,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <p class="hero-copy" lang="ar" dir="rtl">مساحة عملية لفحص الصور والفيديوهات وبيانات الملفات ومعلومات YouTube المتاحة.</p>
     <div class="hero-actions" aria-label="Main actions | الإجراءات الرئيسية">
       <a class="hero-primary" href="#workspace">Start a Media Check <span lang="ar" dir="rtl">ابدأ فحص الوسائط</span><span class="hero-arrow" aria-hidden="true">↗</span></a>
-      <a class="outline hero-secondary" href="#about-project">About VIRIFIXO <span lang="ar" dir="rtl">حول المشروع</span></a>
+      
     </div>
   </section>
 
