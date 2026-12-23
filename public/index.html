@@ -293,6 +293,10 @@ footer {
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
 
 .hero-intro{text-align:center;max-width:850px;margin:30px auto 26px;padding:26px 20px 8px}
+.brand-lockup{display:flex;align-items:center;justify-content:center;gap:18px;direction:ltr;margin:0 auto 8px}
+.brand-lockup .logo{margin:0;line-height:1}
+.brand-visual{display:block;width:clamp(112px,28vw,260px);height:auto;max-height:116px;object-fit:contain;transform:translateY(-8px)}
+@media(max-width:560px){.brand-lockup{gap:12px}.brand-lockup .logo{font-size:clamp(32px,10vw,48px);letter-spacing:3px}.brand-visual{width:clamp(92px,34vw,150px);max-height:78px;transform:translateY(-5px)}}
 .hero-intro h1{font-size:clamp(27px,4.5vw,43px);line-height:1.25;margin:10px 0;color:#f3f7ff}
 .hero-intro .hero-copy{margin:8px auto;max-width:720px}
 .home-features{margin:0 auto 24px}
@@ -490,10 +494,12 @@ button:focus-visible,input:focus-visible,a:focus-visible,
 
 
 <header>
-  <div class="logo">VIRIFIXO</div>
+  <div class="brand-lockup">
+    <div class="logo">VIRIFIXO</div>
+    <img class="brand-visual" src="assets/virifixo-verification-visual.svg" alt="VIRIFIXO media verification illustration showing a magnifying glass, image and video media, a verification shield, and a connected globe" width="1200" height="520" decoding="async">
+  </div>
   <div class="subtitle">Video, Image &amp; Media Source Verification | منصة التحقق من الفيديوهات والصور والمصادر الإعلامية</div>
   <p class="version">VERSION 6.0 · ENGLISH + ARABIC INTERFACE · ADVANCED MEDIA VERIFICATION</p>
-  <img class="brand-visual" src="assets/virifixo-verification-visual.svg" alt="VIRIFIXO media verification illustration showing a magnifying glass, image and video media, a verification shield, and a connected globe" width="1200" height="520" decoding="async">
 </header>
 
 <section class="panel" id="workspace">
