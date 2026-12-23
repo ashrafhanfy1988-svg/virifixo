@@ -1133,22 +1133,26 @@ $("verify").addEventListener("click", async () => {
 // تحليل الملفات المحلية
 async function handleSelectedMediaFile(file) {
   if (!file) return;
-  selectedMediaFile = null;
-  selectedMediaSha256 = null;
-  selectedMediaHashError = null;
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
 
+  // Validate the new selection before replacing the currently usable file.
+  // If a dropped/selected file is rejected, keep the previous valid preview and
+  // analysis state intact rather than leaving stale UI with cleared state.
   if (!isImage && !isVideo) {
-    $("fileInfo").textContent = "Unsupported file type. | نوع الملف غير مدعوم.";
+    $("fileInfo").textContent = "Unsupported file type. The previous valid selection, if any, is unchanged. | نوع الملف غير مدعوم. يظل الاختيار السابق الصالح، إن وجد، كما هو.";
     return;
   }
 
   if (file.size > 500 * 1024 * 1024) {
-    $("fileInfo").textContent = "File size exceeds 500 MB. | حجم الملف يتجاوز 500 MB.";
+    $("fileInfo").textContent = "File size exceeds 500 MB. The previous valid selection, if any, is unchanged. | حجم الملف يتجاوز 500 MB. يظل الاختيار السابق الصالح، إن وجد، كما هو.";
     return;
   }
+
+  selectedMediaFile = null;
+  selectedMediaSha256 = null;
+  selectedMediaHashError = null;
 
   if (currentFileURL) URL.revokeObjectURL(currentFileURL);
 
