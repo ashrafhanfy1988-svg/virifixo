@@ -393,6 +393,12 @@ header{padding-bottom:8px}
   .hero-intro{padding-top:4px}
 }
 
+/* Keep the main hero headline on one line across screen sizes. */
+.hero-intro h1{
+  white-space:nowrap;
+  font-size:clamp(16px,4.2vw,43px);
+}
+
 
 /* Bilingual release: English-first navigation and mixed-language controls. */
 html[dir="ltr"] body { direction:ltr; }
