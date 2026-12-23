@@ -763,10 +763,11 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
 const $ = id => document.getElementById(id);
 
-const projectDetailsLink = document.querySelector('.hero-actions .hero-secondary');
-projectDetailsLink?.addEventListener('click', () => {
-  const details = $('project-details');
-  if (details) details.open = true;
+document.querySelectorAll('a[href="#about-project"]').forEach(link => {
+  link.addEventListener("click", () => {
+    const details = $("project-details");
+    if (details) details.open = true;
+  });
 });
 
 let currentFileURL = null;
