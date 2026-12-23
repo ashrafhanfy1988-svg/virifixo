@@ -1453,6 +1453,7 @@ function buildVideoVerificationReport(file, duration) {
     "Duration Meaning | فائدة المدة": "Shows playback length and helps confirm the expected clip; it does not establish when an event happened. | توضح مدة التشغيل وتساعد على التأكد من طول المقطع المتوقع؛ ولا تحدد وقت وقوع الحدث.",
     "Video Dimensions | أبعاد الفيديو": $("videoPreview").videoWidth + " × " + $("videoPreview").videoHeight + " px | بكسل",
     "Dimensions Meaning | فائدة الأبعاد": "Pixel width × height describes video resolution and helps assess display/compatibility; it does not prove authenticity. | يوضح العرض × الارتفاع دقة الفيديو ويساعد على تقييم العرض والتوافق؛ ولا يثبت الأصالة.",
+    "Frame Extraction | استخراج الإطارات": "NOT PERFORMED — no video frames are sampled or reviewed. | لم يتم — لا يتم أخذ عينات من إطارات الفيديو أو مراجعتها.",
     "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
     "Hash Scope | نطاق البصمة": "Exact selected video file bytes | بايتات ملف الفيديو المحدد بالكامل",
     "SHA-256 Meaning and Limits | دلالة البصمة وحدودها": sha256Meaning()
