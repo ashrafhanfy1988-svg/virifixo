@@ -22,7 +22,7 @@ test("Creator screen exposes consent and all intended public-contact fields", ()
     assert.match(creatorMarkup, new RegExp('id="' + id + '"'), "Missing Creator field: " + id);
   }
   assert.match(creatorMarkup, /does not discover private phone numbers/i);
-  assert.match(creatorMarkup, /does not verify external account ownership/i);
+  assert.match(creatorMarkup, /does not discover private phone numbers or verify external account ownership/i);
 });
 
 test("Creator form requires explicit consent before accepting details", () => {
