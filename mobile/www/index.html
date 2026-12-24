@@ -195,12 +195,14 @@ function renderReport(){
  function add(title,lines){const card=document.createElement("section"),h=document.createElement("h2"),p=document.createElement("p");card.className="card";h.dir="auto";p.dir="auto";p.className="report-text";h.textContent=title;p.textContent=lines.join("\n");card.append(h,p);details.appendChild(card);}
  add(lang==="ar"?"ملخص مراجعة المخاطر":"Risk review summary",lang==="ar"?[
   "محتوى مولّد بالذكاء الاصطناعي: NOT TESTED — لا يتوفر حالياً كاشف متخصص في هذا التطبيق.",
+  "فحص الفيروسات والبرمجيات الضارة: NOT PERFORMED — لا يوجد برنامج مضاد فيروسات مدمج.",
   "روابط مخفية أو ضارة داخل الفيديو/الوصف: NOT TESTED — لم يتم استخراج الروابط من الفيديو أو وصفه وفحص وجهتها.",
   "صورة مضللة أو مركبة أو خارج السياق: NOT TESTED — لا يتوفر محلل جنائي بصري أو مقارنة بسياق المصدر لإثبات أصالة الصورة أو سياقها.",
   "اختراق الجهاز أو الحساب: NOT CHECKED — لا يفحص هذا التطبيق أمان الجهاز أو جلسات الحساب.",
   "هذه الحالات غير المختبرة ليست نتائج سلبية ولا تعني أن المحتوى آمن."
  ]:[
   "AI-generated content: NOT TESTED — this app does not currently include a specialized detector.",
+  "Virus/malware scan: NOT PERFORMED — no antivirus scanner is integrated.",
   "Hidden or malicious links in the video/description: NOT TESTED — links were not extracted from the video or its description and their destinations were not checked.",
   "Misleading, composite, or out-of-context imagery: NOT TESTED — no visual forensic classifier or source-context comparison is implemented.",
   "Device/account compromise: NOT CHECKED — this app does not inspect device security or account sessions.",
@@ -246,6 +248,7 @@ document.getElementById("exportEvidence").addEventListener("click",()=>{
   },
   risk_review:{
    ai_generated_media:{status:"NOT_TESTED",reason:"No specialized AI-generated media detector is currently implemented in this app."},
+   malware_virus_scan:{status:"NOT_PERFORMED",reason:"No antivirus or malware scanning is implemented in this app."},
    embedded_video_or_description_links:{status:"NOT_TESTED",reason:"Links are not extracted from the video or its description and their destinations are not checked."},
    misleading_or_composite_imagery:{status:"NOT_TESTED",reason:"No visual forensic classifier or source-context comparison is implemented."},
    device_or_account_compromise:{status:"NOT_CHECKED",reason:"This app does not inspect device security, account sessions, or signs of account compromise."}
@@ -440,8 +443,8 @@ analyzeButton.addEventListener("click",async()=>{
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
    if(video.readyState<1)await new Promise((resolve,reject)=>{video.addEventListener("loadedmetadata",resolve,{once:true});video.addEventListener("error",()=>reject(new Error("Video metadata could not be read.")),{once:true});});
    if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth||!video.videoHeight)throw new Error("Video duration or dimensions are unavailable.");
-   mediaInfo.textContent+=" | Duration: "+video.duration.toFixed(2)+" seconds | Dimensions: "+video.videoWidth+" × "+video.videoHeight;
-   reportData.media={lines:["File: "+file.name,"Type: "+(file.type||"unknown"),"Size: "+(file.size/1048576).toFixed(2)+" MB","Size meaning: storage/transfer size; not a safety or authenticity verdict.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Video duration: "+video.duration.toFixed(2)+" seconds","Duration meaning: playback length, not the time an event happened.","Dimensions: "+video.videoWidth+" × "+video.videoHeight,"Dimensions meaning: resolution helps assess display/compatibility; it does not prove authenticity.","Frame extraction: NOT PERFORMED","Malware scan: NOT PERFORMED","AI/content authenticity analysis: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+   mediaInfo.textContent=lang==="ar"?"معاينة الفيديو جاهزة محلياً.":"Video preview is ready locally.";
+   reportData.media={lines:["Local video review: preview is available locally; content analysis was not performed.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Frame extraction: NOT PERFORMED","AI-generated media: NOT TESTED","Visual manipulation: NOT TESTED","Hidden links in video/description: NOT TESTED","Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED"]};}
  }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};}
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}

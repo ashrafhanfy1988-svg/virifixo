@@ -55,6 +55,8 @@ test("Evidence report explicitly separates AI, embedded-link, and misleading-ima
   assert.match(script, /Hidden or malicious links in the video\/description: NOT TESTED/);
   assert.match(script, /Misleading, composite, or out-of-context imagery: NOT TESTED/);
   assert.match(script, /risk_review:/);
+  assert.match(script, /malware_virus_scan:\{status:"NOT_PERFORMED"/);
+  assert.match(script, /Virus\/malware scan: NOT PERFORMED/);
   assert.match(script, /embedded_video_or_description_links:\{status:"NOT_TESTED"/);
   assert.match(script, /device_or_account_compromise:\{status:"NOT_CHECKED"/);
   assert.match(script, /Device\/account compromise: NOT CHECKED/);
@@ -67,12 +69,19 @@ test("About navigation uses the existing screen router and has no external side 
 });
 
 
-test("local video review reports file metadata without extracting sample frames", () => {
+test("local video review reports a concise result without extracting sample frames", () => {
   assert.ok(html.includes('id="mediaFile" type="file" accept="image/*,video/*"'));
   assert.doesNotMatch(html, /sampleVideoFrames|videoFrames|frameGrid|canvas\.toDataURL/);
-  assert.match(script, /Video duration: "\+video\.duration\.toFixed\(2\)\+" seconds/);
-  assert.match(script, /Dimensions: "\+video\.videoWidth\+" × "\+video\.videoHeight/);
+  assert.match(script, /Video preview is ready locally/);
+  assert.match(script, /Local video review: preview is available locally; content analysis was not performed/);
   assert.match(script, /Frame extraction: NOT PERFORMED/);
+  assert.match(script, /AI-generated media: NOT TESTED/);
+  assert.match(script, /Visual manipulation: NOT TESTED/);
+  assert.match(script, /Hidden links in video\/description: NOT TESTED/);
+  const videoStart = script.indexOf('}else if(file.type.startsWith("video/")){');
+  const videoEnd = script.indexOf('}else{mediaInfo.textContent+=" | Unsupported preview type."', videoStart);
+  const videoBranch = script.slice(videoStart, videoEnd);
+  assert.doesNotMatch(videoBranch, /"File: "|"Type: "|"Size: |"Video duration: |"Dimensions: /);
 });
 test("About content is bilingual and has a route back to the home screen", () => {
   assert.match(aboutMarkup, /data-ar=/);
