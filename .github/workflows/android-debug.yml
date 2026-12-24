@@ -93,7 +93,7 @@ jobs:
           echo "Generated npm lockfile is present; it will be reviewed before being committed."
 
       - name: Upload generated npm lockfile for review
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: virifixo-mobile-package-lock-review
           path: mobile/package-lock.json
@@ -198,7 +198,7 @@ jobs:
           test -n "$(find android-review -name AndroidManifest.xml -type f -print -quit)"
 
       - name: Upload generated Android native review files
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: virifixo-android-native-review
           path: android-review/
@@ -206,7 +206,7 @@ jobs:
           retention-days: 7
 
       - name: Upload internal debug APK
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: virifixo-android-debug-${{ steps.signing.outputs.mode }}
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
