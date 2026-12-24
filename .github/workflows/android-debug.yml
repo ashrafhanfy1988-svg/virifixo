@@ -13,6 +13,7 @@ on:
       - ".github/workflows/android-debug.yml"
   push:
     branches:
+      - test/main-android-workflow-2026-12-24
       - android/google-play-prep
       - feature/security-authenticity-report
       - design/android-about-2026-12-23
