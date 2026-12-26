@@ -48,7 +48,7 @@ function renderReport(){
  const outcome=document.createElement("strong"),next=document.createElement("p");
  const videoOnly=!!reportData.youtube&&reportData.youtube.type==="video";
  let verdictTone="unknown";
- let verdictText=!hasChecks?tr("READY WHEN YOU ARE","جاهزون عندما تريد")
+ let verdictText=!hasChecks?tr("NO CHECK HAS BEEN RUN YET","لم يتم إجراء أي فحص بعد")
   :onlyError?tr("WE COULDN'T COMPLETE THE CHECK","تعذر إكمال الفحص")
   :hasRisk?tr("A WARNING INDICATOR WAS FOUND","تم العثور على مؤشر تحذيري")
   :videoOnly?tr("WE COULDN'T CONFIRM THIS VIDEO'S SAFETY","لم نتمكن من تأكيد سلامة الفيديو")
