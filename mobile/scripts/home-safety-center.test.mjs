@@ -52,7 +52,7 @@ test("local-media report timestamp is refreshed after the analysis finishes", ()
 });
 
 test("the report opens as a three-category safety center with honest unknown states", () => {
-  const report = html.match(/<section class="screen" id="report"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /id="safetyStatusCards"/);
   assert.match(report, /data-category="safe"/);
   assert.match(report, /data-category="hacker"/);
