@@ -82,9 +82,9 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(html, /safety-status-danger/);
   assert.match(html, /safety-status-warning/);
   assert.match(html, /data-category="source"/);
-  assert.match(app, /NO FLAGS IN LIMITED CHECK/);
-  assert.match(app, /HIGH-RISK INDICATOR/);
-  assert.match(app, /NOT CHECKED FOR MALWARE/);
+  assert.match(app, /NO URL FLAGS FOUND/);
+  assert.match(app, /HIGH RISK/);
+  assert.match(app, /NOT CONFIRMED/);
   assert.match(app, /PUBLIC METADATA FOUND/);
   assert.match(app, /WE COULDN.T CONFIRM THIS VIDEO.S SAFETY/);
   assert.match(app, /Only public YouTube details were checked/);
