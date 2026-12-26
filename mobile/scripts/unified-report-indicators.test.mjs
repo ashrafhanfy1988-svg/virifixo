@@ -32,6 +32,10 @@ test("SafeLink no-obvious-flags remains limited and never becomes a safe verdict
  assert.deepEqual(states({safeLink:["Verdict: NO_OBVIOUS_FLAGS","Host: example.com"]}),{safety:"NO_OBVIOUS_FLAGS",authenticity:"NOT_CHECKED",source:"URL_HOST_ONLY"});
 });
 
+test("rejected or incomplete SafeLink input is not represented as a completed review",()=>{
+ assert.deepEqual(states({safeLink:["URL rejected: invalid URL"]}),{safety:"NOT_CHECKED",authenticity:"NOT_CHECKED",source:"URL_HOST_ONLY"});
+});
+
 test("SafeLink risk indicators request review without claiming confirmed malware",()=>{
  assert.deepEqual(states({safeLink:["Verdict: REVIEW","HTTP_NOT_ENCRYPTED"]}),{safety:"REVIEW_REQUIRED",authenticity:"NOT_CHECKED",source:"URL_HOST_ONLY"});
 });
