@@ -50,7 +50,7 @@ function renderReport(){
   :videoOnly?tr("WE COULDN'T CONFIRM THIS VIDEO'S SAFETY","لم نتمكن من تأكيد سلامة الفيديو")
   :reportData.safeLink||reportData.qr?tr("NO OBVIOUS LINK FLAGS FOUND","لم تظهر مؤشرات واضحة في نص الرابط")
   :tr("LIMITED REVIEW COMPLETED","اكتملت مراجعة محدودة");
- verdictTone=onlyError||!hasChecks?"unknown":hasRisk?"warning":videoOnly?"unknown":reportData.safeLink||reportData.qr?"unknown":"unknown";
+ verdictTone=onlyError||!hasChecks?"unknown":hasRisk?"warning":"unknown";
  const nextText=!hasChecks?tr("Share a video, paste a link, or choose a file.","شارك فيديو أو ألصق رابطاً أو اختر ملفاً.")
   :onlyError?tr("Please try again. This error is not a safety result.","حاول مرة أخرى. الخطأ لا يعني أن المحتوى آمن.")
   :hasRisk?tr("Pause before opening it. See the warning details below.","توقف قبل فتحه. راجع سبب التحذير أدناه.")
