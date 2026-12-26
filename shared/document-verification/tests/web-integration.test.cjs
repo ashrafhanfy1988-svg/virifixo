@@ -20,6 +20,12 @@ test("web page loads the shared document verification engine", () => {
   assert.match(html, /shared\/document-verification\/engine\.js/);
 });
 
+test("web workflow exposes the optional Saudi tourist eVisa profile and human-review limits", () => {
+  assert.match(html, /SA-EVISA-TOURIST-PHOTO-2026-12/);
+  assert.match(html, /70–80%/);
+  assert.match(html, /Home\\/PhotoSpecifications/);
+});
+
 test("web document photo workflow is local and has visible result/status regions", () => {
   assert.match(html, /id="documentPhotoFile"/);
   assert.match(html, /id="reviewDocumentPhoto"/);
