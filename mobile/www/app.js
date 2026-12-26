@@ -28,7 +28,9 @@ function buildReportIndicators(data){
    ? {status:"REVIEW_REQUIRED",detailEn:"URL/QR indicators need review. This is not a malware scan or a confirmed threat finding.",detailAr:"توجد مؤشرات في الرابط أو QR تستدعي المراجعة. هذا ليس فحصاً للبرمجيات الضارة ولا إثباتاً مؤكداً للتهديد."}
    : verdict==="NO_OBVIOUS_FLAGS"
     ? {status:"NO_OBVIOUS_FLAGS",detailEn:"No obvious URL-text indicators were found. This does not establish that the destination is safe.",detailAr:"لم تظهر مؤشرات واضحة في نص الرابط. هذا لا يثبت أن الوجهة آمنة."}
-    : {status:"LIMITED_REVIEW",detailEn:"Only limited URL/QR text indicators were reviewed; no antivirus or destination scan was performed.",detailAr:"تمت مراجعة مؤشرات محدودة في نص الرابط أو QR فقط؛ ولم يُنفذ فحص مضاد فيروسات أو فحص للوجهة."}
+    : verdictLine
+    ? {status:"LIMITED_REVIEW",detailEn:"Only limited URL/QR text indicators were reviewed; no antivirus or destination scan was performed.",detailAr:"تمت مراجعة مؤشرات محدودة في نص الرابط أو QR فقط؛ ولم يُنفذ فحص مضاد فيروسات أو فحص للوجهة."}
+    : {status:"NOT_CHECKED",detailEn:"The URL/QR review did not complete; no safety conclusion is available.",detailAr:"لم تكتمل مراجعة الرابط أو QR؛ ولا تتوفر نتيجة بشأن السلامة."}
   : {status:"NOT_CHECKED",detailEn:"No malware scan or device-wide safety scan was performed.",detailAr:"لم يُنفذ فحص للبرمجيات الضارة أو فحص شامل للجهاز."};
  const authenticity=(media||youtube||youtubeError)
   ? {status:"NOT_ESTABLISHED",detailEn:"No forensic, AI-origin, or manipulation analysis established authenticity.",detailAr:"لم يثبت الفحص الجنائي أو تحليل منشأ الذكاء الاصطناعي أو التلاعب أصالة المحتوى."}
@@ -184,7 +186,7 @@ document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
  document.getElementById("settingsStatus").textContent=tr("Current report snapshot cleared. Run checks again to create a new report.","تم مسح نسخة التقرير الحالية. أعد الفحوص لإنشاء تقرير جديد.");
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>{if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.textContent=el.dataset[lang];});if(lastYoutubeResult)renderYoutubeResult(lastYoutubeResult);if(lastPreplayReport)renderPreplaySafetyReport(lastPreplayReport.raw,lastPreplayReport.metadata);});
+document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>{if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.textContent=el.dataset[lang];});if(lastYoutubeResult)renderYoutubeResult(lastYoutubeResult);if(lastPreplayReport)renderPreplaySafetyReport(lastPreplayReport.raw,lastPreplayReport.metadata);renderReport();});
 const VIRIFIXO_API_BASE="https://virifixo-1.onrender.com";
 let validatedYoutubeVideoId=null,verifiedYoutubeVideoId=null,lastVerifiedType=null,activeYoutubeRequest=null,youtubeRequestId=0,lastPreplayReport=null;
 function getYoutubeVideoId(raw){
