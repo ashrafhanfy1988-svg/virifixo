@@ -9,6 +9,7 @@ test("home keeps the report entry visible and presents the available safety area
   assert.ok(home, "home screen should exist");
   assert.match(html, /class="header-actions"[\s\S]*?data-go="report"/);
   assert.match(home, /id="homeReportButton"[^>]*data-go="report"/);
+  assert.match(html, /id="youtubeReportShortcut"[^>]*data-go="report"/);
   assert.doesNotMatch(home, /id="homeReportButton"[^>]*hidden/);
   assert.match(home, /data-go="youtube"/);
   assert.match(home, /data-go="media"/);
