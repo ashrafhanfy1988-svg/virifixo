@@ -15,8 +15,10 @@ on:
     branches:
       - integration/android-api-report-unified-2026-12-26
       - fix/android-home-safety-center-report-2026-12-26
+      - feature/document-verification-foundation-2026-12-26
     paths:
       - "mobile/**"
+      - "shared/**"
       - "server.js"
       - ".github/workflows/android-debug.yml"
 
@@ -39,6 +41,8 @@ jobs:
       - name: Validate JavaScript syntax
         working-directory: mobile
         run: |
+          node --check shared/document-verification/engine.js
+          node --check shared/document-verification/profiles.js
           node --check www/app.js
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
