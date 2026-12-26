@@ -14,7 +14,13 @@
     if (file.size > MAX_FILE_BYTES) return { ok: false, result: check("file", "LIMIT_EXCEEDED", "Image exceeds the 20 MB local review limit.", { sizeBytes: file.size, limitBytes: MAX_FILE_BYTES }) };
     return { ok: true, result: check("file", "PASS", "Image file type and size are within the local review limits.", { type: file.type, sizeBytes: file.size }) };
   }
-  function inspectFileAgainstProfile(file, profile) {\n    if (!profile || !profile.photo || !profile.photo.minBytes || !profile.photo.maxBytes) return check("profile_file_size", "NOT_VERIFIED", "No official file-size range is available for the selected profile.");\n    if (!file || !Number.isFinite(file.size)) return check("profile_file_size", "NOT_TESTED", "File size was not available.");\n    const pass = file.size >= profile.photo.minBytes && file.size <= profile.photo.maxBytes;\n    return check("profile_file_size", pass ? "PASS" : "FAIL", pass ? "File size is within the selected official profile range." : "File size is outside the selected official profile range.", { sizeBytes: file.size, minBytes: profile.photo.minBytes, maxBytes: profile.photo.maxBytes, profileId: profile.id, source: profile.source, sourceUpdatedAt: profile.sourceUpdatedAt });\n  }\n  function inspectDimensions(dimensions, profile) {
+  function inspectFileAgainstProfile(file, profile) {
+    if (!profile || !profile.photo || !profile.photo.minBytes || !profile.photo.maxBytes) return check("profile_file_size", "NOT_VERIFIED", "No official file-size range is available for the selected profile.");
+    if (!file || !Number.isFinite(file.size)) return check("profile_file_size", "NOT_TESTED", "File size was not available.");
+    const pass = file.size >= profile.photo.minBytes && file.size <= profile.photo.maxBytes;
+    return check("profile_file_size", pass ? "PASS" : "FAIL", pass ? "File size is within the selected official profile range." : "File size is outside the selected official profile range.", { sizeBytes: file.size, minBytes: profile.photo.minBytes, maxBytes: profile.photo.maxBytes, profileId: profile.id, source: profile.source, sourceUpdatedAt: profile.sourceUpdatedAt });
+  }
+  function inspectDimensions(dimensions, profile) {
     if (!dimensions || !Number.isInteger(dimensions.width) || !Number.isInteger(dimensions.height) || dimensions.width <= 0 || dimensions.height <= 0) return check("dimensions", "NOT_TESTED", "Image dimensions were not supplied by the image decoder.");
     const evidence = { width: dimensions.width, height: dimensions.height };
     if (!profile || !profile.photo || !profile.photo.width || !profile.photo.height) return check("dimensions", "MEASURED_ONLY", "Dimensions were measured, but no verified official photo specification is available.", evidence);
