@@ -53,7 +53,7 @@ assert.match(html,/renderReport\(\);go\("report"\)/);
 assert.match(html,/window\.addEventListener\("virifixo:analysis-complete"/);
 assert.match(html,/WE COULDN.T CONFIRM THIS VIDEO.S SAFETY/);
 assert.match(html,/Only public YouTube details were checked/);
-assert.match(html,/PUBLIC METADATA FOUND/);
+assert.match(html,/YOUTUBE DATA FOUND/);
 console.log("Unified evidence report, report ID, SHA-256, concise media findings and automatic display assertions passed.");
 
 assert.match(html,/window\.virifixoReceiveSharedText=function/);
