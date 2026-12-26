@@ -1,5 +1,6 @@
 package com.virifixo.mobile.safetytest;
 
+import android.content.ClipData;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -48,7 +49,7 @@ public class IncomingSharePlugin extends Plugin {
                 empty.put("available", false);
                 call.resolve(empty);
             } else {
-                JSObject result = new JSObject(pendingShare.toString());
+                JSObject result = pendingShare;
                 pendingShare = null;
                 call.resolve(result);
             }
@@ -89,6 +90,10 @@ public class IncomingSharePlugin extends Plugin {
         } catch (RuntimeException error) {
             publishError("Android could not read the shared video reference.", notifyWhenReady);
             return;
+        }
+        if (sharedUri == null) {
+            ClipData clipData = intent.getClipData();
+            if (clipData != null && clipData.getItemCount() > 0) sharedUri = clipData.getItemAt(0).getUri();
         }
         if (sharedUri == null) {
             publishError("The sending app did not provide a video file.", notifyWhenReady);
