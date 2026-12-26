@@ -56,18 +56,21 @@
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
   if(!file){setText(qrStatus,"Choose an image first. | اختر صورة أولاً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No image selected."];notifyReport("QR image");return;}
-  if(!decoder){setText(qrStatus,"Local image decoder unavailable. | قارئ الصور المحلي غير متاح.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Local image decoder unavailable."];notifyReport("QR image");return;}
-  const issue=decoder.validateQrImageFile(file);
+  const issue=decoder?decoder.validateQrImageFile(file):"DECODER_UNAVAILABLE";
   if(issue){setText(qrStatus,"Image rejected: "+issue+" | تم رفض الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image rejected: "+issue];notifyReport("QR image");return;}
+  let hashLine="SHA-256: NOT AVAILABLE";
+  try{if(typeof window.VIRIFIXOHashFile==="function"){const hashed=await window.VIRIFIXOHashFile(file);hashLine=hashed.ok?"SHA-256: "+hashed.hash:"SHA-256: NOT CALCULATED — "+hashed.reason;}}catch(error){hashLine="SHA-256: NOT AVAILABLE";}
+  const hashEvidence=[hashLine,"Hash scope: exact selected image bytes."];
+  if(!decoder){setText(qrStatus,"Local image decoder unavailable. | قارئ الصور المحلي غير متاح.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Local image decoder unavailable.",...hashEvidence];notifyReport("QR image");return;}
   const button=$("qrScanImage");button.disabled=true;
   try{
    const decoded=await decoder.decodeQrImageFile(file);
    if(!decoded.ok){
-    if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image scan unavailable or failed: "+decoded.error];notifyReport("QR image");
+    if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image scan unavailable or failed: "+decoded.error,...hashEvidence];notifyReport("QR image");
     setText(qrStatus,decoded.error==="UNSUPPORTED_BROWSER"?"This Android WebView does not support local Barcode Detection. Paste decoded QR text instead. No upload was attempted. | هذا WebView لا يدعم قراءة QR محلياً؛ ألصق النص المفكوك بدلاً من ذلك. لم تتم محاولة رفع الصورة.":"Local decoding failed: "+decoded.error+" | تعذرت القراءة المحلية.");
     return;
    }
-   if(!decoded.payloads.length){setText(qrStatus,"No QR codes found in this image. | لم يتم العثور على رموز QR في الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No QR codes found in the selected image."];notifyReport("QR image");return;}
+   if(!decoded.payloads.length){setText(qrStatus,"No QR codes found in this image. | لم يتم العثور على رموز QR في الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No QR codes found in the selected image.",...hashEvidence];notifyReport("QR image");return;}
    const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;margin-top:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px";
    decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — payload hidden for privacy | تم إخفاء المحتوى للخصوصية";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
@@ -78,8 +81,8 @@
    }
    qrResult.hidden=false;
    setText(qrStatus,"Decoded locally: "+decoded.payloads.length+" code(s). Nothing was uploaded. | تمت القراءة محلياً؛ لم يتم رفع أي بيانات.");
-   if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Decoded QR codes: "+decoded.payloads.length,"Selected code must be reviewed in QR Shield before a content verdict.","Image bytes and decoded values were not uploaded."];notifyReport("QR image");
-  }catch(e){setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Local image decoding failed."];notifyReport("QR image");}
+   if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Decoded QR codes: "+decoded.payloads.length,...hashEvidence,"Selected code must be reviewed in QR Shield before a content verdict.","Image bytes and decoded values were not uploaded."];notifyReport("QR image");
+  }catch(e){setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Local image decoding failed.",...hashEvidence];notifyReport("QR image");}
   finally{button.disabled=false;}
  });
 })();
