@@ -24,11 +24,11 @@
   function inspectMetadata(metadata) {
     if (!metadata || typeof metadata !== "object" || Object.keys(metadata).length === 0) return check("metadata", "NOT_AVAILABLE", "No supported EXIF metadata was available.");
     const fields = {};
-    for (const key of ["Make", "Model", "DateTimeOriginal", "CreateDate", "ModifyDate", "Orientation", "GPSLatitude", "GPSLongitude"]) {
+    for (const key of ["Make", "Model", "DateTimeOriginal", "CreateDate", "ModifyDate", "Orientation"]) {
       const value = metadata[key];
       if (value !== undefined && value !== null && String(value).length <= 256) fields[key] = String(value);
     }
-    return check("metadata", "OBSERVED_NOT_VERIFIED", "Metadata fields were observed; EXIF values can be edited or removed and do not prove capture time, location or authenticity.", { fields, authenticity: "NOT_ESTABLISHED" });
+    const gpsPresent = metadata.GPSLatitude !== undefined || metadata.GPSLongitude !== undefined;\n    if (Object.keys(fields).length === 0 && !gpsPresent) return check("metadata", "NOT_AVAILABLE", "No supported EXIF metadata fields were available.");\n    if (gpsPresent) fields.GPS = "PRESENT — exact coordinates withheld from the report";\n    return check("metadata", "OBSERVED_NOT_VERIFIED", "Metadata fields were observed; EXIF values can be edited or removed and do not prove capture time, location or authenticity.", { fields, authenticity: "NOT_ESTABLISHED" });
   }
   function inspectProfileSelection(selection) {
     const resolved = profilesApi.resolveProfile(selection || {});
@@ -49,7 +49,7 @@
         "No face matching, liveness, biometric comparison or forgery detector is integrated.",
         "EXIF metadata is user-editable and is not proof of capture time or location.",
         "SHA-256, when calculated separately, identifies exact file bytes only and does not prove authenticity.",
-        "Official photo compliance is not verified without a current, source-backed authority profile."
+        "Official photo compliance is not verified without a current, source-backed authority profile.",\n        "Image MIME type is browser-reported; file-signature (magic-byte) validation is not yet implemented."
       ]
     };
   }
