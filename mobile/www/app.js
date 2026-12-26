@@ -458,6 +458,7 @@ analyzeButton.addEventListener("click",async()=>{
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
    reportData.media=[
     "Result: Local image review completed.",
+    "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
     "EXIF observations: "+exifLines.join(" | "),
@@ -471,6 +472,7 @@ analyzeButton.addEventListener("click",async()=>{
    await sampleVideoFrames(video);
    reportData.media=[
     "Result: Local video preview completed.",
+    "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
     "Video frame samples: five local preview samples; not a forensic authenticity test. Thumbnails are not included in this report.",
@@ -485,7 +487,7 @@ analyzeButton.addEventListener("click",async()=>{
    mediaInfo.textContent=tr("Unsupported preview type.","نوع الملف غير مدعوم.");
   }
  }catch(err){
-  reportData.media=["Result: Analysis incomplete — "+(err.message||"Unable to analyze this file."),shaLine,"Hash scope: exact selected file bytes when available.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
+  reportData.media=["Result: Analysis incomplete — "+(err.message||"Unable to analyze this file."),"Checked at: "+new Date().toISOString(),shaLine,"Hash scope: exact selected file bytes when available.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
   mediaInfo.textContent=tr("Analysis incomplete: ","التحليل غير مكتمل: ")+(err.message||"Unable to analyze this file.");
  }finally{
   mediaPicker.disabled=false;analyzeButton.disabled=!selectedMediaFile;
