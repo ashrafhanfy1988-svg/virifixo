@@ -43,6 +43,7 @@ jobs:
         run: |
           node --check ../shared/document-verification/engine.js
           node --check ../shared/document-verification/profiles.js
+          node --check scripts/copy-shared-document-engine.mjs
           node --check www/app.js
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
@@ -104,9 +105,9 @@ jobs:
           app_id="$(node -p 'require("./capacitor.config.json").appId.split(".").join("/")')"
           sed -n '1,140p' "android/app/src/main/java/${app_id}/MainActivity.java"
 
-      - name: Sync bundled app assets
+      - name: Sync shared document engine and bundled app assets
         working-directory: mobile
-        run: npx cap sync android
+        run: node scripts/copy-shared-document-engine.mjs && npx cap sync android
 
       - name: Configure persistent debug signing when repository secrets are available
         working-directory: mobile
