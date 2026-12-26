@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import fs from "node:fs";
 
-const html=fs.readFileSync("mobile/www/app.js","utf8");
+const html=fs.readFileSync("www/app.js","utf8");
 const start=html.indexOf("async function sha256File(file)");
 const end=html.indexOf("\n}",start+20)+2;
 assert.ok(start>=0&&end>start,"SHA-256 helper must exist");
