@@ -85,7 +85,7 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(app, /NO URL FLAGS FOUND/);
   assert.match(app, /HIGH RISK/);
   assert.match(app, /NOT CONFIRMED/);
-  assert.match(app, /PUBLIC METADATA FOUND/);
+  assert.match(app, /YOUTUBE DATA FOUND/);
   assert.match(app, /WE COULDN.T CONFIRM THIS VIDEO.S SAFETY/);
   assert.match(app, /Only public YouTube details were checked/);
   assert.match(app, /NOT VERIFIED/);
@@ -106,5 +106,5 @@ test("the main result is glanceable and does not expose report IDs or timestamps
   assert.match(report, /id="evidenceDisclosure"/);
   assert.doesNotMatch(app.slice(app.indexOf("function renderReport"), app.indexOf("function go(id)")), /summary\.append\(meta\)/);
   assert.match(app, /We checked public YouTube details, not the video itself/);
-  assert.match(app, /PUBLIC METADATA FOUND/);
+  assert.match(app, /YOUTUBE DATA FOUND/);
 });
