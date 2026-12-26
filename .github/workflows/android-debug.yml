@@ -61,6 +61,9 @@ jobs:
       - name: Run Android URL parser regression tests
         run: npm test --prefix mobile
 
+      - name: Run shared document verification engine tests
+        run: node --test shared/document-verification/tests/engine.test.cjs
+
       - name: Test JPEG EXIF sub-IFD parser
         run: node mobile/tests/exif-parser.test.js
 
@@ -193,10 +196,14 @@ jobs:
           expected_app_id="$(node -p "require('./capacitor.config.json').appId")"
           expected_app_name="$(node -p "require('./capacitor.config.json').appName")"
           package_report="$("$aapt" dump badging "$apk")"
-          printf '%s\n' "$package_report" | grep -F "package: name='$expected_app_id'"
-          printf '%s\n' "$package_report" | grep -F "application-label:'$expected_app_name'"
-          printf '%s\n' "$package_report" | grep -F "versionCode='3'"
-          printf '%s\n' "$package_report" | grep -F "versionName='1.2.0'"
+          printf '%s
+' "$package_report" | grep -F "package: name='$expected_app_id'"
+          printf '%s
+' "$package_report" | grep -F "application-label:'$expected_app_name'"
+          printf '%s
+' "$package_report" | grep -F "versionCode='3'"
+          printf '%s
+' "$package_report" | grep -F "versionName='1.2.0'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
           if [ "$apk_size" -gt 8388608 ]; then
@@ -243,9 +250,11 @@ jobs:
             exit 1
           fi
           signer_report="$("$apksigner" verify --print-certs "$apk" 2>&1)"
-          printf '%s\n' "$signer_report"
+          printf '%s
+' "$signer_report"
           # Normalize digest formatting across Android build-tools versions.
-          actual="$(printf '%s\n' "$signer_report" | sed -nE 's/.*SHA-256 digest:[[:space:]]*([[:xdigit:]:]+).*/\1/ip' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          actual="$(printf '%s
+' "$signer_report" | sed -nE 's/.*SHA-256 digest:[[:space:]]*([[:xdigit:]:]+).*/\1/ip' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           expected="$(printf '%s' "$expected" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
           echo "Configured keystore certificate SHA-256: $expected"
           echo "Built APK signer certificate SHA-256: $actual"
