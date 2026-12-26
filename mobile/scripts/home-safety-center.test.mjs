@@ -74,7 +74,7 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /YouTube publication date \(not original creation date\)/);
   assert.match(app, /Public official contact:/);
   assert.match(app, /Not retrieved or independently verified by this check/);
-  assert.match(app, /No AI, deepfake or forensic manipulation detector is connected/);
+  assert.match(app, /The video itself was not analyzed for AI or editing/);
 });
 
 test("report status cards use result-driven colors and keep unperformed checks neutral", () => {
