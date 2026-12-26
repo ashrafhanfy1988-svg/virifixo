@@ -7,6 +7,7 @@
   const p=document.createElement("p"),b=document.createElement("strong");
   b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));parent.appendChild(p);
  }
+ function notifyReport(source){window.dispatchEvent(new CustomEvent("virifixo:analysis-complete",{detail:{source}}));}
  $("safeLinkAnalyze").addEventListener("click",()=>{
   safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
   const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
@@ -23,8 +24,8 @@
    addLine(safeResult,"Summary | الملخص",data.message);
    for(const flag of data.flags)addLine(safeResult,flag.severity+" · "+flag.code,flag.detail);
    for(const limitation of data.limitations)addLine(safeResult,"Limitation | حد الفحص",limitation);
-   safeResult.hidden=false;setText(safeStatus,"Completed locally. No URL was sent and no link was opened. | اكتمل الفحص محلياً دون إرسال الرابط أو فتحه.");
-  }catch(e){setText(safeStatus,"URL rejected: "+(e.message||"invalid URL")+" | تم رفض الرابط.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["URL rejected: "+(e.message||"invalid URL")];}
+   safeResult.hidden=false;setText(safeStatus,"Completed locally. No URL was sent and no link was opened. | اكتمل الفحص محلياً دون إرسال الرابط أو فتحه.");notifyReport("SafeLink");
+  }catch(e){setText(safeStatus,"URL rejected: "+(e.message||"invalid URL")+" | تم رفض الرابط.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["URL rejected: "+(e.message||"invalid URL")];notifyReport("SafeLink");}
  });
  const qrStatus=$("qrStatus"), qrResult=$("qrResult");
  function renderQr(data){
@@ -44,25 +45,25 @@
   if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
   const result=analyzer.analyzePayload(payload);renderQr(result);
   if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=["Type: "+(result.type||"UNKNOWN"),"Verdict: "+(result.verdict||"REVIEW"),...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened."];
-  setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");
+  setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");notifyReport("QR Shield");
  });
  $("qrScanImage").addEventListener("click",async()=>{
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
-  if(!file){setText(qrStatus,"Choose an image first. | اختر صورة أولاً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No image selected."];return;}
-  if(!decoder){setText(qrStatus,"Local image decoder unavailable. | قارئ الصور المحلي غير متاح.");return;}
+  if(!file){setText(qrStatus,"Choose an image first. | اختر صورة أولاً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No image selected."];notifyReport("QR image");return;}
+  if(!decoder){setText(qrStatus,"Local image decoder unavailable. | قارئ الصور المحلي غير متاح.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Local image decoder unavailable."];notifyReport("QR image");return;}
   const issue=decoder.validateQrImageFile(file);
-  if(issue){setText(qrStatus,"Image rejected: "+issue+" | تم رفض الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image rejected: "+issue];return;}
+  if(issue){setText(qrStatus,"Image rejected: "+issue+" | تم رفض الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image rejected: "+issue];notifyReport("QR image");return;}
   const button=$("qrScanImage");button.disabled=true;
   try{
    const decoded=await decoder.decodeQrImageFile(file);
    if(!decoded.ok){
-    if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image scan unavailable or failed: "+decoded.error];
+    if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image scan unavailable or failed: "+decoded.error];notifyReport("QR image");
     setText(qrStatus,decoded.error==="UNSUPPORTED_BROWSER"?"This Android WebView does not support local Barcode Detection. Paste decoded QR text instead. No upload was attempted. | هذا WebView لا يدعم قراءة QR محلياً؛ ألصق النص المفكوك بدلاً من ذلك. لم تتم محاولة رفع الصورة.":"Local decoding failed: "+decoded.error+" | تعذرت القراءة المحلية.");
     return;
    }
-   if(!decoded.payloads.length){setText(qrStatus,"No QR codes found in this image. | لم يتم العثور على رموز QR في الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No QR codes found in the selected image."];return;}
+   if(!decoded.payloads.length){setText(qrStatus,"No QR codes found in this image. | لم يتم العثور على رموز QR في الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No QR codes found in the selected image."];notifyReport("QR image");return;}
    const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;margin-top:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px";
    decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — payload hidden for privacy | تم إخفاء المحتوى للخصوصية";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
@@ -73,8 +74,8 @@
    }
    qrResult.hidden=false;
    setText(qrStatus,"Decoded locally: "+decoded.payloads.length+" code(s). Nothing was uploaded. | تمت القراءة محلياً؛ لم يتم رفع أي بيانات.");
-   if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Decoded QR codes: "+decoded.payloads.length,"Selected code must be reviewed in QR Shield before a content verdict.","Image bytes and decoded values were not uploaded."];
-  }catch(e){setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");}
+   if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Decoded QR codes: "+decoded.payloads.length,"Selected code must be reviewed in QR Shield before a content verdict.","Image bytes and decoded values were not uploaded."];notifyReport("QR image");
+  }catch(e){setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Local image decoding failed."];notifyReport("QR image");}
   finally{button.disabled=false;}
  });
 })();
