@@ -8,6 +8,10 @@
   b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));parent.appendChild(p);
  }
  function notifyReport(source){window.dispatchEvent(new CustomEvent("virifixo:analysis-complete",{detail:{source}}));}
+ $("safeLinkUrl").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;safeResult.replaceChildren();safeResult.hidden=true;});
+ $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;qrResult.replaceChildren();qrResult.hidden=true;});
+ $("qrImage").addEventListener("change",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;qrResult.replaceChildren();qrResult.hidden=true;});
+
  $("safeLinkAnalyze").addEventListener("click",()=>{
   safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
   const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
