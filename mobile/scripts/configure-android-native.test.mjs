@@ -46,10 +46,10 @@ public class MainActivity extends BridgeActivity {
 }
 `;
   const output = patchMainActivity(source);
-  assert.equal((output.match(/public void onCreate\\(/g) || []).length, 1);
-  assert.match(output, /deliverVIRIFIXOSharedText\\(getIntent\\(\\), 0\\)/);
-  assert.match(output, /deliverVIRIFIXOSharedText\\(intent, 0\\)/);
-  assert.equal((output.match(/\\{/g) || []).length, (output.match(/\\}/g) || []).length);
+  assert.equal((output.match(/public void onCreate\(/g) || []).length, 1);
+  assert.match(output, /deliverVIRIFIXOSharedText\(getIntent\(\), 0\)/);
+  assert.match(output, /deliverVIRIFIXOSharedText\(intent, 0\)/);
+  assert.equal((output.match(/\{/g) || []).length, (output.match(/\}/g) || []).length);
   assert.equal(patchMainActivity(output), output);
 });
 
