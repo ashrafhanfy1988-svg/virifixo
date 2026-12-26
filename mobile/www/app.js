@@ -55,9 +55,10 @@ function renderReport(){
  if(safetyCards){
   safetyCards.replaceChildren();
   const items=[
-   {key:"safe",label:tr("SAFE","آمن"),state:hasChecks?tr("NOT ESTABLISHED","لم يتم إثباته"):tr("NOT CHECKED","لم يُفحص"),detail:tr("A partial review is not a safety clearance.","المراجعة الجزئية لا تعني إثبات السلامة.")},
-   {key:"hacker",label:tr("HACKER","هاكر"),state:tr("NOT CHECKED","لم يُفحص"),detail:tr("Account compromise detection is not connected.","كشف اختراق الحساب غير متصل.")},
-   {key:"virus",label:tr("VIRUS","فيروس"),state:tr("NOT PERFORMED","لم يُنفذ"),detail:tr("No antivirus or malware scan was performed.","لم يُنفذ فحص مضاد فيروسات أو برمجيات ضارة.")}
+   {key:"safe",label:tr("SAFETY","الأمان"),state:hasChecks?tr("NOT ESTABLISHED","لم يتم إثباته"):tr("NOT CHECKED","لم يُفحص"),detail:tr("A partial review is not a safety clearance.","المراجعة الجزئية لا تعني إثبات السلامة.")},
+   {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),state:tr("NOT CHECKED","لم يُفحص"),detail:tr("No AI, deepfake or forensic manipulation detector is connected.","لا توجد أداة متصلة لكشف التوليد بالذكاء الاصطناعي أو التزييف العميق أو التلاعب الجنائي.")},
+   {key:"hacker",label:tr("ACCOUNT RISK","مخاطر الحساب"),state:tr("NOT CHECKED","لم يُفحص"),detail:tr("Account compromise detection is not connected.","كشف اختراق الحساب غير متصل.")},
+   {key:"virus",label:tr("MALWARE","البرمجيات الضارة"),state:tr("NOT PERFORMED","لم يُنفذ"),detail:tr("No antivirus or malware scan was performed.","لم يُنفذ فحص مضاد فيروسات أو برمجيات ضارة.")}
   ];
   for(const item of items){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span"),detail=document.createElement("small");
@@ -77,15 +78,18 @@ function renderReport(){
  const y=reportData.youtube;
  if(y){
   const video=y.type==="video",stats=y.statistics||{};
-  const lead=video?tr("Public video metadata retrieved; authenticity not established.","تم استلام بيانات الفيديو العامة؛ لم يتم إثبات الأصالة.")
-   :tr("Public channel metadata retrieved; account security not checked.","تم استلام بيانات القناة العامة؛ لم يتم فحص أمان الحساب.");
+  const lead=video?tr("Public video and publishing-account metadata retrieved; original authorship and authenticity are NOT VERIFIED.","تم استلام بيانات الفيديو وحساب النشر العامة؛ لم يتم التحقق من صانع المحتوى الأصلي أو أصالة الفيديو.")
+   :tr("Public channel metadata retrieved; channel ownership and account security are NOT VERIFIED.","تم استلام بيانات القناة العامة؛ لم يتم التحقق من ملكية القناة أو أمان الحساب.");
   const lines=[
    tr("Type: ","النوع: ")+(y.type||"NOT AVAILABLE"),
    tr("Title: ","العنوان: ")+(y.title||tr("Not returned","لم تُرجع البيانات")),
-   tr("Channel / page name: ","اسم القناة / الصفحة: ")+(y.channelTitle||tr("Not returned","لم تُرجع البيانات")),
+   tr("Publishing channel / account (platform metadata): ","قناة / حساب النشر (وفق بيانات المنصة): ")+(y.channelTitle||tr("Not returned","لم تُرجع البيانات")),
    tr("Channel ID: ","معرّف القناة: ")+(y.channelId||tr("Not returned","لم يُرجع")),
+   y.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(y.channelId)?tr("Public channel URL: ","رابط القناة العام: ")+"https://www.youtube.com/channel/"+encodeURIComponent(y.channelId):tr("Public channel URL: ","رابط القناة العام: ")+tr("Not returned","لم يُرجع"),
    video?tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||"NOT AVAILABLE"):null,
-   video?tr("Publication date: ","تاريخ النشر: ")+(stats.publishDate||"NOT RETURNED"):null,
+   video?tr("Original creator: ","صانع المحتوى الأصلي: ")+tr("NOT VERIFIED — publishing account is not proof of original authorship.","غير متحقق منه — حساب النشر لا يثبت هوية صانع المحتوى الأصلي."):null,
+   video?tr("YouTube publication date (not original creation date): ","تاريخ النشر على YouTube (وليس تاريخ الإنشاء الأصلي): ")+(stats.publishDate||"NOT RETURNED"):null,
+   video?tr("Public official contact: ","وسيلة التواصل الرسمية العلنية: ")+tr("Not retrieved or independently verified by this check.","لم يتم جلبها أو التحقق منها بشكل مستقل في هذا الفحص."):null,
    video?tr("Views: ","المشاهدات: ")+(stats.views??"NOT RETURNED"):null,
    video?tr("Likes: ","الإعجابات: ")+(stats.likes??"NOT RETURNED"):null,
    video?tr("Comments: ","التعليقات: ")+(stats.comments??"NOT RETURNED"):null,
