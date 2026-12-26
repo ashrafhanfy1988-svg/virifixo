@@ -498,9 +498,9 @@ window.addEventListener("virifixo:analysis-complete",event=>{
  beginReport();renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
- const parts=String(sharedText||"").trim().split(" ").join("\n").split("\n");
+ const parts=String(sharedText||"").trim().replaceAll("\t","\n").split(" ").join("\n").split("\n");
  let url=parts.find(part=>part.startsWith("https://")||part.startsWith("http://"))||"";
- while(url.length&&".,!?;)]}".includes(url.slice(-1)))url=url.slice(0,-1);
+ while(url.length&&".,!?;)]}\\\"\'".includes(url.slice(-1)))url=url.slice(0,-1);
  if(!url){document.getElementById("youtubeStatus").textContent=tr("No web link was found in the shared text.","لم يتم العثور على رابط ويب في النص المشارك.");go("youtube");return;}
  let parsed;try{parsed=new URL(url);}catch{
   document.getElementById("safeLinkUrl").value=url;go("safelink");
@@ -508,7 +508,7 @@ window.virifixoReceiveSharedText=function(sharedText){
  }
  let host=parsed.hostname.toLowerCase();if(host.startsWith("www."))host=host.slice(4);
  if(host==="youtube.com"||host==="m.youtube.com"||host==="youtu.be"){
-  const channel=parsed.pathname.startsWith("/@")||parsed.pathname.startsWith("/channel/")||parsed.pathname.startsWith("/user/");
+  const channel=parsed.pathname.startsWith("/@")||parsed.pathname.startsWith("/channel/")||parsed.pathname.startsWith("/user/")||parsed.pathname.startsWith("/c/");
   document.getElementById("youtubeType").value=channel?"channel":"video";
   document.getElementById("youtubeType").dispatchEvent(new Event("change",{bubbles:true}));
   document.getElementById("youtubeUrl").value=url;
