@@ -50,3 +50,14 @@ test("YouTube generated timestamp is refreshed when metadata retrieval completes
 test("local-media report timestamp is refreshed after the analysis finishes", () => {
   assert.match(app, /if\(reportData\.meta\)reportData\.meta\.createdAt=new Date\(\)\.toISOString\(\);\s*renderReport\(\);go\("report"\);/);
 });
+
+test("starting a local-media analysis clears previous report sources", () => {
+  assert.match(app, /function beginReport\\(kind\\)\\s*\\{[\\s\\S]*?if\\(kind\\)\\s*\\{[\\s\\S]*?for\\(const key of Object\\.keys\\(reportData\\)\\)\\s*\\{if\\(key!==["']meta["']\\)reportData\\[key\\]=null;\\}[\\s\\S]*?persistYoutubeReport\\(\\);/);
+  assert.match(app, /analyzeButton\\.addEventListener\\(["']click["'],async\\(\\)=>\\{[\\s\\S]*?beginReport\\(["']media["']\\);/);
+  assert.match(app, /if\\(reportData\\.youtube\\|\\|reportData\\.youtubeError\\)lines\\.push\\(["']["'],["']YOUTUBE["']\\);/);
+});
+
+test("media-only evidence reports do not emit an empty YouTube section", () => {
+  assert.match(app, /if\\(reportData\\.youtube\\|\\|reportData\\.youtubeError\\)lines\\.push\\(["']["'],["']YOUTUBE["']\\);/);
+  assert.doesNotMatch(app, /meta\\.createdAt,\\s*["']["'],\\s*["']YOUTUBE["']/);
+});
