@@ -55,6 +55,7 @@ test("the report opens as a three-category safety center with honest unknown sta
   const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /id="safetyStatusCards"/);
   assert.match(report, /data-category="safe"/);
+  assert.match(report, /data-category="authenticity"/);
   assert.match(report, /data-category="hacker"/);
   assert.match(report, /data-category="virus"/);
   assert.match(report, /id="evidenceDisclosure" class="evidence-disclosure"/);
@@ -64,4 +65,14 @@ test("the report opens as a three-category safety center with honest unknown sta
   assert.match(app, /NOT PERFORMED/);
   assert.match(app, /Account compromise detection is not connected/);
   assert.match(app, /No antivirus or malware scan was performed/);
+});
+
+test("YouTube report distinguishes publishing account from original creator and publication date", () => {
+  assert.match(app, /Publishing channel \/ account \(platform metadata\)/);
+  assert.match(app, /Original creator:/);
+  assert.match(app, /NOT VERIFIED — publishing account is not proof of original authorship/);
+  assert.match(app, /YouTube publication date \(not original creation date\)/);
+  assert.match(app, /Public official contact:/);
+  assert.match(app, /Not retrieved or independently verified by this check/);
+  assert.match(app, /No AI, deepfake or forensic manipulation detector is connected/);
 });
