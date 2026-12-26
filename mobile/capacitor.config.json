@@ -1,6 +1,6 @@
 {
   "appId": "com.virifixo.mobile.safetytest",
-  "appName": "VIRIFIXO Safety Test",
+  "appName": "VIRIFIXO",
   "webDir": "www",
   "server": {
     "cleartext": false
