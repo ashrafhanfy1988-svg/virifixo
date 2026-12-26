@@ -76,3 +76,15 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /Not retrieved or independently verified by this check/);
   assert.match(app, /No AI, deepfake or forensic manipulation detector is connected/);
 });
+
+test("report status cards use result-driven colors and keep unperformed checks neutral", () => {
+  assert.match(html, /safety-status-safe/);
+  assert.match(html, /safety-status-danger/);
+  assert.match(html, /safety-status-warning/);
+  assert.match(html, /data-category="source"/);
+  assert.match(app, /NO FLAGS IN LIMITED CHECK/);
+  assert.match(app, /HIGH-RISK INDICATOR/);
+  assert.match(app, /NOT CHECKED FOR MALWARE/);
+  assert.match(app, /PUBLISHER IDENTIFIED/);
+  assert.match(app, /tone:"unknown",state:tr\("NOT PERFORMED"/);
+});
