@@ -15,6 +15,37 @@ function beginReport(kind){
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
  return reportData.meta;
 }
+function buildReportIndicators(data){
+ const media=!!data.media,youtube=!!data.youtube,youtubeError=!!data.youtubeError;
+ const linkLines=Array.isArray(data.safeLink)?data.safeLink:[];
+ const qrLines=Array.isArray(data.qr)?data.qr:[];
+ const hasLink=!!data.safeLink,hasQr=!!data.qr;
+ const verdictLine=[...linkLines,...qrLines].find(line=>/^Verdict:\\s*/i.test(String(line)));
+ const verdict=verdictLine?String(verdictLine).replace(/^Verdict:\\s*/i,"").trim().toUpperCase():"";
+ const reviewRequired=["REVIEW","HIGH_RISK","BLOCK","CAUTION","SENSITIVE"].includes(verdict);
+ const safety=hasLink||hasQr
+  ? reviewRequired
+   ? {status:"REVIEW_REQUIRED",detailEn:"URL/QR indicators need review. This is not a malware scan or a confirmed threat finding.",detailAr:"توجد مؤشرات في الرابط أو QR تستدعي المراجعة. هذا ليس فحصاً للبرمجيات الضارة ولا إثباتاً مؤكداً للتهديد."}
+   : verdict==="NO_OBVIOUS_FLAGS"
+    ? {status:"NO_OBVIOUS_FLAGS",detailEn:"No obvious URL-text indicators were found. This does not establish that the destination is safe.",detailAr:"لم تظهر مؤشرات واضحة في نص الرابط. هذا لا يثبت أن الوجهة آمنة."}
+    : {status:"LIMITED_REVIEW",detailEn:"Only limited URL/QR text indicators were reviewed; no antivirus or destination scan was performed.",detailAr:"تمت مراجعة مؤشرات محدودة في نص الرابط أو QR فقط؛ ولم يُنفذ فحص مضاد فيروسات أو فحص للوجهة."}
+  : {status:"NOT_CHECKED",detailEn:"No malware scan or device-wide safety scan was performed.",detailAr:"لم يُنفذ فحص للبرمجيات الضارة أو فحص شامل للجهاز."};
+ const authenticity=(media||youtube||youtubeError)
+  ? {status:"NOT_ESTABLISHED",detailEn:"No forensic, AI-origin, or manipulation analysis established authenticity.",detailAr:"لم يثبت الفحص الجنائي أو تحليل منشأ الذكاء الاصطناعي أو التلاعب أصالة المحتوى."}
+  : {status:"NOT_CHECKED",detailEn:"Authenticity was not examined in this check.",detailAr:"لم يتم فحص أصالة المحتوى في هذه العملية."};
+ let source;
+ if(youtube)source={status:"YOUTUBE_METADATA",detailEn:"Public YouTube platform metadata only; original source and publisher identity are not independently verified.",detailAr:"بيانات عامة من منصة YouTube فقط؛ لم يتم التحقق المستقل من المصدر الأصلي أو هوية الناشر."};
+ else if(youtubeError)source={status:"NOT_RETRIEVED",detailEn:"The YouTube request failed; no source metadata was retrieved.",detailAr:"فشل طلب YouTube؛ ولم يتم استرجاع بيانات المصدر."};
+ else if(media||data.qrImage)source={status:"NOT_IDENTIFIED",detailEn:"File properties or embedded metadata do not establish origin, author, or publisher.",detailAr:"خصائص الملف أو بياناته المضمنة لا تثبت المنشأ أو المؤلف أو الناشر."};
+ else if(hasLink)source={status:"URL_HOST_ONLY",detailEn:"The hostname was parsed from URL text; destination ownership and page content were not verified.",detailAr:"تم استخراج اسم المضيف من نص الرابط؛ ولم يتم التحقق من ملكية الوجهة أو محتوى الصفحة."};
+ else if(hasQr)source={status:"QR_PAYLOAD_ONLY",detailEn:"The decoded QR payload was reviewed; its destination was not opened or independently verified.",detailAr:"تمت مراجعة محتوى QR المفكوك؛ ولم تُفتح وجهته أو يُتحقق منها بشكل مستقل."};
+ else source={status:"NOT_IDENTIFIED",detailEn:"No source information has been established.",detailAr:"لم يتم تحديد معلومات موثوقة عن المصدر."};
+ return [
+  {key:"safety",labelEn:"Safety",labelAr:"السلامة",...safety},
+  {key:"authenticity",labelEn:"Authenticity",labelAr:"الأصالة",...authenticity},
+  {key:"source",labelEn:"Source",labelAr:"المصدر",...source}
+ ];
+}
 async function sha256File(file){
  if(!window.crypto||!window.crypto.subtle)return {ok:false,reason:"Web Crypto is unavailable on this device."};
  if(!Number.isFinite(file.size)||file.size>MAX_SHA256_BYTES)return {ok:false,reason:"File exceeds the 64 MB on-device hashing limit; no hash was calculated."};
@@ -39,8 +70,16 @@ function persistYoutubeReport(){
  }catch{}
 }
 function renderReport(){
- const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");
- details.replaceChildren();summary.replaceChildren();
+ const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails"),indicatorsBox=document.getElementById("reportIndicators");
+ details.replaceChildren();summary.replaceChildren();indicatorsBox.replaceChildren();
+ for(const item of buildReportIndicators(reportData)){
+  const card=document.createElement("article"),label=document.createElement("strong"),status=document.createElement("span"),detail=document.createElement("p");
+  card.className="indicator-card";label.className="indicator-label";status.className="indicator-status";detail.className="indicator-detail";
+  label.textContent=lang==="ar"?item.labelAr:item.labelEn;
+  const statuses={NOT_CHECKED:["NOT CHECKED","لم يُفحص"],NOT_ESTABLISHED:["NOT ESTABLISHED","لم تثبت الأصالة"],REVIEW_REQUIRED:["REVIEW REQUIRED","تستدعي المراجعة"],NO_OBVIOUS_FLAGS:["NO OBVIOUS FLAGS","لا مؤشرات واضحة"],LIMITED_REVIEW:["LIMITED REVIEW","مراجعة محدودة"],YOUTUBE_METADATA:["YOUTUBE METADATA","بيانات YouTube"],NOT_RETRIEVED:["NOT RETRIEVED","لم يُسترجع"],NOT_IDENTIFIED:["NOT IDENTIFIED","غير محدد"],URL_HOST_ONLY:["URL HOST ONLY","اسم المضيف فقط"],QR_PAYLOAD_ONLY:["QR PAYLOAD ONLY","محتوى QR فقط"]};
+  status.textContent=(statuses[item.status]||["NOT CHECKED","لم يُفحص"])[lang==="ar"?1:0];detail.textContent=lang==="ar"?item.detailAr:item.detailEn;
+  card.append(label,status,detail);indicatorsBox.appendChild(card);
+ }
  const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
@@ -318,6 +357,8 @@ function buildCheckReportText(){
   "Generated:",
   meta.createdAt
  ];
+ lines.push("","THREE CORE INDICATORS");
+ for(const item of buildReportIndicators(reportData))lines.push(item.labelEn+": "+item.status,"  "+item.detailEn);
  if(reportData.youtube||reportData.youtubeError)lines.push("","YOUTUBE");
  if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
  else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
