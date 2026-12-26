@@ -20,7 +20,7 @@ test("web document photo workflow is local and has visible result/status regions
 });
 
 test("web adapter does not send selected document photo bytes to an API", () => {
-  const adapter = html.slice(html.indexOf('const documentPhotoPicker'), html.indexOf('documentPhotoButton.addEventListener("click"'));
+  const adapter = html.slice(html.indexOf('const documentPhotoPicker'), html.lastIndexOf("</script>"));
   assert.match(adapter, /URL\.createObjectURL/);
   assert.doesNotMatch(adapter, /fetch\s*\(/);
   assert.doesNotMatch(adapter, /XMLHttpRequest/);
