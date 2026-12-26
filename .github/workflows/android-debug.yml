@@ -4,21 +4,17 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - android/google-play-prep
-      - feature/security-authenticity-report
-      - design/android-about-2026-12-23
+      - main
     paths:
       - "mobile/**"
-      - "test/**"
+      - "server.js"
       - ".github/workflows/android-debug.yml"
   push:
     branches:
-      - android/google-play-prep
-      - feature/security-authenticity-report
-      - design/android-about-2026-12-23
+      - integration/android-api-report-unified-2026-12-26
     paths:
       - "mobile/**"
-      - "test/**"
+      - "server.js"
       - ".github/workflows/android-debug.yml"
 
 permissions:
@@ -37,39 +33,27 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Validate bundled app JavaScript syntax
-        working-directory: mobile
-        run: node -e 'const fs = require("node:fs"); const html = fs.readFileSync("www/index.html", "utf8"); const match = html.match(/<script>([\s\S]*?)<\/script>/); if (!match) throw new Error("Inline app script not found"); new Function(match[1]); const checks = [["analysis button", /id="analyzeMedia"/], ["disabled until file selection", /analyzeButton\.disabled=!selectedMediaFile/], ["explicit analysis click handler", /analyzeButton\.addEventListener\("click"/], ["file selection handler", /mediaPicker\.addEventListener\("change"/], ["local EXIF reader", /readJpegExif\(await file\.arrayBuffer\(\)\)/], ["JPEG-only EXIF disclosure", /EXIF reader currently supports JPEG files only/], ["video duration report", /Video duration: "\+video\.duration\.toFixed\(2\)\+" seconds/], ["video dimensions report", /Dimensions: "\+video\.videoWidth\+" × "\+video\.videoHeight/], ["video frame extraction disclosed as not performed", /Frame extraction: NOT PERFORMED/], ["object URL cleanup", /URL\.revokeObjectURL\(objectUrl\)/], ["page-exit cleanup", /addEventListener\("pagehide"/], ["unsupported media handling", /Unsupported preview type/], ["report action", /data-go="report"/], ["report view", /id="report"/], ["combined report renderer", /function renderReport/], ["YouTube report limitation", /no YouTube API request was sent/], ["local media report capture", /reportData.media=/], ["SHA-256 Web Crypto fingerprint", /crypto\.subtle\.digest\("SHA-256"/], ["SHA-256 report scope disclosure", /Hash scope: exact selected file bytes/], ["SafeLink report capture", /reportData.safeLink=/], ["QR Shield report capture", /reportData.qr.push/], ["malware scan limitation", /Malware scan.{1,2}NOT PERFORMED/]]; for (const [label, pattern] of checks) if (!pattern.test(html)) throw new Error("Missing required media-analysis feature - " + label); if (/sampleVideoFrames|videoFrames|frameGrid|canvas\.toDataURL/.test(html)) throw new Error("Unexpected video frame extraction UI or code"); if (/\bfetch\s*\(|XMLHttpRequest|new\s+FormData\s*\(/.test(html)) throw new Error("Unexpected network upload primitive in local-media prototype"); console.log("Inline JavaScript syntax and 22 media-analysis, report, and privacy assertions passed.");'
-
-      - name: Run SafeLink and QR Shield mobile unit tests
-        run: node --test test/safelink-mobile.test.js test/qr-image-mobile.test.js test/qr-shield-mobile.test.js test/creator-identity-mobile.test.js test/android-about-mobile.test.js test/report-status-mobile.test.js test/media-sha256-mobile.test.js test/exif-reader-mobile.test.js
-
-      - name: Verify SafeLink and QR Shield stay local and scripts load in order
+      - name: Validate JavaScript syntax
         working-directory: mobile
         run: |
-          node - <<'NODE'
-          const fs = require("node:fs");
-          const html = fs.readFileSync("www/index.html", "utf8");
-          const qr = fs.readFileSync("www/qr-image.js", "utf8");
-          const shield = fs.readFileSync("www/qr-shield.js", "utf8");
-          const safe = fs.readFileSync("www/safelink.js", "utf8");
-          for (const [label, source] of [["QR image decoder", qr], ["QR payload analyzer", shield], ["SafeLink", safe]]) {
-            for (const pattern of [/\bfetch\s*\(/, /XMLHttpRequest/, /FormData/, /sendBeacon/, /WebSocket/]) {
-              if (pattern.test(source)) throw new Error(label + " unexpectedly uses a network/upload API");
-            }
-          }
-          const order = ["vendor/jsQR.js", "qr-shield.js", "qr-image.js", "safelink.js"];
-          let previous = -1;
-          for (const file of order) {
-            const index = html.indexOf('src="' + file + '"');
-            if (index <= previous) throw new Error("Incorrect script load order: " + file);
-            previous = index;
-          }
-          for (const id of ["qrImageInput", "scanQrImage", "qrStatus", "qrResults"]) {
-            if (!html.includes('id="' + id + '"')) throw new Error("Missing QR Shield UI control: " + id);
-          }
-          console.log("Local-only source and QR UI assertions passed.");
-          NODE
+          node --check www/app.js
+          node --check www/safelink-analyzer.js
+          node --check www/safelink-privacy.js
+          node --check www/qr-shield.js
+          node --check www/qr-image.js
+          node --check www/security-tools.js
+          node --check scripts/configure-android-native.mjs
+          node --check scripts/configure-persistent-debug-signing.mjs
+
+
+      - name: Validate backend and Android API integration
+        run: node --check server.js && node --check mobile/www/safelink-privacy.js && node --check mobile/www/qr-shield.js && node --check mobile/www/qr-image.js && node --check mobile/www/security-tools.js && node mobile/scripts/validate-api-integration.mjs
+
+      - name: Run Android URL parser regression tests
+        run: npm test --prefix mobile
+
+      - name: Test JPEG EXIF sub-IFD parser
+        run: node mobile/tests/exif-parser.test.js
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -87,84 +71,69 @@ jobs:
         working-directory: mobile
         run: npm install --no-audit --no-fund
 
-      - name: Preserve generated npm lockfile for review
+      - name: Bundle local QR decoder
         working-directory: mobile
         run: |
-          set -euo pipefail
-          test -s package-lock.json
-          echo "Generated npm lockfile is present; it will be reviewed before being committed."
-
-      - name: Upload generated npm lockfile for review
-        uses: actions/upload-artifact@v5
-        with:
-          name: virifixo-mobile-package-lock-review
-          path: mobile/package-lock.json
-          if-no-files-found: error
-          retention-days: 3
-
-      - name: Bundle pinned offline QR decoder and license
-        working-directory: mobile
-        run: |
-          set -euo pipefail
-          test -f node_modules/jsqr/dist/jsQR.js
           mkdir -p www/vendor
           cp node_modules/jsqr/dist/jsQR.js www/vendor/jsQR.js
           cp node_modules/jsqr/LICENSE www/vendor/jsQR-LICENSE.txt
+
+      - name: Audit mobile dependencies
+        working-directory: mobile
+        run: npm audit --audit-level=high
 
       - name: Generate native Android project
         working-directory: mobile
         run: npx cap add android
 
-      - name: Apply conservative Android manifest privacy defaults
-        working-directory: mobile/android
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          s, n1 = re.subn(r'android:allowBackup="true"', 'android:allowBackup="false"', s, count=1)
-          if n1 != 1:
-              raise SystemExit("Expected one allowBackup=true attribute in generated manifest")
-          app_tag = re.search(r'<application\b[^>]*>', s)
-          if not app_tag:
-              raise SystemExit("Generated application element not found")
-          tag = app_tag.group(0)
-          if "android:usesCleartextTraffic=" in tag:
-              s = re.sub(r'android:usesCleartextTraffic="[^"]*"', 'android:usesCleartextTraffic="false"', s, count=1)
-          else:
-              s = s[:app_tag.end()-1] + ' android:usesCleartextTraffic="false"' + s[app_tag.end()-1:]
-          p.write_text(s)
-          check = p.read_text()
-          if 'android:allowBackup="false"' not in check or 'android:usesCleartextTraffic="false"' not in check:
-              raise SystemExit("Manifest hardening assertions failed")
-          print("Backup disabled and cleartext traffic explicitly disabled.")
-          PY
+      - name: Configure Android share intent, privacy defaults and update identity
+        working-directory: mobile
+        run: node scripts/configure-android-native.mjs
 
       - name: Sync bundled app assets
         working-directory: mobile
         run: npx cap sync android
 
-      - name: Configure repeatable debug signing when private key is available
-        id: signing
+      - name: Configure persistent debug signing when repository secrets are available
+        working-directory: mobile
         shell: bash
         env:
-          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -n "${ANDROID_DEBUG_KEYSTORE_BASE64:-}" ]; then
-            install -d -m 700 "$HOME/.android"
-            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
-            chmod 600 "$HOME/.android/debug.keystore"
-            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
-            echo "mode=stable-debug" >> "$GITHUB_OUTPUT"
-            echo "Persistent debug signing key restored; repeat builds can update the same installation."
-            keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -E 'SHA256:|SHA256 fingerprint' || true
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/virifixo-debug.keystore"
+            chmod 600 "$RUNNER_TEMP/virifixo-debug.keystore"
+            # Validate both keystore and private-key passwords before Gradle.
+            # Never print secret values or retry deterministic signing failures.
+            if ! keytool -list -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              echo "::error::Android keystore file could not be opened. Recheck the ANDROID_KEYSTORE_BASE64 content and ANDROID_KEYSTORE_PASSWORD secret; do not share either value."
+              exit 1
+            fi
+            if ! keytool -list -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::Android keystore opened, but the configured ANDROID_KEY_ALIAS was not found. Check the alias spelling in repository Actions secrets."
+              exit 1
+            fi
+            if ! keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -file "$RUNNER_TEMP/virifixo-signing-preflight.csr" >/dev/null 2>&1; then
+              rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
+              echo "::error::Android private-key preflight failed. Check ANDROID_KEY_PASSWORD and the selected alias in repository Actions secrets."
+              exit 1
+            fi
+            rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/virifixo-debug.keystore"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$ANDROID_KEYSTORE_PATH"
+              echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            node scripts/configure-persistent-debug-signing.mjs
+            echo "Persistent debug signing is enabled for this build."
           else
-            echo "mode=ephemeral-debug" >> "$GITHUB_OUTPUT"
-            echo "::warning::No ANDROID_DEBUG_KEYSTORE_BASE64 secret is configured. This APK uses a runner-generated key and is not guaranteed to update an APK from another workflow run."
+            echo "::warning::Persistent signing secrets are not fully configured; this APK will use the runner's temporary debug key and may not update an existing installation."
           fi
 
       - name: Build debug APK (retry transient Maven rate limits)
@@ -172,45 +141,93 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in 1 2 3 4; do
-            echo "Gradle build attempt ${attempt}/4"
+          for attempt in 1 2 3 4 5 6; do
+            echo "Gradle build attempt ${attempt}/6"
             if ./gradlew --no-daemon --max-workers=2 assembleDebug; then
               exit 0
             fi
-            if [ "${attempt}" -lt 4 ]; then
-              delay=$((attempt * 30))
+            if [ "${attempt}" -lt 6 ]; then
+              delay=$((attempt * 45))
               echo "Build failed; retrying in ${delay}s. Gradle's downloaded dependency cache will be reused."
               sleep "${delay}"
             fi
           done
-          echo "Gradle build failed after four attempts."
+          echo "Gradle build failed after six attempts."
           exit 1
 
-      - name: Collect generated Android security-review files
+      - name: Verify APK package identity and record checksum
+        working-directory: mobile
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p android-review
-          find mobile/android/app/src/main -name AndroidManifest.xml -type f -print -exec cp --parents {} android-review/ \;
-          find mobile/android/app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml -type f -print -exec cp --parents {} android-review/ \;
-          for file in mobile/android/build.gradle mobile/android/settings.gradle mobile/android/gradle.properties mobile/android/app/build.gradle mobile/android/app/capacitor.build.gradle; do
-            if [ -f "$file" ]; then cp --parents "$file" android-review/; fi
-          done
-          find android-review -type f -maxdepth 12 -print
-          test -n "$(find android-review -name AndroidManifest.xml -type f -print -quit)"
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          if [ -z "$aapt" ] || [ ! -f "$apk" ]; then
+            echo "::error::Could not locate aapt or the built debug APK."
+            exit 1
+          fi
+          expected_app_id="$(node -p "require('./capacitor.config.json').appId")"
+          expected_app_name="$(node -p "require('./capacitor.config.json').appName")"
+          package_report="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$package_report" | grep -F "package: name='$expected_app_id'"
+          printf '%s\n' "$package_report" | grep -F "application-label:'$expected_app_name'"
+          printf '%s\\n' "$package_report" | grep -F "versionCode='2'"
+          apk_size="$(stat -c%s "$apk")"
+          echo "APK size: ${apk_size} bytes"
+          if [ "$apk_size" -gt 8388608 ]; then
+            echo "::error::APK exceeds the 8 MB compact-build budget."
+            exit 1
+          fi
+          sha256sum "$apk"
 
-      - name: Upload generated Android native review files
-        uses: actions/upload-artifact@v5
-        with:
-          name: virifixo-android-native-review
-          path: android-review/
-          if-no-files-found: error
-          retention-days: 7
+      - name: Print effective Android debug signing report
+        if: env.ANDROID_KEYSTORE_PATH != ''
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon :app:signingReport
+
+      - name: Verify APK signer matches persistent keystore
+        working-directory: mobile/android
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          if [ -z "${ANDROID_KEYSTORE_PATH:-}" ] || [ ! -f "$ANDROID_KEYSTORE_PATH" ]; then
+            echo "::warning::No persistent keystore is configured; signer comparison was skipped for this temporary debug build."
+            exit 0
+          fi
+          if [ -z "${ANDROID_KEY_ALIAS:-}" ]; then
+            echo "Persistent keystore alias is missing; refusing to approve this APK."
+            exit 1
+          fi
+          # Export the certificate for the exact alias Gradle used, rather than
+          # assuming the first certificate in a PKCS12 container is the signer.
+          expected="$(keytool -exportcert -alias "$ANDROID_KEY_ALIAS" -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | openssl dgst -sha256 | awk '{print tolower($NF)}')"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$apksigner" ]; then
+            echo "apksigner was not found in the installed Android build-tools."
+            exit 1
+          fi
+          signer_report="$("$apksigner" verify --print-certs "$apk" 2>&1)"
+          printf '%s\n' "$signer_report"
+          # Normalize digest formatting across Android build-tools versions.
+          actual="$(printf '%s\n' "$signer_report" | sed -nE 's/.*SHA-256 digest:[[:space:]]*([[:xdigit:]:]+).*/\1/ip' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected="$(printf '%s' "$expected" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          echo "Configured keystore certificate SHA-256: $expected"
+          echo "Built APK signer certificate SHA-256: $actual"
+          if [ -z "$expected" ] || [ -z "$actual" ] || [ "$expected" != "$actual" ]; then
+            echo "APK signer does not match the configured persistent keystore alias certificate."
+            exit 1
+          fi
+          echo "APK signer matches the configured persistent keystore alias certificate."
 
       - name: Upload internal debug APK
         uses: actions/upload-artifact@v5
         with:
-          name: virifixo-android-debug-${{ steps.signing.outputs.mode }}
+          name: virifixo-android-debug
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
