@@ -52,6 +52,7 @@ function renderReport(){
  summary.append(outcome,next);
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
  summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
+ const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
