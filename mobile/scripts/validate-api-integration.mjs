@@ -33,6 +33,8 @@ console.log("YouTube API client/server boundary and secret-handling assertions p
 
 assert.match(html,/function beginReport\(\)/);
 assert.match(html,/Report ID: /);
+const exportStart=html.indexOf("VIRIFIXO — UNIFIED EVIDENCE REPORT");
+assert.ok(exportStart>=0&&html.indexOf('"Overall: "',exportStart)<html.indexOf('"Report ID: "',exportStart),"export must put outcome before report ID");
 assert.match(html,/createdAt:now.toISOString()/);
 assert.match(html,/async function sha256File\(file\)/);
 assert.match(html,/crypto\.subtle\.digest\("SHA-256",bytes\)/);
