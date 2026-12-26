@@ -76,7 +76,8 @@ export function patchMainActivity(source) {
 
     private void deliverVIRIFIXOSharedText(Intent intent, int attempt) {
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
-        String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+        CharSequence sharedValue = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        String sharedText = sharedValue == null ? null : sharedValue.toString();
         if (sharedText == null || sharedText.trim().isEmpty()) return;
         final String quotedText = JSONObject.quote(sharedText);
         final Handler handler = new Handler(Looper.getMainLooper());
