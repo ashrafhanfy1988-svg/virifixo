@@ -43,6 +43,7 @@ jobs:
           node --check www/qr-shield.js
           node --check www/qr-image.js
           node --check www/security-tools.js
+          node --check www/shared-link.js
           node --check scripts/configure-android-native.mjs
           node --check scripts/configure-persistent-debug-signing.mjs
 
