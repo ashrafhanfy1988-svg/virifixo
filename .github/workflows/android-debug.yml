@@ -190,7 +190,7 @@ jobs:
           printf '%s\n' "$package_report" | grep -F "package: name='$expected_app_id'"
           printf '%s\n' "$package_report" | grep -F "application-label:'$expected_app_name'"
           printf '%s\n' "$package_report" | grep -F "versionCode='3'"
-          printf '%s\\n' "$package_report" | grep -F "versionName='1.2.0'"
+          printf '%s\n' "$package_report" | grep -F "versionName='1.2.0'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
           if [ "$apk_size" -gt 8388608 ]; then
