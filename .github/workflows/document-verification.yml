@@ -1,0 +1,35 @@
+name: Document verification checks
+
+on:
+  push:
+    branches:
+      - feature/document-photo-web-2026-12-26
+    paths:
+      - "shared/document-verification/**"
+      - "public/index.html"
+      - ".github/workflows/document-verification.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "shared/document-verification/**"
+      - "public/index.html"
+      - ".github/workflows/document-verification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  document-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate engine syntax
+        run: |
+          node --check shared/document-verification/profiles.js
+          node --check shared/document-verification/engine.js
+      - name: Run document engine and web integration tests
+        run: node --test shared/document-verification/tests/*.test.cjs
