@@ -108,3 +108,14 @@ test("the main result is glanceable and does not expose report IDs or timestamps
   assert.match(app, /We checked public YouTube details, not the video itself/);
   assert.match(app, /YOUTUBE DATA FOUND/);
 });
+
+test("report screen offers a new-check action that resets previous report state", () => {
+  const report = html.match(/<section class="screen" id="report"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  assert.match(report, /id="newCheckButton"/);
+  assert.match(report, /＋ New check/);
+  assert.match(report, /＋ فحص جديد/);
+  assert.match(app, /newCheckButton.*?cancelYoutubeRequest\(\)/s);
+  assert.match(app, /reportData\.youtube=null;reportData\.youtubeError=null;reportData\.media=null;reportData\.safeLink=null;reportData\.qr=null;reportData\.qrImage=null;reportData\.meta=null/);
+  assert.match(app, /mediaPicker\.value="";selectedMediaFile=null/);
+  assert.match(app, /go\("home"\)/);
+});
