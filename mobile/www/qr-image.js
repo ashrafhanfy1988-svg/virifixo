@@ -24,14 +24,14 @@
   const nativeAvailable=typeof env.BarcodeDetector==="function";
   const jsDecoder=env.VIRIFIXOJsQR||env.jsQR;
   const jsAvailable=typeof jsDecoder==="function";
-  if(typeof env.createImageBitmap!=="function"||typeof env.document?.createElement!=="function"||(!nativeAvailable&&!jsAvailable))
-   return {ok:false,error:"UNSUPPORTED_BROWSER"};
+  if(typeof env.createImageBitmap!=="function")return {ok:false,error:"UNSUPPORTED_BROWSER"};
   let bitmap;
   try{
    bitmap=await env.createImageBitmap(file);
    const width=Number(bitmap&&bitmap.width),height=Number(bitmap&&bitmap.height);
    if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1||width*height>MAX_IMAGE_PIXELS)
     return {ok:false,error:"IMAGE_DIMENSIONS_TOO_LARGE"};
+   if(!nativeAvailable&&!jsAvailable)return {ok:false,error:"UNSUPPORTED_BROWSER"};
    if(nativeAvailable){
     try{
      const detector=new env.BarcodeDetector({formats:["qr_code"]});
@@ -40,6 +40,7 @@
     }catch(error){if(!jsAvailable)return {ok:false,error:"DECODE_FAILED"};}
    }
    if(jsAvailable){
+    if(typeof env.document?.createElement!=="function")return {ok:false,error:"CANVAS_UNAVAILABLE"};
     const canvas=env.document.createElement("canvas");canvas.width=width;canvas.height=height;
     const context=canvas.getContext("2d",{willReadFrequently:true});if(!context)return {ok:false,error:"CANVAS_UNAVAILABLE"};
     context.drawImage(bitmap,0,0,width,height);
