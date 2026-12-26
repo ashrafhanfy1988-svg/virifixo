@@ -56,7 +56,8 @@ function renderReport(){
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
-  card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
+  card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("
+");body.style.whiteSpace="pre-line";
   card.append(head,body);details.appendChild(card);
  }
  const y=reportData.youtube;
@@ -323,7 +324,8 @@ function buildCheckReportText(){
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
  lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
- return lines.join("\n");
+ return lines.join("
+");
 }
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
  const report=buildCheckReportText();
@@ -547,7 +549,8 @@ documentPhotoButton.addEventListener("click",async()=>{
    }
   }
   const engine=window.VIRIFIXODocumentVerification;
-  const report=engine.buildReport({file,dimensions,metadata});
+  const selection=document.getElementById("documentPhotoProfile").value==="SA-EVISA-TOURIST-PHOTO-2026-12"?{country:"SA",authority:"saudi_tourist_evisa",documentType:"tourist_evisa_photo"}:undefined;
+  const report=engine.buildReport({file,dimensions,metadata,selection});
   const hash=await engine.calculateSha256(file,window.crypto);
   const heading=document.createElement("strong");
   heading.textContent=tr(report.outcome==="ACTION_REQUIRED"?"Action required":"Partial review — not an official approval",report.outcome==="ACTION_REQUIRED"?"يلزم اتخاذ إجراء":"مراجعة جزئية — ليست موافقة رسمية");
@@ -560,9 +563,9 @@ documentPhotoButton.addEventListener("click",async()=>{
   }
   const hashLine=document.createElement("p");
   hashLine.textContent=hash.status==="CALCULATED"?"SHA-256: "+hash.hash:"SHA-256: "+hash.status+" — "+hash.summary;
-  const limits=document.createElement("p");limits.textContent=tr("Limits: no document authenticity, face matching, liveness, malware or forgery detection. Official photo compliance is not verified.","الحدود: لا يتم التحقق من أصالة الوثيقة أو مطابقة الوجه أو الحيوية أو الفيروسات أو التزوير. مطابقة الصورة للمواصفات الرسمية غير متحقق منها.");
+  const limits=document.createElement("p");limits.textContent=tr("Human review still required: white plain background, face centred and 70–80% coverage, front-facing eyes, shadows, single person, and photo age (within six months). No authenticity, face match, liveness, malware or forgery detection.","يلزم فحص بشري للخلفية البيضاء والوجه وتمركزه ونسبة ظهوره 70–80% واتجاه النظر والظلال وحداثة الصورة (خلال ستة أشهر). لا يتم كشف التزوير أو إثبات الأصالة.");
   documentPhotoResult.append(heading,summary,list,hashLine,limits);documentPhotoResult.hidden=false;
-  reportData.media=[...(reportData.media||[]),"DOCUMENT PHOTO REVIEW: "+report.outcome,...report.checks.map(item=>item.id+": "+item.status+" — "+item.summary),hash.status==="CALCULATED"?"Document SHA-256: "+hash.hash:"Document SHA-256: "+hash.status,...report.limitations];
+  reportData.media=[...(reportData.media||[]),"DOCUMENT PHOTO REVIEW: "+report.outcome,...report.checks.map(item=>item.id+": "+item.status+" — "+item.summary),hash.status==="CALCULATED"?"Document SHA-256: "+hash.hash:"Document SHA-256: "+hash.status,...report.limitations,...(selection?["Official profile source: https://visa.visitsaudi.com/Home/PhotoSpecifications"]:[])];
   renderReport();
   documentPhotoStatus.textContent=tr("Local document photo review completed. No upload was made.","اكتملت مراجعة صورة الوثيقة محلياً. لم يتم رفع الملف.");
  }catch(error){
