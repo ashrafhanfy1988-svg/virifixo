@@ -236,7 +236,7 @@ function refreshYoutubePlayerAvailability(){
  try{validatedYoutubeVideoId=getYoutubeVideoId(raw);player.disabled=!validatedYoutubeVideoId;}
  catch{}
 }
-document.getElementById("youtubeUrl").addEventListener("input",()=>{lastYoutubeResult=null;reportData.youtube=null;persistYoutubeReport();cancelYoutubeRequest();refreshYoutubePlayerAvailability();resetYoutubePlayer();});
+document.getElementById("youtubeUrl").addEventListener("input",()=>{lastYoutubeResult=null;reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();cancelYoutubeRequest();refreshYoutubePlayerAvailability();resetYoutubePlayer();});
 function cancelYoutubeRequest(){youtubeRequestId++;if(activeYoutubeRequest){activeYoutubeRequest.abort();activeYoutubeRequest=null;}const button=document.getElementById("verifyYoutube");button.disabled=false;button.textContent=tr("Check with VIRIFIXO","الفحص عبر VIRIFIXO");document.getElementById("youtubeStatus").textContent=tr("Input changed. Previous verification was cancelled; check again to use the new URL.","تم تغيير الرابط وإلغاء الفحص السابق. اضغط الفحص مرة أخرى للتحقق من الرابط الجديد.");}
 function resetYoutubePlayer(){
  lastYoutubeResult=null;lastPreplayReport=null;verifiedYoutubeVideoId=null;
@@ -251,7 +251,7 @@ function resetYoutubePlayer(){
  lastVerifiedType=null;
 }
 document.getElementById("youtubeType").addEventListener("change",()=>{
- cancelYoutubeRequest();resetYoutubePlayer();reportData.youtube=null;persistYoutubeReport();
+ cancelYoutubeRequest();resetYoutubePlayer();reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();
  const type=document.getElementById("youtubeType").value,url=document.getElementById("youtubeUrl");
  url.placeholder=type==="video"?"https://www.youtube.com/watch?v=VIDEO_ID":"https://www.youtube.com/@channel";
  document.getElementById("youtubeResults").textContent="Verification results will appear here.";
@@ -486,4 +486,60 @@ analyzeButton.addEventListener("click",async()=>{
  }
  renderReport();go("report");
 });
+
+window.addEventListener("virifixo:analysis-complete",event=>{
+ beginReport();renderReport();go("report");
+});
+window.virifixoReceiveSharedText=function(sharedText){
+ const match=String(sharedText||"").match(/https?:\\/\\/[^\\s<>"']+/i);
+ if(!match){document.getElementById("youtubeStatus").textContent=tr("No web link was found in the shared text.","لم يتم العثور على رابط ويب في النص المشارك.");go("youtube");return;}
+ const url=match[0].replace(/[),.!?;\\]}]+$/,"");
+ let parsed;try{parsed=new URL(url);}catch{
+  document.getElementById("safeLinkUrl").value=url;go("safelink");
+  document.getElementById("safeLinkStatus").textContent=tr("Shared text received. Review the URL manually; no link was opened or analyzed yet.","تم استلام النص المشارك. راجع الرابط يدوياً؛ لم يتم فتحه أو تحليله بعد.");return;
+ }
+ const host=parsed.hostname.toLowerCase().replace(/^www\\./,"");
+ if(host==="youtube.com"||host==="m.youtube.com"||host==="youtu.be"){
+  const channel=/^\\/(?:@|channel\\/|user\\/)/.test(parsed.pathname);
+  document.getElementById("youtubeType").value=channel?"channel":"video";
+  document.getElementById("youtubeType").dispatchEvent(new Event("change",{bubbles:true}));
+  document.getElementById("youtubeUrl").value=url;
+  document.getElementById("youtubeUrl").dispatchEvent(new Event("input",{bubbles:true}));
+  go("youtube");
+  document.getElementById("youtubeStatus").textContent=tr("Link received from Share. Tap Check with VIRIFIXO when ready; no request has been sent yet.","تم استلام الرابط من المشاركة. اضغط الفحص عبر VIRIFIXO عند الاستعداد؛ لم يتم إرسال أي طلب بعد.");
+ }else{
+  document.getElementById("safeLinkUrl").value=url;
+  go("safelink");
+  document.getElementById("safeLinkStatus").textContent=tr("Link received from Share. Tap Analyze URL to review its text; the destination will not be opened.","تم استلام الرابط من المشاركة. اضغط تحليل الرابط لمراجعة نصه؛ لن يتم فتح الوجهة.");
+ }
+};
+async function pasteSharedLink(target){
+ const status=document.getElementById(target==="youtube"?"youtubeStatus":"safeLinkStatus");
+ try{
+  if(!navigator.clipboard||typeof navigator.clipboard.readText!=="function")throw new Error("Clipboard access is unavailable.");
+  const text=await navigator.clipboard.readText();
+  if(!text.trim())throw new Error("Clipboard is empty.");
+  window.virifixoReceiveSharedText(text);
+ }catch(error){status.textContent=tr("Clipboard paste is unavailable. Use the keyboard Paste command instead.","تعذر اللصق من الحافظة. استخدم أمر لصق من لوحة المفاتيح.");}
+}
+document.getElementById("pasteYoutubeUrl").addEventListener("click",()=>pasteSharedLink("youtube"));
+document.getElementById("pasteSafeLink").addEventListener("click",()=>pasteSharedLink("safelink"));
+function getUnifiedReportText(){return buildCheckReportText()||tr("No completed checks are available yet.","لا توجد فحوص مكتملة حتى الآن.");}
+document.getElementById("copyUnifiedReport").addEventListener("click",async()=>{
+ const text=getUnifiedReportText(),status=document.getElementById("unifiedReportStatus");
+ try{await navigator.clipboard.writeText(text);status.textContent=tr("Unified report copied.","تم نسخ التقرير الموحد.");}
+ catch{const area=document.getElementById("checkReportText");area.value=text;area.focus();area.select();status.textContent=tr("Automatic copy is unavailable. The report is selected in the YouTube report panel; use Copy.","النسخ التلقائي غير متاح. تم تحديد التقرير في لوحة YouTube؛ استخدم أمر النسخ.");}
+});
+document.getElementById("shareUnifiedReport").addEventListener("click",async()=>{
+ const text=getUnifiedReportText(),status=document.getElementById("unifiedReportStatus");
+ if(typeof navigator.share!=="function"){status.textContent=tr("Device sharing is unavailable. Use Copy or Save instead.","المشاركة غير متاحة على الجهاز. استخدم النسخ أو الحفظ.");return;}
+ try{await navigator.share({title:"VIRIFIXO Unified Evidence Report",text});status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");}
+ catch(error){if(error.name!=="AbortError")status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
+});
+document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
+ const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="VIRIFIXO-"+meta.id+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById("unifiedReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
+});
+
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
