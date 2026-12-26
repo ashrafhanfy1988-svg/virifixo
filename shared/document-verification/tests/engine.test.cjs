@@ -26,7 +26,7 @@ test("EXIF metadata is described as observed, not verified", () => {
   const result = engine.inspectMetadata({ Make: "Example", DateTimeOriginal: "2026:01:01 10:00:00" });
   assert.equal(result.status, "OBSERVED_NOT_VERIFIED");
   assert.equal(result.evidence.authenticity, "NOT_ESTABLISHED");
-  assert.match(result.summary, /can be edited or removed/);
+  assert.match(result.summary, /can be edited or removed/);\n});\ntest("EXIF GPS coordinates are never exposed in report evidence", () => {\n  const result = engine.inspectMetadata({ GPSLatitude: "24.7136", GPSLongitude: "46.6753" });\n  assert.equal(result.status, "OBSERVED_NOT_VERIFIED");\n  assert.equal(result.evidence.fields.GPS, "PRESENT — exact coordinates withheld from the report");\n  assert.equal(JSON.stringify(result).includes("24.7136"), false);\n  assert.equal(JSON.stringify(result).includes("46.6753"), false);\n});\ntest("metadata with no supported fields is reported as unavailable", () => {\n  assert.equal(engine.inspectMetadata({ UnknownTag: "value" }).status, "NOT_AVAILABLE");
 });
 test("report does not claim document authenticity or official photo compliance", () => {
   const report = engine.buildReport({ file: { type: "image/jpeg", size: 12000 }, dimensions: { width: 600, height: 800 }, metadata: { Model: "Example" }, selection: { country: "SA", authority: "unknown", documentType: "passport" } });
