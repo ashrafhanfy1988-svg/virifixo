@@ -32,3 +32,21 @@ test("link and media capabilities are clearly bounded", () => {
   assert.match(html, /does not currently scan the device for viruses/);
   assert.match(html, /or analyze AI\/deepfake manipulation/);
 });
+
+const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
+
+test("report text separates outcome, next action, ID and generated time", () => {
+  assert.match(app, /const overall=summary\.querySelector\("strong"\)/);
+  assert.match(app, /const nextAction=summary\.querySelector\("p"\)/);
+  assert.match(app, /"Overall:",\s*overall,\s*"Next action:",\s*nextAction,\s*"Report ID:",\s*meta\.id,\s*"Generated:",\s*meta\.createdAt/);
+  assert.doesNotMatch(app, /Overall: "\+document\.getElementById\("reportSummary"\)\.textContent\.replace/);
+});
+
+test("YouTube generated timestamp is refreshed when metadata retrieval completes", () => {
+  assert.match(app, /const checkedAt=new Date\(\)\.toISOString\(\);\s*reportData\.meta\.createdAt=checkedAt;/);
+  assert.match(app, /checkedAt,statistics:data\.statistics/);
+});
+
+test("local-media report timestamp is refreshed after the analysis finishes", () => {
+  assert.match(app, /if\(reportData\.meta\)reportData\.meta\.createdAt=new Date\(\)\.toISOString\(\);\s*renderReport\(\);go\("report"\);/);
+});
