@@ -1,0 +1,35 @@
+name: PWA installation regression tests
+
+on:
+  push:
+    branches:
+      - pwa/easy-android-install
+  pull_request:
+    paths:
+      - "public/manifest.webmanifest"
+      - "public/pwa-install.js"
+      - "public/index.html"
+      - "public/icons/**"
+      - "test/pwa-install.test.js"
+      - "package.json"
+      - ".github/workflows/pwa-install-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pwa-install-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run PWA installation regression tests
+        run: npm run test:pwa-install
