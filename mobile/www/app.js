@@ -118,6 +118,7 @@ function renderReport(){
   tr("Composite images / visual manipulation: NOT ANALYZED.","الصور المركبة أو التلاعب البصري: لم يتم تحليلها."),
   tr("Fraud / impersonation / deception: NOT DETERMINED.","الاحتيال أو انتحال الهوية أو الخداع: لم يتم تحديده."),
   tr("False or fabricated event: NOT VERIFIED.","الحدث الزائف أو المختلق: لم يتم التحقق منه."),
+  tr("Third-party social video content: NOT FETCHED / NOT ANALYZED.","محتوى فيديوهات المنصات الاجتماعية: لم يتم جلبه أو تحليله."),
   tr("Misleading content / scam: NOT DETERMINED.","المحتوى المضلل أو الاحتيال: لم يتم تحديده."),
   tr("Fake / not-real media: NOT ESTABLISHED.","الوسائط المزيفة أو غير الحقيقية: لم يتم إثباتها."),
   tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.")
@@ -125,6 +126,7 @@ function renderReport(){
  add(tr("Evidence limitations","حدود الأدلة"),tr("Evidence, not assumptions.","أدلة، لا افتراضات."),[
   tr("YouTube metadata describes public platform fields; it does not prove video authenticity, publisher identity, or account security.","بيانات YouTube تصف الحقول العامة للمنصة؛ ولا تثبت أصالة الفيديو أو هوية الناشر أو أمان الحساب."),
   tr("SafeLink and QR Shield provide local indicators only; they do not contact destinations or provide antivirus protection.","يقدم SafeLink وQR Shield مؤشرات محلية فقط؛ ولا يتصلان بوجهات الروابط ولا يوفران حماية مضاد فيروسات."),
+  tr("Shared Reels and social-media links are reviewed as URL text only; the hosted video content is not fetched or analyzed.","روابط Reels والروابط الاجتماعية تُراجع كنص رابط فقط؛ لا يتم جلب محتوى الفيديو المستضاف أو تحليله."),
   tr("SHA-256 identifies the exact inspected file bytes; it does not prove authorship or authenticity.","تحدد بصمة SHA-256 بايتات الملف الذي تم فحصه؛ ولا تثبت المؤلف أو الأصالة."),
   tr("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.","VIRIFIXO مشروع مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما.")
  ]);
@@ -310,7 +312,7 @@ function buildCheckReportText(){
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
- lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
+ lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
