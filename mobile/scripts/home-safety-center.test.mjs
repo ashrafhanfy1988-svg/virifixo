@@ -7,7 +7,7 @@ const home = html.match(/<section class="screen" id="home">([\s\S]*?)<\/section>
 
 test("home focuses on actionable core checks without promotional clutter", () => {
   assert.ok(home, "home screen should exist");
-  assert.match(html, /class="header-actions"[\\s\\S]*?data-go="report"/);
+  assert.match(html, /class="header-actions"[\s\S]*?data-go="report"/);
   assert.doesNotMatch(home, /homeReportButton|Open latest evidence report|اختر ما تريد مراجعته|كل نتيجة توضّح/);
   assert.doesNotMatch(home, /data-go="safelink"|data-go="security"/);
   assert.match(home, /data-go="youtube"/);
