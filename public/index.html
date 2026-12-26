@@ -847,7 +847,7 @@ $("verify").addEventListener("click", async () => {
   const button = $("verify");
   button.disabled = true;
 
-  status("Connecting to VIRIFIXO server... | جارٍ الاتصال بخادم VIRIFIXO...", "loading");
+  status("Connecting to VIRIFIXO server. The first request after inactivity may take up to 120 seconds while the free Render service wakes up. Please keep this page open. | جارٍ الاتصال بخادم VIRIFIXO. قد يستغرق الطلب الأول بعد فترة الخمول حتى 120 ثانية أثناء استيقاظ خدمة Render المجانية. يرجى إبقاء الصفحة مفتوحة.", "loading");
 
   try {
     const API_BASE = "https://virifixo-1.onrender.com";
@@ -859,7 +859,7 @@ $("verify").addEventListener("click", async () => {
         type: channel ? "channel" : "video",
         url: target
       }),
-      signal: AbortSignal.timeout(25000)
+      signal: AbortSignal.timeout(120000)
     });
 
     let data;
@@ -955,7 +955,7 @@ $("verify").addEventListener("click", async () => {
   } catch (error) {
     const message =
       error.name === "TimeoutError" || error.name === "AbortError"
-        ? "VIRIFIXO server connection timed out after 25 seconds. Check the Render service. | انتهت مهلة الاتصال بخادم VIRIFIXO بعد 25 ثانية. تحقق من تشغيل خدمة Render."
+        ? "The VIRIFIXO server did not respond within 120 seconds. The free Render service may still be waking up; please try again. | لم يستجب خادم VIRIFIXO خلال 120 ثانية. قد تكون خدمة Render المجانية لا تزال في مرحلة الاستيقاظ؛ يرجى إعادة المحاولة."
         : error.message;
     status("Verification failed | تعذر الفحص: " + message, "error");
   } finally {
