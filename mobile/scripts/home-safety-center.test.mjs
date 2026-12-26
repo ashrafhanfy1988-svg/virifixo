@@ -101,6 +101,12 @@ test("the first report view is limited to three summary categories", () => {
 });
 
 
+test("the initial report clearly says no check has been run", () => {
+  assert.match(app, /NO CHECK HAS BEEN RUN YET/);
+  assert.match(app, /لم يتم إجراء أي فحص بعد/);
+  assert.doesNotMatch(app, /READY WHEN YOU ARE/);
+});
+
 test("the main result is glanceable and does not expose report IDs or timestamps", () => {
   const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /data-en="Your result"/);
