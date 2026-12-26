@@ -182,53 +182,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </nav>
 <script src="vendor/jsQR.js">
 
-async function processIncomingVideoShare(payload,sharePlugin){
- const tempPath=payload&&payload.path;
- try{
-  if(payload&&payload.error)throw new Error(payload.error);
-  if(!payload||!payload.available||!tempPath) return;
-  if(!String(payload.mimeType||"").toLowerCase().startsWith("video/"))throw new Error("Only shared video files are supported.");
-  if(!window.Capacitor||typeof window.Capacitor.convertFileSrc!=="function")throw new Error("The local Android file bridge is unavailable.");
-  const localUrl=window.Capacitor.convertFileSrc(tempPath);
-  const response=await fetch(localUrl);
-  if(!response.ok)throw new Error("The shared video could not be read from temporary device storage.");
-  const blob=await response.blob();
-  if(!blob.size)throw new Error("The shared video is empty or could not be read.");
-  const file=new File([blob],payload.name||"shared-video",{type:payload.mimeType||blob.type||"video/mp4",lastModified:Date.now()});
-  selectedMediaFile=file;
-  mediaPicker.value="";
-  mediaInfo.textContent=lang==="ar"?"تم استلام الفيديو. جارٍ بدء المراجعة المحلية…":"Video received. Starting the local review…";
-  analyzeButton.disabled=false;
-  autoReportAfterMediaAnalysis=true;
-  go("media");
-  analyzeButton.click();
- }catch(error){
-  autoReportAfterMediaAnalysis=false;
-  reportData.media={lines:[(lang==="ar"?"تعذر استيراد الفيديو المشارك: ":"Shared video import failed: ")+(error&&error.message?error.message:"Unknown import error."),"Content analysis: NOT PERFORMED","Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
-  go("report");
- }finally{
-  if(tempPath&&sharePlugin&&typeof sharePlugin.deleteSharedFile==="function"){
-   try{await sharePlugin.deleteSharedFile({path:tempPath});}catch(cleanupError){console.warn("VIRIFIXO temporary-share cleanup failed.",cleanupError);}
-  }
- }
-}
-async function initializeIncomingVideoShare(){
- const sharePlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.IncomingShare;
- if(!sharePlugin)return;
- if(typeof sharePlugin.addListener==="function"){
-  await sharePlugin.addListener("incomingShare",async()=>{
-   try{
-    const payload=await sharePlugin.getPendingShare();
-    if(payload&&payload.available)await processIncomingVideoShare(payload,sharePlugin);
-   }catch(error){console.error("VIRIFIXO incoming-share event failed.",error);}
-  });
- }
- try{
-  const pending=await sharePlugin.getPendingShare();
-  if(pending&&pending.available)await processIncomingVideoShare(pending,sharePlugin);
- }catch(error){console.error("VIRIFIXO could not read the pending shared video.",error);}
-}
-initializeIncomingVideoShare();
+
 
 </script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script>
 <script>
@@ -500,6 +454,53 @@ analyzeButton.addEventListener("click",async()=>{
  finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";if(autoReportAfterMediaAnalysis){autoReportAfterMediaAnalysis=false;go("report");}}
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
+async function processIncomingVideoShare(payload,sharePlugin){
+ const tempPath=payload&&payload.path;
+ try{
+  if(payload&&payload.error)throw new Error(payload.error);
+  if(!payload||!payload.available||!tempPath) return;
+  if(!String(payload.mimeType||"").toLowerCase().startsWith("video/"))throw new Error("Only shared video files are supported.");
+  if(!window.Capacitor||typeof window.Capacitor.convertFileSrc!=="function")throw new Error("The local Android file bridge is unavailable.");
+  const localUrl=window.Capacitor.convertFileSrc(tempPath);
+  const response=await fetch(localUrl);
+  if(!response.ok)throw new Error("The shared video could not be read from temporary device storage.");
+  const blob=await response.blob();
+  if(!blob.size)throw new Error("The shared video is empty or could not be read.");
+  const file=new File([blob],payload.name||"shared-video",{type:payload.mimeType||blob.type||"video/mp4",lastModified:Date.now()});
+  selectedMediaFile=file;
+  mediaPicker.value="";
+  mediaInfo.textContent=lang==="ar"?"تم استلام الفيديو. جارٍ بدء المراجعة المحلية…":"Video received. Starting the local review…";
+  analyzeButton.disabled=false;
+  autoReportAfterMediaAnalysis=true;
+  go("media");
+  analyzeButton.click();
+ }catch(error){
+  autoReportAfterMediaAnalysis=false;
+  reportData.media={lines:[(lang==="ar"?"تعذر استيراد الفيديو المشارك: ":"Shared video import failed: ")+(error&&error.message?error.message:"Unknown import error."),"Content analysis: NOT PERFORMED","Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+  go("report");
+ }finally{
+  if(tempPath&&sharePlugin&&typeof sharePlugin.deleteSharedFile==="function"){
+   try{await sharePlugin.deleteSharedFile({path:tempPath});}catch(cleanupError){console.warn("VIRIFIXO temporary-share cleanup failed.",cleanupError);}
+  }
+ }
+}
+async function initializeIncomingVideoShare(){
+ const sharePlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.IncomingShare;
+ if(!sharePlugin)return;
+ if(typeof sharePlugin.addListener==="function"){
+  await sharePlugin.addListener("incomingShare",async()=>{
+   try{
+    const payload=await sharePlugin.getPendingShare();
+    if(payload&&payload.available)await processIncomingVideoShare(payload,sharePlugin);
+   }catch(error){console.error("VIRIFIXO incoming-share event failed.",error);}
+  });
+ }
+ try{
+  const pending=await sharePlugin.getPendingShare();
+  if(pending&&pending.available)await processIncomingVideoShare(pending,sharePlugin);
+ }catch(error){console.error("VIRIFIXO could not read the pending shared video.",error);}
+}
+initializeIncomingVideoShare();
 </script>
 <!-- VIRIFIXO owner contact: ashrafhanfy1988@gmail.com; localized feedback prompt is in the footer. -->
 </body></html>
