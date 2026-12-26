@@ -300,9 +300,9 @@ function buildCheckReportText(){
  if(!hasData)return null;
  const meta=reportData.meta||beginReport(),lines=[
   "VIRIFIXO — UNIFIED EVIDENCE REPORT",
+  "Overall: "+document.getElementById("reportSummary").textContent.replace(/\n/g," | "),
   "Report ID: "+meta.id,
   "Generated: "+meta.createdAt,
-  "Overall: "+document.getElementById("reportSummary").textContent.replace(/\n/g," "),
   "",
   "YOUTUBE"
  ];
