@@ -8,8 +8,8 @@ const start=html.indexOf("async function sha256File(file)");
 const end=html.indexOf("\n}",start+20)+2;
 assert.ok(start>=0&&end>start,"SHA-256 helper must exist");
 const source=html.slice(start,end);
-const makeHasher=new Function("window",source+"; return sha256File;");
-const sha256File=makeHasher({crypto:webcrypto});
+const makeHasher=new Function("window","MAX_SHA256_BYTES",source+"; return sha256File;");
+const sha256File=makeHasher({crypto:webcrypto},64*1024*1024);
 
 test("SHA-256 matches the standard digest for the exact bytes abc",async()=>{
  const bytes=new TextEncoder().encode("abc");
@@ -27,7 +27,7 @@ test("large media skips hashing before allocating the file buffer",async()=>{
 });
 
 test("missing Web Crypto is disclosed rather than treated as a successful hash",async()=>{
- const noCrypto=makeHasher({});
+ const noCrypto=makeHasher({},64*1024*1024);
  const result=await noCrypto({size:3,arrayBuffer:async()=>new Uint8Array([1,2,3]).buffer});
  assert.equal(result.ok,false);
  assert.match(result.reason,/unavailable/i);
