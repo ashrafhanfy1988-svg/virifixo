@@ -21,7 +21,7 @@ import java.util.concurrent.Executors;
 
 @CapacitorPlugin(name = "IncomingShare")
 public class IncomingSharePlugin extends Plugin {
-    private static final long MAX_SHARED_BYTES = 512L * 1024L * 1024L;
+    private static final long MAX_SHARED_BYTES = 256L * 1024L * 1024L;
     private static final Object LOCK = new Object();
     private static JSObject pendingShare;
     private final ExecutorService copyExecutor = Executors.newSingleThreadExecutor();
@@ -118,7 +118,7 @@ public class IncomingSharePlugin extends Plugin {
                 while ((count = input.read(buffer)) != -1) {
                     total += count;
                     if (total > MAX_SHARED_BYTES) {
-                        throw new IllegalStateException("This shared video is larger than the 512 MB import limit.");
+                        throw new IllegalStateException("This shared video is larger than the 256 MB import limit.");
                     }
                     output.write(buffer, 0, count);
                 }
