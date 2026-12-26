@@ -189,6 +189,23 @@ function renderReport(){
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
+document.getElementById("newCheckButton").addEventListener("click",()=>{
+ cancelYoutubeRequest();
+ reportData.youtube=null;reportData.youtubeError=null;reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;reportData.meta=null;
+ lastYoutubeResult=null;lastPreplayReport=null;validatedYoutubeVideoId=null;verifiedYoutubeVideoId=null;lastVerifiedType=null;
+ try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}
+ const youtubeUrl=document.getElementById("youtubeUrl");youtubeUrl.value="";youtubeUrl.dispatchEvent(new Event("input",{bubbles:true}));
+ document.getElementById("checkReportText").value="";
+ const preplay=document.getElementById("preplaySafetyReport");if(preplay){preplay.replaceChildren();preplay.hidden=true;}
+ document.getElementById("createCheckReport").hidden=true;document.getElementById("checkReportActions").hidden=true;
+ const mediaPicker=document.getElementById("mediaFile");mediaPicker.value="";selectedMediaFile=null;document.getElementById("analyzeMedia").disabled=true;
+ document.getElementById("mediaInfo").textContent=tr("Choose a new image or video to begin.","اختر صورة أو فيديو جديداً للبدء.");
+ document.getElementById("mediaPreview").replaceChildren();document.getElementById("exifInfo").replaceChildren();document.getElementById("exifInfo").hidden=true;
+ document.getElementById("videoFrames").hidden=true;document.getElementById("frameGrid").replaceChildren();
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ for(const id of ["safeLinkUrl","qrPayload","qrImage"]){const field=document.getElementById(id);if(field){field.value="";field.dispatchEvent(new Event("input",{bubbles:true}));}}
+ renderReport();go("home");
+});
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
 document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
  reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;persistYoutubeReport();reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
