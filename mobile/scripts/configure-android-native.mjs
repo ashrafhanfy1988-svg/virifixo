@@ -91,7 +91,7 @@ export function patchMainActivity(source) {
     "                }",
     "                Runnable retryTask = this;",
     "                getBridge().getWebView().evaluateJavascript(",
-    '                    "(function(){if(typeof window.virifixoReceiveSharedText===\\'function\\'){window.virifixoReceiveSharedText(" + quotedText + ");return \\'delivered\\';}return \\'pending\\';})()",',
+    "                    \"(function(){if(typeof window.virifixoReceiveSharedText==='function'){window.virifixoReceiveSharedText(\" + quotedText + \");return 'delivered';}return 'pending';})()\",",
     "                    value -> {",
     "                        if ((value == null || value.contains(\\"pending\\")) && retries++ < 60) {",
     "                            handler.postDelayed(retryTask, 250);",
