@@ -247,7 +247,9 @@ input[type="file"] { cursor:pointer; }
 }
 
 .actions button { flex:1; }
-footer {  text-align:center;
+
+footer {
+  text-align:center;
   color:var(--muted);
   padding:25px;
   font-size:13px;
@@ -387,6 +389,38 @@ footer{border-top:1px solid #293b54;margin-top:30px}
     <a class="outline" href="#about-project">اكتشف فرصة الشراكة</a>
   </div>
 
+
+
+
+<section class="panel" id="workspace">
+  <h2>🔎 فحص قناة أو فيديو YouTube</h2>
+
+  <label for="channel">رابط القناة</label>
+  <input id="channel" type="url"
+    placeholder="https://www.youtube.com/@channel"
+    autocomplete="url">
+
+  <label for="video">رابط الفيديو</label>
+  <input id="video" type="url"
+    placeholder="https://www.youtube.com/watch?v=..."
+    autocomplete="url">
+
+  <p class="muted">
+    أدخل رابط قناة أو فيديو واحداً فقط.
+    يتم جلب البيانات العامة عبر YouTube Data API v3 من خادم VIRIFIXO. لا تضع مفتاح API في هذه الصفحة.
+  </p>
+  <p class="muted" style="font-size:13px">باستخدام فحص YouTube، أقر بأنني قرأت <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> وأوافق على الالتزام <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">بشروط خدمة YouTube</a>.</p>
+  <label style="display:flex;align-items:center;gap:9px;font-weight:normal"><input id="policyConsent" type="checkbox" style="width:18px;height:18px"> أوافق على المتابعة بعد قراءة السياسات والشروط</label>
+
+  <button class="primary" id="verify" type="button">
+    بدء الفحص والتحقق
+  </button>
+
+  <div class="status" id="status" role="status" aria-live="polite">
+    VIRIFIXO 5.5 جاهز لاستقبال طلب الفحص.
+  </div>
+</section>
+
 <section class="investment" id="about-project" aria-labelledby="project-title">
   <div class="section-intro">
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
@@ -398,13 +432,6 @@ footer{border-top:1px solid #293b54;margin-top:30px}
     <article class="feature-card"><div class="symbol">🖼️</div><h3>تحليل الملفات</h3><p>معاينة ملفات الصور والفيديو محلياً داخل المتصفح، وقراءة بيانات EXIF المتاحة للصور.</p></article>
     <article class="feature-card"><div class="symbol">🎞️</div><h3>استخراج الإطارات</h3><p>استخراج عينات مرئية من الفيديو لتسهيل المراجعة البشرية ومقارنة محتوى اللقطات.</p></article>
   </div>
-</section>
-
-
-<section class="panel" id="workspace">
-  <h2>🔎 فحص قناة أو فيديو YouTube</h2>
-
-<div class="investment">
   <div class="section-intro" id="roadmap" style="margin-top:38px">
     <span class="eyebrow">PRODUCT STATUS & ROADMAP</span>
     <h2>من النسخة التجريبية إلى الرؤية المستقبلية</h2>
@@ -461,34 +488,6 @@ footer{border-top:1px solid #293b54;margin-top:30px}
     <a href="#workspace">جرّب النسخة الحالية</a>
   </div>
   <p class="muted" style="font-size:12px;margin-top:14px">ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. كما أن الخصائص الواردة في خارطة التطوير تمثل مقترحات مستقبلية وليست ادعاءً بأنها متاحة حالياً.</p>
-
-
-</div>
-  <label for="channel">رابط القناة</label>
-  <label for="channel">رابط القناة</label>
-  <input id="channel" type="url"
-    placeholder="https://www.youtube.com/@channel"
-    autocomplete="url">
-
-  <label for="video">رابط الفيديو</label>
-  <input id="video" type="url"
-    placeholder="https://www.youtube.com/watch?v=..."
-    autocomplete="url">
-
-  <p class="muted">
-    أدخل رابط قناة أو فيديو واحداً فقط.
-    يتم جلب البيانات العامة عبر YouTube Data API v3 من خادم VIRIFIXO. لا تضع مفتاح API في هذه الصفحة.
-  </p>
-  <p class="muted" style="font-size:13px">باستخدام فحص YouTube، أقر بأنني قرأت <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> وأوافق على الالتزام <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">بشروط خدمة YouTube</a>.</p>
-  <label style="display:flex;align-items:center;gap:9px;font-weight:normal"><input id="policyConsent" type="checkbox" style="width:18px;height:18px"> أوافق على المتابعة بعد قراءة السياسات والشروط</label>
-
-  <button class="primary" id="verify" type="button">
-    بدء الفحص والتحقق
-  </button>
-
-  <div class="status" id="status" role="status" aria-live="polite">
-    VIRIFIXO 5.5 جاهز لاستقبال طلب الفحص.
-  </div>
 </section>
 
 <section class="panel">
@@ -498,8 +497,10 @@ footer{border-top:1px solid #293b54;margin-top:30px}
   <input id="file" type="file"
     accept="video/*,image/jpeg,image/png,image/webp">
 
-  <button id="analyzeImage" class="primary" type="button" disabled    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
-    اختر صورة أولاً لتحليلها  </button>
+  <button id="analyzeImage" class="primary" type="button" disabled
+    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
+    اختر صورة أولاً لتحليلها
+  </button>
   <p class="muted">بعد اختيار صورة، سيتفعّل زر تحليل الصورة هنا مباشرة.</p>
 
   <p class="muted">
@@ -747,7 +748,9 @@ $("verify").addEventListener("click", async () => {
 
     if (!response.ok || data.ok === false) {
       throw new Error(data.error || ("خادم الفحص أعاد الحالة: " + response.status));
-    }    const stats = data.statistics || data.stats || {};
+    }
+
+    const stats = data.statistics || data.stats || {};
 
     // Read both the current API shape (statistics.<field>.value)
     // and legacy flat fields without assuming either one is present.
@@ -997,3 +1000,145 @@ $("captureFrames").addEventListener("click", async () => {
 
   if (!video.src || !Number.isFinite(video.duration) ||
       video.duration <= 0) {
+    $("fileInfo").textContent = "اختر فيديو صالحاً أولاً.";
+    return;
+  }
+
+  const button = $("captureFrames");
+  button.disabled = true;
+  button.textContent = "جارٍ استخراج الإطارات...";
+
+  const canvas = document.createElement("canvas");
+  const maxWidth = 480;
+  const ratio = Math.min(1, maxWidth / video.videoWidth);
+
+  canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
+  canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
+
+  const context = canvas.getContext("2d");
+  const originalTime = video.currentTime;
+
+  $("frames").replaceChildren();
+  extractedFrames = [];
+
+  try {
+    for (let i = 1; i <= 5; i++) {
+      const time = video.duration * i / 6;
+
+      await new Promise((resolve, reject) => {
+        let settled = false;
+
+        const cleanup = () => {
+          clearTimeout(timeout);
+          video.removeEventListener("seeked", done);
+          video.removeEventListener("error", failed);
+        };
+
+        const finish = (error) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (error) reject(error);
+          else resolve();
+        };
+
+        const done = () => finish();
+        const failed = () => finish(new Error("تعذر قراءة إطار الفيديو."));
+        const timeout = setTimeout(
+          () => finish(new Error("انتهت مهلة استخراج الإطار.")),
+          10000
+        );
+
+        // Register listeners before seeking so a fast seek cannot be missed.
+        video.addEventListener("seeked", done, {once:true});
+        video.addEventListener("error", failed, {once:true});
+
+        try {
+          video.currentTime = time;
+          if (Math.abs(video.currentTime - time) < 0.01 && !video.seeking) {
+            finish();
+          }
+        } catch (error) {
+          finish(error);
+        }
+      });
+
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const image = canvas.toDataURL("image/jpeg", 0.85);
+      extractedFrames.push(image);
+
+      const card = document.createElement("div");
+      card.className = "frame-card";
+
+      const img = document.createElement("img");
+      img.src = image;
+      img.alt = "إطار " + i;
+
+      const label = document.createElement("small");
+      label.textContent = "الإطار " + i + " · " + time.toFixed(2) + " ثانية";
+
+      card.append(img, label);
+      $("frames").appendChild(card);
+    }
+
+    $("fileInfo").textContent = "اكتمل استخراج 5 إطارات.";
+
+  } catch (error) {
+    $("fileInfo").textContent = "تعذر استخراج الإطارات: " + error.message;
+  } finally {
+    try {
+      if (Number.isFinite(originalTime)) video.currentTime = originalTime;
+    } catch (_) {
+      // Keep the extraction result even if restoring playback position fails.
+    }
+    button.disabled = false;
+    button.textContent = "استخراج الإطارات";
+  }
+});
+
+
+
+// بدء فحص جديد
+$("reset").addEventListener("click", () => {
+  $("channel").value = "";
+  $("video").value = "";
+  $("file").value = "";
+  selectedImageFile = null;
+  $("analyzeImage").disabled = true;
+  $("analyzeImage").textContent = "اختر صورة أولاً لتحليلها";
+
+  $("result").style.display = "none";
+  $("report").replaceChildren();
+  $("channelHeader").replaceChildren();
+
+  $("imagePreview").removeAttribute("src");
+  $("imagePreview").style.display = "none";
+
+  $("videoPreview").pause();
+  $("videoPreview").removeAttribute("src");
+  $("videoPreview").load();
+  $("videoPreview").style.display = "none";
+
+  $("frameSection").classList.add("hidden");
+  $("frames").replaceChildren();
+  $("exifInfo").textContent = "بانتظار اختيار صورة.";
+  $("fileInfo").textContent = "لم يتم اختيار ملف.";
+
+  if (currentFileURL) {
+    URL.revokeObjectURL(currentFileURL);
+    currentFileURL = null;
+  }
+
+  extractedFrames = [];
+  status("VIRIFIXO 5.5 جاهز لفحص جديد.");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+window.addEventListener("pagehide", () => {
+  if (currentFileURL) URL.revokeObjectURL(currentFileURL);
+});
+</script>
+
+</body>
+</html>
