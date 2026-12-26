@@ -31,7 +31,7 @@ assert.match(html,/function validateChannelUrl/);
 assert.match(html,/youtube-nocookie\.com\/embed\//);
 console.log("YouTube API client/server boundary and secret-handling assertions passed.");
 
-assert.match(html,/function beginReport\(\)/);
+assert.match(html,/function beginReport\(kind\)/);
 assert.match(html,/Report ID: /);
 const exportStart=html.indexOf("VIRIFIXO — UNIFIED EVIDENCE REPORT");
 assert.ok(exportStart>=0&&html.indexOf('"Overall:"',exportStart)<html.indexOf('"Next action:"',exportStart)&&html.indexOf('"Next action:"',exportStart)<html.indexOf('"Report ID:"',exportStart),"export must put outcome and next action before report ID");
@@ -51,7 +51,9 @@ assert.doesNotMatch(html,/reportData\.media=\["File: /);
 assert.doesNotMatch(html,/reportData\.media=\["File: /);
 assert.match(html,/renderReport\(\);go\("report"\)/);
 assert.match(html,/window\.addEventListener\("virifixo:analysis-complete"/);
-assert.match(html,/OVERALL|PARTIAL REVIEW|INSUFFICIENT CHECKS/);
+assert.match(html,/WE COULDN.T CONFIRM THIS VIDEO.S SAFETY/);
+assert.match(html,/We checked public YouTube details/);
+assert.match(html,/YOUTUBE DATA FOUND/);
 console.log("Unified evidence report, report ID, SHA-256, concise media findings and automatic display assertions passed.");
 
 assert.match(html,/window\.virifixoReceiveSharedText=function/);
