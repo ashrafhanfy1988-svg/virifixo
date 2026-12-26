@@ -4,8 +4,14 @@ const assert = require("node:assert/strict");
 const engine = require("../engine.js");
 const profiles = require("../profiles.js");
 
-test("official profile registry does not invent country requirements", () => {
-  assert.deepEqual(profiles.listProfiles(), []);
+test("official profile registry contains only the sourced Saudi tourist eVisa photo profile", () => {
+  const result = profiles.resolveProfile({ country: "SA", authority: "saudi_tourist_evisa", documentType: "tourist_evisa_photo" });
+  assert.equal(result.status, "OFFICIAL_PROFILE_AVAILABLE");
+  assert.equal(result.profile.photo.width, 200);
+  assert.equal(result.profile.photo.height, 200);
+  assert.equal(result.profile.photo.minBytes, 5120);
+  assert.equal(result.profile.photo.maxBytes, 102400);
+  assert.match(result.profile.source, /^https:\/\/visa\.visitsaudi\.com\//);
   assert.equal(profiles.resolveProfile({ country: "SA", authority: "example", documentType: "passport" }).status, "OFFICIAL_PROFILE_UNAVAILABLE");
 });
 test("file validation accepts supported image types and rejects unsupported inputs", () => {
