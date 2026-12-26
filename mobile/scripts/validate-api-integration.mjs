@@ -10,6 +10,7 @@ const config=JSON.parse(fs.readFileSync("mobile/capacitor.config.json","utf8"));
 const nativeSetup=fs.readFileSync("mobile/scripts/configure-android-native.mjs","utf8");
 const qrImage=fs.readFileSync("mobile/www/qr-image.js","utf8");
 const securityTools=fs.readFileSync("mobile/www/security-tools.js","utf8");
+const sharedLink=fs.readFileSync("mobile/www/shared-link.js","utf8");
 
 assert.equal(config.appId,"com.virifixo.mobile.safetytest");
 assert.equal(config.appName,"VIRIFIXO");
@@ -52,6 +53,12 @@ assert.match(html,/OVERALL|PARTIAL REVIEW|INSUFFICIENT CHECKS/);
 console.log("Unified evidence report, report ID, SHA-256, concise media findings and automatic display assertions passed.");
 
 assert.match(html,/window\.virifixoReceiveSharedText=function/);
+assert.match(appJs,/window.VIRIFIXOSharedLink/);
+assert.match(sharedLink,/function extractSharedUrl/);
+assert.match(sharedLink,/function classifySharedUrl/);
+assert.ok(markup.indexOf('src="shared-link.js"')<markup.indexOf('src="app.js"'));
+const shareHandler=appJs.slice(appJs.indexOf("window.virifixoReceiveSharedText=function"),appJs.indexOf("async function pasteSharedLink"));
+assert.doesNotMatch(shareHandler,/\.click\(|window\.open|location\.href/);
 assert.match(html,/pasteYoutubeUrl/);
 assert.match(html,/pasteSafeLink/);
 assert.match(html,/Link received from Share/);
