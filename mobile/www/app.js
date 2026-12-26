@@ -20,8 +20,8 @@ function buildReportIndicators(data){
  const linkLines=Array.isArray(data.safeLink)?data.safeLink:[];
  const qrLines=Array.isArray(data.qr)?data.qr:[];
  const hasLink=!!data.safeLink,hasQr=!!data.qr;
- const verdictLine=[...linkLines,...qrLines].find(line=>/^Verdict:\\s*/i.test(String(line)));
- const verdict=verdictLine?String(verdictLine).replace(/^Verdict:\\s*/i,"").trim().toUpperCase():"";
+ const verdictLine=[...linkLines,...qrLines].find(line=>/^Verdict:\s*/i.test(String(line)));
+ const verdict=verdictLine?String(verdictLine).replace(/^Verdict:\s*/i,"").trim().toUpperCase():"";
  const reviewRequired=["REVIEW","HIGH_RISK","BLOCK","CAUTION","SENSITIVE"].includes(verdict);
  const safety=hasLink||hasQr
   ? reviewRequired
