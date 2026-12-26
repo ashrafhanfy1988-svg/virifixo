@@ -63,7 +63,7 @@ test("the report opens as a three-category safety center with honest unknown sta
   assert.match(app, /NOT ESTABLISHED/);
   assert.match(app, /NOT CHECKED/);
   assert.match(app, /NOT PERFORMED/);
-  assert.match(app, /Account compromise: NOT CHECKED/);
+  assert.match(app, /Hacker / channel-account compromise: NOT CHECKED/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
@@ -96,7 +96,7 @@ test("report status cards use result-driven colors and keep unperformed checks n
 test("the first report view is limited to three summary categories", () => {
   assert.equal((html.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 3);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
-  assert.match(app, /Account compromise: NOT CHECKED/);
+  assert.match(app, /Hacker / channel-account compromise: NOT CHECKED/);
 });
 
 
