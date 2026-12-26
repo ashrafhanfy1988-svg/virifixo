@@ -395,7 +395,7 @@ function readJpegExif(buffer){
  }
  return ["No readable JPEG EXIF segment found."];
 }
-let selectedMediaFile=null;
+let selectedMediaFile=null,autoReportAfterMediaAnalysis=false;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
@@ -411,6 +411,7 @@ mediaPicker.addEventListener("change",()=>{
 function sha256MeaningLine(){return lang==="ar"?"دلالة SHA-256: بصمة محسوبة من بايتات الملف المحدد؛ تطابق البصمة يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.":"SHA-256 meaning: a fingerprint of the selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free.";}
 function exifMeaningLine(){return lang==="ar"?"حدود EXIF: قد تكون البيانات غائبة أو معدلة أو محذوفة، ولا تثبت وحدها هوية المصور أو صحة وقت ومكان الالتقاط.":"EXIF limitation: metadata may be absent, edited, or stripped; by itself it does not prove the photographer's identity or that capture time/location is genuine.";}
 async function sha256File(file){
+ if(file.size>128*1024*1024)throw new Error("SHA-256 was skipped for files larger than 128 MB to limit memory use.");
  if(!globalThis.crypto?.subtle)throw new Error("Web Crypto SHA-256 is unavailable in this context.");
  const bytes=await file.arrayBuffer();
  const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
@@ -447,9 +448,56 @@ analyzeButton.addEventListener("click",async()=>{
    reportData.media={lines:["Local video review: preview is available locally; content analysis was not performed.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Frame extraction: NOT PERFORMED","AI-generated media: NOT TESTED","Visual manipulation: NOT TESTED","Hidden links in video/description: NOT TESTED","Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
   }else{mediaInfo.textContent+=" | Unsupported preview type.";reportData.media={lines:["Unsupported preview type.",sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED"]};}
  }catch(err){mediaInfo.textContent+=" | Analysis: "+(err.message||"Unable to analyze this file.");reportData.media={lines:["Analysis incomplete: "+(err.message||"Unable to analyze this file."),sha256Line,"Hash scope: exact selected file bytes",sha256MeaningLine(),"Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};}
- finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
+ finally{analyzeButton.disabled=!selectedMediaFile;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";if(autoReportAfterMediaAnalysis){autoReportAfterMediaAnalysis=false;go("report");}}
 });
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
+async function processIncomingVideoShare(payload,sharePlugin){
+ const tempPath=payload&&payload.path;
+ try{
+  if(payload&&payload.error)throw new Error(payload.error);
+  if(!payload||!payload.available||!tempPath) return;
+  if(!String(payload.mimeType||"").toLowerCase().startsWith("video/"))throw new Error("Only shared video files are supported.");
+  if(!window.Capacitor||typeof window.Capacitor.convertFileSrc!=="function")throw new Error("The local Android file bridge is unavailable.");
+  const localUrl=window.Capacitor.convertFileSrc(tempPath);
+  const response=await fetch(localUrl);
+  if(!response.ok)throw new Error("The shared video could not be read from temporary device storage.");
+  const blob=await response.blob();
+  if(!blob.size)throw new Error("The shared video is empty or could not be read.");
+  const file=new File([blob],payload.name||"shared-video",{type:payload.mimeType||blob.type||"video/mp4",lastModified:Date.now()});
+  selectedMediaFile=file;
+  mediaPicker.value="";
+  mediaInfo.textContent=lang==="ar"?"تم استلام الفيديو. جارٍ بدء المراجعة المحلية…":"Video received. Starting the local review…";
+  analyzeButton.disabled=false;
+  autoReportAfterMediaAnalysis=true;
+  go("media");
+  analyzeButton.click();
+ }catch(error){
+  autoReportAfterMediaAnalysis=false;
+  reportData.media={lines:[(lang==="ar"?"تعذر استيراد الفيديو المشارك: ":"Shared video import failed: ")+(error&&error.message?error.message:"Unknown import error."),"Content analysis: NOT PERFORMED","Malware scan: NOT PERFORMED","Authenticity: NOT ESTABLISHED"]};
+  go("report");
+ }finally{
+  if(tempPath&&sharePlugin&&typeof sharePlugin.deleteSharedFile==="function"){
+   try{await sharePlugin.deleteSharedFile({path:tempPath});}catch(cleanupError){console.warn("VIRIFIXO temporary-share cleanup failed.",cleanupError);}
+  }
+ }
+}
+async function initializeIncomingVideoShare(){
+ const sharePlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.IncomingShare;
+ if(!sharePlugin)return;
+ if(typeof sharePlugin.addListener==="function"){
+  await sharePlugin.addListener("incomingShare",async()=>{
+   try{
+    const payload=await sharePlugin.getPendingShare();
+    if(payload&&payload.available)await processIncomingVideoShare(payload,sharePlugin);
+   }catch(error){console.error("VIRIFIXO incoming-share event failed.",error);}
+  });
+ }
+ try{
+  const pending=await sharePlugin.getPendingShare();
+  if(pending&&pending.available)await processIncomingVideoShare(pending,sharePlugin);
+ }catch(error){console.error("VIRIFIXO could not read the pending shared video.",error);}
+}
+initializeIncomingVideoShare();
 </script>
 <!-- VIRIFIXO owner contact: ashrafhanfy1988@gmail.com; localized feedback prompt is in the footer. -->
 </body></html>

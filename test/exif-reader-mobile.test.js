@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const html = fs.readFileSync(path.join(__dirname, "../mobile/www/index.html"), "utf8");
 const start = html.indexOf("function readJpegExif(buffer)");
-const end = html.indexOf("let selectedMediaFile=null;", start);
+const end = html.indexOf("let selectedMediaFile=null,autoReportAfterMediaAnalysis=false;", start);
 assert.ok(start >= 0 && end > start, "JPEG EXIF parser must exist");
 const readJpegExif = new Function(html.slice(start, end) + "; return readJpegExif;")();
 
