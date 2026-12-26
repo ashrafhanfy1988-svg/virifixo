@@ -41,8 +41,8 @@ jobs:
       - name: Validate JavaScript syntax
         working-directory: mobile
         run: |
-          node --check shared/document-verification/engine.js
-          node --check shared/document-verification/profiles.js
+          node --check ../shared/document-verification/engine.js
+          node --check ../shared/document-verification/profiles.js
           node --check www/app.js
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
