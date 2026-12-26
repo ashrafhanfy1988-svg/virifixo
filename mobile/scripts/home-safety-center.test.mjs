@@ -16,20 +16,22 @@ test("main navigation targets an existing screen for every tab", () => {
   }
 });
 
-test("home focuses on actionable core checks without promotional clutter", () => {
+test("home keeps all core review paths visible without claiming completed scans", () => {
   assert.ok(home, "home screen should exist");
-  assert.match(html, /class="header-actions"[\s\S]*?data-go="report"/);
-  assert.doesNotMatch(home, /homeReportButton|Open latest evidence report|اختر ما تريد مراجعته|كل نتيجة توضّح/);
-  assert.doesNotMatch(home, /data-go="safelink"|data-go="security"/);
+  assert.match(html, /class="header-actions"[\\s\\S]*?data-go="report"/);
   assert.match(home, /data-go="youtube"/);
   assert.match(home, /data-go="media"/);
+  assert.match(home, /data-go="safelink"/);
+  assert.match(home, /data-go="security"/);
   assert.match(home, /data-go="qr"/);
-  assert.doesNotMatch(html, /id="youtubeReportShortcut"/);
+  assert.match(home, /no destination scan/i);
+  assert.match(home, /no account-compromise scan/i);
+  assert.match(html, /id="youtubeReportShortcut"[^>]*data-go="report"/);
 });
 
-test("link and account guidance are not promoted as completed automated checks", () => {
-  assert.doesNotMatch(home, /Link safety &amp; scam indicators|أمن الروابط ومؤشرات الاحتيال/);
-  assert.doesNotMatch(home, /Account security \/ hacking|أمان الحساب \/ الاشتباه بالاختراق/);
+test("home explains that link and account paths are limited or manual", () => {
+  assert.match(home, /Limited URL-text indicators; no destination scan/);
+  assert.match(home, /Manual checklist; no account-compromise scan/);
 });
 
 const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
