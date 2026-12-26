@@ -110,7 +110,7 @@ test("the main result is glanceable and does not expose report IDs or timestamps
 });
 
 test("report screen offers a new-check action that resets previous report state", () => {
-  const report = html.match(/<section class="screen" id="report"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /id="newCheckButton"/);
   assert.match(report, /＋ New check/);
   assert.match(report, /＋ فحص جديد/);
