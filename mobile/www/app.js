@@ -39,7 +39,8 @@ function buildReportIndicators(data){
  if(youtube)source={status:"YOUTUBE_METADATA",detailEn:"Public YouTube platform metadata only; original source and publisher identity are not independently verified.",detailAr:"بيانات عامة من منصة YouTube فقط؛ لم يتم التحقق المستقل من المصدر الأصلي أو هوية الناشر."};
  else if(youtubeError)source={status:"NOT_RETRIEVED",detailEn:"The YouTube request failed; no source metadata was retrieved.",detailAr:"فشل طلب YouTube؛ ولم يتم استرجاع بيانات المصدر."};
  else if(media||data.qrImage)source={status:"NOT_IDENTIFIED",detailEn:"File properties or embedded metadata do not establish origin, author, or publisher.",detailAr:"خصائص الملف أو بياناته المضمنة لا تثبت المنشأ أو المؤلف أو الناشر."};
- else if(hasLink)source={status:"URL_HOST_ONLY",detailEn:"The hostname was parsed from URL text; destination ownership and page content were not verified.",detailAr:"تم استخراج اسم المضيف من نص الرابط؛ ولم يتم التحقق من ملكية الوجهة أو محتوى الصفحة."};
+ else if(hasLink&&verdictLine)source={status:"URL_HOST_ONLY",detailEn:"The hostname was parsed from URL text; destination ownership and page content were not verified.",detailAr:"تم استخراج اسم المضيف من نص الرابط؛ ولم يتم التحقق من ملكية الوجهة أو محتوى الصفحة."};
+ else if(hasLink)source={status:"NOT_IDENTIFIED",detailEn:"The submitted URL was rejected or the review did not complete; no source hostname was established.",detailAr:"تم رفض الرابط أو لم تكتمل مراجعته؛ ولم يتم تحديد اسم مضيف للمصدر."};
  else if(hasQr)source={status:"QR_PAYLOAD_ONLY",detailEn:"The decoded QR payload was reviewed; its destination was not opened or independently verified.",detailAr:"تمت مراجعة محتوى QR المفكوك؛ ولم تُفتح وجهته أو يُتحقق منها بشكل مستقل."};
  else source={status:"NOT_IDENTIFIED",detailEn:"No source information has been established.",detailAr:"لم يتم تحديد معلومات موثوقة عن المصدر."};
  return [
