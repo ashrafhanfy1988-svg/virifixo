@@ -1015,12 +1015,9 @@ $("file").addEventListener("change", async event => {
 
   $("fileInfo").textContent =
     "File name | اسم الملف: " + file.name +
-    "
-Type | النوع: " + file.type +
-    "
-Size | الحجم: " + bytes(file.size) +
-    "
-Last modified | تاريخ التعديل: " + new Date(file.lastModified).toLocaleString("en-GB");
+    "\nType | النوع: " + file.type +
+    "\nSize | الحجم: " + bytes(file.size) +
+    "\nLast modified | تاريخ التعديل: " + new Date(file.lastModified).toLocaleString("en-GB");
 
   $("imagePreview").style.display = "none";
   $("videoPreview").style.display = "none";
@@ -1028,8 +1025,7 @@ Last modified | تاريخ التعديل: " + new Date(file.lastModified).toLoc
   if (isImage) {
     $("imagePreview").src = currentFileURL;
     $("imagePreview").style.display = "block";
-    $("fileInfo").textContent += "
-Image dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...";
+    $("fileInfo").textContent += "\nImage dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...";
     $("imagePreview").onload = () => {
       selectedImageDimensions = { width: $("imagePreview").naturalWidth, height: $("imagePreview").naturalHeight };
       $("fileInfo").textContent = $("fileInfo").textContent.replace(
@@ -1047,12 +1043,9 @@ Image dimensions pending | الأبعاد: جارٍ قراءة أبعاد الص
 
     video.onloadedmetadata = () => {
       $("fileInfo").textContent +=
-        "
-Duration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
-        "
-Width | العرض: " + video.videoWidth +
-        "
-Height | الارتفاع: " + video.videoHeight;
+        "\nDuration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
+        "\nWidth | العرض: " + video.videoWidth +
+        "\nHeight | الارتفاع: " + video.videoHeight;
     };
 
     $("exifInfo").textContent =
