@@ -109,7 +109,7 @@ test("report screen offers a new-check action that resets previous report state"
 });
 
 test("limited link checks and unverified source metadata never receive a green safe status", () => {
-  assert.match(app, /verdictTone=onlyError\|\|!hasChecks\?"unknown":hasRisk\?"warning":"unknown";/);
+  assert.match(app, /verdictTone="unknown";/);
   assert.match(app, /const safetyTone=dangerVerdict\?"danger":warningVerdict\?"warning":"unknown";/);
   assert.match(app, /tone:"unknown",state:sourceState/);
 });
