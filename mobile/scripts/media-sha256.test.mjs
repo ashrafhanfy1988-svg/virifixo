@@ -5,7 +5,7 @@ import fs from "node:fs";
 
 const html=fs.readFileSync("mobile/www/app.js","utf8");
 const start=html.indexOf("async function sha256File(file)");
-const end=html.indexOf("\nfunction",start+20);
+const end=html.indexOf("\n}",start+20)+2;
 assert.ok(start>=0&&end>start,"SHA-256 helper must exist");
 const source=html.slice(start,end);
 const makeHasher=new Function("window",source+"; return sha256File;");
