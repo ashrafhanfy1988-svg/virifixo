@@ -5,6 +5,14 @@ import fs from "node:fs";
 const html = fs.readFileSync(new URL("../www/index.html", import.meta.url), "utf8");
 const home = html.match(/<section class="screen" id="home">([\s\S]*?)<\/section>/)?.[1] || "";
 
+test("main navigation targets an existing screen for every tab", () => {
+  const nav = html.match(/<nav[\\s\\S]*?<\\/nav>/)?.[0] || "";
+  const targets = [...nav.matchAll(/data-go="([^"]+)"/g)].map(match => match[1]);
+  for (const target of targets) {
+    assert.match(html, new RegExp('<section class="screen" id="' + target + '"'));
+  }
+});
+
 test("home focuses on actionable core checks without promotional clutter", () => {
   assert.ok(home, "home screen should exist");
   assert.match(html, /class="header-actions"[\s\S]*?data-go="report"/);
