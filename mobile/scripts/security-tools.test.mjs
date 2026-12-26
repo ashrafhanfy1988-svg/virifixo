@@ -145,6 +145,16 @@ test("Android UI exposes separate SafeLink and QR Shield screens with bilingual 
  assert.match(html,/data-ar="فحص QR محلي"/);assert.match(html,/data-ar="تحليل الرابط"/);
 });
 
+test("QR image decoder uses the bundled local jsQR fallback without BarcodeDetector",async()=>{
+ let closed=false,called=false;
+ const result=await image.decodeQrImageFile({type:"image/png",size:1024},{
+  createImageBitmap:async()=>({width:2,height:2,close(){closed=true;}}),
+  document:{createElement(name){assert.equal(name,"canvas");return {width:0,height:0,getContext(){return {drawImage(){},getImageData(){return {data:new Uint8ClampedArray(16)}}};}};}},
+  jsQR(data,width,height,options){called=true;assert.equal(width,2);assert.equal(height,2);assert.equal(options.inversionAttempts,"attemptBoth");return {data:"https://example.com/shared"};}
+ });
+ assert.equal(result.ok,true);assert.deepEqual(result.payloads,["https://example.com/shared"]);
+ assert.equal(called,true);assert.equal(closed,true);
+});
 test("QR image decoder returns unique bounded payloads and closes a successfully decoded bitmap", async () => {
   const first = "https://first.example/path";
   const payloads = [first, first, "x".repeat(image.MAX_PAYLOAD_LENGTH + 1)];
