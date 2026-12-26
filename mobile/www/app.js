@@ -110,10 +110,13 @@ function renderReport(){
   add(tr("QR image scan","فحص صورة QR"),lines[0]||tr("Local image decoding completed.","اكتمل فك الصورة محلياً."),lines);
  }
  add(tr("Checks not performed","فحوص لم تُنفذ"),tr("These are pending checks, not clean results.","هذه فحوص معلّقة وليست نتائج سليمة."),[
-  tr("Antivirus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
-  tr("AI-generated media detection: NOT TESTED.","كشف المحتوى المُنشأ بالذكاء الاصطناعي: لم يُختبر."),
-  tr("Forensic manipulation detection: NOT TESTED.","كشف التلاعب الجنائي بالوسائط: لم يُختبر."),
-  tr("Account compromise / hacking detection: NOT CHECKED.","كشف اختراق الحساب: لم يُفحص."),
+  tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
+  tr("Hacker / channel-account compromise: NOT CHECKED.","اختراق الحساب أو القناة: لم يُفحص."),
+  tr("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها."),
+  tr("AI-generated video / image: NOT ANALYZED.","الفيديو أو الصورة المُنشأة بالذكاء الاصطناعي: لم يتم تحليلها."),
+  tr("Composite images / visual manipulation: NOT ANALYZED.","الصور المركبة أو التلاعب البصري: لم يتم تحليلها."),
+  tr("Fraud / impersonation / deception: NOT DETERMINED.","الاحتيال أو انتحال الهوية أو الخداع: لم يتم تحديده."),
+  tr("False or fabricated event: NOT VERIFIED.","الحدث الزائف أو المختلق: لم يتم التحقق منه."),
   tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.")
  ]);
  add(tr("Evidence limitations","حدود الأدلة"),tr("Evidence, not assumptions.","أدلة، لا افتراضات."),[
@@ -304,7 +307,7 @@ function buildCheckReportText(){
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
- lines.push("","NOT PERFORMED / NOT TESTED","Antivirus / malware scan: NOT PERFORMED","AI-origin detection: NOT TESTED","Forensic manipulation detection: NOT TESTED","Account compromise detection: NOT CHECKED","Independent fact-checking: NOT PERFORMED","","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
+ lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Independent fact-checking: NOT PERFORMED","","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
