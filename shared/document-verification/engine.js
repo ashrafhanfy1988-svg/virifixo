@@ -14,12 +14,18 @@
     if (file.size > MAX_FILE_BYTES) return { ok: false, result: check("file", "LIMIT_EXCEEDED", "Image exceeds the 20 MB local review limit.", { sizeBytes: file.size, limitBytes: MAX_FILE_BYTES }) };
     return { ok: true, result: check("file", "PASS", "Image file type and size are within the local review limits.", { type: file.type, sizeBytes: file.size }) };
   }
+  function inspectFileAgainstProfile(file, profile) {
+    if (!profile || !profile.photo || !profile.photo.minBytes || !profile.photo.maxBytes) return check("profile_file_size", "NOT_VERIFIED", "No official file-size range is available for the selected profile.");
+    if (!file || !Number.isFinite(file.size)) return check("profile_file_size", "NOT_TESTED", "File size was not available.");
+    const pass = file.size >= profile.photo.minBytes && file.size <= profile.photo.maxBytes;
+    return check("profile_file_size", pass ? "PASS" : "FAIL", pass ? "File size is within the selected official profile range." : "File size is outside the selected official profile range.", { sizeBytes: file.size, minBytes: profile.photo.minBytes, maxBytes: profile.photo.maxBytes, profileId: profile.id, source: profile.source, verifiedAt: profile.verifiedAt });
+  }
   function inspectDimensions(dimensions, profile) {
     if (!dimensions || !Number.isInteger(dimensions.width) || !Number.isInteger(dimensions.height) || dimensions.width <= 0 || dimensions.height <= 0) return check("dimensions", "NOT_TESTED", "Image dimensions were not supplied by the image decoder.");
     const evidence = { width: dimensions.width, height: dimensions.height };
     if (!profile || !profile.photo || !profile.photo.width || !profile.photo.height) return check("dimensions", "MEASURED_ONLY", "Dimensions were measured, but no verified official photo specification is available.", evidence);
     const expected = profile.photo, matches = dimensions.width === expected.width && dimensions.height === expected.height;
-    return check("dimensions", matches ? "PASS" : "FAIL", matches ? "Image dimensions match the selected official profile." : "Image dimensions do not match the selected official profile.", { ...evidence, expectedWidth: expected.width, expectedHeight: expected.height, profileId: profile.id, source: profile.source, sourceUpdatedAt: profile.sourceUpdatedAt });
+    return check("dimensions", matches ? "PASS" : "FAIL", matches ? "Image dimensions match the selected official profile." : "Image dimensions do not match the selected official profile.", { ...evidence, expectedWidth: expected.width, expectedHeight: expected.height, profileId: profile.id, source: profile.source, verifiedAt: profile.verifiedAt });
   }
   function inspectMetadata(metadata) {
     if (!metadata || typeof metadata !== "object" || Object.keys(metadata).length === 0) return check("metadata", "NOT_AVAILABLE", "No supported EXIF metadata was available.");
@@ -35,12 +41,12 @@
   }
   function inspectProfileSelection(selection) {
     const resolved = profilesApi.resolveProfile(selection || {});
-    if (resolved.status === "OFFICIAL_PROFILE_AVAILABLE") return check("official_profile", "PROFILE_AVAILABLE", "A sourced official profile was selected.", { profileId: resolved.profile.id, source: resolved.profile.source, sourceUpdatedAt: resolved.profile.sourceUpdatedAt });
+    if (resolved.status === "OFFICIAL_PROFILE_AVAILABLE") return check("official_profile", "PROFILE_AVAILABLE", "A sourced official profile was selected.", { profileId: resolved.profile.id, source: resolved.profile.source, verifiedAt: resolved.profile.verifiedAt });
     return check("official_profile", "NOT_VERIFIED", "Official compliance was not verified because no sourced profile is available for this authority and document type.");
   }
   function buildReport({ file, dimensions, metadata, selection } = {}) {
     const validation = validateFile(file), profileResult = profilesApi.resolveProfile(selection || {}), profile = profileResult.profile;
-    const checks = [validation.result, inspectDimensions(dimensions, profile), inspectMetadata(metadata), inspectProfileSelection(selection)];
+    const checks = [validation.result, inspectDimensions(dimensions, profile), inspectFileAgainstProfile(file, profile), inspectMetadata(metadata), inspectProfileSelection(selection)];
     const blocking = checks.some(item => ["ERROR", "FAIL", "LIMIT_EXCEEDED", "NOT_SUPPORTED"].includes(item.status));
     return {
       schemaVersion: "1.0", product: "VIRIFIXO", module: "Official Document & Immigration Photo Verification",
@@ -65,5 +71,5 @@
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
     return { status: "CALCULATED", algorithm: "SHA-256", hash, summary: "Fingerprint of the exact inspected file bytes; this does not prove authorship or authenticity." };
   }
-  return Object.freeze({ MAX_FILE_BYTES, ALLOWED_TYPES: Object.freeze(Array.from(ALLOWED_TYPES)), validateFile, inspectDimensions, inspectMetadata, inspectProfileSelection, buildReport, calculateSha256 });
+  return Object.freeze({ MAX_FILE_BYTES, ALLOWED_TYPES: Object.freeze(Array.from(ALLOWED_TYPES)), validateFile, inspectDimensions, inspectFileAgainstProfile, inspectMetadata, inspectProfileSelection, buildReport, calculateSha256 });
 });
