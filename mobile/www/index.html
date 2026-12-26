@@ -180,11 +180,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
  <button data-go="safelink">⌁<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button><button data-go="qrshield">▦<br><span data-en="QR" data-ar="QR">QR</span></button><button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
 </nav>
-<script src="vendor/jsQR.js">
-
-
-
-</script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script>
+<script src="vendor/jsQR.js"></script><script src="qr-shield.js"></script><script src="qr-image.js"></script><script src="safelink.js"></script>
 <script>
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
@@ -415,6 +411,7 @@ mediaPicker.addEventListener("change",()=>{
 function sha256MeaningLine(){return lang==="ar"?"دلالة SHA-256: بصمة محسوبة من بايتات الملف المحدد؛ تطابق البصمة يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.":"SHA-256 meaning: a fingerprint of the selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free.";}
 function exifMeaningLine(){return lang==="ar"?"حدود EXIF: قد تكون البيانات غائبة أو معدلة أو محذوفة، ولا تثبت وحدها هوية المصور أو صحة وقت ومكان الالتقاط.":"EXIF limitation: metadata may be absent, edited, or stripped; by itself it does not prove the photographer's identity or that capture time/location is genuine.";}
 async function sha256File(file){
+ if(file.size>128*1024*1024)throw new Error("SHA-256 was skipped for files larger than 128 MB to limit memory use.");
  if(!globalThis.crypto?.subtle)throw new Error("Web Crypto SHA-256 is unavailable in this context.");
  const bytes=await file.arrayBuffer();
  const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
