@@ -1,6 +1,6 @@
 # VIRIFIXO Android — isolated integration candidate
 
-**Branch:** `integration/android-api-report-unified-2026-12-26`  
+**Branch:** `fix/android-home-safety-center-report-2026-12-26`  
 **Status:** source integration in progress; CI build and physical-device acceptance are still required.  
 **Production:** no merge, deployment, or YouTube API/server change is included in this branch.
 
@@ -8,12 +8,16 @@
 
 - App label: `VIRIFIXO`
 - Existing package ID retained: `com.virifixo.mobile.safetytest`
-- Android version code for the update candidate: `2`
-- Android version name: `1.1.0`
+- Android version code for the update candidate: `3`
+- Android version name: `1.2.0`
 - Keep the existing installed app; do not install a second package.
 - The CI workflow must sign with the existing VIRIFIXO upload certificate (alias `virifixo-upload`) and verify its full SHA-256 fingerprint before producing an updateable APK. If the required signing secrets are missing or do not match, the build must fail rather than produce an APK signed with a temporary key.
 
 ## Implemented in this candidate source
+
+- A responsive Safety Center home screen with an always-visible report shortcut and direct cards for YouTube, local media, SafeLink/scam indicators, QR Shield, and guided account-security review.
+- The account-security page is guidance only and clearly states that automatic account-compromise detection is not connected; it never asks for credentials.
+- Report entry points no longer depend on finding a small off-screen grid item.
 
 - YouTube video/channel metadata lookup through the existing Render endpoint `https://virifixo-1.onrender.com/api/verify`; the API key remains server-side.
 - Local image/video preview and limited JPEG EXIF inspection; media bytes are not uploaded.

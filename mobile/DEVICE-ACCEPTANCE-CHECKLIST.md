@@ -1,12 +1,18 @@
 # VIRIFIXO Android — physical-device acceptance checklist
 
 **Target device:** Samsung Galaxy A16 / Android 16  
-**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 2, version name 1.1.0  
+**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 3, version name 1.2.0  
 **Install rule:** install only as an update to the existing VIRIFIXO app after CI confirms the existing upload-certificate fingerprint. Do not install a differently signed package or a second package ID.
 
 For each item, record PASS / FAIL and the observed result. A screen appearing is not enough; confirm the actual behavior.
 
 ## 1. Install and identity
+
+- [ ] Report shortcut is visible in the home header and does not clip on a narrow screen.
+- [ ] Home presents YouTube, local media, link/scam indicators, and account-security guidance without scrolling to hidden controls.
+- [ ] QR Shield is reachable from the home page and bottom navigation.
+- [ ] Account-security guidance states that automated compromise detection is not connected and never asks for credentials.
+- [ ] SafeLink wording describes URL-text indicators only, not confirmed fraud or malware.
 
 - [ ] Existing VIRIFIXO app updates in place; no duplicate app icon/package is created.
 - [ ] App label is VIRIFIXO.
