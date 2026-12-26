@@ -832,8 +832,7 @@ $("verify").addEventListener("click", async () => {
       url.username ||
       url.password ||
       url.port ||
-      !["youtube.com", "m.youtube.com", "youtu.be",
-        "youtube-nocookie.com"].includes(host)
+      !["youtube.com", "m.youtube.com", "youtu.be"].includes(host)
     ) {
       throw new Error("This is not a valid YouTube URL. | الرابط ليس رابط YouTube صالحاً.");
     }
