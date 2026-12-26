@@ -4,13 +4,13 @@
  if(typeof module==="object"&&module.exports)module.exports=api;
  if(root)root.VIRIFIXOSharedLink=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
- const TRAILING_PUNCTUATION=".,!?;)]}\\\"'";
+ const TRAILING_PUNCTUATION=new Set([".",",","!","?",";",")","]","}","\"","'"]);
  function extractSharedUrl(sharedText){
-  const normalized=String(sharedText||"").trim().replace(/[\\t\\r]+/g,"\\n");
-  const candidate=normalized.split(/\\s+/).find(part=>/^https?:\\/\\//i.test(part));
+  const normalized=String(sharedText||"").trim().replace(/[\t\r]+/g,"\n");
+  const candidate=normalized.split(/\s+/).find(part=>/^https?:\/\//i.test(part));
   if(!candidate)return null;
   let url=candidate;
-  while(url.length&&TRAILING_PUNCTUATION.includes(url.slice(-1)))url=url.slice(0,-1);
+  while(url.length&&TRAILING_PUNCTUATION.has(url.slice(-1)))url=url.slice(0,-1);
   return url||null;
  }
  function classifySharedUrl(url){
