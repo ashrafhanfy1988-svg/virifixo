@@ -42,7 +42,7 @@ function renderReport(){
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const outcome=document.createElement("strong"),next=document.createElement("p");
- const videoOnly=!!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
+ const videoOnly=!!reportData.youtube&&reportData.youtube.type==="video";
  let verdictTone="unknown";
  let verdictText=!hasChecks?tr("READY WHEN YOU ARE","جاهزون عندما تريد")
   :onlyError?tr("WE COULDN'T COMPLETE THE CHECK","تعذر إكمال الفحص")
