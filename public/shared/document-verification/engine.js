@@ -18,14 +18,14 @@
     if (!profile || !profile.photo || !profile.photo.minBytes || !profile.photo.maxBytes) return check("profile_file_size", "NOT_VERIFIED", "No official file-size range is available for the selected profile.");
     if (!file || !Number.isFinite(file.size)) return check("profile_file_size", "NOT_TESTED", "File size was not available.");
     const pass = file.size >= profile.photo.minBytes && file.size <= profile.photo.maxBytes;
-    return check("profile_file_size", pass ? "PASS" : "FAIL", pass ? "File size is within the selected official profile range." : "File size is outside the selected official profile range.", { sizeBytes: file.size, minBytes: profile.photo.minBytes, maxBytes: profile.photo.maxBytes, profileId: profile.id, source: profile.source, sourceUpdatedAt: profile.sourceUpdatedAt });
+    return check("profile_file_size", pass ? "PASS" : "FAIL", pass ? "File size is within the selected official profile range." : "File size is outside the selected official profile range.", { sizeBytes: file.size, minBytes: profile.photo.minBytes, maxBytes: profile.photo.maxBytes, profileId: profile.id, source: profile.source, verifiedAt: profile.verifiedAt });
   }
   function inspectDimensions(dimensions, profile) {
     if (!dimensions || !Number.isInteger(dimensions.width) || !Number.isInteger(dimensions.height) || dimensions.width <= 0 || dimensions.height <= 0) return check("dimensions", "NOT_TESTED", "Image dimensions were not supplied by the image decoder.");
     const evidence = { width: dimensions.width, height: dimensions.height };
     if (!profile || !profile.photo || !profile.photo.width || !profile.photo.height) return check("dimensions", "MEASURED_ONLY", "Dimensions were measured, but no verified official photo specification is available.", evidence);
     const expected = profile.photo, matches = dimensions.width === expected.width && dimensions.height === expected.height;
-    return check("dimensions", matches ? "PASS" : "FAIL", matches ? "Image dimensions match the selected official profile." : "Image dimensions do not match the selected official profile.", { ...evidence, expectedWidth: expected.width, expectedHeight: expected.height, profileId: profile.id, source: profile.source, sourceUpdatedAt: profile.sourceUpdatedAt });
+    return check("dimensions", matches ? "PASS" : "FAIL", matches ? "Image dimensions match the selected official profile." : "Image dimensions do not match the selected official profile.", { ...evidence, expectedWidth: expected.width, expectedHeight: expected.height, profileId: profile.id, source: profile.source, verifiedAt: profile.verifiedAt });
   }
   function inspectMetadata(metadata) {
     if (!metadata || typeof metadata !== "object" || Object.keys(metadata).length === 0) return check("metadata", "NOT_AVAILABLE", "No supported EXIF metadata was available.");
@@ -41,7 +41,7 @@
   }
   function inspectProfileSelection(selection) {
     const resolved = profilesApi.resolveProfile(selection || {});
-    if (resolved.status === "OFFICIAL_PROFILE_AVAILABLE") return check("official_profile", "PROFILE_AVAILABLE", "A sourced official profile was selected.", { profileId: resolved.profile.id, source: resolved.profile.source, sourceUpdatedAt: resolved.profile.sourceUpdatedAt });
+    if (resolved.status === "OFFICIAL_PROFILE_AVAILABLE") return check("official_profile", "PROFILE_AVAILABLE", "A sourced official profile was selected.", { profileId: resolved.profile.id, source: resolved.profile.source, verifiedAt: resolved.profile.verifiedAt });
     return check("official_profile", "NOT_VERIFIED", "Official compliance was not verified because no sourced profile is available for this authority and document type.");
   }
   function buildReport({ file, dimensions, metadata, selection } = {}) {
