@@ -113,3 +113,10 @@ test("limited link checks and unverified source metadata never receive a green s
   assert.match(app, /const safetyTone=dangerVerdict\?"danger":warningVerdict\?"warning":"unknown";/);
   assert.match(app, /tone:"unknown",state:sourceState/);
 });
+
+test("starting YouTube, local-media or shared analysis isolates the new report", () => {
+  assert.match(app, /function beginReport\(kind\)\{\s*if\(kind\)\{\s*for\(const key of Object\.keys\(reportData\)\)\{if\(key!=="meta"\)reportData\[key\]=null;\}\s*persistYoutubeReport\(\);/);
+  assert.match(app, /beginReport\("youtube"\);reportData\.youtubeError=null;/);
+  assert.match(app, /beginReport\("media"\);reportData\.media=null;/);
+  assert.match(app, /virifixo:analysis-complete[\s\S]*?beginReport\("analysis"\)/);
+});
