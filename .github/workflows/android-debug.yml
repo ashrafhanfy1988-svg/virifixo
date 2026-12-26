@@ -150,14 +150,14 @@ jobs:
               s = re.sub(r'android:usesCleartextTraffic="[^"]*"', 'android:usesCleartextTraffic="false"', s, count=1)
           else:
               s = s[:app_tag.end()-1] + ' android:usesCleartextTraffic="false"' + s[app_tag.end()-1:]
-          activity = re.search(r'(<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>)([\\s\\S]*?)(</activity>)', s)
+          activity = re.search(r'(<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>)([\s\S]*?)(</activity>)', s)
           if not activity:
               raise SystemExit("Generated MainActivity manifest element not found")
           activity_tag = activity.group(1)
           if 'android:exported="false"' in activity_tag:
               activity_tag = activity_tag.replace('android:exported="false"', 'android:exported="true"')
           if "android.intent.action.SEND" not in activity.group(2):
-              share_filter = '    <intent-filter>\\n      <action android:name="android.intent.action.SEND" />\\n      <category android:name="android.intent.category.DEFAULT" />\\n      <data android:mimeType="video/*" />\\n    </intent-filter>\\n'
+              share_filter = '    <intent-filter>\n      <action android:name="android.intent.action.SEND" />\n      <category android:name="android.intent.category.DEFAULT" />\n      <data android:mimeType="video/*" />\n    </intent-filter>\n'
               replacement = activity_tag + activity.group(2) + share_filter + activity.group(3)
               s = s[:activity.start()] + replacement + s[activity.end():]
           p.write_text(s)
