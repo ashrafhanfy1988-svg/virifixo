@@ -17,7 +17,7 @@ test("Android registers a native incoming-share plugin and video-only share rece
   assert.match(plugin, /Intent\.ACTION_SEND/);
   assert.match(plugin, /mimeType\.toLowerCase\(\)\.startsWith\("video\/"\)/);
   assert.match(plugin, /Intent\.EXTRA_STREAM/);
-  assert.match(plugin, /MAX_SHARED_BYTES = 512L \* 1024L \* 1024L/);
+  assert.match(plugin, /MAX_SHARED_BYTES = 256L \* 1024L \* 1024L/);
   assert.match(plugin, /deleteSharedFile/);
   assert.match(workflow, /android\.intent\.action\.SEND/);
   assert.match(workflow, /android:mimeType="video\/\*"/);
