@@ -50,7 +50,7 @@ function renderReport(){
   :videoOnly?tr("WE COULDN'T CONFIRM THIS VIDEO'S SAFETY","لم نتمكن من تأكيد سلامة الفيديو")
   :reportData.safeLink||reportData.qr?tr("NO OBVIOUS LINK FLAGS FOUND","لم تظهر مؤشرات واضحة في نص الرابط")
   :tr("LIMITED REVIEW COMPLETED","اكتملت مراجعة محدودة");
- verdictTone=onlyError||!hasChecks?"unknown":hasRisk?"warning":videoOnly?"unknown":reportData.safeLink||reportData.qr?"safe":"unknown";
+ verdictTone=onlyError||!hasChecks?"unknown":hasRisk?"warning":videoOnly?"unknown":reportData.safeLink||reportData.qr?"unknown":"unknown";
  const nextText=!hasChecks?tr("Share a video, paste a link, or choose a file.","شارك فيديو أو ألصق رابطاً أو اختر ملفاً.")
   :onlyError?tr("Please try again. This error is not a safety result.","حاول مرة أخرى. الخطأ لا يعني أن المحتوى آمن.")
   :hasRisk?tr("Pause before opening it. See the warning details below.","توقف قبل فتحه. راجع سبب التحذير أدناه.")
@@ -68,7 +68,7 @@ function renderReport(){
   const dangerVerdict=parsedVerdicts.some(value=>value==="HIGH_RISK"||value==="BLOCK");
   const warningVerdict=parsedVerdicts.some(value=>["REVIEW","CAUTION","SENSITIVE","INVALID","REJECTED"].includes(value));
   const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
-  const safetyTone=dangerVerdict?"danger":warningVerdict?"warning":limitedClear?"safe":"unknown";
+  const safetyTone=dangerVerdict?"danger":warningVerdict?"warning":"unknown";
   const safetyState=dangerVerdict?tr("HIGH RISK","خطر مرتفع")
    :warningVerdict?tr("CHECK THIS LINK","راجع هذا الرابط")
    :limitedClear?tr("NO URL FLAGS FOUND","لا مؤشرات ظاهرة")
@@ -95,7 +95,7 @@ function renderReport(){
   const items=[
    {key:"safe",label:tr("SAFETY","السلامة"),tone:safetyTone,state:safetyState,detail:safetyDetail},
    {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),tone:"unknown",state:tr("NOT VERIFIED","غير متحقق منها"),detail:authenticityDetail},
-   {key:"source",label:tr("SOURCE","المصدر"),tone:reportData.youtube||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage?"safe":"unknown",state:sourceState,detail:sourceDetail}
+   {key:"source",label:tr("SOURCE","المصدر"),tone:"unknown",state:sourceState,detail:sourceDetail}
   ];
   for(const item of items){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span"),detail=document.createElement("small");
