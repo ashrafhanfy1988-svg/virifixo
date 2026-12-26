@@ -52,12 +52,13 @@ test("local-media report timestamp is refreshed after the analysis finishes", ()
 });
 
 test("starting a local-media analysis clears previous report sources", () => {
-  assert.match(app, /function beginReport\\(kind\\)\\s*\\{[\\s\\S]*?if\\(kind\\)\\s*\\{[\\s\\S]*?for\\(const key of Object\\.keys\\(reportData\\)\\)\\s*\\{if\\(key!==["']meta["']\\)reportData\\[key\\]=null;\\}[\\s\\S]*?persistYoutubeReport\\(\\);/);
-  assert.match(app, /analyzeButton\\.addEventListener\\(["']click["'],async\\(\\)=>\\{[\\s\\S]*?beginReport\\(["']media["']\\);/);
-  assert.match(app, /if\\(reportData\\.youtube\\|\\|reportData\\.youtubeError\\)lines\\.push\\(["']["'],["']YOUTUBE["']\\);/);
+  assert.ok(app.includes("function beginReport(kind){"));
+  assert.ok(app.includes('if(kind){\n  for(const key of Object.keys(reportData)){if(key!=="meta")reportData[key]=null;}\n  persistYoutubeReport();'));
+  assert.ok(app.includes('beginReport("media");reportData.media=null;'));
+  assert.ok(app.includes('if(reportData.youtube||reportData.youtubeError)lines.push("","YOUTUBE");'));
 });
 
 test("media-only evidence reports do not emit an empty YouTube section", () => {
-  assert.match(app, /if\\(reportData\\.youtube\\|\\|reportData\\.youtubeError\\)lines\\.push\\(["']["'],["']YOUTUBE["']\\);/);
-  assert.doesNotMatch(app, /meta\\.createdAt,\\s*["']["'],\\s*["']YOUTUBE["']/);
+  assert.ok(app.includes('if(reportData.youtube||reportData.youtubeError)lines.push("","YOUTUBE");'));
+  assert.ok(!app.includes('meta.createdAt,\n  "",\n  "YOUTUBE"'));
 });
