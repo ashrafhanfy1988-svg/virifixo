@@ -57,60 +57,91 @@ export function patchMainActivity(source) {
     "import org.json.JSONObject;"
   ].filter(line => !source.includes(line)).join("\n");
   let output = source.replace(packageMatch[0], packageMatch[0] + imports + "\n");
-  const classPattern = /public class MainActivity extends BridgeActivity\s*\{([\s\S]*?)\}/;
-  const classMatch = output.match(classPattern);
-  if (!classMatch) throw new Error("Capacitor MainActivity class was not found");
-  const methods = [
-    "    @Override",
-    "    public void onCreate(Bundle savedInstanceState) {",
-    "        super.onCreate(savedInstanceState);",
-    "        deliverVIRIFIXOSharedText(getIntent(), 0);",
-    "    }",
-    "",
-    "    @Override",
-    "    protected void onNewIntent(Intent intent) {",
-    "        super.onNewIntent(intent);",
-    "        setIntent(intent);",
-    "        deliverVIRIFIXOSharedText(intent, 0);",
-    "    }",
-    "",
-    "    private void deliverVIRIFIXOSharedText(Intent intent, int attempt) {",
-    "        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;",
-    "        CharSequence sharedValue = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);",
-    "        String sharedText = sharedValue == null ? null : sharedValue.toString();",
-    "        if (sharedText == null || sharedText.trim().isEmpty()) return;",
-    "        final String quotedText = JSONObject.quote(sharedText);",
-    "        final Handler handler = new Handler(Looper.getMainLooper());",
-    "        Runnable delivery = new Runnable() {",
-    "            private int retries = attempt;",
-    "            @Override",
-    "            public void run() {",
-    "                if (getBridge() == null || getBridge().getWebView() == null) {",
-    "                    if (retries++ < 60) handler.postDelayed(this, 250);",
-    "                    return;",
-    "                }",
-    "                Runnable retryTask = this;",
-    "                getBridge().getWebView().evaluateJavascript(",
-    `                    "(function(){if(typeof window.virifixoReceiveSharedText==='function'){window.virifixoReceiveSharedText(" + quotedText + ");return 'delivered';}return 'pending';})()",`,
-    "                    value -> {",
-    '                        if ((value == null || value.contains("pending")) && retries++ < 60) {',
-    "                            handler.postDelayed(retryTask, 250);",
-    "                        }",
-    "                    }",
-    "                );",
-    "            }",
-    "        };",
-    "        handler.postDelayed(delivery, 300);",
-    "    }"
-  ].join("\n");
-  const replacement = "public class MainActivity extends BridgeActivity {" + classMatch[1] + "\n" + methods + "\n}";
-  output = output.replace(classMatch[0], replacement);
   if (!output.includes("import android.os.Bundle;")) {
     output = output.replace("import android.os.Handler;", "import android.os.Bundle;\nimport android.os.Handler;");
   }
+
+  const classStart = output.indexOf("public class MainActivity extends BridgeActivity");
+  const openBrace = output.indexOf("{", classStart);
+  const classClose = output.lastIndexOf("}");
+  if (classStart < 0 || openBrace < 0 || classClose <= openBrace) {
+    throw new Error("Capacitor MainActivity class body was not found");
+  }
+
+  let classBody = output.slice(openBrace + 1, classClose);
+  const additions = [];
+  if (/\bvoid\s+onCreate\s*\(/.test(classBody)) {
+    if (!classBody.includes("deliverVIRIFIXOSharedText(getIntent(), 0)")) {
+      const call = "super.onCreate(savedInstanceState);";
+      if (!classBody.includes(call)) throw new Error("Existing MainActivity onCreate cannot be safely extended");
+      classBody = classBody.replace(call, call + "\n        deliverVIRIFIXOSharedText(getIntent(), 0);");
+    }
+  } else {
+    additions.push(
+      "    @Override",
+      "    public void onCreate(Bundle savedInstanceState) {",
+      "        super.onCreate(savedInstanceState);",
+      "        deliverVIRIFIXOSharedText(getIntent(), 0);",
+      "    }"
+    );
+  }
+
+  if (/\bvoid\s+onNewIntent\s*\(/.test(classBody)) {
+    if (!classBody.includes("deliverVIRIFIXOSharedText(intent, 0)")) {
+      const call = "super.onNewIntent(intent);";
+      if (!classBody.includes(call)) throw new Error("Existing MainActivity onNewIntent cannot be safely extended");
+      classBody = classBody.replace(call, call + "\n        setIntent(intent);\n        deliverVIRIFIXOSharedText(intent, 0);");
+    }
+  } else {
+    additions.push(
+      "",
+      "    @Override",
+      "    protected void onNewIntent(Intent intent) {",
+      "        super.onNewIntent(intent);",
+      "        setIntent(intent);",
+      "        deliverVIRIFIXOSharedText(intent, 0);",
+      "    }"
+    );
+  }
+
+  if (!classBody.includes("private void deliverVIRIFIXOSharedText")) {
+    additions.push(
+      "",
+      "    private void deliverVIRIFIXOSharedText(Intent intent, int attempt) {",
+      "        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;",
+      "        CharSequence sharedValue = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);",
+      "        String sharedText = sharedValue == null ? null : sharedValue.toString();",
+      "        if (sharedText == null || sharedText.trim().isEmpty()) return;",
+      "        final String quotedText = JSONObject.quote(sharedText);",
+      "        final Handler handler = new Handler(Looper.getMainLooper());",
+      "        Runnable delivery = new Runnable() {",
+      "            private int retries = attempt;",
+      "            @Override",
+      "            public void run() {",
+      "                if (getBridge() == null || getBridge().getWebView() == null) {",
+      "                    if (retries++ < 60) handler.postDelayed(this, 250);",
+      "                    return;",
+      "                }",
+      "                Runnable retryTask = this;",
+      "                getBridge().getWebView().evaluateJavascript(",
+      "                    \"(function(){if(typeof window.virifixoReceiveSharedText==='function'){window.virifixoReceiveSharedText(\" + quotedText + \");return 'delivered';}return 'pending';})()\",",
+      "                    value -> {",
+      "                        if ((value == null || value.contains(\"pending\")) && retries++ < 60) {",
+      "                            handler.postDelayed(retryTask, 250);",
+      "                        }",
+      "                    }",
+      "                );",
+      "            }",
+      "        };",
+      "        handler.postDelayed(delivery, 300);",
+      "    }"
+    );
+  }
+
+  const updatedBody = classBody + (additions.length ? "\n" + additions.join("\n") + "\n" : "");
+  output = output.slice(0, openBrace + 1) + updatedBody + output.slice(classClose);
   return output;
 }
-
 export function patchGradle(source) {
   let output = source;
   if (/versionCode\s+\d+/.test(output)) {
