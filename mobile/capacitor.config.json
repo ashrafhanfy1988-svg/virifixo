@@ -1,0 +1,11 @@
+{
+  "appId": "com.virifixo.mobile.safetytest",
+  "appName": "VIRIFIXO Safety Test",
+  "webDir": "www",
+  "server": {
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
