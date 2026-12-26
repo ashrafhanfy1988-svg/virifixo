@@ -308,9 +308,28 @@ footer {
   body.print-image-report #imageResult img { break-inside:avoid; }
   body.print-image-report #imageResult h2,
   body.print-image-report #imageResult h3 { color:#111; }
+  body.print-video-report .container > :not(#videoResult) { display:none!important; }
+  body.print-video-report #videoResult { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
+  body.print-video-report #videoResult .item,
+  body.print-video-report #videoResult .warning,
+  body.print-video-report #videoResult .frame-card { break-inside:avoid; }
+  body.print-video-report #videoResult h2,
+  body.print-video-report #videoResult h3 { color:#111; }
 }
 .image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
+
+.hero-intro{text-align:center;max-width:850px;margin:30px auto 26px;padding:26px 20px 8px}
+.hero-intro h1{font-size:clamp(27px,4.5vw,43px);line-height:1.25;margin:10px 0;color:#f3f7ff}
+.hero-intro .hero-copy{margin:8px auto;max-width:720px}
+.home-features{margin:0 auto 24px}
+.project-details{margin:0 auto 28px;max-width:1050px;border:1px solid #293f5c;border-radius:14px;background:#0e1a2b}
+.project-details>summary{cursor:pointer;list-style:none;padding:16px 20px;color:#a9d5ff;font-weight:bold;text-align:center}
+.project-details>summary::-webkit-details-marker{display:none}
+.project-details>summary:after{content:"＋";float:right;color:#79b6ff}
+.project-details[open]>summary:after{content:"－"}
+.project-details>.investment{padding:0 18px 18px}
+@media(max-width:760px){.hero-intro{padding:22px 8px 6px}.project-details>.investment{padding:0 10px 12px}}
 
 /* VIRIFIXO presentation layer */
 :root{--cyan:#59d5ff;--violet:#8b8cff;--surface:#111d30;--surface2:#0d1727}
@@ -324,7 +343,7 @@ body{padding:0;background:radial-gradient(ellipse at 50% -15%,#1d3a61 0%,#0b1220
 header{padding:48px 20px 36px;margin:0 auto 20px;max-width:900px}
 .logo{font-size:clamp(42px,7vw,68px);letter-spacing:5px;background:linear-gradient(90deg,#9bd5ff,#4d9cff,#a9a6ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .subtitle{font-size:clamp(16px,2vw,20px);margin-top:10px}
-.version{margin-top:18px;background:#172b45;padding:7px 16px}
+.version{display:inline-block;max-width:100%;white-space:nowrap;font-size:clamp(8px,1.05vw,10px);letter-spacing:.2px;margin-top:18px;background:#172b45;padding:5px 9px}
 .hero-copy{max-width:760px;margin:18px auto 0;color:#c6d5e8;font-size:15px}
 .hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
 .hero-actions a{display:inline-flex;align-items:center;justify-content:center;padding:11px 20px;border-radius:9px;text-decoration:none;font-weight:bold;background:linear-gradient(110deg,#287ce9,#5369e8);color:#fff}
@@ -377,6 +396,20 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .file-picker-group > label { margin:0 0 7px; }
 .file-picker-group input[type="file"] { display:block; }
 .bilingual-note { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+#imageReportFields .item,#imageReportTime,#imageResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+#imageReportFields .item{break-inside:avoid}
+#imageReportFields .item strong,#imageReportFields .item span{unicode-bidi:isolate}
+#videoReportFields .item,#videoReportTime,#videoResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+#videoReportFields .item{break-inside:avoid}
+#videoReportFields .item strong,#videoReportFields .item span{unicode-bidi:isolate}
+#videoReportFrames .frame-card{break-inside:avoid}
+@media print{
+ @page{size:auto;margin:12mm}
+ body.print-image-report{background:#fff!important;color:#111!important}
+ body.print-image-report #imageResult{background:#fff!important;color:#111!important}
+ body.print-image-report #imageResult .item,body.print-image-report #imageResult .warning{background:#fff!important;color:#111!important}
+ body.print-image-report #imageResult .image-report-preview{max-height:150mm}
+}
 </style>
 </head>
 
@@ -403,23 +436,37 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="version">VERSION 6.0 · ENGLISH + ARABIC INTERFACE · ADVANCED MEDIA VERIFICATION</p>
 </header>
 
-  <p class="hero-copy">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
-  <div class="hero-actions">
-    <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
-    <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
-  </div>
+  <section class="hero-intro" aria-labelledby="hero-title">
+    <p class="eyebrow">INDEPENDENT MEDIA VERIFICATION</p>
+    <h1 id="hero-title">Examine Media. Review the Evidence.</h1>
+    <div class="hero-actions">
+      <a href="#workspace">Explore Verification Tools | ابدأ الفحص</a>
+      <a class="outline" href="#about-project">Project Details | تفاصيل المشروع</a>
+    </div>
+  </section>
 
-<section class="investment" id="about-project" aria-labelledby="project-title">
+
+
+  <details class="project-details">
+    <summary>ABOUT VIRIFIXO | حول VIRIFIXO</summary>
+    <section class="investment" id="about-project" aria-labelledby="project-title">
   <div class="section-intro">
+    <p class="hero-copy">A practical workspace for reviewing images, videos, file metadata, and available YouTube information.</p>
+    <p class="hero-copy" lang="ar" dir="rtl">مساحة عملية لفحص الصور والفيديوهات وبيانات الملفات ومعلومات YouTube المتاحة.</p>
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
     <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
+    <p class="project-positioning">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
     <p>VIRIFIXO combines initial review tools with an organized interface for examining source and file information, with a roadmap for more advanced media verification solutions. | يجمع VIRIFIXO بين أدوات فحص أولية وواجهة منظمة لمراجعة بيانات المصادر والملفات.</p>
   </div>
-  <div class="feature-grid">
-    <article class="feature-card"><div class="symbol">🔎</div><h3>Source Review | مراجعة المصادر</h3><p>Submit YouTube channel or video URLs and review data returned by the verification server when available. | إدخال روابط قنوات وفيديوهات YouTube واستعراض البيانات التي يعيدها خادم الفحص عند توافره.</p></article>
-    <article class="feature-card"><div class="symbol">🖼️</div><h3>File Analysis | تحليل الملفات</h3><p>Preview image and video files locally in the browser and read available image EXIF metadata. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح، وقراءة بيانات EXIF المتاحة للصور.</p></article>
-    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Frame Extraction | استخراج إطارات الفيديو</h3><p>Extract visual samples from a video to support human review and frame comparison. | استخراج عينات مرئية من الفيديو لتسهيل المراجعة البشرية ومقارنة محتوى اللقطات.</p></article>
+  <div class="section-intro" style="margin-top:24px">
+    <h2>Core Review Tools | أدوات الفحص الأساسية</h2>
   </div>
+  <div class="feature-grid home-features" aria-label="Core tools">
+    <article class="feature-card"><div class="symbol">🖼️</div><h3>Image Review | فحص الصور</h3><p>Preview images, inspect available EXIF data, and review the file's SHA-256 fingerprint when supported.</p></article>
+    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Review | فحص الفيديو</h3><p>Preview video files and extract sample frames for visual examination.</p></article>
+    <article class="feature-card"><div class="symbol">🔎</div><h3>YouTube Review | فحص YouTube</h3><p>Review public channel or video information returned by the VIRIFIXO server.</p></article>
+  </div>
+
   <div class="section-intro" id="roadmap" style="margin-top:38px">
     <span class="eyebrow">PRODUCT STATUS & ROADMAP</span>
     <h2>From Current Demo to Future Roadmap | من النسخة التجريبية إلى الرؤية المستقبلية</h2>
@@ -428,7 +475,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="roadmap">
     <article class="roadmap-card current">
       <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
-      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
+      <h3>VIRIFIXO · Current Demo Features | خصائص النسخة التجريبية الحالية</h3>
       <ul>
         <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
         <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
@@ -448,14 +495,14 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     </article>
   </div>
   <div class="section-intro" id="business-model" style="margin-top:38px">
-    <span class="eyebrow">INVESTMENT & PARTNERSHIP</span>
-    <h2>Investment & Partnership Opportunities | فرص الاستثمار والشراكة</h2>
-    <p>VIRIFIXO seeks technical, media, and investment collaboration to develop the product, test it, and expand its use. | يستهدف المشروع بناء تعاون تقني وإعلامي واستثماري لتطوير المنتج واختباره وتوسيع نطاق استخدامه.</p>
+    <span class="eyebrow">STRATEGIC ACQUISITION & PARTNERSHIP</span>
+    <h2>Strategic Acquisition & Partnership | الاستحواذ الاستراتيجي والشراكة</h2>
+    <p>VIRIFIXO is open to a strategic acquisition or a clearly defined technology and media partnership, subject to product validation, intellectual-property review, and mutually agreed terms. | يرحب VIRIFIXO بفرصة استحواذ استراتيجي أو شراكة تقنية وإعلامية واضحة، بعد التحقق من المنتج ومراجعة الملكية الفكرية والاتفاق على الشروط.</p>
   </div>
   <div class="feature-grid">
     <article class="feature-card"><div class="symbol">🤝</div><h3>Technology Partnership | شراكة تقنية</h3><p>Joint development of the technical infrastructure and verification services under a defined scope and IP agreement. | تطوير مشترك للبنية التقنية وخدمات التحليل والتحقق، وفق نطاق عمل وحقوق ملكية محددة.</p></article>
     <article class="feature-card"><div class="symbol">📡</div><h3>Media Partnership | شراكة إعلامية</h3><p>Testing with newsrooms and journalism teams to identify practical workflow needs. | تجربة الأدوات مع غرف الأخبار والفرق الصحفية، وجمع الملاحظات لتحديد احتياجات الاستخدام الفعلية.</p></article>
-    <article class="feature-card"><div class="symbol">📈</div><h3>Investment &amp; Growth | استثمار وتوسع</h3><p>Exploring funding and commercial growth opportunities based on product testing and market feedback. | بحث فرص التمويل والتوسع التجاري وبناء منتج مؤسسي قابل للتطوير وفق نتائج الاختبار والسوق.</p></article>
+    <article class="feature-card"><div class="symbol">🏢</div><h3>Strategic Acquisition | استحواذ استراتيجي</h3><p>Exploring a full acquisition by a suitable technology company, or a strategic partnership with clearly defined scope, ownership, and responsibilities. | دراسة الاستحواذ الكامل من شركة تقنية مناسبة، أو شراكة استراتيجية بنطاق وحقوق ومسؤوليات محددة بوضوح.</p></article>
   </div>
   <div class="revenue-wrap">
     <table class="revenue">
@@ -472,11 +519,12 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
   <div class="ip-note"><strong>Intellectual Property &amp; Rights | الملكية الفكرية والحقوق:</strong> Project assets include the name, identity, designs, interfaces, code owned by the project, documentation, and independent developments. Rights to any joint development, license, or technical contribution must be defined in written agreements before work begins. | تشمل الأصول التي يملكها المشروع الاسم والهوية والتصميمات والواجهات والأكواد التي يملك حقوقها والوثائق والتطويرات المستقلة، وتُحدد الحقوق بعقود مكتوبة قبل بدء التعاون.</div>
   <div class="partnership">
-    <div><h3>Seeking Partners for Media Verification | نبحث عن شركاء يؤمنون بأهمية التحقق الإعلامي</h3><p>An opportunity to work with investors, technology companies, and media organizations to develop VIRIFIXO and test its applications. | فرصة للتعاون مع المستثمرين والشركات التقنية والمؤسسات الإعلامية في تطوير VIRIFIXO واختبار تطبيقاته.</p></div>
+    <div><h3>Strategic Opportunities for VIRIFIXO | فرص استراتيجية لمشروع VIRIFIXO</h3><p>We welcome acquisition discussions with suitable technology companies and carefully scoped partnerships with media organizations to validate practical use cases. | نرحب بمناقشات الاستحواذ مع الشركات التقنية المناسبة، وبالشراكات المحددة مع المؤسسات الإعلامية لاختبار الاستخدامات العملية.</p></div>
     <a href="#workspace">Try the Current Demo | جرّب النسخة الحالية</a>
   </div>
   <p class="muted" style="font-size:12px;margin-top:14px">Professional note: Metadata and platform information are supporting indicators, not conclusive proof that content is authentic or false. Roadmap items are proposed future capabilities and are not represented as currently available. | ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. والخصائص الواردة في خارطة التطوير مقترحات مستقبلية وليست متاحة حالياً.</p>
 </section>
+  </details>
 
 
 <section class="panel" id="workspace">
@@ -522,10 +570,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
       aria-describedby="fileSelectionHelp">
   </div>
 
-  <button id="analyzeImage" class="primary" type="button" disabled
-    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
-    Select an image to enable analysis | اختر صورة لتفعيل التحليل
-  </button>
   <p class="muted" id="fileSelectionHelp">Choose one image to enable EXIF analysis, or a video to preview it and extract sample frames. | اختر صورة لتفعيل تحليل EXIF، أو فيديو لمعاينته واستخراج إطارات منه.</p>
 
   <p class="muted">
@@ -554,12 +598,35 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel result" id="videoResult" aria-labelledby="videoReportTitle">
+  <h2 id="videoReportTitle">🎞️ Video Verification Report | تقرير فحص الفيديو</h2>
+  <p class="muted">This report records local file properties, the SHA-256 fingerprint when available, and the sample frames extracted in this browser. | يسجل هذا التقرير خصائص الملف محلياً وبصمة SHA-256 عند توافرها والإطارات المستخرجة داخل المتصفح.</p>
+  <p class="status" id="videoReportSummary" dir="auto"></p>
+  <div id="videoReportFields"></div>
+  <div id="videoReportFrames" class="frame-grid"></div>
+  <details class="report-limitations" dir="auto">
+    <summary>Evidence limits | حدود الأدلة</summary>
+    <div class="warning">Sample frames support human review only; they are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes and can help compare byte-for-byte identity, but it does not prove authenticity, authorship, source, capture time, or that a file is malware-free. | الإطارات المستخرجة عينات للمراجعة البشرية فقط وليست تحليلاً جنائياً كاملاً للفيديو. تحدد بصمة SHA-256 بايتات الملف المحدد وتساعد على مقارنة تطابق البايتات، لكنها لا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+  </details>
+  <p class="muted" id="videoReportTime" dir="auto"></p>
+  <div class="actions no-print">
+    <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
+    <button class="secondary" id="saveVideoPdf" type="button">📄 Save as PDF | حفظ PDF</button>
+    <button class="secondary" id="copyVideoReport" type="button">📋 Copy Report | نسخ التقرير</button>
+    <span class="muted" id="videoCopyStatus" role="status" aria-live="polite"></span>
+  </div>
+</section>
+
+<section class="panel hidden" id="exifPanel">
   <h2>🔬 EXIF Metadata Analysis | تحليل البيانات الوصفية EXIF</h2>
   <p class="muted">
     Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
     when this information is embedded in the image. | إذا كانت هذه البيانات موجودة داخل الصورة.
   </p>
+  <button id="analyzeImage" class="primary" type="button" disabled
+    style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
+    Select an image to enable analysis | اختر صورة لتفعيل التحليل
+  </button>
   <div id="exifInfo" class="status" aria-live="polite">
     Select an image in the section above, then click “Analyze Image Now”. | اختر صورة من القسم السابق، ثم اضغط «تحليل الصورة الآن».
   </div>
@@ -570,13 +637,15 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
   <div id="imageReportPreview"></div>
   <div id="imageReportFields"></div>
-  <div class="warning">
+  <div class="warning" dir="auto">
     EXIF metadata and file properties are supporting indicators only. They can be missing, altered, or incomplete and do not independently prove image authenticity or manipulation. | بيانات EXIF وخصائص الملف مؤشرات مساعدة فقط؛ فقد تكون مفقودة أو معدلة أو غير مكتملة، ولا تثبت بمفردها أصالة الصورة أو التلاعب بها.
   </div>
-  <p class="muted" id="imageReportTime"></p>
+  <p class="muted" id="imageReportTime" dir="auto"></p>
   <div class="actions no-print">
     <button class="secondary" id="printImageReport" type="button">🖨️ Print Image Report | طباعة تقرير الصورة</button>
     <button class="secondary" id="saveImagePdf" type="button">📄 Save as PDF | حفظ PDF</button>
+    <button class="secondary" id="copyImageReport" type="button">📋 Copy Report | نسخ التقرير</button>
+    <span class="muted" id="imageCopyStatus" role="status" aria-live="polite"></span>
   </div>
 </section>
 
@@ -602,16 +671,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
-  <h2>ℹ️ About VIRIFIXO | عن VIRIFIXO</h2>
-  <p>
-    VIRIFIXO is a media verification and digital analysis support platform designed to help journalists and media organizations collect and review indicators about image and video sources. | VIRIFIXO منصة مساعدة للتحقق الإعلامي والتحليل الرقمي، تهدف إلى مساعدة الصحفيين والمؤسسات الإعلامية على جمع المؤشرات المتعلقة بمصادر الصور والفيديوهات ومراجعتها.
-  </p>
-  <p class="muted">
-    Results are supporting indicators, not a final automated credibility judgment. | النتائج مؤشرات مساعدة وليست حكماً آلياً نهائياً على المصداقية.
-  </p>
-</section>
-
 <footer>
   VIRIFIXO © 2026
   <br>
@@ -635,6 +694,9 @@ let youtubeReportCreatedAt = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
+let selectedMediaFile = null;
+let selectedMediaSha256 = null;
+let selectedMediaHashError = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
 let extractedFrames = [];
@@ -649,6 +711,30 @@ function bytes(size) {
   if (size < 1024) return size + " Bytes";
   if (size < 1048576) return (size / 1024).toFixed(2) + " KB";
   return (size / 1048576).toFixed(2) + " MB";
+}
+
+function createReportId() {
+  const timestamp = Date.now().toString(36).toUpperCase();
+  let randomPart;
+  if (globalThis.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(4);
+    globalThis.crypto.getRandomValues(bytes);
+    randomPart = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  } else {
+    randomPart = Math.random().toString(16).slice(2, 10).toUpperCase().padEnd(8, "0");
+  }
+  return "VFX-" + timestamp + "-" + randomPart;
+}
+
+function sha256Meaning() {
+  return "SHA-256 is a fingerprint of the exact selected file bytes. Matching digests help compare byte-for-byte identity; they do not prove authenticity, authorship, source, capture time, or that a file is malware-free. | بصمة SHA-256 هي بصمة لبايتات الملف المحدد كما هي. تطابق البصمات يساعد على مقارنة تطابق البايتات، لكنه لا يثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.";
+}
+
+async function sha256File(file) {
+  if (!globalThis.crypto?.subtle) throw new Error("Web Crypto SHA-256 is unavailable in this context.");
+  const data = await file.arrayBuffer();
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 // Decode HTML entities before displaying untrusted API text.
@@ -775,7 +861,34 @@ function openVerificationReport() {
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
 </style>
 </head>
-<body><main id="standaloneReport"></main></body>
+<body><main id="standaloneReport"></main>
+<script>
+// Open the About panel automatically when its navigation links are used.
+(function () {
+  const projectDetails = document.querySelector("details.project-details");
+  const projectSectionIds = ["about-project", "roadmap", "business-model"];
+
+  function revealProjectSection(hash) {
+    if (!projectDetails || !hash) return;
+    const id = decodeURIComponent(hash.replace(/^#/, ""));
+    if (!projectSectionIds.includes(id)) return;
+    projectDetails.open = true;
+  }
+
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) revealProjectSection(link.getAttribute("href"));
+  }, true);
+
+  window.addEventListener("hashchange", function () {
+    revealProjectSection(window.location.hash);
+  });
+
+  revealProjectSection(window.location.hash);
+})();
+<\/script>
+
+</body>
 </html>`);
   previewWindow.document.close();
   const clone = previewWindow.document.importNode(reportSection, true);
@@ -967,6 +1080,9 @@ $("verify").addEventListener("click", async () => {
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
+  selectedMediaFile = null;
+  selectedMediaSha256 = null;
+  selectedMediaHashError = null;
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -985,12 +1101,17 @@ $("file").addEventListener("change", async event => {
 
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
+  selectedMediaFile = file;
   selectedImageFile = isImage ? file : null;
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
+  $("exifPanel").classList.toggle("hidden", !isImage);
   $("analyzeImage").disabled = !isImage;
   $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
@@ -1107,7 +1228,55 @@ async function analyzeExif(file) {
 }
 
 // إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file) {
+// Local, limited inspection: reports URL-like strings and active SVG markers.
+// This is not antivirus, malware scanning, or a reliable AI-image detector.
+async function inspectImageFileIndicators(file) {
+  const result = { urls: [], metadataReferences: [], activeMarkers: [], cameraIndicators: [], aiIndicators: [] };
+  const exif = imageExifData || {};
+  const exifText = Object.entries(exif).map(([k,v]) => k + " " + String(v ?? "")).join("\\n");
+  const cameraText = exifText + " " + file.name;
+  if (/Make|Model|Lens|Exposure|FNumber|ISO|DateTimeOriginal/i.test(exifText)) {
+    result.cameraIndicators.push("Camera-related EXIF fields are present; they are editable and do not prove a genuine camera capture. | توجد حقول EXIF مرتبطة بالكاميرا؛ ويمكن تعديلها ولا تثبت أن الصورة ملتقطة بكاميرا فعلاً.");
+  } else {
+    result.cameraIndicators.push("No readable camera-origin EXIF indicators found. This does not mean the image is AI-generated. | لم تظهر مؤشرات EXIF واضحة لمصدر الكاميرا؛ وهذا لا يعني أن الصورة مولّدة بالذكاء الاصطناعي.");
+  }
+  if (/midjourney|stable diffusion|dall.?e|firefly|generative fill|comfyui|automatic1111/i.test(cameraText)) {
+    result.aiIndicators.push("AI-related software/name indicator found in readable metadata or filename; not proof of AI generation. | عُثر على اسم برنامج أو مؤشر مرتبط بالذكاء الاصطناعي في البيانات أو اسم الملف؛ وليس دليلاً قاطعاً.");
+  } else {
+    result.aiIndicators.push("AI origin: NOT DETERMINED. No reliable AI-detection model is running in this browser check. | مصدر الصورة: لم يُحسم. لا يعمل هنا نموذج موثوق لكشف الصور المولّدة بالذكاء الاصطناعي.");
+  }
+  try {
+    const bytesView = new Uint8Array(await file.arrayBuffer());
+    const sample = bytesView.subarray(0, Math.min(bytesView.length, 8 * 1024 * 1024));
+    let binaryText = "";
+    for (let i = 0; i < sample.length; i++) {
+      const c = sample[i];
+      if (c >= 32 && c <= 126) binaryText += String.fromCharCode(c);
+      else binaryText += " ";
+    }
+    const combined = exifText + "\\n" + binaryText;
+    const urls = [...new Set(combined.match(/https?:\/\/[^\s"'<>\x00-\x1f]{4,500}/gi) || [])].slice(0, 30);
+    const metadataReferenceHost = /^(www\.)?(w3\.org|cv\.iptc\.org|crt-c2pa\.ssl\.com|ocsp-c2pa\.ssl\.com)$/i;
+    urls.forEach(raw => {
+      try {
+        const parsed = new URL(raw);
+        if (metadataReferenceHost.test(parsed.hostname)) result.metadataReferences.push(raw);
+        else result.urls.push(raw);
+      } catch (_) {
+        result.urls.push(raw);
+      }
+    });
+    if (/\.svg$/i.test(file.name) || /<svg[\s>]/i.test(binaryText)) {
+      if (/<script[\s>]|onload\s*=|onerror\s*=|javascript:/i.test(binaryText)) result.activeMarkers.push("Active SVG/script-like markup detected. Treat this file as potentially active content and do not open it in an untrusted viewer. | تم رصد علامات SVG أو تعليمات نشطة؛ تعامل مع الملف كمحتوى نشط محتمل.");
+    }
+    if (/javascript:|<script[\s>]|\bon(load|error|click)\s*=/i.test(binaryText)) result.activeMarkers.push("Script-like text found in readable file content; context is not verified and this is not a malware verdict. | عُثر على نص يشبه تعليمات برمجية؛ لم يتم التحقق من سياقه ولا يُعد ذلك حكماً بوجود برمجية ضارة.");
+  } catch (e) {
+    result.activeMarkers.push("Could not inspect file content locally: " + (e.message || "read error"));
+  }
+  return result;
+}
+
+async function buildImageVerificationReport(file) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1119,21 +1288,35 @@ function buildImageVerificationReport(file) {
 
   const exif = imageExifData || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
+  const indicators = await inspectImageFileIndicators(file);
   const reportData = {
+    "AI generation assessment | تقييم التوليد بالذكاء الاصطناعي": indicators.aiIndicators.join(" "),
+    "Natural camera-origin indicators | مؤشرات مصدر الكاميرا": indicators.cameraIndicators.join(" "),
+    "Other URL-like strings for manual review | نصوص أخرى تشبه الروابط وتحتاج مراجعة يدوية": indicators.urls.length ? indicators.urls.join(" | ") + " | URL-like text is not proof of an active or malicious link. | النص الذي يشبه الرابط لا يثبت أنه رابط نشط أو ضار." : "No other URL-like strings were identified in the inspected portion. This does not rule out encoded or external references. | لم يتم تحديد نصوص أخرى تشبه الروابط ضمن الجزء المفحوص؛ ولا ينفي ذلك وجود مراجع مشفرة أو خارجية.",
+    "Recognized metadata / standards references | مراجع بيانات وصفية ومعايير معروفة": indicators.metadataReferences.length ? indicators.metadataReferences.join(" | ") + " | These may be embedded standards, attribution, or certificate-service references; their presence alone is not evidence of a malicious link. | قد تكون مراجع معايير أو إسناد أو خدمات شهادات مضمّنة؛ ووجودها وحده ليس دليلاً على رابط ضار." : "No recognized metadata-reference hosts found in the inspected portion. | لم يتم العثور على نطاقات معروفة لمراجع البيانات الوصفية ضمن الجزء المفحوص.",
+    "Suspicious active-content indicators | مؤشرات محتوى نشط مشبوه": indicators.activeMarkers.length ? indicators.activeMarkers.join(" | ") : "No listed script-like indicators found in the limited local text scan. This is not an antivirus scan. | لم تظهر المؤشرات النصية المحددة في الفحص المحلي المحدود؛ وهذا ليس فحصاً مضاداً للفيروسات.",
+    "Malware / hacker assessment | تقييم البرمجيات الضارة أو الاختراق": "NOT SCANNED. This browser feature does not execute or scan the file with an antivirus engine. An image file alone cannot establish that a device or account was hacked. | لم يتم الفحص. هذه الميزة لا تفحص الملف بمحرك مضاد للفيروسات. ولا يثبت ملف الصورة وحده اختراق جهاز أو حساب.",
+    "Report ID | رقم التقرير": createReportId(),
     "File Name | اسم الملف": file.name,
     "File Type | نوع الملف": file.type || "Not available | غير متوفر",
     "File Size | حجم الملف": bytes(file.size),
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Image Dimensions | أبعاد الصورة": selectedImageDimensions ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px" : "Not available | غير متوفر",
-    "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
+    "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة",
+    "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
+    "Hash scope | نطاق البصمة": "Exact selected file bytes | بايتات الملف المحدد بالكامل",
+    "SHA-256 meaning and limits | دلالة البصمة وحدودها": sha256Meaning()
   };
   Object.entries(reportData).concat(Object.entries(exif)).forEach(([key, value]) => {
     const item = document.createElement("div"); item.className = "item";
-    const strong = document.createElement("strong"); strong.textContent = key + ": ";
+    item.dir = "auto";
+    const strong = document.createElement("strong"); strong.dir = "auto"; strong.textContent = key + ": ";
     const span = document.createElement("span");
+    span.dir = key.includes("SHA-256") ? "ltr" : "auto";
     span.textContent = value == null || value === "" ? "Not available | غير متوفر" : String(value);
     item.append(strong, span); fields.appendChild(item);
   });
+  $("imageReportTime").dir = "auto";
   $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
 }
@@ -1150,10 +1333,18 @@ $("analyzeImage").addEventListener("click", async () => {
   button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
 
   try {
+    try {
+      selectedMediaSha256 = await sha256File(selectedImageFile);
+      selectedMediaHashError = null;
+    } catch (hashError) {
+      selectedMediaSha256 = null;
+      selectedMediaHashError = hashError.message || "SHA-256 unavailable";
+    }
     const ok = await analyzeExif(selectedImageFile);
     if (ok) {
-      buildImageVerificationReport(selectedImageFile);
-      $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
+      await buildImageVerificationReport(selectedImageFile);
+      // Keep the generated report visible on small screens as well as desktop.
+      $("imageResult").scrollIntoView({behavior:"smooth", block:"start"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
       button.textContent = "Try Again | إعادة المحاولة";
@@ -1162,6 +1353,74 @@ $("analyzeImage").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
+
+// إنشاء تقرير مستقل للفيديو بعد محاولة استخراج الإطارات.
+function buildVideoVerificationReport(file, frames, duration, extractionError) {
+  if (!file) return;
+  const result = $("videoResult");
+  const fields = $("videoReportFields");
+  const gallery = $("videoReportFrames");
+  fields.replaceChildren();
+  gallery.replaceChildren();
+
+  const reportData = {
+    "Report ID | رقم التقرير": createReportId(),
+    "File Name | اسم الملف": file.name,
+    "File Type | نوع الملف": file.type || "Not available | غير متوفر",
+    "File Size | حجم الملف": bytes(file.size),
+    "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
+    "Video Duration | مدة الفيديو": Number.isFinite(duration) ? duration.toFixed(2) + " sec | ثانية" : "Not available | غير متوفر",
+    "Video Dimensions | أبعاد الفيديو": $("videoPreview").videoWidth + " × " + $("videoPreview").videoHeight + " px | بكسل",
+    "Sample Frames | الإطارات المستخرجة": frames.length + " / 5",
+    "Frame Extraction | نتيجة استخراج الإطارات": extractionError ? "Partial or failed | تعذر الاكتمال: " + extractionError : "Completed | اكتمل استخراج 5 إطارات",
+    "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
+    "Hash Scope | نطاق البصمة": "Exact selected video file bytes | بايتات ملف الفيديو المحدد بالكامل",
+    "Recommended Next Step | الإجراء المقترح": "Review the extracted samples and verify the video source independently before relying on or sharing it. | راجع الإطارات المستخرجة وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته."
+  };
+
+  Object.entries(reportData).forEach(([key, value]) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.dir = "auto";
+    const strong = document.createElement("strong");
+    strong.dir = "auto";
+    strong.textContent = key + ": ";
+    const span = document.createElement("span");
+    span.dir = key.includes("SHA-256") ? "ltr" : "auto";
+    span.textContent = String(value);
+    item.append(strong, span);
+    fields.appendChild(item);
+  });
+
+  frames.forEach((source, index) => {
+    const card = document.createElement("div");
+    card.className = "frame-card";
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = "Video sample frame " + (index + 1) + " | عينة إطار فيديو " + (index + 1);
+    const label = document.createElement("small");
+    const time = Number.isFinite(duration) ? duration * (index + 1) / 6 : null;
+    label.textContent = "Frame " + (index + 1) + " | الإطار " + (index + 1) +
+      (time === null ? "" : " · " + time.toFixed(2) + " sec | ثانية");
+    card.append(image, label);
+    gallery.appendChild(card);
+  });
+
+  const frameOutcome = extractionError
+    ? frames.length + "/5 sample frames extracted; extraction was incomplete | تم استخراج " + frames.length + " من 5 إطارات؛ الاستخراج غير مكتمل"
+    : "5/5 sample frames extracted | تم استخراج 5 من 5 إطارات";
+  const hashOutcome = selectedMediaSha256
+    ? "SHA-256 calculated | تم حساب بصمة SHA-256"
+    : "SHA-256 unavailable | بصمة SHA-256 غير متاحة";
+  const nextStep = "Next step: review the samples and verify the source independently before relying on or sharing this video. | الإجراء التالي: راجع الإطارات وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته.";
+  $("videoReportSummary").textContent = "Processing status: " + frameOutcome + ". " + hashOutcome + ". " + nextStep + " No authenticity or malware verdict was performed. | حالة المعالجة: " +
+    frames.length + " من 5 إطارات. " +
+    (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") + " " +
+    "الإجراء التالي: راجع الإطارات وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته. لم يصدر حكم على الأصالة أو خلو الملف من البرمجيات الضارة.";
+  $("videoReportTime").dir = "auto";
+  $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
+  result.style.display = "block";
+}
 
 // استخراج إطارات الفيديو
 $("captureFrames").addEventListener("click", async () => {
@@ -1174,6 +1433,17 @@ $("captureFrames").addEventListener("click", async () => {
   }
 
   const button = $("captureFrames");
+  let videoHashLine = "SHA-256: NOT AVAILABLE | بصمة SHA-256: غير متاحة";
+  try {
+    if (!selectedMediaFile) throw new Error("No selected video file.");
+    selectedMediaSha256 = await sha256File(selectedMediaFile);
+    selectedMediaHashError = null;
+    videoHashLine = "SHA-256: " + selectedMediaSha256 + " | Hash scope: exact selected video file bytes | نطاق البصمة: بايتات ملف الفيديو المحدد بالكامل";
+  } catch (hashError) {
+    selectedMediaSha256 = null;
+    selectedMediaHashError = hashError.message || "SHA-256 unavailable";
+    videoHashLine += " — " + selectedMediaHashError;
+  }
   button.disabled = true;
   button.textContent = "Extracting frames... | جارٍ استخراج الإطارات...";
 
@@ -1189,6 +1459,7 @@ $("captureFrames").addEventListener("click", async () => {
 
   $("frames").replaceChildren();
   extractedFrames = [];
+  let frameExtractionError = null;
 
   try {
     for (let i = 1; i <= 5; i++) {
@@ -1251,10 +1522,11 @@ $("captureFrames").addEventListener("click", async () => {
       $("frames").appendChild(card);
     }
 
-    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.";
+    $("fileInfo").textContent = "Five frames extracted successfully. | اكتمل استخراج 5 إطارات.\n" + videoHashLine;
 
   } catch (error) {
-    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message;
+    frameExtractionError = error.message || "Unknown frame extraction error";
+    $("fileInfo").textContent = "Frame extraction failed | تعذر استخراج الإطارات: " + error.message + "\n" + videoHashLine;
   } finally {
     try {
       if (Number.isFinite(originalTime)) video.currentTime = originalTime;
@@ -1263,8 +1535,74 @@ $("captureFrames").addEventListener("click", async () => {
     }
     button.disabled = false;
     button.textContent = "Extract Frames | استخراج الإطارات";
+    buildVideoVerificationReport(selectedMediaFile, extractedFrames, video.duration, frameExtractionError);
   }
 });
+
+// Copy bilingual reports with explicit direction metadata for Word and other rich-text editors.
+function reportClipboardContent(reportElement) {
+  const title = reportElement.querySelector("h2")?.textContent?.trim() || "VIRIFIXO Verification Report";
+  const lines = [title];
+  reportElement.querySelectorAll(".item").forEach(item => {
+    const label = item.querySelector("strong")?.textContent?.trim() || "";
+    const value = item.querySelector("span")?.textContent?.trim() || "";
+    lines.push(label + " " + "\u2068" + value + "\u2069");
+  });
+  reportElement.querySelectorAll(".status, .warning, .muted, .frame-card small").forEach(node => {
+    const value = node.textContent?.trim();
+    if (value && !lines.includes(value)) lines.push(value);
+  });
+  const plainText = lines.join("\n\n");
+  const clone = reportElement.cloneNode(true);
+  clone.querySelectorAll(".no-print").forEach(node => node.remove());
+  clone.querySelectorAll(".item, .item strong, .item span, .warning, .status, .muted").forEach(node => {
+    node.setAttribute("dir", "auto");
+    node.style.unicodeBidi = "plaintext";
+    node.style.textAlign = "start";
+  });
+  const htmlText = '<!doctype html><html lang="en"><head><meta charset="UTF-8"><style>' +
+    'body{font-family:Tahoma,Arial,sans-serif;color:#111;line-height:1.7}' +
+    '.item{display:block;margin:8px 0;padding:8px;border-bottom:1px solid #ddd;direction:auto;unicode-bidi:plaintext;text-align:start}' +
+    '.item strong{font-weight:bold}.warning,.status,.muted{display:block;direction:auto;unicode-bidi:plaintext;text-align:start;margin:10px 0}' +
+    '</style></head><body>' + clone.innerHTML + '</body></html>';
+  return {plainText, htmlText};
+}
+
+async function copyVerificationReport(reportId, statusId) {
+  const reportElement = $(reportId);
+  const statusElement = $(statusId);
+  if (!reportElement || reportElement.style.display === "none") return;
+  const {plainText, htmlText} = reportClipboardContent(reportElement);
+  try {
+    if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": new Blob([plainText], {type:"text/plain;charset=utf-8"}),
+          "text/html": new Blob([htmlText], {type:"text/html;charset=utf-8"})
+        })
+      ]);
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(plainText);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = plainText;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      textarea.remove();
+      if (!copied) throw new Error("Clipboard access is unavailable.");
+    }
+    statusElement.textContent = "Report copied. | تم نسخ التقرير.";
+  } catch (error) {
+    statusElement.textContent = "Copy failed. Please use Save as PDF. | تعذر النسخ؛ يمكنك استخدام حفظ PDF.";
+    console.error("VIRIFIXO report copy failed:", error);
+  }
+}
+$("copyVideoReport").addEventListener("click", () => copyVerificationReport("videoResult", "videoCopyStatus"));
+$("copyImageReport").addEventListener("click", () => copyVerificationReport("imageResult", "imageCopyStatus"));
 
 // طباعة تقرير الصورة أو فتح نافذة الطباعة لحفظه بصيغة PDF.
 function printImageVerificationReport() {
@@ -1272,11 +1610,18 @@ function printImageVerificationReport() {
   document.body.classList.add("print-image-report");
   window.addEventListener("afterprint", () => document.body.classList.remove("print-image-report"), {once:true});
   window.print();
-  setTimeout(() => document.body.classList.remove("print-image-report"), 1500);
 }
 $("printImageReport").addEventListener("click", printImageVerificationReport);
 $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
+function printVideoVerificationReport() {
+  if ($("videoResult").style.display === "none") return;
+  document.body.classList.add("print-video-report");
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-video-report"), {once:true});
+  window.print();
+}
+$("printVideoReport").addEventListener("click", printVideoVerificationReport);
+$("saveVideoPdf").addEventListener("click", printVideoVerificationReport);
 
 
 // بدء فحص جديد
@@ -1290,11 +1635,18 @@ $("reset").addEventListener("click", () => {
   $("video").value = "";
   $("file").value = "";
   selectedImageFile = null;
+  selectedMediaFile = null;
+  selectedMediaSha256 = null;
+  selectedMediaHashError = null;
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("videoReportFrames").replaceChildren();
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
+  $("exifPanel").classList.add("hidden");
   $("analyzeImage").disabled = true;
   $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
 
