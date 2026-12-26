@@ -16,7 +16,7 @@
       documentType: "tourist_evisa_photo",
       documentTypeName: "Saudi tourist eVisa photo",
       source: "https://visa.visitsaudi.com/Home/PhotoSpecifications",
-      sourceUpdatedAt: "2026-12-26",
+      verifiedAt: "2026-12-26",
       sourceTitle: "Saudi eVisa — Photo Specifications",
       photo: Object.freeze({ width: 200, height: 200, minBytes: 5120, maxBytes: 102400, background: "white" }),
       machineChecks: Object.freeze(["exact_pixel_dimensions", "file_size_range"]),
