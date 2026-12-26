@@ -5,7 +5,11 @@ let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
 const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
-function beginReport(){
+function beginReport(kind){
+ if(kind){
+  for(const key of Object.keys(reportData)){if(key!=="meta")reportData[key]=null;}
+  persistYoutubeReport();
+ }
  const now=new Date(),stamp=now.toISOString().replace(/[-:TZ.]/g,"").slice(0,14);
  const suffix=Math.random().toString(36).slice(2,8).toUpperCase();
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
@@ -168,7 +172,7 @@ function validateChannelUrl(raw){
  return /^\/(?:channel\/UC[A-Za-z0-9_-]{22}|@([A-Za-z0-9._-]{3,})|user\/[A-Za-z0-9._-]+)\/?$/.test(u.pathname);
 }
 function renderYoutubeResult(data){
- lastYoutubeResult=data;reportData.youtubeError=null;if(!reportData.meta)beginReport();
+ lastYoutubeResult=data;reportData.youtubeError=null;if(!reportData.meta)beginReport("youtube");
  const checkedAt=new Date().toISOString();
  reportData.meta.createdAt=checkedAt;
  reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt,statistics:data.statistics||{},source:data.source,note:data.note};
@@ -312,10 +316,9 @@ function buildCheckReportText(){
   "Report ID:",
   meta.id,
   "Generated:",
-  meta.createdAt,
-  "",
-  "YOUTUBE"
+  meta.createdAt
  ];
+ if(reportData.youtube||reportData.youtubeError)lines.push("","YOUTUBE");
  if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
  else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("","LOCAL MEDIA",...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]));
@@ -450,7 +453,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- beginReport();reportData.media=null;
+ beginReport("media");reportData.media=null;
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
