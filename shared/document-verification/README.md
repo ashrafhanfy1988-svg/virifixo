@@ -8,7 +8,7 @@ This shared module establishes a conservative, evidence-first contract for revie
 
 - Accepts JPEG, PNG and WebP image files up to 20 MB.
 - Records supplied image dimensions without claiming compliance when no sourced profile exists.
-- Reports selected EXIF fields as observations only; metadata can be edited or removed.
+- Reports selected EXIF fields as observations only; metadata can be edited or removed. Exact GPS coordinates are withheld from report evidence.\n- Treats browser-reported MIME type as preliminary; file-signature validation is not yet implemented.
 - Provides a bounded SHA-256 helper for exact-byte identification.
 - Produces structured checks with explicit NOT_TESTED, NOT_VERIFIED, MEASURED_ONLY and OBSERVED_NOT_VERIFIED states.
 - Starts with an empty official-profile registry. No country-specific photo requirement is assumed.
