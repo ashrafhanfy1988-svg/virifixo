@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:virifixo:schemas:trustcheck-report:1.0",
+  "title": "VIRIFIXO TrustCheck Report",
+  "description": "Provider-neutral, evidence-first report contract. Example schema only; not a deployed API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "createdAt",
+    "subject",
+    "overallAssessment",
+    "checks",
+    "recommendation"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "reportId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "canonicalReference"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "youtube_video",
+            "youtube_channel",
+            "image",
+            "video_file",
+            "audio",
+            "pdf",
+            "url",
+            "qr_payload"
+          ]
+        },
+        "canonicalReference": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      }
+    },
+    "overallAssessment": {
+      "enum": [
+        "INCOMPLETE_EVIDENCE",
+        "EVIDENCE_REQUIRES_REVIEW",
+        "NO_SUPPORTED_RISK_SIGNAL_IN_CHECKED_SOURCES",
+        "CONFIRMED_PROVIDER_SIGNAL"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "provider",
+          "status",
+          "observedAt",
+          "evidence",
+          "limitations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "enum": [
+              "DETECTED",
+              "NOT_DETECTED",
+              "NOT_PRESENT",
+              "NOT_CHECKED",
+              "UNSUPPORTED",
+              "ERROR",
+              "REVIEW"
+            ]
+          },
+          "observedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "evidence": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "maxItems": 20
+          }
+        }
+      },
+      "maxItems": 50
+    },
+    "recommendation": {
+      "enum": [
+        "HUMAN_REVIEW",
+        "NO_FURTHER_ACTION_BASED_ON_CHECKED_SIGNALS",
+        "RETRY_CHECK",
+        "BLOCK_PENDING_VERIFICATION",
+        "NOT_APPLICABLE"
+      ]
+    }
+  }
+}
