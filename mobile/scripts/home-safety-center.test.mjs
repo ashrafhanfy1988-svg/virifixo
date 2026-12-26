@@ -86,7 +86,7 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(app, /HIGH-RISK INDICATOR/);
   assert.match(app, /NOT CHECKED FOR MALWARE/);
   assert.match(app, /PUBLISHER IDENTIFIED/);
-  assert.match(app, /tone:"unknown",state:tr\("NOT PERFORMED"/);
+  assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
 test("the first report view is limited to three summary categories", () => {
