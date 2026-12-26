@@ -34,6 +34,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .safety-status-card strong{font-size:14px;letter-spacing:.5px}
 .safety-status-value{font-size:11px;font-weight:800;color:var(--gold)}
 .safety-status-card small{font-size:10px;line-height:1.45;color:var(--muted)}
+.report-verdict{padding:16px;margin-top:10px}.report-verdict strong{display:block;font-size:20px;line-height:1.3}.report-verdict p{margin:7px 0 0;font-size:13px}.report-verdict-safe{border-color:#238653;background:linear-gradient(145deg,#123c2b,#10291f);color:#b9f6d5}.report-verdict-warning{border-color:#c17a1b;background:linear-gradient(145deg,#463216,#2b2115);color:#ffe2a3}.report-verdict-unknown{border-color:#52647b;background:var(--panel);color:var(--text)}
 .safety-status-card.safety-status-safe{border-color:#238653;background:linear-gradient(145deg,#123c2b,#10291f)}
 .safety-status-safe .safety-status-value,.safety-status-safe>strong{color:#57d99a}
 .safety-status-card.safety-status-danger{border-color:#dc3434;background:linear-gradient(145deg,#48191e,#2b141a)}
@@ -165,8 +166,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </section>
 <section class="screen" id="report" hidden>
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
- <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
- <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
+ <h1 data-en="Your result" data-ar="نتيجة الفحص">Your result</h1>
+ <p data-en="A quick answer first. Open the details only if you want them." data-ar="إجابة سريعة أولاً. افتح التفاصيل إذا أردت معرفة المزيد.">A quick answer first. Open the details only if you want them.</p>
  <div id="reportSummary" class="status risk-review" aria-live="polite">No checks have been completed yet.</div>
  <div id="safetyStatusCards" class="safety-status-grid" aria-label="Safety status categories">
   <article class="safety-status-card safety-status-unknown" data-category="safe"><strong>SAFETY</strong><span class="safety-status-value">NOT CHECKED</span><small>Virus scan not performed; account compromise not checked.</small></article>
@@ -178,7 +179,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
   <div id="reportDetails"></div>
   <div class="actions"><button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button><button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button><button id="saveUnifiedReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button></div><div id="unifiedReportStatus" class="status" aria-live="polite"></div>
  </details>
- <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
+ 
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
 </section>
 <section class="screen" id="settings" hidden>
