@@ -87,7 +87,7 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(app, /NOT CONFIRMED/);
   assert.match(app, /YOUTUBE DATA FOUND/);
   assert.match(app, /WE COULDN.T CONFIRM THIS VIDEO.S SAFETY/);
-  assert.match(app, /Only public YouTube details were checked/);
+  assert.match(app, /We checked public YouTube details/);
   assert.match(app, /NOT VERIFIED/);
   assert.match(app, /No malware or authenticity scan was run/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
