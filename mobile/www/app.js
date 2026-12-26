@@ -51,6 +51,21 @@ function renderReport(){
   :hasRisk?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
   :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
  summary.append(outcome,next);
+ const safetyCards=document.getElementById("safetyStatusCards");
+ if(safetyCards){
+  safetyCards.replaceChildren();
+  const items=[
+   {key:"safe",label:tr("SAFE","آمن"),state:hasChecks?tr("NOT ESTABLISHED","لم يتم إثباته"):tr("NOT CHECKED","لم يُفحص"),detail:tr("A partial review is not a safety clearance.","المراجعة الجزئية لا تعني إثبات السلامة.")},
+   {key:"hacker",label:tr("HACKER","هاكر"),state:tr("NOT CHECKED","لم يُفحص"),detail:tr("Account compromise detection is not connected.","كشف اختراق الحساب غير متصل.")},
+   {key:"virus",label:tr("VIRUS","فيروس"),state:tr("NOT PERFORMED","لم يُنفذ"),detail:tr("No antivirus or malware scan was performed.","لم يُنفذ فحص مضاد فيروسات أو برمجيات ضارة.")}
+  ];
+  for(const item of items){
+   const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span"),detail=document.createElement("small");
+   card.className="safety-status-card safety-status-unknown";card.dataset.category=item.key;
+   label.textContent=item.label;state.className="safety-status-value";state.textContent=item.state;detail.textContent=item.detail;
+   card.append(label,state,detail);safetyCards.appendChild(card);
+  }
+ }
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
  summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
