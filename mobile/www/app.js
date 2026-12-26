@@ -54,15 +54,29 @@ function renderReport(){
  const safetyCards=document.getElementById("safetyStatusCards");
  if(safetyCards){
   safetyCards.replaceChildren();
+  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
+  const dangerVerdict=parsedVerdicts.some(value=>value==="HIGH_RISK"||value==="BLOCK");
+  const warningVerdict=parsedVerdicts.some(value=>["REVIEW","CAUTION","SENSITIVE","INVALID","REJECTED"].includes(value));
+  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
+  const safetyTone=dangerVerdict?"danger":warningVerdict?"warning":limitedClear?"safe":"unknown";
+  const safetyState=dangerVerdict?tr("HIGH-RISK INDICATOR","مؤشر خطر مرتفع")
+   :warningVerdict?tr("REVIEW NEEDED","يتطلب المراجعة")
+   :limitedClear?tr("NO FLAGS IN LIMITED CHECK","لا مؤشرات في الفحص المحدود")
+   :tr("NOT CHECKED FOR MALWARE","لم يُفحص ضد الفيروسات");
+  const safetyDetail=dangerVerdict?tr("A high-risk or block indicator was found in the local URL/QR review. This is not a malware scan.","ظهر مؤشر خطر مرتفع أو حظر في مراجعة الرابط أو QR محلياً. هذا ليس فحصاً للفيروسات.")
+   :warningVerdict?tr("One or more URL/QR indicators need review. Malware scanning was not performed.","توجد مؤشرات في الرابط أو QR تستدعي المراجعة. لم يُنفذ فحص للبرمجيات الضارة.")
+   :limitedClear?tr("No obvious indicators were found by the limited URL/QR text check. This does not prove the destination or file is safe.","لم تظهر مؤشرات واضحة في فحص نص الرابط أو QR المحدود. هذا لا يثبت سلامة الوجهة أو الملف.")
+   :tr("Virus / malware scan: NOT PERFORMED. Account compromise: NOT CHECKED.","فحص الفيروسات: لم يُنفذ. اختراق الحساب: لم يُفحص.");
   const items=[
-   {key:"safe",label:tr("SAFETY","الأمان"),state:hasChecks?tr("NOT ESTABLISHED","لم يتم إثباته"):tr("NOT CHECKED","لم يُفحص"),detail:tr("A partial review is not a safety clearance.","المراجعة الجزئية لا تعني إثبات السلامة.")},
-   {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),state:tr("NOT CHECKED","لم يُفحص"),detail:tr("No AI, deepfake or forensic manipulation detector is connected.","لا توجد أداة متصلة لكشف التوليد بالذكاء الاصطناعي أو التزييف العميق أو التلاعب الجنائي.")},
-   {key:"hacker",label:tr("ACCOUNT RISK","مخاطر الحساب"),state:tr("NOT CHECKED","لم يُفحص"),detail:tr("Account compromise detection is not connected.","كشف اختراق الحساب غير متصل.")},
-   {key:"virus",label:tr("MALWARE","البرمجيات الضارة"),state:tr("NOT PERFORMED","لم يُنفذ"),detail:tr("No antivirus or malware scan was performed.","لم يُنفذ فحص مضاد فيروسات أو برمجيات ضارة.")}
+   {key:"safe",label:tr("SAFETY","الأمان"),tone:safetyTone,state:safetyState,detail:safetyDetail},
+   {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),tone:"unknown",state:tr("NOT CHECKED","لم يُفحص"),detail:tr("No AI, deepfake or forensic manipulation detector is connected.","لا توجد أداة متصلة لكشف التوليد بالذكاء الاصطناعي أو التزييف العميق أو التلاعب الجنائي.")},
+   {key:"source",label:tr("SOURCE","المصدر"),tone:reportData.youtube?"warning":"unknown",state:reportData.youtube?tr("PUBLISHER IDENTIFIED","تم التعرف على حساب النشر"):tr("NOT CHECKED","لم يُفحص"),detail:reportData.youtube?tr("Public platform metadata only. The original creator and account ownership are not verified.","بيانات عامة من المنصة فقط. لم يتم التحقق من صانع المحتوى الأصلي أو ملكية الحساب."):tr("No public publishing-source metadata has been retrieved yet.","لم يتم استرجاع بيانات عامة عن مصدر النشر بعد.")},
+   {key:"hacker",label:tr("ACCOUNT RISK","مخاطر الحساب"),tone:"unknown",state:tr("NOT CHECKED","لم يُفحص"),detail:tr("Account compromise detection is not connected.","كشف اختراق الحساب غير متصل.")},
+   {key:"virus",label:tr("VIRUS / MALWARE","فيروس / برمجيات ضارة"),tone:"unknown",state:tr("NOT PERFORMED","لم يُنفذ"),detail:tr("No antivirus or malware scan was performed.","لم يُنفذ فحص مضاد فيروسات أو برمجيات ضارة.")}
   ];
   for(const item of items){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span"),detail=document.createElement("small");
-   card.className="safety-status-card safety-status-unknown";card.dataset.category=item.key;
+   card.className="safety-status-card safety-status-"+item.tone;card.dataset.category=item.key;
    label.textContent=item.label;state.className="safety-status-value";state.textContent=item.state;detail.textContent=item.detail;
    card.append(label,state,detail);safetyCards.appendChild(card);
   }
