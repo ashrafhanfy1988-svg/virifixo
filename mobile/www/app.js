@@ -19,6 +19,7 @@ async function sha256File(file){
  const hash=Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,"0")).join("");
  return {ok:true,hash};
 }
+window.VIRIFIXOHashFile=sha256File;
 // Persist only public YouTube metadata on this device so the video report survives app restarts.
 // Clearing or changing the checked URL removes the prior snapshot to prevent stale reports.
 // Local media metadata, pasted URLs, and QR contents remain session-only.
