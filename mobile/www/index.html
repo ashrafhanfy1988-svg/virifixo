@@ -65,7 +65,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <p data-en="Check a public video or channel using the VIRIFIXO server and YouTube Data API. The API key stays on the server." data-ar="افحص فيديو أو قناة عامة عبر خادم VIRIFIXO وواجهة YouTube Data API. يظل مفتاح API على الخادم.">Check a public video or channel using the VIRIFIXO server and YouTube Data API. The API key stays on the server.</p>
  <label class="field" for="youtubeType" data-en="What do you want to check?" data-ar="ما الذي تريد فحصه؟">What do you want to check?</label>
  <select id="youtubeType" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"><option value="video">Video</option><option value="channel">Channel</option></select>
- <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="url">
+ <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="url"><button id="pasteYoutubeUrl" type="button" style="margin-top:8px" data-en="Paste shared / copied link" data-ar="لصق الرابط المنسوخ أو المشارك">Paste shared / copied link</button>
  <button class="primary" id="verifyYoutube" type="button" data-en="Check with VIRIFIXO" data-ar="الفحص عبر VIRIFIXO">Check with VIRIFIXO</button>
  <div class="status" id="youtubeStatus" aria-live="polite">Ready. No request has been sent.</div>
  <div class="status" id="youtubeResults" aria-live="polite">Verification results will appear here.</div>
@@ -100,7 +100,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <h1 data-en="SafeLink" data-ar="SafeLink — فحص الروابط">SafeLink</h1>
  <p data-en="Review URL structure and known warning patterns. No destination page is opened and redirects are not followed." data-ar="راجع بنية الرابط ومؤشرات التحذير المعروفة. لا يتم فتح صفحة الوجهة ولا تتبع التحويلات.">Review URL structure and known warning patterns. No destination page is opened and redirects are not followed.</p>
  <label class="field" for="safeLinkUrl" data-en="Paste a URL" data-ar="ألصق الرابط">Paste a URL</label>
- <input id="safeLinkUrl" type="url" maxlength="2048" placeholder="https://example.com" autocomplete="off" inputmode="url">
+ <input id="safeLinkUrl" type="url" maxlength="2048" placeholder="https://example.com" autocomplete="off" inputmode="url"><button id="pasteSafeLink" type="button" style="margin-top:8px" data-en="Paste shared / copied link" data-ar="لصق الرابط المنسوخ أو المشارك">Paste shared / copied link</button>
   <button class="primary" id="safeLinkAnalyze" type="button" data-en="Analyze URL" data-ar="تحليل الرابط">Analyze URL</button>
  <div class="status" id="safeLinkStatus" aria-live="polite">Ready for local analysis. No request will be sent.</div>
  <div class="status" id="safeLinkResult" aria-live="polite" hidden></div>
@@ -124,7 +124,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
  <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
- <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div>
+ <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div><div class="actions"><button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button><button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button><button id="saveUnifiedReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button></div><div id="unifiedReportStatus" class="status" aria-live="polite"></div>
  <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
 </section>
