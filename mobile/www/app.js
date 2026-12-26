@@ -5,7 +5,11 @@ let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
 const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
-function beginReport(){
+function beginReport(kind){
+ if(kind){
+  for(const key of Object.keys(reportData)){if(key!=="meta")reportData[key]=null;}
+  persistYoutubeReport();
+ }
  const now=new Date(),stamp=now.toISOString().replace(/[-:TZ.]/g,"").slice(0,14);
  const suffix=Math.random().toString(36).slice(2,8).toUpperCase();
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
@@ -342,7 +346,7 @@ document.getElementById("youtubeType").addEventListener("change",()=>{
 });
 document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
- beginReport();reportData.youtubeError=null;
+ beginReport("youtube");reportData.youtubeError=null;
  const status=document.getElementById("youtubeStatus"),button=document.getElementById("verifyYoutube");
  cancelYoutubeRequest();lastYoutubeResult=null;reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();lastVerifiedType=null;verifiedYoutubeVideoId=null;lastPreplayReport=null;const reportBox=document.getElementById("preplaySafetyReport");reportBox.replaceChildren();reportBox.hidden=true;document.getElementById("createCheckReport").hidden=true;document.getElementById("checkReportActions").hidden=true;document.getElementById("checkReportText").value="";refreshYoutubePlayerAvailability();
  document.getElementById("youtubeResults").textContent=tr("No verification result yet.","لا توجد نتيجة فحص حتى الآن.");
@@ -522,7 +526,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- beginReport();reportData.media=null;
+ beginReport("media");reportData.media=null;
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
@@ -582,7 +586,7 @@ analyzeButton.addEventListener("click",async()=>{
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
- beginReport();renderReport();go("report");
+ beginReport("analysis");renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
  const shared=window.VIRIFIXOSharedLink;
