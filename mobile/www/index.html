@@ -70,17 +70,17 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 <section class="screen" id="home">
  <div class="eyebrow" data-en="VIRIFIXO SAFETY CENTER" data-ar="مركز مراجعة الأمان في VIRIFIXO">VIRIFIXO SAFETY CENTER</div>
  <h1 data-en="Check before you trust." data-ar="تحقّق قبل أن تثق.">Check before you trust.</h1>
- <p data-en="Choose what you want to review. Each result shows what was checked and what was not." data-ar="اختر ما تريد مراجعته. كل نتيجة توضّح ما تم فحصه وما لم يتم فحصه.">Choose what you want to review. Each result shows what was checked and what was not.</p>
- <button class="primary home-report-button" id="homeReportButton" data-go="report" type="button" data-en="Open latest evidence report" data-ar="فتح أحدث تقرير أدلة">Open latest evidence report</button>
+ 
+ 
  <div class="eyebrow" style="margin-top:18px" data-en="AVAILABLE CHECKS" data-ar="الفحوص المتاحة">AVAILABLE CHECKS</div>
  <div class="actions">
   <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube verification" data-ar="فحص YouTube">YouTube verification</strong><small data-en="Public video / channel metadata" data-ar="بيانات الفيديو أو القناة العامة">Public video / channel metadata</small></button>
   <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Image &amp; video review" data-ar="مراجعة الصور والفيديو">Image &amp; video review</strong><small data-en="Preview, supported EXIF, SHA-256" data-ar="معاينة وEXIF مدعوم وبصمة SHA-256">Preview, supported EXIF, SHA-256</small></button>
-  <button class="action" data-go="safelink"><span class="ico">⌕</span><strong data-en="Link safety &amp; scam indicators" data-ar="أمن الروابط ومؤشرات الاحتيال">Link safety &amp; scam indicators</strong><small data-en="URL-text patterns only; no page scan" data-ar="مؤشرات نص الرابط فقط؛ دون فحص الصفحة">URL-text patterns only; no page scan</small></button>
-  <button class="action" data-go="security"><span class="ico">♙</span><strong data-en="Account security / hacking" data-ar="أمان الحساب / الاشتباه بالاختراق">Account security / hacking</strong><small data-en="Guided manual review; no account scan" data-ar="إرشادات مراجعة يدوية؛ لا يوجد فحص للحساب">Guided manual review; no account scan</small></button>
+  
+  
  </div>
  <div class="card"><h2 data-en="QR Shield" data-ar="QR Shield">QR Shield</h2><p data-en="Review QR text or decode a QR image locally. The destination is never opened automatically." data-ar="راجع نص QR أو فك صورة الرمز محلياً. لا يتم فتح الوجهة تلقائياً.">Review QR text or decode a QR image locally.</p><button type="button" data-go="qr" data-en="Open QR Shield" data-ar="فتح QR Shield">Open QR Shield</button></div>
- <div class="note" data-en="Important limits: VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation. Link checks are limited local URL indicators; media checks inspect selected file data only." data-ar="حدود مهمة: لا يفحص VIRIFIXO الجهاز حالياً بحثاً عن الفيروسات، ولا يكتشف اختراق الحسابات، ولا يحلل التزييف العميق أو التلاعب بالذكاء الاصطناعي. فحص الروابط مؤشرات محلية محدودة، وفحص الوسائط يراجع بيانات الملف المحدد فقط.">Important limits: VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation.</div>
+ 
 </section>
 <section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
@@ -89,7 +89,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <select id="youtubeType" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"><option value="video">Video</option><option value="channel">Channel</option></select>
  <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="url"><button id="pasteYoutubeUrl" type="button" style="margin-top:8px" data-en="Paste shared / copied link" data-ar="لصق الرابط المنسوخ أو المشارك">Paste shared / copied link</button>
  <button class="primary" id="verifyYoutube" type="button" data-en="Check with VIRIFIXO" data-ar="الفحص عبر VIRIFIXO">Check with VIRIFIXO</button>
- <button class="secondary" id="youtubeReportShortcut" type="button" data-go="report" style="width:100%;margin-top:8px" data-en="Open latest report" data-ar="فتح أحدث تقرير">Open latest report</button>
+ 
  <div class="status" id="youtubeStatus" aria-live="polite">Ready. No request has been sent.</div>
  <div class="status" id="youtubeResults" aria-live="polite">Verification results will appear here.</div>
  <div class="threat-warning" id="verifiedThreatWarning" role="alert" aria-live="assertive" hidden></div>
