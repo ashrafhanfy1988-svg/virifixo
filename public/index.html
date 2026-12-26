@@ -568,7 +568,9 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
 <section class="panel" id="documentPhotoReview">
   <h2>🛂 Official Document & Immigration Photo Review | مراجعة صور الوثائق الرسمية والهجرة</h2>
-  <p class="muted">Review a passport, visa, identity card, residence permit or certificate photo locally. This is a limited file review, not document authentication. | راجع صورة جواز السفر أو التأشيرة أو الهوية أو الإقامة أو الشهادة محلياً. هذه مراجعة محدودة للملف وليست توثيقاً لأصالة الوثيقة.</p>\n  <label for="documentPhotoProfile">Official profile (optional) | المواصفة الرسمية (اختياري)</label>\n  <select id="documentPhotoProfile"><option value="">No profile selected — general review | بدون مواصفة — مراجعة عامة</option><option value="SA-EVISA-TOURIST-PHOTO-2026-12">Saudi tourist eVisa photo | صورة التأشيرة السياحية السعودية</option></select>
+  <p class="muted">Review a passport, visa, identity card, residence permit or certificate photo locally. This is a limited file review, not document authentication. | راجع صورة جواز السفر أو التأشيرة أو الهوية أو الإقامة أو الشهادة محلياً. هذه مراجعة محدودة للملف وليست توثيقاً لأصالة الوثيقة.</p>
+  <label for="documentPhotoProfile">Official profile (optional) | المواصفة الرسمية (اختياري)</label>
+  <select id="documentPhotoProfile"><option value="">No profile selected — general review | بدون مواصفة — مراجعة عامة</option><option value="SA-EVISA-TOURIST-PHOTO-2026-12">Saudi tourist eVisa photo | صورة التأشيرة السياحية السعودية</option></select>
   <label for="documentPhotoFile">Select document photo | اختر صورة الوثيقة</label>
   <input id="documentPhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
   <button id="reviewDocumentPhoto" class="primary" type="button" disabled>Review document photo | مراجعة صورة الوثيقة</button>
@@ -1013,9 +1015,12 @@ $("file").addEventListener("change", async event => {
 
   $("fileInfo").textContent =
     "File name | اسم الملف: " + file.name +
-    "\nType | النوع: " + file.type +
-    "\nSize | الحجم: " + bytes(file.size) +
-    "\nLast modified | تاريخ التعديل: " + new Date(file.lastModified).toLocaleString("en-GB");
+    "
+Type | النوع: " + file.type +
+    "
+Size | الحجم: " + bytes(file.size) +
+    "
+Last modified | تاريخ التعديل: " + new Date(file.lastModified).toLocaleString("en-GB");
 
   $("imagePreview").style.display = "none";
   $("videoPreview").style.display = "none";
@@ -1023,7 +1028,8 @@ $("file").addEventListener("change", async event => {
   if (isImage) {
     $("imagePreview").src = currentFileURL;
     $("imagePreview").style.display = "block";
-    $("fileInfo").textContent += "\nImage dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...";
+    $("fileInfo").textContent += "
+Image dimensions pending | الأبعاد: جارٍ قراءة أبعاد الصورة...";
     $("imagePreview").onload = () => {
       selectedImageDimensions = { width: $("imagePreview").naturalWidth, height: $("imagePreview").naturalHeight };
       $("fileInfo").textContent = $("fileInfo").textContent.replace(
@@ -1041,9 +1047,12 @@ $("file").addEventListener("change", async event => {
 
     video.onloadedmetadata = () => {
       $("fileInfo").textContent +=
-        "\nDuration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
-        "\nWidth | العرض: " + video.videoWidth +
-        "\nHeight | الارتفاع: " + video.videoHeight;
+        "
+Duration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
+        "
+Width | العرض: " + video.videoWidth +
+        "
+Height | الارتفاع: " + video.videoHeight;
     };
 
     $("exifInfo").textContent =
@@ -1415,7 +1424,10 @@ documentPhotoButton.addEventListener("click", async () => {
         metadata.readError = "EXIF parsing unavailable";
       }
     }
-    const selection = $("documentPhotoProfile").value === "SA-EVISA-TOURIST-PHOTO-2026-12"\n      ? { country: "SA", authority: "saudi_tourist_evisa", documentType: "tourist_evisa_photo" }\n      : undefined;\n    const report = engine.buildReport({ file, dimensions, metadata, selection });
+    const selection = $("documentPhotoProfile").value === "SA-EVISA-TOURIST-PHOTO-2026-12"
+      ? { country: "SA", authority: "saudi_tourist_evisa", documentType: "tourist_evisa_photo" }
+      : undefined;
+    const report = engine.buildReport({ file, dimensions, metadata, selection });
     const hash = await engine.calculateSha256(file, window.crypto);
     const title = document.createElement("strong");
     title.textContent = report.outcome === "ACTION_REQUIRED"
