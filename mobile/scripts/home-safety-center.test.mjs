@@ -50,3 +50,18 @@ test("YouTube generated timestamp is refreshed when metadata retrieval completes
 test("local-media report timestamp is refreshed after the analysis finishes", () => {
   assert.match(app, /if\(reportData\.meta\)reportData\.meta\.createdAt=new Date\(\)\.toISOString\(\);\s*renderReport\(\);go\("report"\);/);
 });
+
+test("the report opens as a three-category safety center with honest unknown states", () => {
+  const report = html.match(/<section class="screen" id="report"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  assert.match(report, /id="safetyStatusCards"/);
+  assert.match(report, /data-category="safe"/);
+  assert.match(report, /data-category="hacker"/);
+  assert.match(report, /data-category="virus"/);
+  assert.match(report, /id="evidenceDisclosure" class="evidence-disclosure"/);
+  assert.match(report, /View detailed evidence &amp; limitations/);
+  assert.match(app, /NOT ESTABLISHED/);
+  assert.match(app, /NOT CHECKED/);
+  assert.match(app, /NOT PERFORMED/);
+  assert.match(app, /Account compromise detection is not connected/);
+  assert.match(app, /No antivirus or malware scan was performed/);
+});
