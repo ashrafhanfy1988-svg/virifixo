@@ -110,7 +110,7 @@ function renderReport(){
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
   card.append(head,body);details.appendChild(card);
  }
- if(reportData.meta)add(tr("Report reference","مرجع التقرير"),reportData.meta.id,[tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt]);
+ if(reportData.meta)add(tr("Report reference","مرجع التقرير"),tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id,[tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt]);
  const y=reportData.youtube;
  if(y){
   const video=y.type==="video",stats=y.statistics||{};
