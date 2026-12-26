@@ -4,6 +4,15 @@
 **Status:** source integration in progress; CI build and physical-device acceptance are still required.  
 **Production:** no merge, deployment, or YouTube API/server change is included in this branch.
 
+
+## Official document & immigration photo review
+
+The current candidate includes an initial local-only document photo review screen backed by the shared `shared/document-verification` engine. It measures decoded image dimensions, reviews a small set of EXIF observations, calculates SHA-256 within the configured size limit, and labels official compliance as **NOT VERIFIED** when no current source-backed authority profile is available.
+
+The shared engine is copied into `mobile/www/shared/document-verification` by `scripts/copy-shared-document-engine.mjs` before Capacitor sync. Do not bypass this copy step when preparing Android assets.
+
+This is not passport or identity-document authentication, face matching, liveness, a forgery detector, malware scanning, or official immigration approval. Document images and exact GPS coordinates are not uploaded or included in report evidence. Physical-device acceptance on the Samsung Galaxy A16 remains required; CI success alone does not complete release testing.
+
 ## App identity
 
 - App label: `VIRIFIXO`
