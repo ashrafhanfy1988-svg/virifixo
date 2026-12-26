@@ -18,7 +18,7 @@ test("main navigation targets an existing screen for every tab", () => {
 
 test("home keeps all core review paths visible without claiming completed scans", () => {
   assert.ok(home, "home screen should exist");
-  assert.match(html, /class="header-actions"[\\s\\S]*?data-go="report"/);
+  assert.match(html, /class="header-actions"[\s\S]*?data-go="report"/);
   assert.match(home, /data-go="youtube"/);
   assert.match(home, /data-go="media"/);
   assert.match(home, /data-go="safelink"/);
