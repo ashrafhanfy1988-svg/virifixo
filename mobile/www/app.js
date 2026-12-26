@@ -550,7 +550,7 @@ documentPhotoButton.addEventListener("click",async()=>{
   const report=engine.buildReport({file,dimensions,metadata});
   const hash=await engine.calculateSha256(file,window.crypto);
   const heading=document.createElement("strong");
-  heading.textContent=tr(report.outcome==="ACTION_REQUIRED"?"Action required":"Partial review — not an official approval","يلزم إجراء"==="x"?"":"مراجعة جزئية — ليست موافقة رسمية");
+  heading.textContent=tr(report.outcome==="ACTION_REQUIRED"?"Action required":"Partial review — not an official approval",report.outcome==="ACTION_REQUIRED"?"يلزم اتخاذ إجراء":"مراجعة جزئية — ليست موافقة رسمية");
   const summary=document.createElement("p");summary.textContent=tr(report.nextAction,"راجع متطلبات الجهة الرسمية الحالية؛ هذا الفحص لا يعتمد الصورة رسمياً.");
   const list=document.createElement("ul");
   for(const item of report.checks){
