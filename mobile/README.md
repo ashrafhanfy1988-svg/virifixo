@@ -50,6 +50,6 @@ cd android
 The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification. A committed npm lockfile is still required before a reproducible release build; current top-level package versions are pinned, but transitive dependency resolution is not yet frozen.
 
 **APK compact-build budget:** 8 MB.  
-**Required device acceptance:** install as an update to the existing package only after CI confirms the exact upload-certificate fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening.
+**Required device acceptance:** install as an update to the existing package only after CI confirms the exact upload-certificate fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening. See [DEVICE-ACCEPTANCE-CHECKLIST.md](DEVICE-ACCEPTANCE-CHECKLIST.md) for the detailed pass/fail steps.
 
 No Play Store publication, production deployment, service-key change, or YouTube API quota/configuration change is authorized by this branch.
