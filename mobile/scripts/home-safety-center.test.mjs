@@ -5,32 +5,20 @@ import fs from "node:fs";
 const html = fs.readFileSync(new URL("../www/index.html", import.meta.url), "utf8");
 const home = html.match(/<section class="screen" id="home">([\s\S]*?)<\/section>/)?.[1] || "";
 
-test("home keeps the report entry visible and presents the available safety areas", () => {
+test("home focuses on actionable core checks without promotional clutter", () => {
   assert.ok(home, "home screen should exist");
-  assert.match(html, /class="header-actions"[\s\S]*?data-go="report"/);
-  assert.match(home, /id="homeReportButton"[^>]*data-go="report"/);
-  assert.match(html, /id="youtubeReportShortcut"[^>]*data-go="report"/);
-  assert.doesNotMatch(home, /id="homeReportButton"[^>]*hidden/);
+  assert.match(html, /class="header-actions"[\\s\\S]*?data-go="report"/);
+  assert.doesNotMatch(home, /homeReportButton|Open latest evidence report|اختر ما تريد مراجعته|كل نتيجة توضّح/);
+  assert.doesNotMatch(home, /data-go="safelink"|data-go="security"/);
   assert.match(home, /data-go="youtube"/);
   assert.match(home, /data-go="media"/);
-  assert.match(home, /data-go="safelink"/);
-  assert.match(home, /data-go="security"/);
   assert.match(home, /data-go="qr"/);
+  assert.doesNotMatch(html, /id="youtubeReportShortcut"/);
 });
 
-test("account security guidance does not claim to detect compromise", () => {
-  assert.match(html, /id="security"/);
-  assert.match(html, /Automatic account-compromise detection is not connected/);
-  assert.match(html, /Never enter your password or verification code into VIRIFIXO/);
-  assert.match(html, /guided checklist, not a hacker-detection scanner/);
-  assert.match(html, /https:\/\/myaccount\.google\.com\/security/);
-});
-
-test("link and media capabilities are clearly bounded", () => {
-  assert.match(html, /Link safety &amp; scam indicators/);
-  assert.match(html, /URL-text patterns only; no page scan/);
-  assert.match(html, /does not currently scan the device for viruses/);
-  assert.match(html, /or analyze AI\/deepfake manipulation/);
+test("link and account guidance are not promoted as completed automated checks", () => {
+  assert.doesNotMatch(home, /Link safety &amp; scam indicators|أمن الروابط ومؤشرات الاحتيال/);
+  assert.doesNotMatch(home, /Account security \/ hacking|أمان الحساب \/ الاشتباه بالاختراق/);
 });
 
 const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
