@@ -92,6 +92,12 @@ jobs:
         working-directory: mobile
         run: node scripts/configure-android-native.mjs
 
+      - name: Inspect generated Android share receiver
+        working-directory: mobile
+        run: |
+          app_id="$(node -p 'require("./capacitor.config.json").appId.split(".").join("/")')"
+          sed -n '1,140p' "android/app/src/main/java/${app_id}/MainActivity.java"
+
       - name: Sync bundled app assets
         working-directory: mobile
         run: npx cap sync android
