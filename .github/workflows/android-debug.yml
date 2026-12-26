@@ -14,7 +14,7 @@ on:
   push:
     branches:
       - integration/android-api-report-unified-2026-12-26
-      - fix/android-home-safety-center-report-2026-12-26
+      - fix/android-safety-center-report-verified-2026-12-26
     paths:
       - "mobile/**"
       - "server.js"
