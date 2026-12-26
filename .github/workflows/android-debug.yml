@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - main
+      - integration/android-api-report-unified-2026-12-26
     paths:
       - "mobile/**"
       - "server.js"
