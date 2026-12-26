@@ -1,6 +1,6 @@
 {
   "name": "virifixo-android",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Independent VIRIFIXO Android application shell",
   "scripts": {
@@ -8,7 +8,8 @@
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "android:build:debug": "cd android && ./gradlew assembleDebug",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "android:configure-native": "node scripts/configure-android-native.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
