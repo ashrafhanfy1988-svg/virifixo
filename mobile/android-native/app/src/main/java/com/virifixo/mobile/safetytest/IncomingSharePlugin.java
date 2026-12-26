@@ -84,21 +84,22 @@ public class IncomingSharePlugin extends Plugin {
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
         String mimeType = intent.getType();
         if (mimeType == null || !mimeType.toLowerCase().startsWith("video/")) return;
-        Uri sharedUri;
+        Uri candidateUri;
         try {
-            sharedUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            candidateUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
         } catch (RuntimeException error) {
             publishError("Android could not read the shared video reference.", notifyWhenReady);
             return;
         }
-        if (sharedUri == null) {
+        if (candidateUri == null) {
             ClipData clipData = intent.getClipData();
-            if (clipData != null && clipData.getItemCount() > 0) sharedUri = clipData.getItemAt(0).getUri();
+            if (clipData != null && clipData.getItemCount() > 0) candidateUri = clipData.getItemAt(0).getUri();
         }
-        if (sharedUri == null) {
+        if (candidateUri == null) {
             publishError("The sending app did not provide a video file.", notifyWhenReady);
             return;
         }
+        final Uri sharedUri = candidateUri;
         copyExecutor.execute(() -> copySharedVideo(sharedUri, mimeType, notifyWhenReady));
     }
 
