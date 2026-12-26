@@ -19,6 +19,17 @@ test("dimensions are measured but not called officially compliant without a sour
   assert.equal(result.status, "MEASURED_ONLY");
   assert.equal(result.evidence.width, 600);
 });
+test("Saudi tourist eVisa dimensions are checked against official 200 by 200 pixel profile", () => {
+  const profile = profiles.resolveProfile({ country: "SA", authority: "saudi_tourist_evisa", documentType: "tourist_evisa_photo" }).profile;
+  assert.equal(engine.inspectDimensions({ width: 200, height: 200 }, profile).status, "PASS");
+  assert.equal(engine.inspectDimensions({ width: 600, height: 800 }, profile).status, "FAIL");
+});
+test("Saudi tourist eVisa file-size range is checked against official profile", () => {
+  const profile = profiles.resolveProfile({ country: "SA", authority: "saudi_tourist_evisa", documentType: "tourist_evisa_photo" }).profile;
+  assert.equal(engine.inspectFileAgainstProfile({ size: 5120 }, profile).status, "PASS");
+  assert.equal(engine.inspectFileAgainstProfile({ size: 102400 }, profile).status, "PASS");
+  assert.equal(engine.inspectFileAgainstProfile({ size: 102401 }, profile).status, "FAIL");
+});
 test("missing dimensions are disclosed as not tested", () => {
   assert.equal(engine.inspectDimensions(null, null).status, "NOT_TESTED");
 });
