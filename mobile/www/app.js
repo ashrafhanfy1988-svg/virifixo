@@ -509,6 +509,69 @@ analyzeButton.addEventListener("click",async()=>{
   renderReport();go("report");
 });
 
+
+const documentPhotoPicker=document.getElementById("documentPhotoFile");
+const documentPhotoButton=document.getElementById("reviewDocumentPhoto");
+const documentPhotoStatus=document.getElementById("documentPhotoStatus");
+const documentPhotoResult=document.getElementById("documentPhotoResult");
+let selectedDocumentPhoto=null;
+documentPhotoPicker.addEventListener("change",()=>{
+ selectedDocumentPhoto=documentPhotoPicker.files?.[0]||null;
+ documentPhotoButton.disabled=!selectedDocumentPhoto;
+ documentPhotoResult.hidden=true;documentPhotoResult.replaceChildren();
+ documentPhotoStatus.textContent=selectedDocumentPhoto
+  ?tr("Selected locally: "+selectedDocumentPhoto.name+" ("+(selectedDocumentPhoto.size/1048576).toFixed(2)+" MB).","تم الاختيار محلياً: "+selectedDocumentPhoto.name+" ("+(selectedDocumentPhoto.size/1048576).toFixed(2)+" MB).")
+  :tr("No document photo selected.","لم يتم اختيار صورة وثيقة.");
+});
+documentPhotoButton.addEventListener("click",async()=>{
+ const file=selectedDocumentPhoto;if(!file||!window.VIRIFIXODocumentVerification)return;
+ documentPhotoButton.disabled=true;documentPhotoPicker.disabled=true;
+ documentPhotoStatus.textContent=tr("Reviewing locally on this device…","جارٍ الفحص محلياً على هذا الجهاز…");
+ documentPhotoResult.hidden=true;documentPhotoResult.replaceChildren();
+ try{
+  const imageUrl=URL.createObjectURL(file);
+  let dimensions;
+  try{
+   const imageElement=new Image();imageElement.src=imageUrl;
+   await new Promise((resolve,reject)=>{imageElement.onload=resolve;imageElement.onerror=()=>reject(new Error("Image could not be decoded."));});
+   dimensions={width:imageElement.naturalWidth,height:imageElement.naturalHeight};
+  }finally{URL.revokeObjectURL(imageUrl);}
+  let metadata={};
+  if(file.type==="image/jpeg"){
+   const lines=readJpegExif(await file.arrayBuffer());
+   for(const line of lines){
+    const split=line.indexOf(":");if(split>0){const key=line.slice(0,split).trim(),value=line.slice(split+1).trim();
+     if(/GPS/i.test(key))metadata.GPSLatitude="present";
+     else metadata[key]=value;
+    }
+   }
+  }
+  const engine=window.VIRIFIXODocumentVerification;
+  const report=engine.buildReport({file,dimensions,metadata});
+  const hash=await engine.calculateSha256(file,window.crypto);
+  const heading=document.createElement("strong");
+  heading.textContent=tr(report.outcome==="ACTION_REQUIRED"?"Action required":"Partial review — not an official approval","يلزم إجراء"==="x"?"":"مراجعة جزئية — ليست موافقة رسمية");
+  const summary=document.createElement("p");summary.textContent=tr(report.nextAction,"راجع متطلبات الجهة الرسمية الحالية؛ هذا الفحص لا يعتمد الصورة رسمياً.");
+  const list=document.createElement("ul");
+  for(const item of report.checks){
+   const li=document.createElement("li");
+   li.textContent=item.id+": "+item.status+" — "+item.summary;
+   list.appendChild(li);
+  }
+  const hashLine=document.createElement("p");
+  hashLine.textContent=hash.status==="CALCULATED"?"SHA-256: "+hash.hash:"SHA-256: "+hash.status+" — "+hash.summary;
+  const limits=document.createElement("p");limits.textContent=tr("Limits: no document authenticity, face matching, liveness, malware or forgery detection. Official photo compliance is not verified.","الحدود: لا يتم التحقق من أصالة الوثيقة أو مطابقة الوجه أو الحيوية أو الفيروسات أو التزوير. مطابقة الصورة للمواصفات الرسمية غير متحقق منها.");
+  documentPhotoResult.append(heading,summary,list,hashLine,limits);documentPhotoResult.hidden=false;
+  reportData.media=[...(reportData.media||[]),"DOCUMENT PHOTO REVIEW: "+report.outcome,...report.checks.map(item=>item.id+": "+item.status+" — "+item.summary),hash.status==="CALCULATED"?"Document SHA-256: "+hash.hash:"Document SHA-256: "+hash.status,...report.limitations];
+  renderReport();
+  documentPhotoStatus.textContent=tr("Local document photo review completed. No upload was made.","اكتملت مراجعة صورة الوثيقة محلياً. لم يتم رفع الملف.");
+ }catch(error){
+  documentPhotoStatus.textContent=tr("Review incomplete: "+(error.message||"Unknown error"),"المراجعة غير مكتملة: "+(error.message||"خطأ غير معروف"));
+ }finally{
+  documentPhotoButton.disabled=!selectedDocumentPhoto;documentPhotoPicker.disabled=false;
+ }
+});
+
 window.addEventListener("virifixo:analysis-complete",event=>{
  beginReport();renderReport();go("report");
 });
