@@ -56,15 +56,15 @@ test("the report opens as a three-category safety center with honest unknown sta
   assert.match(report, /id="safetyStatusCards"/);
   assert.match(report, /data-category="safe"/);
   assert.match(report, /data-category="authenticity"/);
-  assert.match(report, /data-category="hacker"/);
-  assert.match(report, /data-category="virus"/);
+  assert.doesNotMatch(report, /data-category="hacker"/);
+  assert.doesNotMatch(report, /data-category="virus"/);
   assert.match(report, /id="evidenceDisclosure" class="evidence-disclosure"/);
   assert.match(report, /View detailed evidence &amp; limitations/);
   assert.match(app, /NOT ESTABLISHED/);
   assert.match(app, /NOT CHECKED/);
   assert.match(app, /NOT PERFORMED/);
-  assert.match(app, /Account compromise detection is not connected/);
-  assert.match(app, /No antivirus or malware scan was performed/);
+  assert.match(app, /Account compromise: NOT CHECKED/);
+  assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
 test("YouTube report distinguishes publishing account from original creator and publication date", () => {
@@ -87,4 +87,10 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(app, /NOT CHECKED FOR MALWARE/);
   assert.match(app, /PUBLISHER IDENTIFIED/);
   assert.match(app, /tone:"unknown",state:tr\("NOT PERFORMED"/);
+});
+
+test("the first report view is limited to three summary categories", () => {
+  assert.equal((html.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 3);
+  assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
+  assert.match(app, /Account compromise: NOT CHECKED/);
 });
