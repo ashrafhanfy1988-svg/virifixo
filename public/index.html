@@ -565,6 +565,20 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
+
+<section class="panel" id="documentPhotoReview">
+  <h2>🛂 Official Document & Immigration Photo Review | مراجعة صور الوثائق الرسمية والهجرة</h2>
+  <p class="muted">Review a passport, visa, identity card, residence permit or certificate photo locally. This is a limited file review, not document authentication. | راجع صورة جواز السفر أو التأشيرة أو الهوية أو الإقامة أو الشهادة محلياً. هذه مراجعة محدودة للملف وليست توثيقاً لأصالة الوثيقة.</p>
+  <label for="documentPhotoProfile">Official profile (optional) | المواصفة الرسمية (اختياري)</label>
+  <select id="documentPhotoProfile"><option value="">No profile selected — general review | بدون مواصفة — مراجعة عامة</option><option value="SA-EVISA-TOURIST-PHOTO-2026-12">Saudi tourist eVisa photo | صورة التأشيرة السياحية السعودية</option></select>
+  <label for="documentPhotoFile">Select document photo | اختر صورة الوثيقة</label>
+  <input id="documentPhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
+  <button id="reviewDocumentPhoto" class="primary" type="button" disabled>Review document photo | مراجعة صورة الوثيقة</button>
+  <div id="documentPhotoStatus" class="status" aria-live="polite">No document photo selected. Files remain on this device. | لم يتم اختيار صورة وثيقة. تبقى الملفات على هذا الجهاز.</div>
+  <div id="documentPhotoResult" class="status hidden" aria-live="polite"></div>
+  <div class="warning">OFFICIAL PHOTO COMPLIANCE: NOT VERIFIED until a current source-backed profile for the issuing authority and document type is available. No passport authenticity, security-feature, face-match, liveness, malware or AI-forgery scan is performed. EXIF can be edited; SHA-256 identifies file bytes only. | مطابقة المواصفات الرسمية: غير متحقق منها حتى يتوفر ملف مواصفات حديث وموثق للجهة ونوع الوثيقة. لا يتم فحص أصالة جواز السفر أو السمات الأمنية أو مطابقة الوجه أو الحيوية أو الفيروسات أو التزييف بالذكاء الاصطناعي. يمكن تعديل EXIF، وتحدد SHA-256 بايتات الملف فقط.</div>
+</section>
+
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
   <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
@@ -625,6 +639,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </footer>
 </div>
 
+<script defer src="shared/document-verification/profiles.js"></script>
+<script defer src="shared/document-verification/engine.js"></script>
 <script>
 "use strict";
 
@@ -1347,6 +1363,93 @@ function updateSiteToday() {
 }
 updateSiteToday();
 setInterval(updateSiteToday, 60000);
+
+
+const documentPhotoPicker = $("documentPhotoFile");
+const documentPhotoButton = $("reviewDocumentPhoto");
+const documentPhotoStatus = $("documentPhotoStatus");
+const documentPhotoResult = $("documentPhotoResult");
+let selectedDocumentPhoto = null;
+documentPhotoPicker.addEventListener("change", () => {
+  selectedDocumentPhoto = documentPhotoPicker.files?.[0] || null;
+  documentPhotoButton.disabled = !selectedDocumentPhoto;
+  documentPhotoResult.classList.add("hidden");
+  documentPhotoResult.replaceChildren();
+  documentPhotoStatus.textContent = selectedDocumentPhoto
+    ? "Selected locally: " + selectedDocumentPhoto.name + " (" + bytes(selectedDocumentPhoto.size) + "). | تم الاختيار محلياً."
+    : "No document photo selected. | لم يتم اختيار صورة وثيقة.";
+});
+documentPhotoButton.addEventListener("click", async () => {
+  const file = selectedDocumentPhoto;
+  const engine = window.VIRIFIXODocumentVerification;
+  if (!file || !engine) {
+    documentPhotoStatus.textContent = "Document review engine is unavailable. | محرك مراجعة الوثائق غير متاح.";
+    return;
+  }
+  documentPhotoButton.disabled = true;
+  documentPhotoPicker.disabled = true;
+  documentPhotoStatus.textContent = "Reviewing locally on this device… | جارٍ الفحص محلياً على هذا الجهاز…";
+  documentPhotoResult.classList.remove("hidden");
+  documentPhotoResult.replaceChildren();
+  try {
+    const url = URL.createObjectURL(file);
+    let dimensions;
+    try {
+      const img = new Image();
+      img.src = url;
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error("Image could not be decoded."));
+      });
+      dimensions = { width: img.naturalWidth, height: img.naturalHeight };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    const metadata = {};
+    if (window.ExifReader && file.type === "image/jpeg") {
+      try {
+        const tags = await window.ExifReader.load(file);
+        for (const key of ["Make", "Model", "DateTimeOriginal", "CreateDate", "ModifyDate", "Orientation"]) {
+          if (tags[key]) metadata[key] = String(tags[key].description || tags[key].value || "").slice(0, 256);
+        }
+        if (tags.GPSLatitude || tags.GPSLongitude) metadata.GPSLatitude = "present";
+      } catch {
+        metadata.readError = "EXIF parsing unavailable";
+      }
+    }
+    const selection = $("documentPhotoProfile").value === "SA-EVISA-TOURIST-PHOTO-2026-12"
+      ? { country: "SA", authority: "saudi_tourist_evisa", documentType: "tourist_evisa_photo" }
+      : undefined;
+    const report = engine.buildReport({ file, dimensions, metadata, selection });
+    const hash = await engine.calculateSha256(file, window.crypto);
+    const title = document.createElement("strong");
+    title.textContent = report.outcome === "ACTION_REQUIRED"
+      ? "Action required | يلزم اتخاذ إجراء"
+      : "Partial review — not official approval | مراجعة جزئية — ليست موافقة رسمية";
+    const summary = document.createElement("p");
+    summary.textContent = report.nextAction + " | راجع دائماً متطلبات الجهة الرسمية الحالية.";
+    const list = document.createElement("ul");
+    for (const item of report.checks) {
+      const li = document.createElement("li");
+      li.textContent = item.id + ": " + item.status + " — " + item.summary;
+      list.appendChild(li);
+    }
+    const hashLine = document.createElement("p");
+    hashLine.textContent = hash.status === "CALCULATED"
+      ? "SHA-256: " + hash.hash
+      : "SHA-256: " + hash.status + " — " + hash.summary;
+    const limits = document.createElement("p");
+    limits.textContent = "Human review still required: white plain background, face centred and 70–80% coverage, front-facing eyes, shadows, single person, and photo age (within six months). No authenticity, face match, liveness, malware or forgery detection. | يلزم فحص بشري للخلفية البيضاء والوجه وتمركزه ونسبة ظهوره 70–80% واتجاه النظر والظلال وحداثة الصورة (خلال ستة أشهر). لا يتم كشف التزوير أو إثبات الأصالة." + (selection ? " Official source: https://visa.visitsaudi.com/Home/PhotoSpecifications" : "");
+    documentPhotoResult.append(title, summary, list, hashLine, limits);
+    documentPhotoStatus.textContent = "Local review completed. No upload was made. | اكتملت المراجعة محلياً. لم يتم رفع الملف.";
+  } catch (error) {
+    documentPhotoResult.classList.add("hidden");
+    documentPhotoStatus.textContent = "Review incomplete: " + (error.message || "Unknown error") + " | المراجعة غير مكتملة.";
+  } finally {
+    documentPhotoButton.disabled = !selectedDocumentPhoto;
+    documentPhotoPicker.disabled = false;
+  }
+});
 
 </script>
 
