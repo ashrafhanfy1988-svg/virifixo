@@ -56,8 +56,7 @@ function renderReport(){
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
-  card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("
-");body.style.whiteSpace="pre-line";
+  card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
   card.append(head,body);details.appendChild(card);
  }
  const y=reportData.youtube;
