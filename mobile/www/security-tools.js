@@ -56,7 +56,7 @@
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
   if(!file){setText(qrStatus,"Choose an image first. | اختر صورة أولاً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["No image selected."];notifyReport("QR image");return;}
-  const issue=decoder?decoder.validateQrImageFile(file):"DECODER_UNAVAILABLE";
+  const issue=decoder?decoder.validateQrImageFile(file):null;
   if(issue){setText(qrStatus,"Image rejected: "+issue+" | تم رفض الصورة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Image rejected: "+issue];notifyReport("QR image");return;}
   let hashLine="SHA-256: NOT AVAILABLE";
   try{if(typeof window.VIRIFIXOHashFile==="function"){const hashed=await window.VIRIFIXOHashFile(file);hashLine=hashed.ok?"SHA-256: "+hashed.hash:"SHA-256: NOT CALCULATED — "+hashed.reason;}}catch(error){hashLine="SHA-256: NOT AVAILABLE";}
