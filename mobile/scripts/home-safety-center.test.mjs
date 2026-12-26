@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const html = fs.readFileSync(new URL("../www/index.html", import.meta.url), "utf8");
+const home = html.match(/<section class="screen" id="home">([\s\S]*?)<\/section>/)?.[1] || "";
+
+test("home keeps the report entry visible and presents the available safety areas", () => {
+  assert.ok(home, "home screen should exist");
+  assert.match(html, /class="header-actions"[\s\S]*?data-go="report"/);
+  assert.match(home, /id="homeReportButton"[^>]*data-go="report"/);
+  assert.match(html, /id="youtubeReportShortcut"[^>]*data-go="report"/);
+  assert.doesNotMatch(home, /id="homeReportButton"[^>]*hidden/);
+  assert.match(home, /data-go="youtube"/);
+  assert.match(home, /data-go="media"/);
+  assert.match(home, /data-go="safelink"/);
+  assert.match(home, /data-go="security"/);
+  assert.match(home, /data-go="qr"/);
+});
+
+test("account security guidance does not claim to detect compromise", () => {
+  assert.match(html, /id="security"/);
+  assert.match(html, /Automatic account-compromise detection is not connected/);
+  assert.match(html, /Never enter your password or verification code into VIRIFIXO/);
+  assert.match(html, /guided checklist, not a hacker-detection scanner/);
+  assert.match(html, /https:\/\/myaccount\.google\.com\/security/);
+});
+
+test("link and media capabilities are clearly bounded", () => {
+  assert.match(html, /Link safety &amp; scam indicators/);
+  assert.match(html, /URL-text patterns only; no page scan/);
+  assert.match(html, /does not currently scan the device for viruses/);
+  assert.match(html, /or analyze AI\/deepfake manipulation/);
+});
+
+const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
+
+test("report text separates outcome, next action, ID and generated time", () => {
+  assert.match(app, /const overall=summary\.querySelector\("strong"\)/);
+  assert.match(app, /const nextAction=summary\.querySelector\("p"\)/);
+  assert.match(app, /"Overall:",\s*overall,\s*"Next action:",\s*nextAction,\s*"Report ID:",\s*meta\.id,\s*"Generated:",\s*meta\.createdAt/);
+  assert.doesNotMatch(app, /Overall: "\+document\.getElementById\("reportSummary"\)\.textContent\.replace/);
+});
+
+test("YouTube generated timestamp is refreshed when metadata retrieval completes", () => {
+  assert.match(app, /const checkedAt=new Date\(\)\.toISOString\(\);\s*reportData\.meta\.createdAt=checkedAt;/);
+  assert.match(app, /checkedAt,statistics:data\.statistics/);
+});
+
+test("local-media report timestamp is refreshed after the analysis finishes", () => {
+  assert.match(app, /if\(reportData\.meta\)reportData\.meta\.createdAt=new Date\(\)\.toISOString\(\);\s*renderReport\(\);go\("report"\);/);
+});
+
+test("starting a local-media analysis clears previous report sources", () => {
+  assert.ok(app.includes("function beginReport(kind){"));
+  assert.ok(app.includes('if(kind){\n  for(const key of Object.keys(reportData)){if(key!=="meta")reportData[key]=null;}\n  persistYoutubeReport();'));
+  assert.ok(app.includes('beginReport("media");reportData.media=null;'));
+  assert.ok(app.includes('if(reportData.youtube||reportData.youtubeError)lines.push("","YOUTUBE");'));
+});
+
+test("media-only evidence reports do not emit an empty YouTube section", () => {
+  assert.ok(app.includes('if(reportData.youtube||reportData.youtubeError)lines.push("","YOUTUBE");'));
+  assert.ok(!app.includes('meta.createdAt,\n  "",\n  "YOUTUBE"'));
+});

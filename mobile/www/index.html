@@ -11,12 +11,12 @@
 :root{color-scheme:dark;--bg:#091321;--panel:#132238;--panel2:#0e1a2b;--line:#2b4260;--blue:#3285f5;--cyan:#80caff;--text:#f4f7fc;--muted:#a9bad0;--green:#57d99a;--gold:#ffd166}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3556,var(--bg) 55%);color:var(--text);font:15px/1.65 system-ui,Arial,sans-serif}
 .app{max-width:520px;min-height:100vh;margin:auto;padding:18px 16px 92px}
-header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 20px}
-.brand{font-size:23px;font-weight:900;letter-spacing:2px;color:var(--cyan)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 2px 16px}
+.brand{font-size:21px;font-weight:900;letter-spacing:2px;color:var(--cyan);flex:1 1 125px;min-width:120px}
 button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--text);background:#1a304b}
 button.primary{background:linear-gradient(110deg,#287ce9,#5369e8);border:0;font-weight:700;width:100%;margin-top:12px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.lang{padding:7px 10px;font-size:12px}.report-shortcut{padding:7px 8px;font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 1 auto;min-width:0;flex-wrap:wrap}.lang{padding:7px 9px;font-size:12px}.report-shortcut{padding:7px 8px;font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 h1{font-size:27px;line-height:1.25;margin:6px 0 10px}h2{font-size:18px;margin:0 0 10px}
 p{margin:7px 0;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--cyan);font-weight:800}
 .card{background:linear-gradient(145deg,var(--panel),#101c2d);border:1px solid var(--line);border-radius:17px;padding:17px;margin:13px 0}
@@ -29,6 +29,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .investigator-header{display:flex;align-items:center;gap:12px;padding:12px;margin:0 0 14px;border:1px solid #315b83;border-radius:14px;background:linear-gradient(120deg,#102b49,#102033)}.investigator-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#245b91,#0b1b30 72%);border:1px solid #55bfff;box-shadow:0 0 18px #168be455}.investigator-avatar svg{width:52px;height:52px}.investigator-copy strong{display:block;color:#b8e8ff;font-size:14px;line-height:1.35}.investigator-copy span{display:block;color:#a9bad0;font-size:12px;line-height:1.4;margin-top:3px}.investigator-header.warning{border-color:#ef4444;background:linear-gradient(120deg,#45151b,#25131a)}.investigator-header.warning .investigator-avatar{border-color:#ff7777;box-shadow:0 0 18px #ef444455}.investigator-header.warning .investigator-copy strong{color:#fecaca}
 .threat-warning{background:#3b1015;border:2px solid #ef4444;border-radius:14px;padding:16px;margin:13px 0;color:#fff}.threat-warning h2{color:#fecaca}.threat-warning p{color:#fee2e2}.threat-warning strong{color:#fff}.threat-warning .threat-label{display:inline-block;background:#7f1d1d;border:1px solid #fca5a5;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;margin:4px 0 10px}
 .status{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+.indicator-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.indicator-card{min-width:0;padding:11px 9px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,var(--panel),var(--panel2));overflow-wrap:anywhere}.indicator-label{display:block;color:var(--cyan);font-size:12px}.indicator-status{display:block;margin:5px 0;color:#ffdf91;font-size:11px;font-weight:900;line-height:1.35}.indicator-detail{font-size:11px;line-height:1.45;margin:0;color:var(--muted)}@media(max-width:380px){.indicator-grid{grid-template-columns:1fr}.indicator-card{padding:10px 12px}}
 .risk-review{border:1px solid #d6a33d;background:#392e18;color:#ffedc2}.risk-review p{color:#ffedc2}.risk-review strong{color:#fff0c2}
 .preview{max-width:100%;max-height:270px;display:block;margin:12px auto;border-radius:10px}
 .youtube-player-shell{width:100%;aspect-ratio:16/9;background:#050b14;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
@@ -47,18 +48,22 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">VIRIFIXO</div><div style="display:flex;gap:7px"><button class="lang" id="settingsShortcut" type="button" aria-label="Settings" title="Settings">⚙</button><button class="lang report-shortcut" data-go="report" type="button" aria-label="Open VIRIFIXO report" title="Open VIRIFIXO report"><span aria-hidden="true">▤</span> <span data-en="Report" data-ar="التقرير">Report</span></button><button class="lang" id="language" type="button">العربية</button></div></header>
+<header><div class="brand">VIRIFIXO</div><div class="header-actions"><button class="lang" id="settingsShortcut" type="button" aria-label="Settings" title="Settings">⚙</button><button class="lang report-shortcut" data-go="report" type="button" aria-label="Open VIRIFIXO report" title="Open VIRIFIXO report"><span aria-hidden="true">▤</span> <span data-en="Report" data-ar="التقرير">Report</span></button><button class="lang" id="language" type="button">العربية</button></div></header>
 <main>
 <section class="screen" id="home">
- <div class="eyebrow" data-en="INDEPENDENT MEDIA VERIFICATION" data-ar="منصة مستقلة لمراجعة الوسائط">INDEPENDENT MEDIA VERIFICATION</div>
- <h1 data-en="Review media evidence with care." data-ar="راجع أدلة الوسائط بعناية.">Review media evidence with care.</h1>
- <p data-en="Check public YouTube metadata or inspect image and video files locally on your device." data-ar="افحص البيانات العامة لقنوات وفيديوهات YouTube أو حلّل الصور والفيديو محلياً على جهازك.">Check public YouTube metadata or inspect image and video files locally on your device.</p>
+ <div class="eyebrow" data-en="VIRIFIXO SAFETY CENTER" data-ar="مركز مراجعة الأمان في VIRIFIXO">VIRIFIXO SAFETY CENTER</div>
+ <h1 data-en="Check before you trust." data-ar="تحقّق قبل أن تثق.">Check before you trust.</h1>
+ <p data-en="Choose what you want to review. Each result shows what was checked and what was not." data-ar="اختر ما تريد مراجعته. كل نتيجة توضّح ما تم فحصه وما لم يتم فحصه.">Choose what you want to review. Each result shows what was checked and what was not.</p>
+ <button class="primary home-report-button" id="homeReportButton" data-go="report" type="button" data-en="Open latest evidence report" data-ar="فتح أحدث تقرير أدلة">Open latest evidence report</button>
+ <div class="eyebrow" style="margin-top:18px" data-en="AVAILABLE CHECKS" data-ar="الفحوص المتاحة">AVAILABLE CHECKS</div>
  <div class="actions">
-  <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube check" data-ar="فحص YouTube">YouTube check</strong><small data-en="Channel or video URL" data-ar="رابط قناة أو فيديو">Channel or video URL</small></button>
-  <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="تحليل ملف محلي">Local media</strong><small data-en="Image, video, EXIF" data-ar="صورة وفيديو وبيانات EXIF">Image, video, EXIF</small></button><button class="action" data-go="report"><span class="ico">▤</span><strong data-en="Report" data-ar="تقرير">Report</strong><small data-en="Combined safety findings" data-ar="تقرير شامل عن نتائج الفحص">Combined safety findings</small></button>
+  <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube verification" data-ar="فحص YouTube">YouTube verification</strong><small data-en="Public video / channel metadata" data-ar="بيانات الفيديو أو القناة العامة">Public video / channel metadata</small></button>
+  <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Image &amp; video review" data-ar="مراجعة الصور والفيديو">Image &amp; video review</strong><small data-en="Preview, supported EXIF, SHA-256" data-ar="معاينة وEXIF مدعوم وبصمة SHA-256">Preview, supported EXIF, SHA-256</small></button>
+  <button class="action" data-go="safelink"><span class="ico">⌕</span><strong data-en="Link safety &amp; scam indicators" data-ar="أمن الروابط ومؤشرات الاحتيال">Link safety &amp; scam indicators</strong><small data-en="URL-text patterns only; no page scan" data-ar="مؤشرات نص الرابط فقط؛ دون فحص الصفحة">URL-text patterns only; no page scan</small></button>
+  <button class="action" data-go="security"><span class="ico">♙</span><strong data-en="Account security / hacking" data-ar="أمان الحساب / الاشتباه بالاختراق">Account security / hacking</strong><small data-en="Guided manual review; no account scan" data-ar="إرشادات مراجعة يدوية؛ لا يوجد فحص للحساب">Guided manual review; no account scan</small></button>
  </div>
- <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="مؤشرات وليست أحكاماً">Evidence, not assumptions</h2><p data-en="Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated." data-ar="بيانات المنصة وخصائص الملفات مؤشرات مساعدة، ولا تثبت بمفردها أصالة المحتوى أو التلاعب به.">Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated.</p></div>
- <div class="note" data-en="Preview only: public YouTube metadata checks use the VIRIFIXO server when available. Local media stays on this device; no account service or payment is active." data-ar="نسخة معاينة فقط: يتم فحص بيانات YouTube العامة عبر خادم VIRIFIXO عند توفر الاتصال. تبقى ملفات الوسائط محلياً على الجهاز، ولا توجد حسابات أو مدفوعات مفعّلة.">Preview only: public YouTube metadata checks use the VIRIFIXO server when available. Local media stays on this device; no account service or payment is active.</div>
+ <div class="card"><h2 data-en="QR Shield" data-ar="QR Shield">QR Shield</h2><p data-en="Review QR text or decode a QR image locally. The destination is never opened automatically." data-ar="راجع نص QR أو فك صورة الرمز محلياً. لا يتم فتح الوجهة تلقائياً.">Review QR text or decode a QR image locally.</p><button type="button" data-go="qr" data-en="Open QR Shield" data-ar="فتح QR Shield">Open QR Shield</button></div>
+ <div class="note" data-en="Important limits: VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation. Link checks are limited local URL indicators; media checks inspect selected file data only." data-ar="حدود مهمة: لا يفحص VIRIFIXO الجهاز حالياً بحثاً عن الفيروسات، ولا يكتشف اختراق الحسابات، ولا يحلل التزييف العميق أو التلاعب بالذكاء الاصطناعي. فحص الروابط مؤشرات محلية محدودة، وفحص الوسائط يراجع بيانات الملف المحدد فقط.">Important limits: VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation.</div>
 </section>
 <section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
@@ -67,6 +72,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <select id="youtubeType" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"><option value="video">Video</option><option value="channel">Channel</option></select>
  <label class="field" for="youtubeUrl" data-en="YouTube URL" data-ar="رابط YouTube">YouTube URL</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="url"><button id="pasteYoutubeUrl" type="button" style="margin-top:8px" data-en="Paste shared / copied link" data-ar="لصق الرابط المنسوخ أو المشارك">Paste shared / copied link</button>
  <button class="primary" id="verifyYoutube" type="button" data-en="Check with VIRIFIXO" data-ar="الفحص عبر VIRIFIXO">Check with VIRIFIXO</button>
+ <button class="secondary" id="youtubeReportShortcut" type="button" data-go="report" style="width:100%;margin-top:8px" data-en="Open latest report" data-ar="فتح أحدث تقرير">Open latest report</button>
  <div class="status" id="youtubeStatus" aria-live="polite">Ready. No request has been sent.</div>
  <div class="status" id="youtubeResults" aria-live="polite">Verification results will appear here.</div>
  <div class="threat-warning" id="verifiedThreatWarning" role="alert" aria-live="assertive" hidden></div>
@@ -97,8 +103,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </section>
 <section class="screen" id="safelink" hidden>
  <div class="eyebrow" data-en="LINK RISK REVIEW" data-ar="مراجعة مخاطر الروابط">LINK RISK REVIEW</div>
- <h1 data-en="SafeLink" data-ar="SafeLink — فحص الروابط">SafeLink</h1>
- <p data-en="Review URL structure and known warning patterns. No destination page is opened and redirects are not followed." data-ar="راجع بنية الرابط ومؤشرات التحذير المعروفة. لا يتم فتح صفحة الوجهة ولا تتبع التحويلات.">Review URL structure and known warning patterns. No destination page is opened and redirects are not followed.</p>
+ <h1 data-en="Link safety &amp; scam indicators" data-ar="أمن الروابط ومؤشرات الاحتيال">Link safety &amp; scam indicators</h1>
+ <p data-en="Check the URL text for local warning patterns linked to phishing or impersonation. This does not inspect the destination page." data-ar="افحص نص الرابط بحثاً عن مؤشرات محلية قد ترتبط بالتصيد أو الانتحال. لا يتم فحص صفحة الوجهة.">Check the URL text for local warning patterns linked to phishing or impersonation.</p>
  <label class="field" for="safeLinkUrl" data-en="Paste a URL" data-ar="ألصق الرابط">Paste a URL</label>
  <input id="safeLinkUrl" type="url" maxlength="2048" placeholder="https://example.com" autocomplete="off" inputmode="url"><button id="pasteSafeLink" type="button" style="margin-top:8px" data-en="Paste shared / copied link" data-ar="لصق الرابط المنسوخ أو المشارك">Paste shared / copied link</button>
   <button class="primary" id="safeLinkAnalyze" type="button" data-en="Analyze URL" data-ar="تحليل الرابط">Analyze URL</button>
@@ -120,11 +126,32 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="status" id="qrResult" aria-live="polite" hidden></div>
  <div class="note" data-en="QR image bytes and decoded text are not uploaded. No decoded URL is opened automatically. If this WebView does not support Barcode Detection, image decoding is unavailable; paste the QR text instead. This is not antivirus." data-ar="لا يتم رفع صورة QR أو النص المفكوك. لا يتم فتح أي رابط تلقائياً. إذا لم يدعم WebView خاصية Barcode Detection فلن تتوفر قراءة الصور؛ يمكنك لصق نص QR بدلاً من ذلك. هذه الأداة ليست مضاد فيروسات.">QR image bytes and decoded text are not uploaded. No decoded URL is opened automatically.</div>
 </section>
+<section class="screen" id="security" hidden>
+ <div class="eyebrow" data-en="ACCOUNT SAFETY GUIDANCE" data-ar="إرشادات أمان الحساب">ACCOUNT SAFETY GUIDANCE</div>
+ <h1 data-en="Account security &amp; suspected hacking" data-ar="أمان الحساب والاشتباه بالاختراق">Account security &amp; suspected hacking</h1>
+ <div class="threat-warning" role="note">
+  <span class="threat-label" data-en="NOT SCANNED" data-ar="لم يتم الفحص">NOT SCANNED</span>
+  <h2 data-en="Automatic account-compromise detection is not connected." data-ar="فحص اختراق الحساب تلقائياً غير متصل حالياً.">Automatic account-compromise detection is not connected.</h2>
+  <p data-en="VIRIFIXO cannot see your sign-in sessions, passwords, recovery settings, or private account alerts. Never enter your password or verification code into VIRIFIXO." data-ar="لا يستطيع VIRIFIXO الاطلاع على جلسات تسجيل الدخول أو كلمات المرور أو إعدادات الاسترداد أو تنبيهات الحساب الخاصة. لا تدخل كلمة مرورك أو رمز التحقق في VIRIFIXO.">VIRIFIXO cannot see your sign-in sessions, passwords, recovery settings, or private account alerts.</p>
+ </div>
+ <div class="card">
+  <h2 data-en="Review your Google / YouTube account" data-ar="راجع حساب Google / YouTube">Review your Google / YouTube account</h2>
+  <p data-en="Open the official Google Account security page yourself. Review recent security activity and signed-in devices. Remove sessions you do not recognize, then update your password and recovery options if you find suspicious activity." data-ar="افتح صفحة أمان حساب Google الرسمية بنفسك. راجع نشاط الأمان الحديث والأجهزة المسجّل دخولها. أزل الجلسات التي لا تعرفها، ثم حدّث كلمة المرور وخيارات الاسترداد إذا وجدت نشاطاً مريباً.">Open the official Google Account security page yourself. Review recent security activity and signed-in devices.</p>
+  <p><a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer" data-en="Open Google Account Security" data-ar="فتح صفحة أمان حساب Google">Open Google Account Security</a></p>
+ </div>
+ <div class="card">
+  <h2 data-en="Suspicious links and impersonation" data-ar="الروابط المشبوهة وانتحال الهوية">Suspicious links and impersonation</h2>
+  <p data-en="SafeLink can flag selected URL patterns such as shortened links, punycode domains, unusual ports, and redirect parameters. These are indicators only; no site reputation, page content, malware, or identity verification is performed." data-ar="يمكن لـ SafeLink إظهار أنماط محددة في الرابط مثل الروابط المختصرة ونطاقات punycode والمنافذ غير المعتادة ومعاملات إعادة التوجيه. هذه مؤشرات فقط؛ ولا يتم فحص سمعة الموقع أو محتوى الصفحة أو البرمجيات الضارة أو التحقق من الهوية.">SafeLink can flag selected URL patterns such as shortened links and redirect parameters. These are indicators only.</p>
+  <button class="primary" type="button" data-go="safelink" data-en="Review a suspicious link" data-ar="مراجعة رابط مشبوه">Review a suspicious link</button>
+ </div>
+ <div class="note" data-en="This page is a guided checklist, not a hacker-detection scanner, antivirus, or account-monitoring service. VIRIFIXO does not request account credentials." data-ar="هذه الصفحة قائمة إرشادية وليست أداة كشف اختراق أو مضاد فيروسات أو خدمة مراقبة للحسابات. لا يطلب VIRIFIXO بيانات تسجيل الدخول.">This page is a guided checklist, not a hacker-detection scanner or antivirus.</div>
+ <button type="button" data-go="report" data-en="Open evidence report" data-ar="فتح تقرير الأدلة">Open evidence report</button>
+</section>
 <section class="screen" id="report" hidden>
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
  <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
- <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div><div class="actions"><button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button><button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button><button id="saveUnifiedReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button></div><div id="unifiedReportStatus" class="status" aria-live="polite"></div>
+ <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportIndicators" class="indicator-grid" aria-label="Safety, authenticity and source indicators"></div><div id="reportDetails"></div><div class="actions"><button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button><button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button><button id="saveUnifiedReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button></div><div id="unifiedReportStatus" class="status" aria-live="polite"></div>
  <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
 </section>

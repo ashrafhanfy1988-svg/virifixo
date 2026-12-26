@@ -31,10 +31,13 @@ assert.match(html,/function validateChannelUrl/);
 assert.match(html,/youtube-nocookie\.com\/embed\//);
 console.log("YouTube API client/server boundary and secret-handling assertions passed.");
 
-assert.match(html,/function beginReport\(\)/);
+assert.match(html,/function beginReport\(kind\)/);
+assert.match(html,/if\(kind\)\{[\s\S]*?for\(const key of Object\.keys\(reportData\)\)\{if\(key!=="meta"\)reportData\[key\]=null;\}[\s\S]*?persistYoutubeReport\(\);/);
+assert.match(html,/beginReport\("media"\);reportData\.media=null;/);
+assert.match(html,/if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("","YOUTUBE"\);/);
 assert.match(html,/Report ID: /);
 const exportStart=html.indexOf("VIRIFIXO — UNIFIED EVIDENCE REPORT");
-assert.ok(exportStart>=0&&html.indexOf('"Overall: "',exportStart)<html.indexOf('"Report ID: "',exportStart),"export must put outcome before report ID");
+assert.ok(exportStart>=0&&html.indexOf('"Overall:"',exportStart)<html.indexOf('"Next action:"',exportStart)&&html.indexOf('"Next action:"',exportStart)<html.indexOf('"Report ID:"',exportStart),"export must put outcome and next action before report ID");
 assert.match(html,/createdAt:now.toISOString()/);
 assert.match(html,/async function sha256File\(file\)/);
 assert.match(html,/crypto\.subtle\.digest\("SHA-256",bytes\)/);
