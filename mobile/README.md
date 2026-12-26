@@ -31,7 +31,7 @@
 - SafeLink and QR Shield are limited local heuristic checks, not antivirus and not reputation lookups.
 - AI-generated media and forensic manipulation detection are NOT TESTED because no detector is integrated.
 - SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.
-- The Android share receiver accepts shared text links; it does not import or upload shared media files.
+- The Android share receiver accepts shared text links; it does not import or upload shared media files. Non-YouTube social links (including Reels) are reviewed as URL text only; the hosted video is not fetched or analyzed.
 - Report actions currently copy, share, or save a plain-text evidence report; native PDF export is not implemented in this candidate.
 
 ## Build and validation
