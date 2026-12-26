@@ -1,6 +1,6 @@
 # VIRIFIXO Android — isolated integration candidate
 
-**Branch:** `fix/android-home-safety-center-report-2026-12-26`  
+**Branch:** `feature/document-verification-foundation-2026-12-26`  
 **Status:** source integration in progress; CI build and physical-device acceptance are still required.  
 **Production:** no merge, deployment, or YouTube API/server change is included in this branch.
 
