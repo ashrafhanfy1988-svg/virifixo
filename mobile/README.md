@@ -21,7 +21,7 @@
 - SHA-256 fingerprinting for files up to 64 MB. Larger files receive an explicit “not calculated” status to avoid excessive on-device memory use.
 - A unified evidence report with report ID, generation time, first-line outcome and next action, expandable evidence details, and explicit NOT TESTED / NOT PERFORMED disclosures.
 - SafeLink local URL-structure review and QR Shield payload review; no destination is opened automatically.
-- QR image decoding uses the browser BarcodeDetector when available and a bundled offline jsQR fallback otherwise.
+- QR image decoding uses the browser BarcodeDetector when available and a bundled offline jsQR fallback otherwise; the QR image report also records a SHA-256 fingerprint.
 - Android `ACTION_SEND` text-link reception for shared links, plus explicit Paste buttons. Shared links are only prefilled; no check or link opening occurs automatically.
 - App label updated to VIRIFIXO while preserving the installed package ID.
 
@@ -32,6 +32,7 @@
 - AI-generated media and forensic manipulation detection are NOT TESTED because no detector is integrated.
 - SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.
 - The Android share receiver accepts shared text links; it does not import or upload shared media files.
+- Report actions currently copy, share, or save a plain-text evidence report; native PDF export is not implemented in this candidate.
 
 ## Build and validation
 
@@ -46,7 +47,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification.
+The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification. A committed npm lockfile is still required before a reproducible release build; current top-level package versions are pinned, but transitive dependency resolution is not yet frozen.
 
 **APK compact-build budget:** 8 MB.  
 **Required device acceptance:** install as an update to the existing package only after CI confirms the exact upload-certificate fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening.
