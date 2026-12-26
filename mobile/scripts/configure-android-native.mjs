@@ -88,11 +88,12 @@ export function patchMainActivity(source) {
                     if (retries++ < 60) handler.postDelayed(this, 250);
                     return;
                 }
+                Runnable retryTask = this;
                 getBridge().getWebView().evaluateJavascript(
                     "(function(){if(typeof window.virifixoReceiveSharedText==='function'){window.virifixoReceiveSharedText(" + quotedText + ");return 'delivered';}return 'pending';})()",
                     value -> {
                         if ((value == null || value.contains("pending")) && retries++ < 60) {
-                            handler.postDelayed(this, 250);
+                            handler.postDelayed(retryTask, 250);
                         }
                     }
                 );
@@ -137,7 +138,7 @@ export function configureAndroidProject(projectRoot) {
   const gradle = patchGradle(fs.readFileSync(gradlePath, "utf8"));
   fs.writeFileSync(gradlePath, gradle);
 
-  const configPath = path.resolve(projectRoot, "..", "..", "capacitor.config.json");
+  const configPath = path.resolve(projectRoot, "..", "capacitor.config.json");
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   const packagePath = config.appId.split(".").join(path.sep);
   const activityPath = path.join(javaRoot, packagePath, "MainActivity.java");
