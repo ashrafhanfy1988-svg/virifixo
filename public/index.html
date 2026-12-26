@@ -377,6 +377,19 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .file-picker-group > label { margin:0 0 7px; }
 .file-picker-group input[type="file"] { display:block; }
 .bilingual-note { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+.compact-hero{padding:28px 16px 22px;margin:0 auto 12px}
+.compact-hero .subtitle{font-size:clamp(17px,2vw,21px)}
+.compact-hero .version{margin-top:12px}
+.compact-hero .hero-copy{max-width:640px;margin:10px auto 0;font-size:14px}
+.compact-hero .hero-actions{margin-top:16px}
+.project-details{margin:0 0 18px;border:1px solid var(--border);border-radius:12px;background:#101a2b;overflow:hidden}
+.project-details>summary{cursor:pointer;list-style:none;padding:15px 18px;color:#bfe0ff;font-weight:bold}
+.project-details>summary::-webkit-details-marker{display:none}
+.project-details>summary::after{content:"＋";float:right;color:var(--cyan);font-size:18px}
+.project-details[open]>summary::after{content:"−"}
+.project-details[open]>.investment{padding:0 18px 18px}
+.project-details .section-intro{margin-top:22px}
+@media(max-width:760px){.compact-hero{padding:22px 8px 18px}.project-details>summary{padding:13px}}
 </style>
 </head>
 
@@ -386,30 +399,28 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <div class="site-nav">
   <div class="brand">VIRIFIXO <span style="font-size:11px;color:var(--muted)">EN | AR</span></div>
   <nav aria-label="Main navigation | التنقل الرئيسي">
+    <a href="#workspace">Start a Check | ابدأ الفحص</a>
     <a href="#about-project">About | عن المشروع</a>
-    <a href="#roadmap">Roadmap | خارطة التطوير</a>
-    <a href="#business-model">Business Model | نموذج العمل</a>
-    <a href="#workspace">Try VIRIFIXO | جرّب المنصة</a>
     <a href="privacy-policy.html">Privacy | الخصوصية</a>
     <a href="terms-of-service.html">Terms | الشروط</a>
-    <a href="review-guide.html">Technical Review Guide | دليل المراجعة الفنية</a>
+    <a href="review-guide.html">Review Guide | دليل المراجعة</a>
   </nav>
 </div>
 
 
-<header>
+<header class="compact-hero">
   <div class="logo">VIRIFIXO</div>
-  <div class="subtitle">Video, Image &amp; Media Source Verification | منصة التحقق من الفيديوهات والصور والمصادر الإعلامية</div>
-  <p class="version">VERSION 6.0 · ENGLISH + ARABIC INTERFACE · ADVANCED MEDIA VERIFICATION</p>
+  <div class="subtitle">Review media. Examine the evidence. | راجع المحتوى وافحص الأدلة.</div>
+  <p class="version">BILINGUAL MEDIA REVIEW DEMO · VERSION 6.0</p>
+  <p class="hero-copy">A simple starting point to review YouTube sources and local image or video files. Results depend on the checks actually performed. | نقطة بداية بسيطة لمراجعة مصادر YouTube وملفات الصور والفيديو محلياً. وتعتمد النتائج على الفحوص المنفذة فعلياً.</p>
+  <div class="hero-actions">
+    <a href="#workspace">Start a Check | ابدأ الفحص</a>
+  </div>
 </header>
 
-  <p class="hero-copy">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
-  <div class="hero-actions">
-    <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
-    <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
-  </div>
-
-<section class="investment" id="about-project" aria-labelledby="project-title">
+<details class="project-details" id="about-project">
+  <summary>About VIRIFIXO, roadmap &amp; partnership | عن VIRIFIXO وخارطة التطوير والشراكة</summary>
+<section class="investment" aria-labelledby="project-title">
   <div class="section-intro">
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
     <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
@@ -427,13 +438,13 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
   <div class="roadmap">
     <article class="roadmap-card current">
-      <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
-      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
+      <span class="tag">Present in demo code · testing pending | موجود في كود النسخة التجريبية · الاختبار لم يكتمل</span>
+      <h3>Demo Functions Under Verification | وظائف تجريبية قيد التحقق</h3>
       <ul>
-        <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
-        <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
-        <li>Read available image EXIF metadata, including camera, date, and location fields when present. | قراءة بيانات EXIF المتاحة في الصور، بما فيها بيانات الكاميرا والتاريخ والموقع عند وجودها.</li>
-        <li>Extract five sample video frames for visual review. | استخراج خمس عينات إطارات من الفيديو للمراجعة البصرية.</li>
+        <li>YouTube URL request path is present; successful server verification has not yet been confirmed. | مسار طلب فحص روابط YouTube موجود؛ ولم يُؤكد نجاح الفحص الفعلي بعد.</li>
+        <li>Local image and video preview is implemented; acceptance testing is pending. | معاينة الصور والفيديو محلياً موجودة؛ واختبارات القبول لم تكتمل.</li>
+        <li>Image EXIF reading is implemented for available embedded fields; results require testing with known sample files. | قراءة بيانات EXIF المضمنة موجودة؛ وتحتاج النتائج إلى اختبار بملفات معروفة.</li>
+        <li>Five-frame extraction is present in the demo; successful extraction still requires documented testing. | استخراج خمسة إطارات موجود في النسخة التجريبية؛ ولا يزال نجاحه بحاجة إلى اختبار موثق.</li>
       </ul>
     </article>
     <article class="roadmap-card future">
@@ -450,7 +461,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="section-intro" id="business-model" style="margin-top:38px">
     <span class="eyebrow">INVESTMENT & PARTNERSHIP</span>
     <h2>Investment & Partnership Opportunities | فرص الاستثمار والشراكة</h2>
-    <p>VIRIFIXO seeks technical, media, and investment collaboration to develop the product, test it, and expand its use. | يستهدف المشروع بناء تعاون تقني وإعلامي واستثماري لتطوير المنتج واختباره وتوسيع نطاق استخدامه.</p>
+    <p>Exploring technical and media collaboration to test and develop VIRIFIXO. | استكشاف فرص التعاون التقني والإعلامي لاختبار VIRIFIXO وتطويره.</p>
   </div>
   <div class="feature-grid">
     <article class="feature-card"><div class="symbol">🤝</div><h3>Technology Partnership | شراكة تقنية</h3><p>Joint development of the technical infrastructure and verification services under a defined scope and IP agreement. | تطوير مشترك للبنية التقنية وخدمات التحليل والتحقق، وفق نطاق عمل وحقوق ملكية محددة.</p></article>
@@ -477,6 +488,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
   <p class="muted" style="font-size:12px;margin-top:14px">Professional note: Metadata and platform information are supporting indicators, not conclusive proof that content is authentic or false. Roadmap items are proposed future capabilities and are not represented as currently available. | ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. والخصائص الواردة في خارطة التطوير مقترحات مستقبلية وليست متاحة حالياً.</p>
 </section>
+</details>
 
 
 <section class="panel" id="workspace">
