@@ -31,7 +31,7 @@ public class IncomingSharePlugin extends Plugin {
         super.load();
         Intent launchIntent = getActivity().getIntent();
         if (launchIntent != null) {
-            acceptIntent(launchIntent, false);
+            acceptIntent(launchIntent, true);
         }
     }
 
