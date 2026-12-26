@@ -93,7 +93,7 @@ export function patchMainActivity(source) {
     "                getBridge().getWebView().evaluateJavascript(",
     `                    "(function(){if(typeof window.virifixoReceiveSharedText==='function'){window.virifixoReceiveSharedText(" + quotedText + ");return 'delivered';}return 'pending';})()",`,
     "                    value -> {",
-    "                        if ((value == null || value.contains(\\"pending\\")) && retries++ < 60) {",
+    '                        if ((value == null || value.contains("pending")) && retries++ < 60) {',
     "                            handler.postDelayed(retryTask, 250);",
     "                        }",
     "                    }",
