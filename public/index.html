@@ -1446,7 +1446,7 @@ documentPhotoButton.addEventListener("click", async () => {
       ? "SHA-256: " + hash.hash
       : "SHA-256: " + hash.status + " — " + hash.summary;
     const limits = document.createElement("p");
-    limits.textContent = "Limits: no document authenticity, face matching, liveness, malware or forgery detection. | الحدود: لا يتم التحقق من أصالة الوثيقة أو مطابقة الوجه أو الحيوية أو الفيروسات أو التزوير.";
+    limits.textContent = "Human review still required: white plain background, face centred and 70–80% coverage, front-facing eyes, shadows, single person, and photo age (within six months). No authenticity, face match, liveness, malware or forgery detection. | يلزم فحص بشري للخلفية البيضاء والوجه وتمركزه ونسبة ظهوره 70–80% واتجاه النظر والظلال وحداثة الصورة (خلال ستة أشهر). لا يتم كشف التزوير أو إثبات الأصالة." + (selection ? " Official source: https://visa.visitsaudi.com/Home/PhotoSpecifications" : "");
     documentPhotoResult.append(title, summary, list, hashLine, limits);
     documentPhotoStatus.textContent = "Local review completed. No upload was made. | اكتملت المراجعة محلياً. لم يتم رفع الملف.";
   } catch (error) {
