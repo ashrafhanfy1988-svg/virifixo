@@ -7,6 +7,7 @@ on:
     paths:
       - "shared/document-verification/**"
       - "public/index.html"
+      - "public/shared/document-verification/**"
       - ".github/workflows/document-verification.yml"
   pull_request:
     branches:
