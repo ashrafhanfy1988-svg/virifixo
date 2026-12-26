@@ -8,7 +8,7 @@
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "android:build:debug": "cd android && ./gradlew assembleDebug",
-    "test": "node --test scripts/*.test.mjs",
+    "test": "node --test scripts/*.test.mjs shared/document-verification/tests/*.test.cjs",
     "android:configure-native": "node scripts/configure-android-native.mjs"
   },
   "dependencies": {
