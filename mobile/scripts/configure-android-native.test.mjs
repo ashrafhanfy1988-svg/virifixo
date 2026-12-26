@@ -35,6 +35,24 @@ public class MainActivity extends BridgeActivity {}
   assert.equal(patchMainActivity(output), output);
 });
 
+test("MainActivity patch preserves an existing class body and does not duplicate lifecycle methods", () => {
+  const source = `package com.virifixo.mobile.safetytest;
+import com.getcapacitor.BridgeActivity;
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+    }
+}
+`;
+  const output = patchMainActivity(source);
+  assert.equal((output.match(/public void onCreate\\(/g) || []).length, 1);
+  assert.match(output, /deliverVIRIFIXOSharedText\\(getIntent\\(\\), 0\\)/);
+  assert.match(output, /deliverVIRIFIXOSharedText\\(intent, 0\\)/);
+  assert.equal((output.match(/\\{/g) || []).length, (output.match(/\\}/g) || []).length);
+  assert.equal(patchMainActivity(output), output);
+});
+
 test("debug update increments Android version identity without changing package id", () => {
   const output = patchGradle('defaultConfig { versionCode 1; versionName "1.0" }');
   assert.match(output, /versionCode 2/);
