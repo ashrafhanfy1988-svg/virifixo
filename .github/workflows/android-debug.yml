@@ -1,3 +1,4 @@
+# CI rerun after Android native share configuration syntax fix (2026-12-26)
 name: Android debug build
 
 on:
