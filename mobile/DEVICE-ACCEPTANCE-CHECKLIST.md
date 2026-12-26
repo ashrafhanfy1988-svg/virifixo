@@ -16,7 +16,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Existing VIRIFIXO app updates in place; no duplicate app icon/package is created.
 - [ ] App label is VIRIFIXO.
-- [ ] App version is 1.1.0 / version code 2.
+- [ ] App version is 1.2.0 / version code 3.
 - [ ] Android reports no signature conflict and no unexpected reinstallation prompt.
 - [ ] App launches with network disabled and reaches its local home screen.
 
