@@ -382,7 +382,12 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .compact-hero .version{margin-top:12px}
 .compact-hero .hero-copy{max-width:640px;margin:10px auto 0;font-size:14px}
 .compact-hero .hero-actions{margin-top:16px}
-.project-details{margin:0 0 18px;border:1px solid var(--border);border-radius:12px;background:#101a2b;overflow:hidden}
+.project-details,.secondary-details{margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:#101a2b;overflow:hidden}
+.secondary-details>summary{cursor:pointer;list-style:none;padding:13px 16px;color:#bfe0ff;font-weight:600}
+.secondary-details>summary::-webkit-details-marker{display:none}
+.secondary-details>summary::after{content:"＋";float:right;color:var(--cyan)}
+.secondary-details[open]>summary::after{content:"−"}
+.secondary-details[open]>.panel{padding-top:4px}
 .project-details>summary{cursor:pointer;list-style:none;padding:15px 18px;color:#bfe0ff;font-weight:bold}
 .project-details>summary::-webkit-details-marker{display:none}
 .project-details>summary::after{content:"＋";float:right;color:var(--cyan);font-size:18px}
@@ -492,7 +497,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
 
 <section class="panel" id="workspace">
-  <h2>🔎 YouTube Channel or Video Check | فحص قناة أو فيديو YouTube</h2>
+  <h2>🔎 YouTube Check | فحص YouTube</h2>
 
   <div class="url-field">
     <label for="channel">Channel URL | رابط القناة</label>
@@ -508,11 +513,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
       autocomplete="url" aria-describedby="youtubeInputHelp">
   </div>
 
-  <p class="muted" id="youtubeInputHelp">
-    Enter one channel URL or one video URL only. | أدخل رابط قناة أو فيديو واحداً فقط.
-    Public data is requested through YouTube Data API v3 by the VIRIFIXO server. Do not enter an API key on this page. | يتم جلب البيانات العامة عبر YouTube Data API v3 من خادم VIRIFIXO. لا تضع مفتاح API في هذه الصفحة.
-  </p>
-  <p class="muted" style="font-size:13px">باستخدام فحص YouTube، أقر بأنني قرأت <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy | سياسة الخصوصية</a> و<a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Use | شروط الاستخدام</a> وأوافق على الالتزام <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service | شروط خدمة YouTube</a>.</p>
+  <p class="muted" id="youtubeInputHelp">Enter one public channel or video URL. | أدخل رابطاً عاماً واحداً لقناة أو فيديو.</p>
+  <p class="muted" style="font-size:12px">By continuing, you agree to the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>, <a href="terms-of-service.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a>. | بالمتابعة، توافق على سياسة الخصوصية وشروط الاستخدام وشروط YouTube.</p>
   <label style="display:flex;align-items:center;gap:9px;font-weight:normal"><input id="policyConsent" type="checkbox" style="width:18px;height:18px"> I agree to continue after reviewing the policies and terms | أوافق على المتابعة بعد قراءة السياسات والشروط</label>
 
   <button class="primary" id="verify" type="button">
@@ -520,12 +522,12 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </button>
 
   <div class="status" id="status" role="status" aria-live="polite">
-    VIRIFIXO is ready to receive a verification request. | VIRIFIXO جاهز لاستقبال طلب الفحص.
+    No check performed yet. | لم يتم تنفيذ أي فحص بعد.
   </div>
 </section>
 
 <section class="panel">
-  <h2>📁 Image or Video File Analysis | تحليل ملف فيديو أو صورة</h2>
+  <h2>📁 Local File Check | فحص ملف محلي</h2>
 
   <div class="file-picker-group">
     <label for="file">Choose an Image or Video File | اختر ملف صورة أو فيديو</label>
@@ -538,12 +540,9 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
     Select an image to enable analysis | اختر صورة لتفعيل التحليل
   </button>
-  <p class="muted" id="fileSelectionHelp">Choose one image to enable EXIF analysis, or a video to preview it and extract sample frames. | اختر صورة لتفعيل تحليل EXIF، أو فيديو لمعاينته واستخراج إطارات منه.</p>
+  <p class="muted" id="fileSelectionHelp">Choose one image or video. | اختر صورة أو فيديو واحداً.</p>
 
-  <p class="muted">
-    Files are previewed and their basic information is analyzed locally in your browser. | تتم معاينة الملفات وتحليل بياناتها الأساسية محلياً داخل المتصفح.
-    This page does not upload the selected file to the server. | لا يتم رفع الملف إلى الخادم بواسطة هذه الصفحة.
-  </p>
+  <p class="muted">Preview and basic file review happen in your browser. The file is not uploaded. | تتم المعاينة والمراجعة الأساسية داخل المتصفح، ولا يتم رفع الملف.</p>
 
   <div id="fileInfo" class="status">
     No file selected. | لم يتم اختيار ملف.
@@ -566,16 +565,15 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
-  <h2>🔬 EXIF Metadata Analysis | تحليل البيانات الوصفية EXIF</h2>
-  <p class="muted">
-    Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
-    when this information is embedded in the image. | إذا كانت هذه البيانات موجودة داخل الصورة.
-  </p>
-  <div id="exifInfo" class="status" aria-live="polite">
-    Select an image in the section above, then click “Analyze Image Now”. | اختر صورة من القسم السابق، ثم اضغط «تحليل الصورة الآن».
-  </div>
-</section>
+<details class="secondary-details">
+  <summary>Image metadata details | تفاصيل بيانات الصورة</summary>
+  <section class="panel">
+    <p class="muted">Camera, date, software and location fields are shown only when embedded in the image. | تظهر بيانات الكاميرا والتاريخ والبرنامج والموقع عند وجودها داخل الصورة.</p>
+    <div id="exifInfo" class="status" aria-live="polite">
+      No image metadata checked yet. | لم يتم فحص بيانات صورة بعد.
+    </div>
+  </section>
+</details>
 
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
@@ -612,16 +610,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
       Start New Check | بدء فحص جديد
     </button>
   </div>
-</section>
-
-<section class="panel">
-  <h2>ℹ️ About VIRIFIXO | عن VIRIFIXO</h2>
-  <p>
-    VIRIFIXO is a media verification and digital analysis support platform designed to help journalists and media organizations collect and review indicators about image and video sources. | VIRIFIXO منصة مساعدة للتحقق الإعلامي والتحليل الرقمي، تهدف إلى مساعدة الصحفيين والمؤسسات الإعلامية على جمع المؤشرات المتعلقة بمصادر الصور والفيديوهات ومراجعتها.
-  </p>
-  <p class="muted">
-    Results are supporting indicators, not a final automated credibility judgment. | النتائج مؤشرات مساعدة وليست حكماً آلياً نهائياً على المصداقية.
-  </p>
 </section>
 
 <footer>
