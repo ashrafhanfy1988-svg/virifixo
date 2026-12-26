@@ -169,7 +169,9 @@ function validateChannelUrl(raw){
 }
 function renderYoutubeResult(data){
  lastYoutubeResult=data;reportData.youtubeError=null;if(!reportData.meta)beginReport();
- reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt:new Date().toISOString(),statistics:data.statistics||{},source:data.source,note:data.note};
+ const checkedAt=new Date().toISOString();
+ reportData.meta.createdAt=checkedAt;
+ reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt,statistics:data.statistics||{},source:data.source,note:data.note};
  persistYoutubeReport();
  const box=document.getElementById("youtubeResults");box.replaceChildren();
  const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
@@ -290,7 +292,7 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
   if(type==="video"&&(data.type!=="video"||data.videoId!==validatedYoutubeVideoId))throw new Error("The returned video ID does not match the submitted URL.");
   lastVerifiedType=type;verifiedYoutubeVideoId=type==="video"?validatedYoutubeVideoId:null;renderYoutubeResult(data);renderPreplaySafetyReport(raw,data);refreshYoutubePlayerAvailability();status.textContent=tr("YouTube metadata retrieved. The report below lists what was and was not checked; it is not a malware or authenticity clearance.","تم جلب بيانات YouTube. يوضح التقرير أدناه ما تم فحصه وما لم يتم؛ ولا يُعد تصريحاً بخلو المحتوى من البرمجيات الضارة أو إثباتاً لأصالته.");renderReport();go("report");
  }catch(e){
-  if(requestId===youtubeRequestId){const message=e.name==="AbortError"?tr("The request timed out. The server may be waking up; please try again.","انتهت مهلة الطلب. قد يكون الخادم قيد التشغيل؛ حاول مرة أخرى."): (e.message||tr("Could not connect to the VIRIFIXO server.","تعذر الاتصال بخادم VIRIFIXO."));status.textContent=message;reportData.youtubeError={type,urlType:type,message,checkedAt:new Date().toISOString()};renderReport();go("report");}
+  if(requestId===youtubeRequestId){const message=e.name==="AbortError"?tr("The request timed out. The server may be waking up; please try again.","انتهت مهلة الطلب. قد يكون الخادم قيد التشغيل؛ حاول مرة أخرى."): (e.message||tr("Could not connect to the VIRIFIXO server.","تعذر الاتصال بخادم VIRIFIXO."));status.textContent=message;const checkedAt=new Date().toISOString();if(!reportData.meta)beginReport();reportData.meta.createdAt=checkedAt;reportData.youtubeError={type,urlType:type,message,checkedAt};renderReport();go("report");}
  }finally{
   clearTimeout(timer);if(requestId===youtubeRequestId){activeYoutubeRequest=null;button.disabled=false;button.textContent=tr("Check with VIRIFIXO","الفحص عبر VIRIFIXO");}
  }
@@ -298,11 +300,19 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
 function buildCheckReportText(){
  const hasData=[reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].some(Boolean);
  if(!hasData)return null;
- const meta=reportData.meta||beginReport(),lines=[
+ const meta=reportData.meta||beginReport(),summary=document.getElementById("reportSummary");
+ const overall=summary.querySelector("strong")?.textContent.trim()||"NOT AVAILABLE";
+ const nextAction=summary.querySelector("p")?.textContent.trim()||"NOT AVAILABLE";
+ const lines=[
   "VIRIFIXO — UNIFIED EVIDENCE REPORT",
-  "Overall: "+document.getElementById("reportSummary").textContent.replace(/\n/g," | "),
-  "Report ID: "+meta.id,
-  "Generated: "+meta.createdAt,
+  "Overall:",
+  overall,
+  "Next action:",
+  nextAction,
+  "Report ID:",
+  meta.id,
+  "Generated:",
+  meta.createdAt,
   "",
   "YOUTUBE"
  ];
@@ -495,7 +505,8 @@ analyzeButton.addEventListener("click",async()=>{
   mediaPicker.disabled=false;analyzeButton.disabled=!selectedMediaFile;
   analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";
  }
- renderReport();go("report");
+ if(reportData.meta)reportData.meta.createdAt=new Date().toISOString();
+  renderReport();go("report");
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
