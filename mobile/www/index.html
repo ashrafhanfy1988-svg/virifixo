@@ -98,7 +98,17 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="analyzeMedia" type="button" disabled data-en="Analyze selected media" data-ar="تحليل الملف المحدد">Analyze selected media</button>
  <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div><div id="videoFrames" class="card" hidden><h2 data-en="Video frame samples" data-ar="عينات إطارات الفيديو">Video frame samples</h2><p data-en="Five frames sampled locally at evenly spaced points." data-ar="استخراج خمسة إطارات محلياً عند نقاط زمنية متباعدة بالتساوي.">Five frames sampled locally at evenly spaced points.</p><div id="frameGrid" class="actions"></div></div>
  <div class="note" data-en="Local prototype: JPEG EXIF fields and five video-frame samples are read on-device only. Results are indicative and do not prove authenticity." data-ar="يقرأ النموذج بعض حقول EXIF لصور JPEG ويستخرج محلياً خمس عينات من إطارات الفيديو. النتائج مؤشرات مساعدة ولا تثبت أصالة المحتوى.">JPEG EXIF fields and five evenly spaced video-frame samples are read locally on this device. Results are indicative only and do not prove authenticity.</div>
-
+ <div class="card" id="documentPhotoReview">
+  <div class="eyebrow" data-en="DOCUMENT PHOTO REVIEW" data-ar="مراجعة صور الوثائق">DOCUMENT PHOTO REVIEW</div>
+  <h2 data-en="Official document & immigration photo" data-ar="صور الوثائق الرسمية والهجرة">Official document &amp; immigration photo</h2>
+  <p data-en="Review a passport, visa, ID, residence permit or certificate photo locally. This checks file properties and available metadata only." data-ar="راجع صورة جواز السفر أو التأشيرة أو الهوية أو الإقامة أو الشهادة محلياً. يفحص هذا خصائص الملف والبيانات المتاحة فقط.">Review a passport, visa, ID, residence permit or certificate photo locally. This checks file properties and available metadata only.</p>
+  <label class="field" for="documentPhotoFile" data-en="Select document photo" data-ar="اختر صورة الوثيقة">Select document photo</label>
+  <input id="documentPhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
+  <button class="primary" id="reviewDocumentPhoto" type="button" disabled data-en="Review document photo" data-ar="مراجعة صورة الوثيقة">Review document photo</button>
+  <div class="status" id="documentPhotoStatus" aria-live="polite" data-en="No document photo selected. Files are reviewed locally and are not uploaded." data-ar="لم يتم اختيار صورة وثيقة. تتم المراجعة محلياً ولا يتم رفع الملفات.">No document photo selected. Files are reviewed locally and are not uploaded.</div>
+  <div id="documentPhotoResult" class="status" aria-live="polite" hidden></div>
+  <div class="note" data-en="Official compliance is NOT VERIFIED: no current authority-specific photo profile is connected yet. No passport authenticity, security-feature, face-match, liveness, malware or AI-forgery scan is performed. EXIF can be edited. SHA-256 identifies file bytes only." data-ar="مطابقة المواصفات الرسمية غير متحقق منها: لا يوجد بعد ملف مواصفات رسمي حديث حسب الجهة. لا يتم التحقق من أصالة جواز السفر أو السمات الأمنية أو مطابقة الوجه أو الحيوية أو الفيروسات أو التزييف بالذكاء الاصطناعي. يمكن تعديل EXIF. وتحدد SHA-256 بايتات الملف فقط.">Official compliance is NOT VERIFIED: no current authority-specific photo profile is connected yet. No passport authenticity, security-feature, face-match, liveness, malware or AI-forgery scan is performed. EXIF can be edited. SHA-256 identifies file bytes only.</div>
+ </div>
 </section>
 <section class="screen" id="safelink" hidden>
  <div class="eyebrow" data-en="LINK RISK REVIEW" data-ar="مراجعة مخاطر الروابط">LINK RISK REVIEW</div>
