@@ -24,7 +24,7 @@
     if(!deps.qr||typeof deps.qr.analyzePayload!=="function")return entry("qr_shield","VIRIFIXO local QR Shield","ERROR","QR analyzer is unavailable.",{},[]);
     try {
       const result=deps.qr.analyzePayload(payload);
-      const status=["BLOCK","HIGH_RISK"].includes(result.verdict)?"HIGH_RISK_INDICATORS":result.verdict==="CAUTION"?"REVIEW_REQUIRED":result.verdict==="REVIEW"?"INCONCLUSIVE":"NO_OBVIOUS_FLAGS";
+      const status=["BLOCK","HIGH_RISK"].includes(result.verdict)?"HIGH_RISK_INDICATORS":["CAUTION","SENSITIVE"].includes(result.verdict)?"REVIEW_REQUIRED":result.verdict==="REVIEW"?"INCONCLUSIVE":["INVALID","REJECTED"].includes(result.verdict)?"ERROR":"NO_OBVIOUS_FLAGS";
       return entry("qr_shield","VIRIFIXO local QR Shield",status,"Local QR payload indicators only; no destination was opened.",{type:result.type||"UNKNOWN",verdict:result.verdict||"UNKNOWN",host:result.host||null,indicators:result.indicators||[]},["No DNS, reputation, malware, certificate, or page-content check was performed."]);
     } catch(error) { return entry("qr_shield","VIRIFIXO local QR Shield","ERROR",error.message||"QR payload could not be analyzed.",{},[]); }
   }
