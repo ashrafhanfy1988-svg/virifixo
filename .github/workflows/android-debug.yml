@@ -49,6 +49,9 @@ jobs:
           node --check scripts/configure-persistent-debug-signing.mjs
 
 
+      - name: Run unified engine registry regression tests
+        run: node --test mobile/scripts/analysis-engine-registry.test.mjs
+
       - name: Validate backend and Android API integration
         run: node --check server.js && node --check mobile/www/safelink-privacy.js && node --check mobile/www/qr-shield.js && node --check mobile/www/qr-image.js && node --check mobile/www/security-tools.js && node mobile/scripts/validate-api-integration.mjs
 
