@@ -840,6 +840,30 @@ $("viewLocalFullReport").addEventListener("click", () => {
   $("imageResult").scrollIntoView({behavior:"smooth", block:"start"});
 });
 
+// Start each check with a clean result area so reports from different files/sources never mix.
+function clearPreviousCheckResults() {
+  localMediaRunId++;
+  youtubeReportCreatedAt = null;
+  if (standaloneReportWindow && !standaloneReportWindow.closed) standaloneReportWindow.close();
+  standaloneReportWindow = null;
+
+  $("result").style.display = "none";
+  $("imageResult").style.display = "none";
+  $("localQuickResult").style.display = "none";
+  $("report").replaceChildren();
+  $("channelHeader").replaceChildren();
+  $("reportTime").textContent = "";
+  $("youtubeQuickGrid").replaceChildren();
+  $("youtubeFullEvidence").classList.add("is-collapsed");
+  $("viewYoutubeFullReport").textContent = "View Full Evidence Report | عرض تقرير الأدلة الكامل";
+  $("imageReportPreview").replaceChildren();
+  $("imageReportFields").replaceChildren();
+  $("imageReportTime").textContent = "";
+  $("localQuickFile").textContent = "";
+  $("localQuickGrid").replaceChildren();
+  $("localQuickNote").textContent = "";
+}
+
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
   const channel = $("channel").value.trim();
@@ -882,6 +906,8 @@ $("verify").addEventListener("click", async () => {
     status(error.message || "Invalid URL | الرابط غير صالح.", "error");
     return;
   }
+
+  clearPreviousCheckResults();
 
   const button = $("verify");
   button.disabled = true;
@@ -1354,6 +1380,7 @@ async function buildLocalMediaVerificationReport(file, runId) {
 
 // Analyze the selected local image or video and build the unified report.
 $("analyzeImage").addEventListener("click", async () => {
+  clearPreviousCheckResults();
   $("localQuickResult").style.display = "block";
   $("localQuickFile").textContent = "Analyzing | جارٍ الفحص: " + (selectedLocalMediaFile ? selectedLocalMediaFile.name : "");
   $("localQuickGrid").replaceChildren();
