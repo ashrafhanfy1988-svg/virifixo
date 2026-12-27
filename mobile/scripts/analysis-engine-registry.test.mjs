@@ -62,6 +62,7 @@ test("sensitive QR payloads require review and never expose secret values",()=>{
  assert.doesNotMatch(JSON.stringify(wifi),/private-password/);
  const token=registry.buildReport({qrPayload:"https://example.com/callback?access_token=secret-token"}).checks.find(x=>x.id==="qr_shield");
  assert.equal(token.status,"REVIEW_REQUIRED");
+ assert.equal(registry.buildReport({qrPayload:"https://example.com/callback?access_token=secret-token"}).outcome,"REVIEW_REQUIRED");
  assert.doesNotMatch(JSON.stringify(token),/secret-token/);
 });
 
