@@ -1,0 +1,25 @@
+name: Render website Docker build check
+
+on:
+  push:
+    branches:
+      - fix/render-production-static-site-docker-2026-12-27
+    paths:
+      - "Dockerfile"
+      - "nginx.conf"
+      - "public/**"
+      - ".github/workflows/render-docker-build-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build:
+    name: Build website image (no push, no deploy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out isolated fix branch
+        uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build --pull --tag virifixo-render-site:test .
