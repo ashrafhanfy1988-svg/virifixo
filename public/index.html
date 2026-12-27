@@ -180,6 +180,17 @@ input[type="file"] { cursor:pointer; }
 .report-value { display:block; margin-top:5px; direction:auto; unicode-bidi:plaintext; overflow-wrap:anywhere; }
 .report-summary { padding:14px; border:1px solid #725c2a; border-radius:10px; background:#332d20; margin:12px 0 16px; line-height:1.85; }
 .report-summary strong { display:block; color:var(--light); }
+.local-quick-result { border:1px solid var(--blue); border-radius:14px; padding:18px; margin:18px 0; background:linear-gradient(145deg,#152943,#101a2b); }
+.local-quick-result h2 { margin-bottom:6px; }
+.local-quick-file { color:var(--light); overflow-wrap:anywhere; font-weight:700; margin:8px 0 14px; }
+.local-quick-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:14px 0; }
+.local-quick-card { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:13px; }
+.local-quick-card strong { display:block; color:var(--light); margin-bottom:5px; }
+.local-quick-card span { display:block; font-weight:700; color:var(--gold); }
+.local-quick-card p { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
+.local-quick-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.local-quick-actions button { flex:1 1 220px; }
+@media print { .local-quick-actions { display:none !important; } }
 .report-evidence-heading { margin:18px 0 8px; color:var(--light); }
 
 .warning {
@@ -587,6 +598,17 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </section>
 </details>
 
+<section class="panel result local-quick-result" id="localQuickResult" aria-labelledby="localQuickTitle" aria-live="polite">
+  <h2 id="localQuickTitle">🛡️ Your First Result | النتيجة الأولية</h2>
+  <p class="muted">A quick, honest summary. Open the full report for evidence and limitations. | ملخص سريع وصادق. افتح التقرير الكامل لمراجعة الأدلة والحدود.</p>
+  <div class="local-quick-file" id="localQuickFile"></div>
+  <div class="local-quick-grid" id="localQuickGrid"></div>
+  <p class="muted" id="localQuickNote"></p>
+  <div class="local-quick-actions">
+    <button class="secondary" id="viewLocalFullReport" type="button">View Full Evidence Report | عرض تقرير الأدلة الكامل</button>
+  </div>
+</section>
+
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🛡️ Local Media Verification Report | تقرير التحقق من الملفات المحلية</h2>
   <p class="muted">Evidence-based results for the selected image or video. Checks that were not executed remain clearly marked as not checked. | نتائج قائمة على الأدلة للصورة أو الفيديو المحدد. الفحوص التي لم تُنفذ ستظل موضحة بأنها لم تُفحص.</p>
@@ -857,6 +879,9 @@ function openVerificationReport() {
 }
 
 $("viewReport").addEventListener("click", openVerificationReport);
+$("viewLocalFullReport").addEventListener("click", () => {
+  $("imageResult").scrollIntoView({behavior:"smooth", block:"start"});
+});
 
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
@@ -1057,6 +1082,10 @@ $("file").addEventListener("change", async event => {
   selectedVideoMetadata = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("localQuickResult").style.display = "none";
+  $("localQuickFile").textContent = "";
+  $("localQuickGrid").replaceChildren();
+  $("localQuickNote").textContent = "";
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = false;
@@ -1176,8 +1205,43 @@ async function analyzeExif(file, runId) {
   }
 }
 
+// Show the three user-facing outcomes before the technical evidence details.
+function renderLocalQuickResult(file, runId) {
+  if (runId !== localMediaRunId) return;
+  const section = $("localQuickResult");
+  const fileLabel = $("localQuickFile");
+  const grid = $("localQuickGrid");
+  fileLabel.textContent = "File | الملف: " + file.name;
+  grid.replaceChildren();
+  const cards = [
+    ["Safety", "السلامة", "Not verified", "لم يتم التحقق", "No malware scan was run.", "لم يُشغّل فحص للبرمجيات الضارة."],
+    ["Authenticity", "الأصالة", "Not verified", "لم يتم التحقق", "No manipulation or AI-origin engine was run.", "لم يُشغّل محرك لكشف التلاعب أو التوليد بالذكاء الاصطناعي."],
+    ["Source", "المصدر", "File evidence only", "أدلة الملف فقط", "File properties and available metadata only; original source is not established.", "خصائص الملف والبيانات المتاحة فقط؛ لم يتم إثبات المصدر الأصلي."]
+  ];
+  cards.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "local-quick-card";
+    const title = document.createElement("strong");
+    title.dir = "ltr";
+    title.textContent = item[0];
+    const titleAr = document.createElement("strong");
+    titleAr.dir = "rtl";
+    titleAr.textContent = item[1];
+    const state = document.createElement("span");
+    state.textContent = item[2] + " | " + item[3];
+    const note = document.createElement("p");
+    note.textContent = item[4] + " | " + item[5];
+    card.append(title, titleAr, state, note);
+    grid.appendChild(card);
+  });
+  $("localQuickNote").textContent =
+    "This is not a clean bill of health. Virus scanning, device/account compromise checks, and authenticity analysis were not performed. | هذه النتيجة لا تعني أن الملف سليم؛ لم يتم فحص الفيروسات أو اختراق الجهاز/الحساب أو تحليل الأصالة.";
+  section.style.display = "block";
+}
+
 // Build one local-media report for images and videos. Never imply unchecked engines ran.
 async function buildLocalMediaVerificationReport(file, runId) {
+  renderLocalQuickResult(file, runId);
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1331,6 +1395,11 @@ async function buildLocalMediaVerificationReport(file, runId) {
 
 // Analyze the selected local image or video and build the unified report.
 $("analyzeImage").addEventListener("click", async () => {
+  $("localQuickResult").style.display = "block";
+  $("localQuickFile").textContent = "Analyzing | جارٍ الفحص: " + (selectedLocalMediaFile ? selectedLocalMediaFile.name : "");
+  $("localQuickGrid").replaceChildren();
+  $("localQuickNote").textContent = "Reading available file properties and metadata. No antivirus or authenticity engine is being run. | جارٍ قراءة خصائص الملف والبيانات المتاحة. لا يتم تشغيل محرك مضاد فيروسات أو تحليل أصالة.";
+  $("localQuickResult").scrollIntoView({behavior:"smooth", block:"start"});
   const file = selectedLocalMediaFile;
   if (!file) {
     $("fileInfo").textContent = "Select an image or video first. | اختر صورة أو فيديو أولاً.";
@@ -1495,6 +1564,10 @@ $("reset").addEventListener("click", () => {
   selectedVideoMetadata = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("localQuickResult").style.display = "none";
+  $("localQuickFile").textContent = "";
+  $("localQuickGrid").replaceChildren();
+  $("localQuickNote").textContent = "";
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
