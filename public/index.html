@@ -1189,7 +1189,7 @@ async function analyzeExif(file, runId) {
   }
 }
 
-// Show the three user-facing outcomes before the technical evidence details.
+// Put the requested security and authenticity checks in the first result, not behind the full report.
 function renderLocalQuickResult(file, runId) {
   if (runId !== localMediaRunId) return;
   const section = $("localQuickResult");
@@ -1198,9 +1198,12 @@ function renderLocalQuickResult(file, runId) {
   fileLabel.textContent = "File | الملف: " + file.name;
   grid.replaceChildren();
   const cards = [
-    ["Safety", "السلامة", "Not verified", "لم يتم التحقق", "No malware scan was run.", "لم يُشغّل فحص للبرمجيات الضارة."],
-    ["Authenticity / AI Detection", "الأصالة / كشف المحتوى المصنوع بالذكاء الاصطناعي", "AI-generated: Not analyzed", "المحتوى المصنوع بالذكاء الاصطناعي: لم يتم التحليل", "No AI-generation or AI-manipulation detector was run.", "لم يتم تشغيل محرك لكشف التوليد أو التعديل بالذكاء الاصطناعي."],
-    ["Source", "المصدر", "File evidence only", "أدلة الملف فقط", "File properties and available metadata only; original source is not established.", "خصائص الملف والبيانات المتاحة فقط؛ لم يتم إثبات المصدر الأصلي."]
+    ["AI-Generated / AI-Manipulated", "كشف التوليد أو التعديل بالذكاء الاصطناعي", "Not analyzed", "لم يتم التحليل", "No validated AI-media detector was run; this image cannot yet be classified as AI-generated or genuine.", "لم يتم تشغيل محرك موثوق لكشف صور الذكاء الاصطناعي؛ لذلك لا يمكن تصنيف الصورة كمولّدة أو أصلية."],
+    ["Virus / Malware", "الفيروسات والبرمجيات الضارة", "Not scanned", "لم يتم الفحص", "No antivirus or malware scanner was run on this file.", "لم يتم تشغيل مضاد فيروسات أو ماسح برمجيات ضارة على هذا الملف."],
+    ["Hacker / Compromise", "الاختراق / الاستيلاء على الحساب", "Not assessed", "لم يتم التقييم", "A media file alone cannot determine whether a device or account has been hacked.", "لا يمكن لملف صورة وحده تحديد ما إذا كان جهاز أو حساب قد تعرض للاختراق."],
+    ["Safety", "السلامة", "Not verified", "لم يتم التحقق", "The file has not passed a malware or comprehensive safety scan.", "لم يجتز الملف فحص برمجيات ضارة أو فحص سلامة شامل."],
+    ["Authenticity / Manipulation", "الأصالة / التلاعب", "Not verified", "لم يتم التحقق", "No forensic authenticity or image-manipulation analysis was performed.", "لم يتم إجراء تحليل جنائي رقمي لأصالة الصورة أو التلاعب بها."],
+    ["Source", "المصدر", "File evidence only", "أدلة الملف فقط", "Only file properties and available metadata are shown; the original source is not established.", "المعروض هو خصائص الملف والبيانات الوصفية المتاحة فقط؛ لم يتم إثبات المصدر الأصلي."]
   ];
   cards.forEach(item => {
     const card = document.createElement("div");
@@ -1219,7 +1222,7 @@ function renderLocalQuickResult(file, runId) {
     grid.appendChild(card);
   });
   $("localQuickNote").textContent =
-    "This is not a clean bill of health. Virus scanning, device/account compromise checks, and authenticity analysis were not performed. | هذه النتيجة لا تعني أن الملف سليم؛ لم يتم فحص الفيروسات أو اختراق الجهاز/الحساب أو تحليل الأصالة.";
+    "Important: these checks are listed for transparency, but their detection engines have not run. Do not interpret these statuses as proof that the file is safe, genuine, or free of malware. | تنبيه: تظهر هذه الفحوص للوضوح والشفافية، لكن محركات الكشف لم تعمل بعد. لا تعتبر هذه الحالات دليلاً على أن الملف آمن أو أصلي أو خالٍ من البرمجيات الضارة.";
   section.style.display = "block";
 }
 
