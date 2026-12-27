@@ -1253,10 +1253,12 @@ async function buildLocalMediaVerificationReport(file) {
   try {
     if (window.crypto && window.crypto.subtle && file.arrayBuffer && file.size <= 100 * 1024 * 1024) {
       const digest = await window.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-    } else if (file.size > 100 * 1024 * 1024) {
-      shaStatus = "Not calculated: file exceeds the 100 MB in-browser hashing limit | لم تُحسب: الملف يتجاوز حد 100 ميجابايت للحساب داخل المتصفح";
       sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
       shaStatus = "Calculated locally in this browser | تم حسابها محلياً داخل المتصفح";
+    } else if (file.size > 100 * 1024 * 1024) {
+      shaStatus = "Not calculated: file exceeds the 100 MB in-browser hashing limit | لم تُحسب: الملف يتجاوز حد 100 ميجابايت للحساب داخل المتصفح";
+    } else {
+      shaStatus = "Not calculated: Web Crypto is unavailable in this browser context | لم تُحسب: واجهة التشفير غير متاحة في هذا المتصفح";
     }
   } catch (error) {
     shaStatus = "Calculation failed: " + error.message + " | فشل الحساب: " + error.message;
