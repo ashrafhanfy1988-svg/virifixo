@@ -50,7 +50,7 @@ test("Android web assets bundle the shared document engine and load scripts in d
  assert.equal(fs.readFileSync(path.join(mobileRoot,"engine.js"),"utf8"),fs.readFileSync(path.join(sharedRoot,"engine.js"),"utf8"));
  assert.equal(fs.readFileSync(path.join(mobileRoot,"profiles.js"),"utf8"),fs.readFileSync(path.join(sharedRoot,"profiles.js"),"utf8"));
  const html=fs.readFileSync(path.join(root,"www","index.html"),"utf8");
- assert.match(html,/src="document-verification\\/profiles\\.js"/);
- assert.match(html,/src="document-verification\\/engine\\.js"/);
- assert.match(html,/src="analysis-engine-registry\\.js"/);
+ assert.ok(html.includes('src="document-verification/profiles.js"'));
+ assert.ok(html.includes('src="document-verification/engine.js"'));
+ assert.ok(html.includes('src="analysis-engine-registry.js"'));
 });
