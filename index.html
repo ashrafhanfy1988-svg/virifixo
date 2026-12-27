@@ -939,8 +939,8 @@ $("file").addEventListener("change", async event => {
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
   selectedImageFile = isImage ? file : null;
-  $("analyzeImage").disabled = !isImage;
-  $("analyzeImage").textContent = isImage ? "🔬 تحليل الصورة الآن" : "اختر صورة أولاً لتحليلها";
+  $("analyzeImage").disabled = false;
+  $("analyzeImage").textContent = isImage ? "تحليل الصورة" : "تحليل الفيديو";
 
   $("frames").replaceChildren();
   $("frameSection").classList.toggle("hidden", !isVideo);
@@ -1049,7 +1049,11 @@ async function analyzeExif(file) {
 // زر بدء تحليل الصورة يدوياً
 $("analyzeImage").addEventListener("click", async () => {
   if (!selectedImageFile) {
-    $("exifInfo").textContent = "اختر صورة أولاً."; 
+    if ($("videoPreview").src) {
+      $("exifInfo").textContent = "لم يُنفذ تحليل أصالة أو فحص برمجيات خبيثة للفيديو. المتاح هو المعاينة واستخراج عينات الإطارات فقط.";
+      return;
+    }
+    $("exifInfo").textContent = "اختر صورة أو فيديو أولاً.";
     return;
   }
 
