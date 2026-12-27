@@ -46,7 +46,7 @@ test("invalid SafeLink input returns ERROR rather than a clean result",()=>{
 test("Android web assets bundle the shared document engine and load scripts in dependency order",()=>{
  const root=path.resolve(new URL("..",import.meta.url).pathname);
  const mobileRoot=path.join(root,"www","document-verification");
- const sharedRoot=path.resolve(root,"..","..","shared","document-verification");
+ const sharedRoot=path.resolve(root,"..","shared","document-verification");
  assert.equal(fs.readFileSync(path.join(mobileRoot,"engine.js"),"utf8"),fs.readFileSync(path.join(sharedRoot,"engine.js"),"utf8"));
  assert.equal(fs.readFileSync(path.join(mobileRoot,"profiles.js"),"utf8"),fs.readFileSync(path.join(sharedRoot,"profiles.js"),"utf8"));
  const html=fs.readFileSync(path.join(root,"www","index.html"),"utf8");
