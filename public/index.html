@@ -648,6 +648,7 @@ let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
 let selectedLocalMediaFile = null;
+let localMediaRunId = 0;
 let selectedImageDimensions = null;
 let selectedVideoMetadata = null;
 let imageExifData = null;
@@ -1023,6 +1024,7 @@ $("verify").addEventListener("click", async () => {
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
+  localMediaRunId++; // Invalidate any analysis for the previous selection.
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -1105,7 +1107,7 @@ $("file").addEventListener("change", async event => {
 });
 
 // تحليل EXIF
-async function analyzeExif(file) {
+async function analyzeExif(file, runId) {
   const output = $("exifInfo");
   output.textContent = "Analyzing metadata... | جارٍ تحليل البيانات الوصفية...";
 
@@ -1115,6 +1117,7 @@ async function analyzeExif(file) {
     }
 
     const tags = await ExifReader.load(file, {expanded:true});
+    if (runId !== localMediaRunId) return false;
     const data = tags.exif || {};
     const gps = tags.gps || {};
 
@@ -1168,13 +1171,13 @@ async function analyzeExif(file) {
     return true;
 
   } catch (error) {
-    output.textContent = "EXIF analysis failed | تعذر تحليل EXIF: " + error.message;
+    if (runId === localMediaRunId) output.textContent = "EXIF analysis failed | تعذر تحليل EXIF: " + error.message;
     return false;
   }
 }
 
 // Build one local-media report for images and videos. Never imply unchecked engines ran.
-async function buildLocalMediaVerificationReport(file) {
+async function buildLocalMediaVerificationReport(file, runId) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1263,6 +1266,7 @@ async function buildLocalMediaVerificationReport(file) {
   } catch (error) {
     shaStatus = "Calculation failed: " + error.message + " | فشل الحساب: " + error.message;
   }
+  if (runId !== localMediaRunId) return false;
 
   const dimensions = isImage && selectedImageDimensions
     ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px"
@@ -1319,8 +1323,10 @@ async function buildLocalMediaVerificationReport(file) {
     fields.appendChild(item);
   });
 
+  if (runId !== localMediaRunId) return false;
   $("imageReportTime").textContent = "Evidence, not assumptions. | الأدلة لا الافتراضات.";
   result.style.display = "block";
+  return true;
 }
 
 // Analyze the selected local image or video and build the unified report.
@@ -1331,25 +1337,28 @@ $("analyzeImage").addEventListener("click", async () => {
     return;
   }
   const button = $("analyzeImage");
+  const runId = ++localMediaRunId;
   const isImage = file.type.startsWith("image/");
   button.disabled = true;
   button.textContent = "Analyzing local media... | جارٍ تحليل الملف المحلي...";
   try {
     if (isImage) {
-      const ok = await analyzeExif(file);
-      if (!ok) return;
+      const ok = await analyzeExif(file, runId);
+      if (!ok || runId !== localMediaRunId) return;
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
     } else {
       imageExifData = null;
       $("exifInfo").textContent = "Image EXIF metadata does not apply to this video. | بيانات EXIF الخاصة بالصور لا تنطبق على هذا الفيديو.";
     }
-    await buildLocalMediaVerificationReport(file);
+    if (runId !== localMediaRunId) return;
+    await buildLocalMediaVerificationReport(file, runId);
+    if (runId !== localMediaRunId) return;
     button.textContent = isImage ? "Rebuild Image Report | إعادة إنشاء تقرير الصورة" : "Rebuild Video Report | إعادة إنشاء تقرير الفيديو";
   } catch (error) {
     $("fileInfo").textContent = "Local report generation failed: " + error.message + " | تعذر إنشاء التقرير المحلي: " + error.message;
     button.textContent = "Try Again | إعادة المحاولة";
   } finally {
-    button.disabled = false;
+    if (runId === localMediaRunId) button.disabled = false;
   }
 });
 
@@ -1469,8 +1478,9 @@ $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
 
 
-// بدء فحص جديد
+// بدء فحص جديد وإبطال أي تحليل محلي لم يكتمل.
 $("reset").addEventListener("click", () => {
+  localMediaRunId++;
   if (standaloneReportWindow && !standaloneReportWindow.closed) {
     standaloneReportWindow.close();
   }
