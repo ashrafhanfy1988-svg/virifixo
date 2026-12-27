@@ -644,6 +644,51 @@ footer{border-top:1px solid #293b54;margin-top:30px}
  const a=makeScreen("appAboutScreen",["عن المشروع","About VIRIFIXO"]);a.appendChild(aboutLong);
  shell.append(top,home,y,l,safe,qr,r,a);container.parentNode.insertBefore(shell,container);
  container.style.display="none";if(oldNav)oldNav.remove();if(oldHeader)oldHeader.remove();if(heroCopy)heroCopy.remove();if(heroActions)heroActions.remove();if(shortAbout)shortAbout.remove();if(footer)shell.appendChild(footer);
+
+ function bindText(selector,ar,en,index=0){const node=shell.querySelectorAll(selector)[index];if(node){node.dataset.ar=ar;node.dataset.en=en;}}
+ function bindMany(selector,items){shell.querySelectorAll(selector).forEach((node,i)=>{if(items[i]){node.dataset.ar=items[i][0];node.dataset.en=items[i][1];}});}
+ bindText("#workspace h2","🔎 فحص قناة أو فيديو YouTube","🔎 YouTube channel or video check");
+ bindText('label[for="channel"]',"رابط القناة","Channel URL");
+ bindText('label[for="video"]',"رابط الفيديو","Video URL");
+ bindText("#workspace .muted","أدخل رابط قناة أو فيديو واحداً فقط. يتم جلب البيانات العامة عبر YouTube Data API v3 من خادم VIRIFIXO. لا تضع مفتاح API في هذه الصفحة.","Enter one channel or video URL. Public data is retrieved through the VIRIFIXO server using YouTube Data API v3. Never put an API key on this page.");
+ bindText('#workspace label[style*="display:flex"]',"أوافق على المتابعة بعد قراءة السياسات والشروط","I agree to continue after reading the policies and terms");
+ bindText("#verify","بدء الفحص والتحقق","Analyze YouTube");
+ bindText("#status","VIRIFIXO 5.5 جاهز لاستقبال طلب الفحص.","VIRIFIXO is ready for a check.");
+ bindText('#file',"اختر ملفاً من جهازك","Choose a file from your device");
+ bindText("#analyzeImage","اختر صورة أولاً لتحليلها","Analyze local media");
+ bindText("#captureFrames","استخراج الإطارات","Extract video frames");
+ bindText("#frameSection h3","🎞️ استخراج إطارات الفيديو","🎞️ Extract video frames");
+ bindText("#exifInfo","اختر صورة من القسم السابق، ثم اضغط «تحليل الصورة الآن».","Choose an image, then analyze its metadata.");
+ bindText("#result h2","📋 تقرير VIRIFIXO","📋 VIRIFIXO Report");
+ bindText("#reportScope","هذا التقرير خاص بفحص رابط YouTube. تحليل الصور والفيديوهات المحلية يتم بشكل مستقل في القسمين السابقين.","This report contains the available results for the selected check.");
+ bindText("#result .warning","تنبيه مهني: جلب بيانات المنصة أو وجود بيانات EXIF لا يثبتان وحدهما أصالة المحتوى. كما أن غياب البيانات الوصفية لا يعني بالضرورة أن الصورة مزيفة.","Professional note: platform data or EXIF metadata alone do not prove authenticity. Missing metadata does not necessarily mean an image is fake.");
+ bindText("#reset","بدء فحص جديد","Start a new check");
+ bindMany("#about-project .section-intro h2",[
+  ["تقنية تساعد على فهم المحتوى قبل تداوله","Technology to help assess content before sharing"],
+  ["من النسخة التجريبية إلى الرؤية المستقبلية","From the current demo to the future roadmap"],
+  ["فرص الاستثمار والشراكة","Partnership opportunities"]
+ ]);
+ bindMany("#about-project .section-intro p",[
+  ["يجمع VIRIFIXO بين أدوات فحص أولية وواجهة منظمة لمراجعة بيانات المصادر والملفات، مع رؤية للتوسع نحو حلول تحقق إعلامي أكثر تقدماً.","VIRIFIXO combines preliminary checking tools with an organized interface for reviewing source and file data, with a vision to expand into more advanced media-verification solutions."],
+  ["نعرض هنا ما توفره الصفحة الحالية بشكل منفصل عن الخصائص المقترحة للتطوير.","This section separates current page capabilities from proposed future features."],
+  ["يستهدف المشروع بناء تعاون تقني وإعلامي واستثماري لتطوير المنتج واختباره وتوسيع نطاق استخدامه.","The project seeks technical, media and commercial collaboration to develop, test and expand the product."]
+ ]);
+ bindMany("#about-project .feature-card h3",[
+  ["مراجعة المصادر","Source review"],["تحليل الملفات","File analysis"],["استخراج الإطارات","Frame extraction"],
+  ["شراكة تقنية","Technology partnership"],["شراكة إعلامية","Media partnership"],["استثمار وتوسع","Investment and growth"]
+ ]);
+ bindMany("#about-project .feature-card p",[
+  ["إدخال روابط قنوات وفيديوهات YouTube واستعراض البيانات التي يعيدها خادم الفحص عند توافره.","Submit YouTube channel and video links and review data returned by the verification server when available."],
+  ["معاينة ملفات الصور والفيديو محلياً داخل المتصفح، وقراءة بيانات EXIF المتاحة للصور.","Preview image and video files locally in the browser and read available image EXIF metadata."],
+  ["استخراج عينات مرئية من الفيديو لتسهيل المراجعة البشرية ومقارنة محتوى اللقطات.","Extract visual samples from video to support human review and frame comparison."],
+  ["تطوير مشترك للبنية التقنية وخدمات التحليل والتحقق، وفق نطاق عمل وحقوق ملكية محددة.","Joint development of technical infrastructure and verification services under defined scope and IP terms."],
+  ["تجربة الأدوات مع غرف الأخبار والفرق الصحفية، وجمع الملاحظات لتحديد احتياجات الاستخدام الفعلية.","Pilot tools with newsrooms and journalism teams and gather feedback on real-world needs."],
+  ["بحث فرص التمويل والتوسع التجاري وبناء منتج مؤسسي قابل للتطوير وفق نتائج الاختبار والسوق.","Explore commercial expansion and build an enterprise product based on testing and market evidence."]
+ ]);
+ bindMany("#about-project .roadmap-card h3",[
+  ["VIRIFIXO 5.5 · Media Demo","VIRIFIXO 5.5 · Media Demo"],["VIRIFIXO · Future Roadmap","VIRIFIXO · Future Roadmap"]
+ ]);
+
  let currentLang="ar";
  function language(lang){currentLang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
  function show(id){shell.querySelectorAll(".app-screen").forEach(el=>el.classList.toggle("active",el.id===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="appReportScreen"&&report.style.display!=="block")empty.classList.remove("hidden");}
