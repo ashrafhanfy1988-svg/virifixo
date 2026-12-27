@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const require=createRequire(import.meta.url);
+const registry=require("../www/analysis-engine-registry.js");
+
+test("unconnected AI, malware and C2PA checks remain NOT_TESTED",()=>{
+ const report=registry.buildReport();
+ for(const id of ["ai_media_detection","malware_scan","c2pa_provenance"])assert.equal(report.checks.find(x=>x.id===id).status,"NOT_TESTED");
+ assert.equal(report.outcome,"PARTIAL_REVIEW");
+});
+test("SafeLink no-flags result is not represented as safe",()=>{
+ const check=registry.buildReport({url:"https://example.com/article"}).checks.find(x=>x.id==="safe_link");
+ assert.equal(check.status,"NO_OBVIOUS_FLAGS");assert.match(check.summary,/No obvious indicators/);
+ assert.doesNotMatch(check.summary,/safe|secure|clean/i);assert.ok(check.limitations.some(x=>/does not prove/i.test(x)));
+});
+test("SafeLink warning indicators promote review without claiming malware",()=>{
+ const report=registry.buildReport({url:"http://bit.ly/login?next=https%3A%2F%2Fevil.example"});
+ const check=report.checks.find(x=>x.id==="safe_link");
+ assert.equal(check.status,"HIGH_RISK_INDICATORS");assert.equal(report.outcome,"REVIEW_REQUIRED");
+ assert.doesNotMatch(check.summary,/malware detected|virus detected/i);
+});
+test("QR analysis output is privacy-safe and does not open the destination",()=>{
+ const check=registry.buildReport({qrPayload:"https://paypa1.example.com/login?token=secret-value"}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(check.status,"HIGH_RISK_INDICATORS");assert.doesNotMatch(JSON.stringify(check),/secret-value/);
+ assert.ok(check.limitations.some(x=>/No DNS/i.test(x)));
+});
+test("document review preserves measured-only and not-verified states",()=>{
+ const bytes=new TextEncoder().encode("image-placeholder"),file={type:"image/jpeg",size:bytes.length,arrayBuffer:async()=>bytes.buffer};
+ const check=registry.buildReport({document:{file,dimensions:{width:640,height:480},metadata:{Model:"Example"},selection:{country:"SA",authority:"unknown",documentType:"passport"}}}).checks.find(x=>x.id==="document_verification");
+ assert.equal(check.status,"PARTIAL_REVIEW");
+ assert.ok(check.evidence.checks.some(x=>x.status==="MEASURED_ONLY"));
+ assert.ok(check.evidence.checks.some(x=>x.status==="NOT_VERIFIED"));
+});
+test("missing inputs remain NOT_TESTED",()=>{
+ const checks=registry.buildReport({url:"",qrPayload:"",document:null}).checks;
+ for(const id of ["safe_link","qr_shield","document_verification"])assert.equal(checks.find(x=>x.id===id).status,"NOT_TESTED");
+});
+test("invalid SafeLink input returns ERROR rather than a clean result",()=>{
+ const report=registry.buildReport({url:"javascript:alert(1)"});
+ assert.equal(report.checks.find(x=>x.id==="safe_link").status,"ERROR");assert.equal(report.outcome,"INCOMPLETE");
+});
