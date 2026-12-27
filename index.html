@@ -690,7 +690,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
  ]);
 
  let currentLang="ar";
- function language(lang){currentLang=lang;window.VIRIFIXO_LANG=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
+ function language(lang){currentLang=lang;window.VIRIFIXO_LANG=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";if(window.VIRIFIXO_RENDER_REPORT)window.VIRIFIXO_RENDER_REPORT();try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
  function show(id){shell.querySelectorAll(".app-screen").forEach(el=>el.classList.toggle("active",el.id===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="appReportScreen"&&report.style.display!=="block")empty.classList.remove("hidden");}
  shell.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.open)));
  shell.querySelectorAll("[data-home]").forEach(btn=>btn.addEventListener("click",()=>show("appHomeScreen")));
@@ -759,6 +759,7 @@ function displayValue(value) {
 
 const reportEntries = new Map();
 let reportSequence = 0;
+const reportTitles = {"تقرير الوسائط المحلية":"Local Media Report","تقرير YouTube":"YouTube Report","نتيجة فحص YouTube":"YouTube Check Result"};
 const reportLabels = {
  "الرابط":"URL","العنوان":"Title","اسم القناة":"Channel name","معرف القناة":"Channel ID",
  "معرف الفيديو":"Video ID","تاريخ إنشاء القناة":"Channel creation date","تاريخ النشر":"Published date",
@@ -807,7 +808,7 @@ function renderUnifiedReport() {
   const section = document.createElement("section");
   section.className = "report-entry panel";
   const heading = document.createElement("h3");
-  heading.textContent = entry.title;
+  heading.textContent = lang === "ar" ? entry.title : (reportTitles[entry.title] || entry.title);
   section.appendChild(heading);
   if (entry.thumbnailUrl) {
    const image = document.createElement("img");
@@ -834,6 +835,7 @@ function renderUnifiedReport() {
  $("reportTime").textContent = (lang === "ar" ? "تاريخ تحديث التقرير: " : "Report updated: ") +
   new Date().toLocaleString(lang === "ar" ? "ar-SA" : "en-US");
 }
+window.VIRIFIXO_RENDER_REPORT = renderUnifiedReport;
 function report(title, data, thumbnailUrl) {
  $("result").style.display = "block";
  const category = /youtube|قناة|فيديو youtube/i.test(title) ? "youtube" : "local-media";
