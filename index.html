@@ -689,6 +689,30 @@ footer{border-top:1px solid #293b54;margin-top:30px}
   ["VIRIFIXO 5.5 · Media Demo","VIRIFIXO 5.5 · Media Demo"],["VIRIFIXO · Future Roadmap","VIRIFIXO · Future Roadmap"]
  ]);
 
+ bindMany("#about-project .roadmap-card .tag",[["متاح في النسخة التجريبية الحالية","Available in the current demo"],["رؤية تطويرية مقترحة","Proposed development roadmap"]]);
+ bindMany("#about-project .roadmap-card li",[
+  ["إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة /api/verify واستقبال البيانات إذا كان الخادم مهيأً ويعمل.","Submit a YouTube channel or video URL to /api/verify and receive data when the server is configured and available."],
+  ["معاينة ملفات الصور والفيديو محلياً داخل المتصفح.","Preview image and video files locally in the browser."],
+  ["قراءة بيانات EXIF المتاحة في الصور، بما فيها بيانات الكاميرا والتاريخ والموقع عند وجودها.","Read available image EXIF metadata, including camera, date and location fields when present."],
+  ["استخراج خمس عينات إطارات من الفيديو للمراجعة البصرية.","Extract five video frame samples for visual review."],
+  ["دمج تقنيات الذكاء الاصطناعي لرصد مؤشرات التلاعب بالصور والفيديو.","Integrate AI techniques to detect indicators of image and video manipulation."],
+  ["تحليل أعمق للبيانات الوصفية ومؤشرات المصدر والسياق الزمني والجغرافي عند توافر الأدلة.","Deeper analysis of metadata, source indicators and temporal/geographic context when evidence is available."],
+  ["تحليل الإطارات والمقاطع وإنتاج تقارير تحقق منظمة.","Analyze frames and clips and produce structured verification reports."],
+  ["واجهات API وتكاملات مخصصة للمؤسسات الإعلامية والجهات المهنية.","APIs and tailored integrations for media organizations and professional entities."]
+ ]);
+ bindMany("#about-project .revenue th",[["الخدمة المقترحة","Proposed service"],["نموذج الإيراد","Revenue model"]]);
+ bindMany("#about-project .revenue td",[
+  ["الاستخدام الفردي","Individual use"],["اشتراكات شهرية وسنوية","Monthly and annual subscriptions"],
+  ["المؤسسات الإعلامية","Media organizations"],["تراخيص مؤسسية","Enterprise licensing"],
+  ["خدمات التحقق المتقدمة","Advanced verification services"],["رسوم حسب الاستخدام","Usage-based fees"],
+  ["التكامل التقني API","API integrations"],["عقود وتراخيص","Contracts and licenses"],
+  ["التقارير المتخصصة","Specialized reports"],["رسوم مقابل الخدمة","Service fees"],
+  ["الحلول المخصصة","Custom solutions"],["عقود تطوير وتشغيل","Development and operations contracts"]
+ ]);
+ bindText("#about-project .partnership h3","نبحث عن شركاء يؤمنون بأهمية التحقق الإعلامي","Seeking partners who value media verification");
+ bindText("#about-project .partnership p","فرصة للتعاون مع المستثمرين والشركات التقنية والمؤسسات الإعلامية في تطوير VIRIFIXO واختبار تطبيقاته.","An opportunity to collaborate with investors, technology companies and media organizations to develop VIRIFIXO and test its applications.");
+ bindText("#about-project .partnership a","جرّب النسخة الحالية","Try the current demo");
+ bindText("#about-project > .muted","ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. كما أن الخصائص الواردة في خارطة التطوير تمثل مقترحات مستقبلية وليست ادعاءً بأنها متاحة حالياً.","Professional note: metadata and platform information are supporting indicators, not conclusive proof of authenticity or falsity. Roadmap items are future proposals, not claims of current availability.");
  let currentLang="ar";
  function language(lang){currentLang=lang;window.VIRIFIXO_LANG=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";if(window.VIRIFIXO_RENDER_REPORT)window.VIRIFIXO_RENDER_REPORT();try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
  function show(id){shell.querySelectorAll(".app-screen").forEach(el=>el.classList.toggle("active",el.id===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="appReportScreen"&&report.style.display!=="block")empty.classList.remove("hidden");}
