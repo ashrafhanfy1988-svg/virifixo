@@ -1198,8 +1198,23 @@ async function analyzeExif(file) {
     return true;
 
   } catch (error) {
+    // EXIF failure must not suppress the file fingerprint or the honest report.
     output.textContent = uiText("تعذر تحليل EXIF: ","Could not read EXIF: ") + error.message;
-    return false;
+    const fingerprint = await sha256Fingerprint(file).catch(() =>
+      uiText("تعذر حساب البصمة.","Fingerprint could not be calculated.")
+    );
+    report("تقرير الوسائط المحلية", {
+      "اسم الملف": file.name,
+      "نوع الملف": file.type || "غير محدد",
+      "حجم الملف": bytes(file.size),
+      "بصمة SHA-256": fingerprint,
+      "نتيجة EXIF": uiText("تعذر تحليل البيانات الوصفية: ","Metadata analysis failed: ") + error.message,
+      "فحص الفيروسات والبرمجيات الخبيثة": "لم يُنفذ",
+      "كشف التوليد أو التلاعب بالذكاء الاصطناعي": "لم يُنفذ",
+      "الحكم على الأصالة": "لم يتم التحقق",
+      "الخلاصة": "تعذر تحليل EXIF. لم يُنفذ فحص الفيروسات أو كشف التلاعب أو التحقق من الأصالة."
+    });
+    return true;
   }
 }
 
