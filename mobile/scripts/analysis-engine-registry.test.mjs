@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
 const require=createRequire(import.meta.url);
 const registry=require("../www/analysis-engine-registry.js");
 
@@ -39,4 +41,16 @@ test("missing inputs remain NOT_TESTED",()=>{
 test("invalid SafeLink input returns ERROR rather than a clean result",()=>{
  const report=registry.buildReport({url:"javascript:alert(1)"});
  assert.equal(report.checks.find(x=>x.id==="safe_link").status,"ERROR");assert.equal(report.outcome,"INCOMPLETE");
+});
+
+test("Android web assets bundle the shared document engine and load scripts in dependency order",()=>{
+ const root=path.resolve(new URL("..",import.meta.url).pathname);
+ const mobileRoot=path.join(root,"www","document-verification");
+ const sharedRoot=path.resolve(root,"..","..","shared","document-verification");
+ assert.equal(fs.readFileSync(path.join(mobileRoot,"engine.js"),"utf8"),fs.readFileSync(path.join(sharedRoot,"engine.js"),"utf8"));
+ assert.equal(fs.readFileSync(path.join(mobileRoot,"profiles.js"),"utf8"),fs.readFileSync(path.join(sharedRoot,"profiles.js"),"utf8"));
+ const html=fs.readFileSync(path.join(root,"www","index.html"),"utf8");
+ assert.match(html,/src="document-verification\\/profiles\\.js"/);
+ assert.match(html,/src="document-verification\\/engine\\.js"/);
+ assert.match(html,/src="analysis-engine-registry\\.js"/);
 });
