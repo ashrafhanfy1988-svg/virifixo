@@ -1,7 +1,7 @@
 "use strict";
 (function attach(root, factory) {
   const dependencies = typeof module === "object" && module.exports
-    ? { safeLink: require("./safelink-analyzer.js"), qr: require("./qr-shield.js"), document: require("../../shared/document-verification/engine.js") }
+    ? { safeLink: require("./safelink-analyzer.js"), qr: require("./qr-shield.js"), document: require("./document-verification/engine.js") }
     : { safeLink: root.VIRIFIXOSafeLinkAnalyzer, qr: root.VIRIFIXOQrShield, document: root.VIRIFIXODocumentVerification };
   const api = factory(dependencies);
   if (typeof module === "object" && module.exports) module.exports = api;
