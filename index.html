@@ -712,6 +712,9 @@ footer{border-top:1px solid #293b54;margin-top:30px}
  bindText("#about-project .partnership h3","نبحث عن شركاء يؤمنون بأهمية التحقق الإعلامي","Seeking partners who value media verification");
  bindText("#about-project .partnership p","فرصة للتعاون مع المستثمرين والشركات التقنية والمؤسسات الإعلامية في تطوير VIRIFIXO واختبار تطبيقاته.","An opportunity to collaborate with investors, technology companies and media organizations to develop VIRIFIXO and test its applications.");
  bindText("#about-project .partnership a","جرّب النسخة الحالية","Try the current demo");
+  const ipNote=$id("about-project").querySelector(".ip-note");
+  if(ipNote){const strong=ipNote.querySelector("strong");const remainder=ipNote.textContent.replace(strong?.textContent||"","").trim();if(strong){strong.dataset.ar="الملكية الفكرية والحقوق:";strong.dataset.en="Intellectual property and rights:";}const noteText=document.createElement("span");noteText.dataset.ar=remainder;noteText.dataset.en="Project assets include the name, identity, designs, interfaces, code owned by the project, documentation and independent developments. Rights for any joint development, license or technical contribution must be defined in writing before collaboration begins.";ipNote.replaceChildren(strong,document.createTextNode(" "),noteText);}
+
  bindText("#about-project > .muted","ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. كما أن الخصائص الواردة في خارطة التطوير تمثل مقترحات مستقبلية وليست ادعاءً بأنها متاحة حالياً.","Professional note: metadata and platform information are supporting indicators, not conclusive proof of authenticity or falsity. Roadmap items are future proposals, not claims of current availability.");
  let currentLang="ar";
  function language(lang){currentLang=lang;window.VIRIFIXO_LANG=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";if(window.VIRIFIXO_RENDER_REPORT)window.VIRIFIXO_RENDER_REPORT();try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
@@ -783,7 +786,7 @@ function displayValue(value) {
 
 const reportEntries = new Map();
 let reportSequence = 0;
-const reportTitles = {"تقرير الوسائط المحلية":"Local Media Report","تقرير YouTube":"YouTube Report","نتيجة فحص YouTube":"YouTube Check Result"};
+const reportTitles = {"تقرير الوسائط المحلية":"Local Media Report","تقرير YouTube":"YouTube Report","نتيجة فحص YouTube":"YouTube Check Result","نتائج فحص YouTube":"YouTube Check Results"};
 const reportLabels = {
  "الرابط":"URL","العنوان":"Title","اسم القناة":"Channel name","معرف القناة":"Channel ID",
  "معرف الفيديو":"Video ID","تاريخ إنشاء القناة":"Channel creation date","تاريخ النشر":"Published date",
@@ -862,7 +865,7 @@ function renderUnifiedReport() {
 window.VIRIFIXO_RENDER_REPORT = renderUnifiedReport;
 function report(title, data, thumbnailUrl) {
  $("result").style.display = "block";
- const category = /youtube|قناة|فيديو youtube/i.test(title) ? "youtube" : "local-media";
+ const category = (/youtube/i.test(title) || data["معرف القناة"] || data["معرف الفيديو"]) ? "youtube" : "local-media";
  reportSequence += 1;
  const reportId = "VF-" + new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0,14) + "-" + String(reportSequence).padStart(2,"0");
  const enriched = Object.assign({}, data, {"معرف التقرير":reportId});
