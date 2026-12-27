@@ -740,6 +740,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 
 
 const $ = id => document.getElementById(id);
+const uiText = (ar,en) => (window.VIRIFIXO_LANG || "ar") === "ar" ? ar : en;
 
 let currentFileURL = null;
 let selectedImageFile = null;
@@ -806,7 +807,7 @@ const reportLabels = {
  "نطاق المعالجة":"Processing scope","فحص الفيروسات والبرمجيات الخبيثة":"Malware scan",
  "كشف التوليد أو التلاعب بالذكاء الاصطناعي":"AI-generation / manipulation detection",
  "الحكم على الأصالة":"Authenticity verdict","الخلاصة":"Summary","بصمة SHA-256":"SHA-256 fingerprint",
- "معرف التقرير":"Report ID"
+ "معرف التقرير":"Report ID","تفسير بصمة SHA-256":"SHA-256 meaning"
 };
 function reportText(value) {
  if ((window.VIRIFIXO_LANG || "ar") === "ar") return value;
@@ -814,6 +815,7 @@ function reportText(value) {
   "لم يُنفذ":"NOT PERFORMED","لم يتم التحقق":"NOT VERIFIED","غير متوفر":"Not available",
   "غير محدد":"Not specified","تعذر حساب البصمة.":"Fingerprint calculation failed.",
   "غير متاح في هذا المتصفح أو لهذا الحجم.":"Unavailable in this browser or for this file size.",
+  "بصمة SHA-256 تحدد هوية بايتات الملف فقط، ولا تثبت أصالته أو مصدره.":"A SHA-256 fingerprint identifies the exact file bytes only; it does not prove authenticity or origin.",
   "تم العثور على بيانات وصفية وعرضها في قسم التفاصيل.":"Metadata found and displayed in the details section.",
   "لم يتم العثور على بيانات EXIF قابلة للقراءة.":"No readable EXIF metadata was found.",
   "تمت قراءة البيانات الوصفية فقط. لا تثبت بيانات EXIF وحدها أصالة الملف أو سلامته.":"Only metadata was read. EXIF data alone does not prove file authenticity or safety.",
@@ -876,6 +878,7 @@ function report(title, data, thumbnailUrl) {
  reportSequence += 1;
  const reportId = "VF-" + new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0,14) + "-" + String(reportSequence).padStart(2,"0");
  const enriched = Object.assign({}, data, {"معرف التقرير":reportId});
+ if (data["بصمة SHA-256"]) enriched["تفسير بصمة SHA-256"] = "بصمة SHA-256 تحدد هوية بايتات الملف فقط، ولا تثبت أصالته أو مصدره.";
  reportEntries.set(category, {title, data:enriched, thumbnailUrl:thumbnailUrl || null});
  renderUnifiedReport();
  if (window.VIRIFIXO_SHOW_REPORT) window.VIRIFIXO_SHOW_REPORT();
@@ -1061,12 +1064,12 @@ $("file").addEventListener("change", async event => {
   const isVideo = file.type.startsWith("video/");
 
   if (!isImage && !isVideo) {
-    $("fileInfo").textContent = "نوع الملف غير مدعوم.";
+    $("fileInfo").textContent = uiText("نوع الملف غير مدعوم.","Unsupported file type.");
     return;
   }
 
   if (file.size > 500 * 1024 * 1024) {
-    $("fileInfo").textContent = "حجم الملف يتجاوز 500 MB.";
+    $("fileInfo").textContent = uiText("حجم الملف يتجاوز 500 MB.","File size exceeds 500 MB.");
     return;
   }
 
@@ -1076,16 +1079,16 @@ $("file").addEventListener("change", async event => {
   extractedFrames = [];
   selectedImageFile = isImage ? file : null;
   $("analyzeImage").disabled = false;
-  $("analyzeImage").textContent = isImage ? "تحليل الصورة" : "تحليل الفيديو";
+  $("analyzeImage").textContent = isImage ? uiText("تحليل الصورة","Analyze image") : uiText("تحليل الفيديو","Analyze video");
 
   $("frames").replaceChildren();
   $("frameSection").classList.toggle("hidden", !isVideo);
 
   $("fileInfo").textContent =
-    "اسم الملف: " + file.name +
-    "\nالنوع: " + file.type +
-    "\nالحجم: " + bytes(file.size) +
-    "\nتاريخ التعديل: " + new Date(file.lastModified).toLocaleString("ar-SA");
+    uiText("اسم الملف: ","File name: ") + file.name +
+    uiText("\nالنوع: ","\nType: ") + file.type +
+    uiText("\nالحجم: ","\nSize: ") + bytes(file.size) +
+    uiText("\nتاريخ التعديل: ","\nLast modified: ") + new Date(file.lastModified).toLocaleString((window.VIRIFIXO_LANG||"ar")==="ar"?"ar-SA":"en-US");
 
   $("imagePreview").style.display = "none";
   $("videoPreview").style.display = "none";
@@ -1093,14 +1096,15 @@ $("file").addEventListener("change", async event => {
   if (isImage) {
     $("imagePreview").src = currentFileURL;
     $("imagePreview").style.display = "block";
-    $("fileInfo").textContent += "\nالأبعاد: جارٍ قراءة أبعاد الصورة...";
+    const dimensionsPending = uiText("\nالأبعاد: جارٍ قراءة أبعاد الصورة...","\nDimensions: reading image dimensions...");
+    $("fileInfo").textContent += dimensionsPending;
     $("imagePreview").onload = () => {
       $("fileInfo").textContent = $("fileInfo").textContent.replace(
-        "الأبعاد: جارٍ قراءة أبعاد الصورة...",
-        "أبعاد الصورة: " + $("imagePreview").naturalWidth + " × " + $("imagePreview").naturalHeight + " بكسل"
+        dimensionsPending,
+        uiText("أبعاد الصورة: ","Image dimensions: ") + $("imagePreview").naturalWidth + " × " + $("imagePreview").naturalHeight + uiText(" بكسل"," px")
       );
     };
-    $("exifInfo").textContent = "اضغط «تحليل الصورة» لبدء فحص البيانات الوصفية.";
+    $("exifInfo").textContent = uiText("اضغط «تحليل الصورة» لبدء فحص البيانات الوصفية.","Select Analyze image to read available metadata.");
   }
 
   if (isVideo) {
@@ -1110,20 +1114,19 @@ $("file").addEventListener("change", async event => {
 
     video.onloadedmetadata = () => {
       $("fileInfo").textContent +=
-        "\nمدة الفيديو: " + video.duration.toFixed(2) + " ثانية" +
-        "\nالعرض: " + video.videoWidth +
-        "\nالارتفاع: " + video.videoHeight;
+        uiText("\nمدة الفيديو: ","\nVideo duration: ") + video.duration.toFixed(2) + uiText(" ثانية"," seconds") +
+        uiText("\nالعرض: ","\nWidth: ") + video.videoWidth +
+        uiText("\nالارتفاع: ","\nHeight: ") + video.videoHeight;
     };
 
-    $("exifInfo").textContent =
-      "تم اختيار فيديو. بيانات EXIF الخاصة بالصور غير متاحة لهذا الملف.";
+    $("exifInfo").textContent = uiText("تم اختيار فيديو. بيانات EXIF الخاصة بالصور غير متاحة لهذا الملف.","Video selected. Image EXIF metadata does not apply to this file.");
   }
 });
 
 // تحليل EXIF
 async function analyzeExif(file) {
   const output = $("exifInfo");
-  output.textContent = "جارٍ تحليل البيانات الوصفية...";
+  output.textContent = uiText("جارٍ تحليل البيانات الوصفية...","Reading metadata...");
 
   try {
     if (!window.ExifReader) {
@@ -1160,7 +1163,7 @@ async function analyzeExif(file) {
       item.className = "item";
 
       const strong = document.createElement("strong");
-      strong.textContent = key + ": ";
+      strong.textContent = uiText(key, reportLabels[key] || key) + ": ";
 
       const span = document.createElement("span");
       span.textContent = typeof value === "object"
@@ -1195,7 +1198,7 @@ async function analyzeExif(file) {
     return true;
 
   } catch (error) {
-    output.textContent = "تعذر تحليل EXIF: " + error.message;
+    output.textContent = uiText("تعذر تحليل EXIF: ","Could not read EXIF: ") + error.message;
     return false;
   }
 }
@@ -1231,9 +1234,9 @@ $("analyzeImage").addEventListener("click", async () => {
     const ok = await analyzeExif(selectedImageFile);
     if (ok) {
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
-      button.textContent = "إعادة تحليل الصورة";
+      button.textContent = uiText("إعادة تحليل الصورة","Analyze image again");
     } else {
-      button.textContent = "إعادة المحاولة";
+      button.textContent = uiText("إعادة المحاولة","Try again");
     }
   } finally {
     button.disabled = false;
