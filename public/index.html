@@ -447,15 +447,9 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </header>
 
 <details class="project-details" id="about-project">
-  <summary>About &amp; project roadmap | عن المشروع وخارطة التطوير</summary>
+  <summary>Project info &amp; roadmap | معلومات المشروع وخارطة التطوير</summary>
   <section class="investment" aria-labelledby="project-title">
-    <div class="section-intro">
-      <span class="eyebrow">VIRIFIXO · PROJECT OVERVIEW</span>
-      <h2 id="project-title">One review. Clear evidence. | مراجعة واحدة وأدلة واضحة.</h2>
-      <p>VIRIFIXO organizes public-source data and local file observations in one report. It does not claim a check was completed unless it actually ran. | يجمع VIRIFIXO بيانات المصادر العامة وملاحظات الملفات المحلية في تقرير واحد، ولا يدّعي تنفيذ فحص لم يتم فعلياً.</p>
-    </div>
-
-    <div class="feature-grid">
+<div class="feature-grid">
       <article class="feature-card"><div class="symbol">🔎</div><h3>YouTube | يوتيوب</h3><p>Public channel and video metadata only. | البيانات العامة للقنوات والفيديوهات فقط.</p></article>
       <article class="feature-card"><div class="symbol">🖼️</div><h3>Local Media | ملفات محلية</h3><p>Browser preview, available EXIF, file properties and local SHA-256. | معاينة محلية وبيانات EXIF المتاحة وخصائص الملف وبصمة SHA-256.</p></article>
       <article class="feature-card"><div class="symbol">📄</div><h3>Evidence Reports | تقارير الأدلة</h3><p>Separate Safety, Authenticity and Source statuses, with limitations. | فصل نتائج السلامة والأصالة والمصدر مع توضيح الحدود.</p></article>
@@ -489,7 +483,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
       </div>
       <a href="mailto:ashrafhanfy1988@gmail.com">Contact | تواصل</a>
     </div>
-    <p class="muted" style="font-size:12px;margin-top:12px">Metadata and SHA-256 do not prove authenticity or safety. AI detection, antivirus scanning and account-compromise checks are not currently available in this demo. | البيانات الوصفية وبصمة SHA-256 لا تثبت الأصالة أو السلامة. كشف الذكاء الاصطناعي وفحص الفيروسات واختراق الحسابات غير متاح حالياً في هذه النسخة.</p>
   </section>
 </details>
 
@@ -536,9 +529,9 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 
   <button id="analyzeImage" class="primary" type="button" disabled
     style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
-    Select an image to enable analysis | اختر صورة لتفعيل التحليل
+    Select an image or video to enable analysis | اختر صورة أو فيديو لتفعيل التحليل
   </button>
-  <p class="muted" id="fileSelectionHelp">Choose one image or video. | اختر صورة أو فيديو واحداً.</p>
+  <p class="muted" id="fileSelectionHelp">One file at a time. Preview and basic checks stay in your browser. | ملف واحد في كل مرة. تتم المعاينة والفحوص الأساسية داخل المتصفح.</p>
 
   <p class="muted">Preview and basic file review happen in your browser. The file is not uploaded. | تتم المعاينة والمراجعة الأساسية داخل المتصفح، ولا يتم رفع الملف.</p>
 
@@ -1557,7 +1550,7 @@ $("reset").addEventListener("click", () => {
 
   $("frameSection").classList.add("hidden");
   $("frames").replaceChildren();
-  $("exifInfo").textContent = "Waiting for an image selection. | بانتظار اختيار صورة.";
+  $("exifInfo").textContent = "Waiting for a file selection. | بانتظار اختيار ملف.";
   $("fileInfo").textContent = "No file selected. | لم يتم اختيار ملف.";
 
   if (currentFileURL) {
