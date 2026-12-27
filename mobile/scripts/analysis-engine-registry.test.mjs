@@ -54,3 +54,18 @@ test("Android web assets bundle the shared document engine and load scripts in d
  assert.ok(html.includes('src="document-verification/engine.js"'));
  assert.ok(html.includes('src="analysis-engine-registry.js"'));
 });
+
+
+test("sensitive QR payloads require review and never expose secret values",()=>{
+ const wifi=registry.buildReport({qrPayload:"WIFI:T:WPA;S:HomeNetwork;P:private-password;;"}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(wifi.status,"REVIEW_REQUIRED");
+ assert.doesNotMatch(JSON.stringify(wifi),/private-password/);
+ const token=registry.buildReport({qrPayload:"https://example.com/callback?access_token=secret-token"}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(token.status,"REVIEW_REQUIRED");
+ assert.doesNotMatch(JSON.stringify(token),/secret-token/);
+});
+
+test("invalid or rejected QR payloads never become no-obvious-flags",()=>{
+ const check=registry.buildReport({qrPayload:"x".repeat(4097)}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(check.status,"ERROR");
+});
