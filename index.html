@@ -657,6 +657,48 @@ function report(title, data, thumbnailUrl) {
 
   header.appendChild(heading);
 
+  // YouTube metadata retrieval is not a malware, account-compromise, or
+  // authenticity scan. Show explicit unverified states instead of implying safety.
+  if (String(title).toLowerCase().includes("youtube")) {
+    const summary = document.createElement("div");
+    summary.className = "warning";
+    summary.setAttribute("role", "status");
+    summary.style.margin = "16px 0";
+    summary.style.padding = "14px";
+
+    const summaryTitle = document.createElement("h4");
+    summaryTitle.textContent = "Safety & Trust Summary | ملخص السلامة والثقة";
+    summaryTitle.style.margin = "0 0 10px";
+    summary.appendChild(summaryTitle);
+
+    const checks = [
+      ["Safety | السلامة", "Not checked | لم يتم التحقق"],
+      ["Virus / Malware | فيروس / برمجيات خبيثة", "Not scanned | لم يتم الفحص"],
+      ["Hacker / Account Compromise | هاكر / اختراق الحساب", "Not checked | لم يتم التحقق"],
+      ["Authenticity | أصالة المحتوى", "Not analyzed | لم يتم التحليل"]
+    ];
+    const list = document.createElement("ul");
+    list.style.margin = "0";
+    list.style.paddingInlineStart = "22px";
+    checks.forEach(([label, state]) => {
+      const item = document.createElement("li");
+      item.style.margin = "6px 0";
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      const value = document.createElement("span");
+      value.textContent = state;
+      item.append(strong, value);
+      list.appendChild(item);
+    });
+    summary.appendChild(list);
+
+    const note = document.createElement("p");
+    note.textContent = "YouTube public metadata was retrieved; this does not establish that the video or channel is safe, malware-free, uncompromised, or authentic. | تم جلب بيانات YouTube العامة؛ وهذا لا يثبت أن الفيديو أو القناة آمنان أو خاليان من البرمجيات الخبيثة أو غير مخترقين أو أصليين.";
+    note.style.margin = "10px 0 0";
+    summary.appendChild(note);
+    $("report").appendChild(summary);
+  }
+
   Object.entries(data).forEach(([key, value]) => {
     const item = document.createElement("div");
     item.className = "item";
