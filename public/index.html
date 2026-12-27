@@ -169,6 +169,18 @@ input[type="file"] { cursor:pointer; }
 }
 
 .item strong { color:var(--light); }
+.local-check-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin:16px 0; }
+.local-check-card { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:13px; min-width:0; }
+.local-check-card h4 { margin:0 0 8px; color:var(--light); font-size:15px; }
+.local-check-card .check-state { display:inline-block; padding:3px 9px; border-radius:20px; font-size:12px; font-weight:700; margin-bottom:8px; color:var(--gold); background:#42371f; border:1px solid #725c2a; }
+.local-check-card p { margin:4px 0; line-height:1.7; color:var(--muted); overflow-wrap:anywhere; }
+.report-bilingual-label { display:block; line-height:1.65; }
+.report-bilingual-label .en { display:block; direction:ltr; unicode-bidi:plaintext; text-align:left; }
+.report-bilingual-label .ar { display:block; direction:rtl; unicode-bidi:plaintext; text-align:right; color:var(--muted); }
+.report-value { display:block; margin-top:5px; direction:auto; unicode-bidi:plaintext; overflow-wrap:anywhere; }
+.report-summary { padding:14px; border:1px solid #725c2a; border-radius:10px; background:#332d20; margin:12px 0 16px; line-height:1.85; }
+.report-summary strong { display:block; color:var(--light); }
+.report-evidence-heading { margin:18px 0 8px; color:var(--light); }
 
 .warning {
   color:var(--gold);
@@ -576,8 +588,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </details>
 
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
-  <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
-  <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
+  <h2 id="imageReportTitle">🛡️ Local Media Verification Report | تقرير التحقق من الملفات المحلية</h2>
+  <p class="muted">Evidence-based results for the selected image or video. Checks that were not executed remain clearly marked as not checked. | نتائج قائمة على الأدلة للصورة أو الفيديو المحدد. الفحوص التي لم تُنفذ ستظل موضحة بأنها لم تُفحص.</p>
   <div id="imageReportPreview"></div>
   <div id="imageReportFields"></div>
   <div class="warning">
@@ -635,7 +647,9 @@ let youtubeReportCreatedAt = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
+let selectedLocalMediaFile = null;
 let selectedImageDimensions = null;
+let selectedVideoMetadata = null;
 let imageExifData = null;
 let extractedFrames = [];
 
@@ -1028,13 +1042,15 @@ $("file").addEventListener("change", async event => {
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
   selectedImageFile = isImage ? file : null;
+  selectedLocalMediaFile = file;
   selectedImageDimensions = null;
+  selectedVideoMetadata = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
-  $("analyzeImage").disabled = !isImage;
-  $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+  $("analyzeImage").disabled = false;
+  $("analyzeImage").textContent = isImage ? "🔬 Analyze Image & Build Report | تحليل الصورة وإنشاء التقرير" : "🔬 Analyze Video & Build Report | تحليل الفيديو وإنشاء التقرير";
 
   $("frames").replaceChildren();
   $("frameSection").classList.toggle("hidden", !isVideo);
@@ -1068,6 +1084,7 @@ $("file").addEventListener("change", async event => {
     video.style.display = "block";
 
     video.onloadedmetadata = () => {
+      selectedVideoMetadata = { duration: video.duration, width: video.videoWidth, height: video.videoHeight };
       $("fileInfo").textContent +=
         "\nDuration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
         "\nWidth | العرض: " + video.videoWidth +
@@ -1148,58 +1165,177 @@ async function analyzeExif(file) {
   }
 }
 
-// إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file) {
+// Build one local-media report for images and videos. Never imply unchecked engines ran.
+async function buildLocalMediaVerificationReport(file) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
-  const image = document.createElement("img");
-  image.className = "image-report-preview";
-  image.src = currentFileURL || $("imagePreview").src;
-  image.alt = "Selected image | الصورة المحددة";
-  preview.appendChild(image);
+  const isImage = file.type.startsWith("image/");
+  const isVideo = file.type.startsWith("video/");
+  const reportId = "VF-LOCAL-" + Date.now().toString(36).toUpperCase();
 
-  const exif = imageExifData || {};
-  const exifFound = Object.values(exif).some(value => value !== null && value !== "");
-  const reportData = {
-    "File Name | اسم الملف": file.name,
-    "File Type | نوع الملف": file.type || "Not available | غير متوفر",
-    "File Size | حجم الملف": bytes(file.size),
-    "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
-    "Image Dimensions | أبعاد الصورة": selectedImageDimensions ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px" : "Not available | غير متوفر",
-    "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
-  };
-  Object.entries(reportData).concat(Object.entries(exif)).forEach(([key, value]) => {
-    const item = document.createElement("div"); item.className = "item";
-    const strong = document.createElement("strong"); strong.textContent = key + ": ";
-    const span = document.createElement("span");
-    span.textContent = value == null || value === "" ? "Not available | غير متوفر" : String(value);
-    item.append(strong, span); fields.appendChild(item);
+  if (isImage && currentFileURL) {
+    const image = document.createElement("img");
+    image.className = "image-report-preview";
+    image.src = currentFileURL;
+    image.alt = "Selected image | الصورة المحددة";
+    preview.appendChild(image);
+  } else {
+    const note = document.createElement("div");
+    note.className = "status";
+    note.textContent = "Video report | تقرير فيديو — extracted frame samples: " +
+      extractedFrames.length + " | عينات الإطارات المستخرجة: " + extractedFrames.length;
+    preview.appendChild(note);
+  }
+
+  const summary = document.createElement("div");
+  summary.className = "report-summary";
+  summary.setAttribute("role", "status");
+  const en = document.createElement("strong");
+  en.dir = "ltr";
+  en.textContent = "Full verification was not completed.";
+  const ar = document.createElement("strong");
+  ar.dir = "rtl";
+  ar.textContent = "لم يكتمل التحقق الشامل من الملف.";
+  const detail = document.createElement("p");
+  detail.textContent = "No antivirus, compromise, or authenticity/manipulation engine was run. | لم يتم تشغيل محرك مضاد فيروسات أو كشف اختراق أو تحليل للأصالة والتلاعب.";
+  summary.append(en, ar, detail);
+  fields.appendChild(summary);
+
+  const checks = [
+    ["Safety", "السلامة", "Not verified", "لم يتم التحقق", "A comprehensive safety scan was not performed.", "لم يُنفذ فحص شامل لسلامة الملف."],
+    ["Virus / Malware", "الفيروسات والبرمجيات الضارة", "Not scanned", "لم يتم الفحص", "No antivirus or malware-scanning engine was invoked.", "لم يتم تشغيل محرك مضاد فيروسات أو فحص برمجيات ضارة."],
+    ["Hacker / Compromise", "الاختراق / الاستيلاء على الحساب", "Not assessed", "لم يتم التقييم", "A local media file cannot establish whether a device or account is compromised.", "لا يمكن لملف وسائط محلي إثبات اختراق جهاز أو حساب."],
+    ["Authenticity / Manipulation", "الأصالة / التلاعب", "Not verified", "لم يتم التحقق", "No forensic, AI-generation, or manipulation-detection engine was run.", "لم يتم تشغيل محرك جنائي رقمي أو كشف محتوى مولد أو تلاعب."],
+    ["Source & Evidence", "المصدر والأدلة", "Partially analyzed", "تم التحليل جزئياً", "Only file properties, available metadata, and the fingerprint below are reported as evidence.", "الأدلة تقتصر على خصائص الملف والبيانات الوصفية المتاحة والبصمة أدناه."]
+  ];
+  const grid = document.createElement("div");
+  grid.className = "local-check-grid";
+  checks.forEach(row => {
+    const card = document.createElement("section");
+    card.className = "local-check-card";
+    const hEn = document.createElement("h4");
+    hEn.dir = "ltr";
+    hEn.textContent = row[0];
+    const hAr = document.createElement("h4");
+    hAr.dir = "rtl";
+    hAr.textContent = row[1];
+    const state = document.createElement("span");
+    state.className = "check-state";
+    state.dir = "auto";
+    state.textContent = row[2] + " | " + row[3];
+    const dEn = document.createElement("p");
+    dEn.dir = "ltr";
+    dEn.textContent = row[4];
+    const dAr = document.createElement("p");
+    dAr.dir = "rtl";
+    dAr.textContent = row[5];
+    card.append(hEn, hAr, state, dEn, dAr);
+    grid.appendChild(card);
   });
-  $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
+  fields.appendChild(grid);
+
+  const evidenceHeading = document.createElement("h3");
+  evidenceHeading.className = "report-evidence-heading";
+  evidenceHeading.textContent = "File properties & evidence | خصائص الملف والأدلة";
+  fields.appendChild(evidenceHeading);
+
+  let sha256 = null;
+  let shaStatus = "SHA-256 could not be calculated in this browser | تعذر حساب SHA-256 في هذا المتصفح";
+  try {
+    if (window.crypto && window.crypto.subtle && file.arrayBuffer) {
+      const digest = await window.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+      sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      shaStatus = "Calculated locally in this browser | تم حسابها محلياً داخل المتصفح";
+    }
+  } catch (error) {
+    shaStatus = "Calculation failed: " + error.message + " | فشل الحساب: " + error.message;
+  }
+
+  const dimensions = isImage && selectedImageDimensions
+    ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px"
+    : isVideo && selectedVideoMetadata
+      ? selectedVideoMetadata.width + " × " + selectedVideoMetadata.height + " px"
+      : "Not available | غير متوفر";
+  const exifFound = Object.values(imageExifData || {}).some(value => value !== null && value !== "");
+  const rows = [
+    ["Report ID", "رقم التقرير", reportId],
+    ["File name", "اسم الملف", file.name],
+    ["File type", "نوع الملف", file.type || "Not available | غير متوفر"],
+    ["File size", "حجم الملف", bytes(file.size)],
+    ["Last modified (file system)", "تاريخ تعديل الملف في نظام الملفات", new Date(file.lastModified).toLocaleString("en-GB")],
+    ["Media dimensions", "أبعاد الوسائط", dimensions],
+    ["Video duration", "مدة الفيديو", isVideo && selectedVideoMetadata && Number.isFinite(selectedVideoMetadata.duration) ? selectedVideoMetadata.duration.toFixed(2) + " sec" : (isVideo ? "Not available | غير متوفر" : "Not applicable | لا ينطبق")],
+    ["EXIF metadata", "بيانات EXIF", isImage ? (exifFound ? "Readable fields found | تم العثور على حقول قابلة للقراءة" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة") : "Not applicable to this video file | لا تنطبق على ملف الفيديو"],
+    ["SHA-256 fingerprint", "بصمة SHA-256", sha256 || shaStatus],
+    ["SHA-256 status", "حالة SHA-256", shaStatus],
+    ["Video frame samples", "عينات إطارات الفيديو", isVideo ? extractedFrames.length + " extracted for visual review | تم استخراجها للمراجعة البصرية" : "Not applicable | لا ينطبق"],
+    ["Report generated", "تاريخ إنشاء التقرير", new Date().toLocaleString("en-GB")]
+  ];
+
+  rows.forEach(row => {
+    const item = document.createElement("div");
+    item.className = "item";
+    const label = document.createElement("span");
+    label.className = "report-bilingual-label";
+    const enLabel = document.createElement("span");
+    enLabel.className = "en";
+    enLabel.textContent = row[0];
+    const arLabel = document.createElement("span");
+    arLabel.className = "ar";
+    arLabel.textContent = row[1];
+    const value = document.createElement("span");
+    value.className = "report-value";
+    value.dir = "auto";
+    value.textContent = row[2] == null || row[2] === "" ? "Not available | غير متوفر" : String(row[2]);
+    label.append(enLabel, arLabel);
+    item.append(label, value);
+    fields.appendChild(item);
+  });
+
+  Object.entries(imageExifData || {}).filter(([, value]) => value !== null && value !== "").forEach(([key, value]) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    const label = document.createElement("strong");
+    label.dir = "auto";
+    label.textContent = key;
+    const val = document.createElement("span");
+    val.className = "report-value";
+    val.dir = "auto";
+    val.textContent = String(value);
+    item.append(label, val);
+    fields.appendChild(item);
+  });
+
+  $("imageReportTime").textContent = "Evidence, not assumptions. | الأدلة لا الافتراضات.";
   result.style.display = "block";
 }
 
-// زر بدء تحليل الصورة يدوياً
+// Analyze the selected local image or video and build the unified report.
 $("analyzeImage").addEventListener("click", async () => {
-  if (!selectedImageFile) {
-    $("exifInfo").textContent = "Select an image to enable analysis. | اختر صورة لتفعيل التحليل."; 
+  const file = selectedLocalMediaFile;
+  if (!file) {
+    $("fileInfo").textContent = "Select an image or video first. | اختر صورة أو فيديو أولاً.";
     return;
   }
-
   const button = $("analyzeImage");
+  const isImage = file.type.startsWith("image/");
   button.disabled = true;
-  button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
-
+  button.textContent = "Analyzing local media... | جارٍ تحليل الملف المحلي...";
   try {
-    const ok = await analyzeExif(selectedImageFile);
-    if (ok) {
-      buildImageVerificationReport(selectedImageFile);
+    if (isImage) {
+      const ok = await analyzeExif(file);
+      if (!ok) return;
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
-      button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
-      button.textContent = "Try Again | إعادة المحاولة";
+      imageExifData = null;
+      $("exifInfo").textContent = "Image EXIF metadata does not apply to this video. | بيانات EXIF الخاصة بالصور لا تنطبق على هذا الفيديو.";
     }
+    await buildLocalMediaVerificationReport(file);
+    button.textContent = isImage ? "Rebuild Image Report | إعادة إنشاء تقرير الصورة" : "Rebuild Video Report | إعادة إنشاء تقرير الفيديو";
+  } catch (error) {
+    $("fileInfo").textContent = "Local report generation failed: " + error.message + " | تعذر إنشاء التقرير المحلي: " + error.message;
+    button.textContent = "Try Again | إعادة المحاولة";
   } finally {
     button.disabled = false;
   }
@@ -1332,13 +1468,15 @@ $("reset").addEventListener("click", () => {
   $("video").value = "";
   $("file").value = "";
   selectedImageFile = null;
+  selectedLocalMediaFile = null;
   selectedImageDimensions = null;
+  selectedVideoMetadata = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
-  $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+  $("analyzeImage").textContent = "Select an image or video to enable analysis | اختر صورة أو فيديو لتفعيل التحليل";
 
   $("result").style.display = "none";
   $("report").replaceChildren();
