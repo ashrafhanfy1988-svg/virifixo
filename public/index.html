@@ -181,6 +181,7 @@ input[type="file"] { cursor:pointer; }
 .report-summary { padding:14px; border:1px solid #725c2a; border-radius:10px; background:#332d20; margin:12px 0 16px; line-height:1.85; }
 .report-summary strong { display:block; color:var(--light); }
 .local-full-report.is-collapsed { display:none !important; }
+.youtube-full-evidence.is-collapsed { display:none !important; }
 .local-quick-result { border:1px solid var(--blue); border-radius:14px; padding:18px; margin:18px 0; background:linear-gradient(145deg,#152943,#101a2b); }
 .local-quick-result h2 { margin-bottom:6px; }
 .local-quick-file { color:var(--light); overflow-wrap:anywhere; font-weight:700; margin:8px 0 14px; }
@@ -626,24 +627,25 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </section>
 
 <section class="panel result" id="result">
-  <h2>📋 VIRIFIXO Verification Report | تقرير VIRIFIXO</h2>
-  <p class="muted" id="reportScope">This report covers the YouTube URL check. Local image and video analysis is handled separately above. | هذا التقرير خاص بفحص رابط YouTube. تحليل الصور والفيديوهات المحلية يتم بشكل مستقل في القسمين السابقين.</p>
-  <div id="channelHeader" class="channel-header"></div>
-  <div id="report"></div>
-
-  <div class="warning">
-    Professional note: Platform data or EXIF metadata alone do not prove content authenticity. Missing metadata does not necessarily mean an image is fake. | تنبيه مهني: جلب بيانات المنصة أو وجود بيانات EXIF لا يثبتان وحدهما أصالة المحتوى، كما أن غياب البيانات الوصفية لا يعني بالضرورة أن الصورة مزيفة.
+  <h2>🛡️ Your First Result | النتيجة الأولية</h2>
+  <p class="muted">A concise summary of the YouTube source check. Video safety and authenticity are not confirmed by public metadata. | ملخص موجز لفحص مصدر YouTube. لا تثبت البيانات العامة سلامة الفيديو أو أصالته.</p>
+  <div class="local-quick-grid" id="youtubeQuickGrid"></div>
+  <p class="muted">The source status refers to public platform metadata only; it is not independent verification of the publisher or the video itself. | تشير حالة المصدر إلى بيانات المنصة العامة فقط، ولا تمثل تحققاً مستقلاً من الناشر أو الفيديو نفسه.</p>
+  <div class="local-quick-actions">
+    <button class="secondary" id="viewYoutubeFullReport" type="button">View Full Evidence Report | عرض تقرير الأدلة الكامل</button>
   </div>
-
-  <p class="muted" id="reportTime"></p>
-
-  <div class="actions no-print" aria-label="Verification report actions | إجراءات تقرير التحقق">
-    <button class="secondary" id="viewReport" type="button">
-      👁️ View Report | عرض التقرير
-    </button>
-    <button class="secondary" id="reset" type="button">
-      Start New Check | بدء فحص جديد
-    </button>
+  <div id="youtubeFullEvidence" class="youtube-full-evidence is-collapsed">
+    <p class="muted" id="reportScope">This report covers the YouTube URL check. Local image and video analysis is handled separately. | هذا التقرير خاص بفحص رابط YouTube. تحليل الصور والفيديو المحلية يتم بشكل مستقل.</p>
+    <div id="channelHeader" class="channel-header"></div>
+    <div id="report"></div>
+    <div class="warning">
+      Professional note: Public platform data can support source review, but does not prove video authenticity, safety, authorship, or the identity of the person operating an account. | يمكن أن تساعد بيانات المنصة العامة في مراجعة المصدر، لكنها لا تثبت أصالة الفيديو أو سلامته أو مؤلفه أو هوية الشخص الذي يدير الحساب.
+    </div>
+    <p class="muted" id="reportTime"></p>
+    <div class="actions no-print" aria-label="Verification report actions | إجراءات تقرير التحقق">
+      <button class="secondary" id="viewReport" type="button">👁️ Open Printable Report | فتح التقرير للطباعة</button>
+      <button class="secondary" id="reset" type="button">Start New Check | بدء فحص جديد</button>
+    </div>
   </div>
 </section>
 
@@ -740,14 +742,39 @@ function expireYoutubeReportIfNeeded() {
 function report(title, data, thumbnailUrl) {
   youtubeReportCreatedAt = Date.now();
   $("result").style.display = "block";
+  $("youtubeFullEvidence").classList.add("is-collapsed");
+  $("viewYoutubeFullReport").textContent = "View Full Evidence Report | عرض تقرير الأدلة الكامل";
+  $("youtubeQuickGrid").replaceChildren();
   $("report").replaceChildren();
+
+  const quickChecks = [
+    ["Safety", "السلامة", "Not checked", "لم يتم التحقق", "The video itself was not scanned for malware or security risks.", "لم يتم فحص الفيديو نفسه بحثاً عن برمجيات ضارة أو مخاطر أمنية."],
+    ["Authenticity", "الأصالة", "Not analyzed", "لم يتم التحليل", "No AI, manipulation, or forensic authenticity analysis was performed.", "لم يتم إجراء تحليل للذكاء الاصطناعي أو التلاعب أو الأصالة الجنائية الرقمية."],
+    ["Source", "المصدر", "Public metadata", "بيانات عامة من المنصة", "YouTube public metadata was retrieved; publisher identity is not independently verified.", "تم جلب بيانات YouTube العامة؛ ولم يتم التحقق المستقل من هوية الناشر."]
+  ];
+  quickChecks.forEach(row => {
+    const card = document.createElement("article");
+    card.className = "local-quick-card";
+    const titleEn = document.createElement("strong");
+    titleEn.textContent = row[0];
+    const titleAr = document.createElement("strong");
+    titleAr.dir = "rtl";
+    titleAr.textContent = row[1];
+    const state = document.createElement("span");
+    state.textContent = row[2] + " | " + row[3];
+    const noteEn = document.createElement("p");
+    noteEn.textContent = row[4];
+    const noteAr = document.createElement("p");
+    noteAr.dir = "rtl";
+    noteAr.textContent = row[5];
+    card.append(titleEn, titleAr, state, noteEn, noteAr);
+    $("youtubeQuickGrid").appendChild(card);
+  });
 
   const heading = document.createElement("h3");
   heading.textContent = title;
-
   const header = $("channelHeader");
   header.replaceChildren();
-
   if (thumbnailUrl) {
     const image = document.createElement("img");
     image.src = thumbnailUrl;
@@ -756,68 +783,21 @@ function report(title, data, thumbnailUrl) {
     image.onerror = () => image.remove();
     header.appendChild(image);
   }
-
   header.appendChild(heading);
-
-  // Metadata retrieval is not a security or authenticity scan.
-  // Keep these states explicit until corresponding checks really run.
-  if (String(title).toLowerCase().includes("youtube")) {
-    const summary = document.createElement("section");
-    summary.className = "warning";
-    summary.setAttribute("role", "status");
-    summary.style.margin = "16px 0";
-    summary.style.padding = "14px";
-
-    const summaryTitle = document.createElement("h4");
-    summaryTitle.textContent = "Safety & Trust Summary | ملخص السلامة والثقة";
-    summaryTitle.style.margin = "0 0 10px";
-    summary.appendChild(summaryTitle);
-
-    const checks = [
-      ["Safety | السلامة", "Not checked | لم يتم التحقق"],
-      ["Virus / Malware | فيروس / برمجيات خبيثة", "Not scanned | لم يتم الفحص"],
-      ["Hacker / Account Compromise | هاكر / اختراق الحساب", "Not checked | لم يتم التحقق"],
-      ["Authenticity | أصالة المحتوى", "Not analyzed | لم يتم التحليل"]
-    ];
-    const list = document.createElement("ul");
-    list.style.margin = "0";
-    list.style.paddingInlineStart = "22px";
-    checks.forEach(([label, state]) => {
-      const item = document.createElement("li");
-      item.style.margin = "6px 0";
-      const strong = document.createElement("strong");
-      strong.textContent = label + ": ";
-      const value = document.createElement("span");
-      value.textContent = state;
-      item.append(strong, value);
-      list.appendChild(item);
-    });
-    summary.appendChild(list);
-
-    const note = document.createElement("p");
-    note.textContent = "YouTube public metadata retrieval does not prove that the video or channel is safe, malware-free, uncompromised, or authentic. | جلب بيانات YouTube العامة لا يثبت أن الفيديو أو القناة آمنان أو خاليان من البرمجيات الخبيثة أو غير مخترقين أو أصليين.";
-    note.style.margin = "10px 0 0";
-    summary.appendChild(note);
-    $("report").appendChild(summary);
-  }
 
   Object.entries(data).forEach(([key, value]) => {
     const item = document.createElement("div");
     item.className = "item";
-
     const strong = document.createElement("strong");
     strong.textContent = key + ": ";
-
     const span = document.createElement("span");
     span.textContent = displayValue(value);
-
     item.append(strong, span);
     $("report").appendChild(item);
   });
 
   $("reportTime").textContent =
     "Report date | تاريخ التقرير: " + new Date().toLocaleString("en-GB");
-
   $("result").scrollIntoView({behavior:"smooth"});
 }
 
@@ -880,6 +860,15 @@ function openVerificationReport() {
 }
 
 $("viewReport").addEventListener("click", openVerificationReport);
+$("viewYoutubeFullReport").addEventListener("click", () => {
+  const details = $("youtubeFullEvidence");
+  const opening = details.classList.contains("is-collapsed");
+  details.classList.toggle("is-collapsed", !opening);
+  $("viewYoutubeFullReport").textContent = opening
+    ? "Hide Full Evidence Report | إخفاء تقرير الأدلة الكامل"
+    : "View Full Evidence Report | عرض تقرير الأدلة الكامل";
+  if (opening) details.scrollIntoView({behavior:"smooth", block:"start"});
+});
 $("viewLocalFullReport").addEventListener("click", () => {
   $("imageResult").classList.remove("is-collapsed");
   $("imageResult").style.display = "block";
@@ -1561,6 +1550,9 @@ $("reset").addEventListener("click", () => {
   youtubeReportCreatedAt = null;
   $("channel").value = "";
   $("video").value = "";
+  $("youtubeFullEvidence").classList.add("is-collapsed");
+  $("youtubeQuickGrid").replaceChildren();
+  $("viewYoutubeFullReport").textContent = "View Full Evidence Report | عرض تقرير الأدلة الكامل";
   $("file").value = "";
   selectedImageFile = null;
   selectedLocalMediaFile = null;
