@@ -12,7 +12,7 @@ This branch adapts the existing local SafeLink and QR Shield analyzers and the s
 - Document PARTIAL_REVIEW is not identity verification or proof of authenticity.
 
 ## Browser load order
-Load shared/document-verification/profiles.js, then shared/document-verification/engine.js, then mobile/www/analysis-engine-registry.js after SafeLink and QR scripts. The adapter is exposed as window.VIRIFIXOEngineRegistry.
+The shared document engine and profiles are mirrored under mobile/www/document-verification so Capacitor bundles them inside the Android WebView asset root. Load document-verification/profiles.js, then document-verification/engine.js, then analysis-engine-registry.js after SafeLink and QR scripts. An automated parity test checks that the bundled copies match the shared source files. The adapter is exposed as window.VIRIFIXOEngineRegistry.
 
 ## Validation
 Run `npm test --prefix mobile`. Android WebView and desktop preview acceptance are still required; this branch must not be treated as release-ready.
