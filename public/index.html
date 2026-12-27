@@ -1208,7 +1208,7 @@ function renderLocalQuickResult(file, runId) {
   grid.replaceChildren();
   const cards = [
     ["Safety", "السلامة", "Not verified", "لم يتم التحقق", "No malware scan was run.", "لم يُشغّل فحص للبرمجيات الضارة."],
-    ["Authenticity", "الأصالة", "Not verified", "لم يتم التحقق", "No manipulation or AI-origin engine was run.", "لم يُشغّل محرك لكشف التلاعب أو التوليد بالذكاء الاصطناعي."],
+    ["Authenticity / AI Detection", "الأصالة / كشف المحتوى المصنوع بالذكاء الاصطناعي", "AI-generated: Not analyzed", "المحتوى المصنوع بالذكاء الاصطناعي: لم يتم التحليل", "No AI-generation or AI-manipulation detector was run.", "لم يتم تشغيل محرك لكشف التوليد أو التعديل بالذكاء الاصطناعي."],
     ["Source", "المصدر", "File evidence only", "أدلة الملف فقط", "File properties and available metadata only; original source is not established.", "خصائص الملف والبيانات المتاحة فقط؛ لم يتم إثبات المصدر الأصلي."]
   ];
   cards.forEach(item => {
@@ -1274,7 +1274,8 @@ async function buildLocalMediaVerificationReport(file, runId) {
     ["Safety", "السلامة", "Not verified", "لم يتم التحقق", "A comprehensive safety scan was not performed.", "لم يُنفذ فحص شامل لسلامة الملف."],
     ["Virus / Malware", "الفيروسات والبرمجيات الضارة", "Not scanned", "لم يتم الفحص", "No antivirus or malware-scanning engine was invoked.", "لم يتم تشغيل محرك مضاد فيروسات أو فحص برمجيات ضارة."],
     ["Hacker / Compromise", "الاختراق / الاستيلاء على الحساب", "Not assessed", "لم يتم التقييم", "A local media file cannot establish whether a device or account is compromised.", "لا يمكن لملف وسائط محلي إثبات اختراق جهاز أو حساب."],
-    ["Authenticity / Manipulation", "الأصالة / التلاعب", "Not verified", "لم يتم التحقق", "No forensic, AI-generation, or manipulation-detection engine was run.", "لم يتم تشغيل محرك جنائي رقمي أو كشف محتوى مولد أو تلاعب."],
+    ["AI-Generated / AI-Manipulated Detection", "كشف المحتوى المصنوع أو المعدّل بالذكاء الاصطناعي", "Not analyzed", "لم يتم التحليل", "No AI-generation or AI-manipulation detector was run. This report cannot determine whether the selected media was AI-generated.", "لم يتم تشغيل محرك لكشف التوليد أو التعديل بالذكاء الاصطناعي؛ لذلك لا يمكن تحديد ما إذا كان المحتوى المحدد مصنوعاً بالذكاء الاصطناعي."],
+    ["Authenticity / Manipulation", "الأصالة / التلاعب", "Not verified", "لم يتم التحقق", "No forensic authenticity or manipulation analysis was run.", "لم يتم إجراء تحليل جنائي رقمي للأصالة أو التلاعب."],
     ["Source & Evidence", "المصدر والأدلة", "Partially analyzed", "تم التحليل جزئياً", "Only file properties, available metadata, and the fingerprint below are reported as evidence.", "الأدلة تقتصر على خصائص الملف والبيانات الوصفية المتاحة والبصمة أدناه."]
   ];
   const grid = document.createElement("div");
