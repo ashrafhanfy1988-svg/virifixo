@@ -690,7 +690,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
  ]);
 
  let currentLang="ar";
- function language(lang){currentLang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
+ function language(lang){currentLang=lang;window.VIRIFIXO_LANG=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
  function show(id){shell.querySelectorAll(".app-screen").forEach(el=>el.classList.toggle("active",el.id===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="appReportScreen"&&report.style.display!=="block")empty.classList.remove("hidden");}
  shell.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.open)));
  shell.querySelectorAll("[data-home]").forEach(btn=>btn.addEventListener("click",()=>show("appHomeScreen")));
@@ -757,47 +757,101 @@ function displayValue(value) {
   return decodeHtmlEntities(value);
 }
 
-function report(title, data, thumbnailUrl) {
-  $("result").style.display = "block";
-  if(window.VIRIFIXO_REPORT_EMPTY) window.VIRIFIXO_REPORT_EMPTY.classList.add("hidden");
-  $("report").replaceChildren();
-
+const reportEntries = new Map();
+let reportSequence = 0;
+const reportLabels = {
+ "الرابط":"URL","العنوان":"Title","اسم القناة":"Channel name","معرف القناة":"Channel ID",
+ "معرف الفيديو":"Video ID","تاريخ إنشاء القناة":"Channel creation date","تاريخ النشر":"Published date",
+ "عدد المشتركين":"Subscribers","عدد الفيديوهات":"Video count","إجمالي مشاهدات القناة":"Total channel views",
+ "مشاهدات الفيديو":"Video views","مدة الفيديو بالثواني":"Duration (seconds)","الإعجابات":"Likes",
+ "التعليقات":"Comments","الوصف":"Description","المصدر":"Data source","ملاحظة":"Note",
+ "اسم الملف":"File name","نوع الملف":"File type","حجم الملف":"File size","نتيجة EXIF":"EXIF result",
+ "الشركة المصنعة":"Manufacturer","طراز الكاميرا":"Camera model","تاريخ الالتقاط":"Capture date",
+ "البرنامج المستخدم":"Software","خط العرض":"Latitude","خط الطول":"Longitude",
+ "نطاق المعالجة":"Processing scope","فحص الفيروسات والبرمجيات الخبيثة":"Malware scan",
+ "كشف التوليد أو التلاعب بالذكاء الاصطناعي":"AI-generation / manipulation detection",
+ "الحكم على الأصالة":"Authenticity verdict","الخلاصة":"Summary","بصمة SHA-256":"SHA-256 fingerprint",
+ "معرف التقرير":"Report ID"
+};
+function reportText(value) {
+ if ((window.VIRIFIXO_LANG || "ar") === "ar") return value;
+ const map = {
+  "لم يُنفذ":"NOT PERFORMED","لم يتم التحقق":"NOT VERIFIED","غير متوفر":"Not available",
+  "غير محدد":"Not specified","تعذر حساب البصمة.":"Fingerprint calculation failed.",
+  "غير متاح في هذا المتصفح أو لهذا الحجم.":"Unavailable in this browser or for this file size.",
+  "تم العثور على بيانات وصفية وعرضها في قسم التفاصيل.":"Metadata found and displayed in the details section.",
+  "لم يتم العثور على بيانات EXIF قابلة للقراءة.":"No readable EXIF metadata was found.",
+  "تمت قراءة البيانات الوصفية فقط. لا تثبت بيانات EXIF وحدها أصالة الملف أو سلامته.":"Only metadata was read. EXIF data alone does not prove file authenticity or safety.",
+  "المعاينة أو استخراج الإطارات لا يثبتان سلامة الفيديو أو أصالته.":"Previewing or extracting frames does not prove video safety or authenticity."
+ };
+ return map[value] || value;
+}
+function renderUnifiedReport() {
+ const output = $("report");
+ output.replaceChildren();
+ const lang = window.VIRIFIXO_LANG || "ar";
+ const entries = Array.from(reportEntries.values());
+ if (!entries.length) {
+  if (window.VIRIFIXO_REPORT_EMPTY) window.VIRIFIXO_REPORT_EMPTY.classList.remove("hidden");
+  return;
+ }
+ if (window.VIRIFIXO_REPORT_EMPTY) window.VIRIFIXO_REPORT_EMPTY.classList.add("hidden");
+ $("channelHeader").replaceChildren();
+ const intro = document.createElement("p");
+ intro.className = "muted";
+ intro.textContent = lang === "ar"
+  ? "يجمع هذا التقرير أحدث نتائج الأقسام التي تم فحصها في هذه الجلسة. الحالات غير المنفذة لا تعني أن المحتوى آمن."
+  : "This report combines the latest results from sections checked in this session. Checks not performed do not mean the content is safe.";
+ output.appendChild(intro);
+ entries.forEach(entry => {
+  const section = document.createElement("section");
+  section.className = "report-entry panel";
   const heading = document.createElement("h3");
-  heading.textContent = title;
-
-  const header = $("channelHeader");
-  header.replaceChildren();
-
-  if (thumbnailUrl) {
-    const image = document.createElement("img");
-    image.src = thumbnailUrl;
-    image.alt = "صورة القناة أو الفيديو";
-    image.referrerPolicy = "no-referrer";
-    image.onerror = () => image.remove();
-    header.appendChild(image);
+  heading.textContent = entry.title;
+  section.appendChild(heading);
+  if (entry.thumbnailUrl) {
+   const image = document.createElement("img");
+   image.src = entry.thumbnailUrl;
+   image.alt = lang === "ar" ? "صورة المصدر" : "Source image";
+   image.referrerPolicy = "no-referrer";
+   image.onerror = () => image.remove();
+   image.style.maxWidth = "180px";
+   image.style.borderRadius = "10px";
+   section.appendChild(image);
   }
-
-  header.appendChild(heading);
-
-  Object.entries(data).forEach(([key, value]) => {
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const strong = document.createElement("strong");
-    strong.textContent = key + ": ";
-
-    const span = document.createElement("span");
-    span.textContent = displayValue(value);
-
-    item.append(strong, span);
-    $("report").appendChild(item);
+  Object.entries(entry.data).forEach(([key, value]) => {
+   const item = document.createElement("div");
+   item.className = "item";
+   const strong = document.createElement("strong");
+   strong.textContent = (lang === "ar" ? key : (reportLabels[key] || key)) + ": ";
+   const span = document.createElement("span");
+   span.textContent = reportText(displayValue(value));
+   item.append(strong, span);
+   section.appendChild(item);
   });
-
-  $("reportTime").textContent =
-    "تاريخ التقرير: " + new Date().toLocaleString("ar-SA");
-
-  if(window.VIRIFIXO_SHOW_REPORT) window.VIRIFIXO_SHOW_REPORT();
-  $("result").scrollIntoView({behavior:"smooth"});
+  output.appendChild(section);
+ });
+ $("reportTime").textContent = (lang === "ar" ? "تاريخ تحديث التقرير: " : "Report updated: ") +
+  new Date().toLocaleString(lang === "ar" ? "ar-SA" : "en-US");
+}
+function report(title, data, thumbnailUrl) {
+ $("result").style.display = "block";
+ const category = /youtube|قناة|فيديو youtube/i.test(title) ? "youtube" : "local-media";
+ reportSequence += 1;
+ const reportId = "VF-" + new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0,14) + "-" + String(reportSequence).padStart(2,"0");
+ const enriched = Object.assign({}, data, {"معرف التقرير":reportId});
+ reportEntries.set(category, {title, data:enriched, thumbnailUrl:thumbnailUrl || null});
+ renderUnifiedReport();
+ if (window.VIRIFIXO_SHOW_REPORT) window.VIRIFIXO_SHOW_REPORT();
+ $("result").scrollIntoView({behavior:"smooth"});
+}
+async function sha256Fingerprint(file) {
+ if (!window.crypto || !crypto.subtle || file.size > 100 * 1024 * 1024) {
+  return "غير متاح في هذا المتصفح أو لهذا الحجم.";
+ }
+ const bytes = await file.arrayBuffer();
+ const digest = await crypto.subtle.digest("SHA-256", bytes);
+ return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,"0")).join("");
 }
 
 // فحص روابط YouTube
@@ -1084,10 +1138,12 @@ async function analyzeExif(file) {
     if (!found) {
       output.textContent = "لم يتم العثور على بيانات EXIF. قد تكون الصورة قد فقدت بياناتها الوصفية أو لم تتضمنها أصلاً.";
     }
+    const fingerprint = await sha256Fingerprint(file).catch(() => "تعذر حساب البصمة.");
     report("تقرير الوسائط المحلية", {
       "اسم الملف": file.name,
       "نوع الملف": file.type || "غير محدد",
       "حجم الملف": bytes(file.size),
+      "بصمة SHA-256": fingerprint,
       "نتيجة EXIF": found ? "تم العثور على بيانات وصفية وعرضها في قسم التفاصيل." : "لم يتم العثور على بيانات EXIF قابلة للقراءة.",
       "الشركة المصنعة": data.Make,
       "طراز الكاميرا": data.Model,
@@ -1114,10 +1170,12 @@ $("analyzeImage").addEventListener("click", async () => {
     if ($("videoPreview").src) {
       $("exifInfo").textContent = "لم يُنفذ تحليل أصالة أو فحص برمجيات خبيثة للفيديو. المتاح هو المعاينة واستخراج عينات الإطارات فقط.";
       const videoFile = $("file").files[0];
+      const fingerprint = videoFile ? await sha256Fingerprint(videoFile).catch(() => "تعذر حساب البصمة.") : "غير متوفر";
       report("تقرير الوسائط المحلية", {
         "اسم الملف": videoFile ? videoFile.name : "غير متوفر",
         "نوع الملف": videoFile ? videoFile.type : "فيديو",
         "نطاق المعالجة": "معاينة محلية واستخراج إطارات عند طلب المستخدم",
+        "بصمة SHA-256": fingerprint,
         "فحص الفيروسات والبرمجيات الخبيثة": "لم يُنفذ",
         "كشف التوليد أو التلاعب بالذكاء الاصطناعي": "لم يُنفذ",
         "الحكم على الأصالة": "لم يتم التحقق",
@@ -1261,6 +1319,7 @@ $("reset").addEventListener("click", () => {
   $("analyzeImage").textContent = "اختر صورة أولاً لتحليلها";
 
   $("result").style.display = "none";
+  reportEntries.clear();
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
 
