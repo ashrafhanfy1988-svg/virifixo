@@ -356,6 +356,37 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 @media(max-width:760px){.feature-grid{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.site-nav{align-items:flex-start;flex-direction:column}.site-nav nav{gap:14px}.container{padding:0 12px}header{padding:35px 8px 28px}}
 @media print{.site-nav,.hero-actions,.partnership a{display:none!important}.feature-card,.roadmap-card{break-inside:avoid;background:white;color:#111}.feature-card p,.roadmap-card ul{color:#333}.investment{break-inside:avoid}}
 
+
+/* Approved Android-style navigation shell */
+.app-shell{max-width:980px;margin:0 auto;padding:14px 18px 38px}
+.app-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px 18px;border-bottom:1px solid #293b5466}
+.app-brand{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--light)}
+.app-top-actions{display:flex;gap:8px}
+.app-top-actions button,.app-back{background:#1a2c45;border:1px solid var(--border);padding:9px 13px}
+.app-hero{text-align:center;padding:30px 10px 20px}
+.app-hero .logo{font-size:clamp(38px,7vw,58px)}
+.app-hero p{color:var(--muted)}
+.app-home-title{font-size:20px;margin:12px 0 4px}
+.app-home-sub{color:var(--muted);font-size:14px}
+.app-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.app-home-card{display:flex;align-items:center;gap:14px;text-align:start;min-height:104px;padding:18px;background:linear-gradient(145deg,#172942,#101b2d);border:1px solid var(--border);border-radius:15px;color:var(--text);width:100%}
+.app-home-card:hover{border-color:#5798e8;transform:translateY(-1px)}
+.app-home-card .symbol{font-size:30px;width:44px;text-align:center}
+.app-home-card strong{display:block;font-size:16px}
+.app-home-card small{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin-top:3px}
+.app-screen{display:none}.app-screen.active{display:block}
+.app-screen-head{display:flex;align-items:center;gap:12px;margin:16px 0}
+.app-screen-head h1{font-size:21px;margin:0}
+.app-screen .panel{margin-bottom:16px}
+.app-screen .placeholder{text-align:center;padding:28px 16px}
+.app-screen .placeholder .symbol{font-size:44px}
+.app-screen .placeholder p{color:var(--muted)}
+.app-screen .placeholder input{margin-top:12px}
+[dir=ltr] .item{border-right:1px solid #263851;border-left:3px solid var(--blue)}
+[dir=ltr] .item strong{direction:ltr}
+@media(max-width:650px){.app-shell{padding:10px 12px 28px}.app-home-grid{grid-template-columns:1fr}.app-home-card{min-height:86px}.app-screen .panel{padding:16px}}
+@media print{.app-topbar,.app-home-grid,.app-hero,.app-screen-head,.no-print{display:none!important}.app-screen:not(#appReportScreen){display:none!important}#appReportScreen{display:block!important}}
+
 </style>
 </head>
 
@@ -583,6 +614,51 @@ footer{border-top:1px solid #293b54;margin-top:30px}
 <script>
 "use strict";
 
+/* Stable screen structure: original tested controls and API handlers are retained. */
+(function initApprovedNavigation(){
+ const $id=id=>document.getElementById(id);
+ const container=document.querySelector(".container");
+ const oldNav=container.querySelector(".site-nav");
+ const oldHeader=container.querySelector("header");
+ const heroCopy=container.querySelector(".hero-copy");
+ const heroActions=container.querySelector(".hero-actions");
+ const aboutLong=$id("about-project");
+ const youtube=$id("workspace");
+ const local=$id("file").closest("section");
+ const exif=$id("exifInfo").closest("section");
+ const report=$id("result");
+ const shortAbout=Array.from(container.querySelectorAll("section")).find(x=>x!==aboutLong&&x.querySelector("h2")?.textContent.includes("عن VIRIFIXO"));
+ const footer=container.querySelector("footer");
+ if(!youtube||!local||!exif||!report||!aboutLong) return;
+ const shell=document.createElement("main");shell.className="app-shell";
+ const top=document.createElement("div");top.className="app-topbar";
+ top.innerHTML='<div class="app-brand">VIRIFIXO</div><div class="app-top-actions"><button type="button" id="appReportNav">📋 التقرير</button><button type="button" id="appLang">EN</button></div>';
+ const home=document.createElement("section");home.id="appHomeScreen";home.className="app-screen active";
+ home.innerHTML='<div class="app-hero"><div class="logo">VIRIFIXO</div><p data-ar="التحقق يبدأ بالدليل، لا بالافتراضات" data-en="Evidence, not assumptions">التحقق يبدأ بالدليل، لا بالافتراضات</p><h1 class="app-home-title" data-ar="اختر القسم الذي تريد فحصه" data-en="Choose a section to check">اختر القسم الذي تريد فحصه</h1><p class="app-home-sub" data-ar="كل أداة في شاشة مستقلة، ونتائج الفحص في تقرير موحد." data-en="Each tool has its own screen. Results are collected in one report.">كل أداة في شاشة مستقلة، ونتائج الفحص في تقرير موحد.</p></div><div class="app-home-grid"><button class="app-home-card" data-open="appYoutubeScreen"><span class="symbol">▶️</span><span><strong data-ar="فحص YouTube" data-en="YouTube Check">فحص YouTube</strong><small data-ar="مراجعة بيانات القنوات والفيديوهات العامة" data-en="Review public channel and video data">مراجعة بيانات القنوات والفيديوهات العامة</small></span></button><button class="app-home-card" data-open="appLocalScreen"><span class="symbol">🖼️</span><span><strong data-ar="الوسائط المحلية" data-en="Local Media">الوسائط المحلية</strong><small data-ar="تحليل ملف صورة أو فيديو من جهازك" data-en="Analyze an image or video on your device">تحليل ملف صورة أو فيديو من جهازك</small></span></button><button class="app-home-card" data-open="appSafeScreen"><span class="symbol">🔗</span><span><strong>SafeLink</strong><small data-ar="مراجعة الروابط قبل فتحها" data-en="Review links before opening">مراجعة الروابط قبل فتحها</small></span></button><button class="app-home-card" data-open="appQrScreen"><span class="symbol">▦</span><span><strong>QR Shield</strong><small data-ar="مراجعة رمز QR والوجهة المرتبطة به" data-en="Review a QR code and its destination">مراجعة رمز QR والوجهة المرتبطة به</small></span></button><button class="app-home-card" data-open="appReportScreen"><span class="symbol">📋</span><span><strong data-ar="مركز التقارير" data-en="Report Center">مركز التقارير</strong><small data-ar="الوصول إلى آخر تقرير موحد" data-en="Open the latest unified report">الوصول إلى آخر تقرير موحد</small></span></button><button class="app-home-card" data-open="appAboutScreen"><span class="symbol">ℹ️</span><span><strong data-ar="عن المشروع" data-en="About VIRIFIXO">عن المشروع</strong><small data-ar="الرؤية والشراكات وخارطة التطوير" data-en="Vision, partnerships and roadmap">الرؤية والشراكات وخارطة التطوير</small></span></button></div>';
+ function makeScreen(id,title){const el=document.createElement("section");el.className="app-screen";el.id=id;const head=document.createElement("div");head.className="app-screen-head";head.innerHTML='<button type="button" class="app-back" data-home>← <span data-ar="الرئيسية" data-en="Home">الرئيسية</span></button><h1 data-ar="'+title[0]+'" data-en="'+title[1]+'">'+title[0]+'</h1>';el.appendChild(head);return el;}
+ const y=makeScreen("appYoutubeScreen",["فحص YouTube","YouTube Check"]);y.appendChild(youtube);
+ const l=makeScreen("appLocalScreen",["الوسائط المحلية","Local Media"]);l.append(local,exif);
+ const safe=makeScreen("appSafeScreen",["SafeLink","SafeLink"]);safe.innerHTML+='<section class="panel placeholder"><div class="symbol">🔗</div><h2 data-ar="فحص أمان الروابط" data-en="Link safety check">فحص أمان الروابط</h2><p data-ar="هذه الوظيفة غير منفذة أو غير مختبرة بعد. لن نعرض حكماً أمنياً قبل توفر فحص فعلي." data-en="This feature is not implemented or tested. No security verdict will be shown without a real check.">هذه الوظيفة غير منفذة أو غير مختبرة بعد. لن نعرض حكماً أمنياً قبل توفر فحص فعلي.</p><label for="appSafeUrl" data-ar="الرابط المراد مراجعته" data-en="Link to review">الرابط المراد مراجعته</label><input id="appSafeUrl" type="url" placeholder="https://example.com"><button id="appSafeAnalyze" class="primary" type="button" data-ar="تحليل الرابط" data-en="Analyze link">تحليل الرابط</button><div id="appSafeStatus" class="status">لم يتم تنفيذ فحص.</div></section>';
+ const qr=makeScreen("appQrScreen",["QR Shield","QR Shield"]);qr.innerHTML+='<section class="panel placeholder"><div class="symbol">▦</div><h2 data-ar="فحص رموز QR" data-en="QR code check">فحص رموز QR</h2><p data-ar="قارئ QR وفحص الوجهة غير منفذين أو غير مختبرين بعد. لن نصنف أي رمز على أنه آمن." data-en="QR decoding and destination checks are not implemented or tested. No code will be labelled safe.">قارئ QR وفحص الوجهة غير منفذين أو غير مختبرين بعد. لن نصنف أي رمز على أنه آمن.</p><label for="appQrFile" data-ar="اختر صورة تحتوي على رمز QR" data-en="Choose an image containing a QR code">اختر صورة تحتوي على رمز QR</label><input id="appQrFile" type="file" accept="image/*"><button id="appQrAnalyze" class="primary" type="button" data-ar="تحليل رمز QR" data-en="Analyze QR code">تحليل رمز QR</button><div id="appQrStatus" class="status">لم يتم تنفيذ فحص.</div></section>';
+ const r=makeScreen("appReportScreen",["مركز التقارير","Report Center"]);r.appendChild(report);const empty=document.createElement("div");empty.id="appReportEmpty";empty.className="status";empty.dataset.ar="لا يوجد تقرير بعد. نفّذ فحصاً من أحد الأقسام أولاً.";empty.dataset.en="No report yet. Run a check in one of the sections first.";empty.textContent=empty.dataset.ar;r.insertBefore(empty,report);
+ const a=makeScreen("appAboutScreen",["عن المشروع","About VIRIFIXO"]);a.appendChild(aboutLong);
+ shell.append(top,home,y,l,safe,qr,r,a);container.parentNode.insertBefore(shell,container);
+ container.style.display="none";if(oldNav)oldNav.remove();if(oldHeader)oldHeader.remove();if(heroCopy)heroCopy.remove();if(heroActions)heroActions.remove();if(shortAbout)shortAbout.remove();if(footer)shell.appendChild(footer);
+ let currentLang="ar";
+ function language(lang){currentLang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";shell.querySelectorAll("[data-ar][data-en]").forEach(node=>node.textContent=node.dataset[lang]);$id("appLang").textContent=lang==="ar"?"EN":"عربي";try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}}
+ function show(id){shell.querySelectorAll(".app-screen").forEach(el=>el.classList.toggle("active",el.id===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="appReportScreen"&&report.style.display!=="block")empty.classList.remove("hidden");}
+ shell.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.open)));
+ shell.querySelectorAll("[data-home]").forEach(btn=>btn.addEventListener("click",()=>show("appHomeScreen")));
+ $id("appReportNav").addEventListener("click",()=>show("appReportScreen"));
+ $id("appLang").addEventListener("click",()=>language(currentLang==="ar"?"en":"ar"));
+ $id("appSafeAnalyze").addEventListener("click",()=>{$id("appSafeStatus").textContent=currentLang==="ar"?"لم يُنفذ فحص للرابط. لم يتم إصدار حكم أمني.":"No link scan has run. No security verdict was issued.";});
+ $id("appQrAnalyze").addEventListener("click",()=>{$id("appQrStatus").textContent=currentLang==="ar"?"لم يُنفذ فك رمز QR أو فحص وجهته.":"QR decoding and destination checking have not run.";});
+ try{language(localStorage.getItem("virifixo-ui-language")||"ar")}catch(_){language("ar")}
+ window.VIRIFIXO_SHOW_REPORT=()=>show("appReportScreen");
+ window.VIRIFIXO_REPORT_EMPTY=empty;
+})();
+
+
 const $ = id => document.getElementById(id);
 
 let currentFileURL = null;
@@ -637,6 +713,7 @@ function displayValue(value) {
 
 function report(title, data, thumbnailUrl) {
   $("result").style.display = "block";
+  if(window.VIRIFIXO_REPORT_EMPTY) window.VIRIFIXO_REPORT_EMPTY.classList.add("hidden");
   $("report").replaceChildren();
 
   const heading = document.createElement("h3");
@@ -673,6 +750,7 @@ function report(title, data, thumbnailUrl) {
   $("reportTime").textContent =
     "تاريخ التقرير: " + new Date().toLocaleString("ar-SA");
 
+  if(window.VIRIFIXO_SHOW_REPORT) window.VIRIFIXO_SHOW_REPORT();
   $("result").scrollIntoView({behavior:"smooth"});
 }
 
@@ -1129,7 +1207,8 @@ $("reset").addEventListener("click", () => {
   }
 
   extractedFrames = [];
-  status("VIRIFIXO 5.5 جاهز لفحص جديد.");
+  status("VIRIFIXO جاهز لفحص جديد.");
+  if(window.VIRIFIXO_SHOW_REPORT) window.scrollTo({top:0,behavior:"smooth"});
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
