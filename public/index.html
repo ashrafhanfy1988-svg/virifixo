@@ -1028,11 +1028,19 @@ $("file").addEventListener("change", async event => {
   const isVideo = file.type.startsWith("video/");
 
   if (!isImage && !isVideo) {
+    selectedLocalMediaFile = null;
+    selectedImageFile = null;
+    $("analyzeImage").disabled = true;
+    $("imageResult").style.display = "none";
     $("fileInfo").textContent = "Unsupported file type. | نوع الملف غير مدعوم.";
     return;
   }
 
   if (file.size > 500 * 1024 * 1024) {
+    selectedLocalMediaFile = null;
+    selectedImageFile = null;
+    $("analyzeImage").disabled = true;
+    $("imageResult").style.display = "none";
     $("fileInfo").textContent = "File size exceeds 500 MB. | حجم الملف يتجاوز 500 MB.";
     return;
   }
@@ -1243,8 +1251,10 @@ async function buildLocalMediaVerificationReport(file) {
   let sha256 = null;
   let shaStatus = "SHA-256 could not be calculated in this browser | تعذر حساب SHA-256 في هذا المتصفح";
   try {
-    if (window.crypto && window.crypto.subtle && file.arrayBuffer) {
+    if (window.crypto && window.crypto.subtle && file.arrayBuffer && file.size <= 100 * 1024 * 1024) {
       const digest = await window.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    } else if (file.size > 100 * 1024 * 1024) {
+      shaStatus = "Not calculated: file exceeds the 100 MB in-browser hashing limit | لم تُحسب: الملف يتجاوز حد 100 ميجابايت للحساب داخل المتصفح";
       sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
       shaStatus = "Calculated locally in this browser | تم حسابها محلياً داخل المتصفح";
     }
