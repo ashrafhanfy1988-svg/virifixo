@@ -657,10 +657,17 @@ footer{border-top:1px solid #293b54;margin-top:30px}
  bindText('label[for="file"]',"اختر ملفاً من جهازك","Choose a file from your device");
  bindText("#analyzeImage","اختر صورة أولاً لتحليلها","Analyze local media");
  bindText("#captureFrames","استخراج الإطارات","Extract video frames");
+ bindMany("#appLocalScreen .panel h2",[["📁 تحليل ملف فيديو أو صورة","📁 Analyze a video or image file"],["🔬 تحليل البيانات الوصفية EXIF","🔬 EXIF metadata analysis"]]);
+ bindMany("#appLocalScreen .panel > p",[
+  ["بعد اختيار صورة، سيتفعّل زر تحليل الصورة هنا مباشرة.","After selecting an image, the analyze button will become available here."],
+  ["تتم معاينة الملفات وتحليل بياناتها الأساسية محلياً داخل المتصفح. لا يتم رفع الملف إلى الخادم بواسطة هذه الصفحة.","Files are previewed and their basic data is analyzed locally in the browser. This page does not upload the file to the server."],
+  ["فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي إذا كانت هذه البيانات موجودة داخل الصورة.","Read camera, date, software and GPS metadata when those fields exist in the image."]
+ ]);
+ bindText("#frameSection .muted","استخراج عينات مرئية من الفيديو للمراجعة البشرية.","Extract visual video samples for human review.");
  bindText("#frameSection h3","🎞️ استخراج إطارات الفيديو","🎞️ Extract video frames");
  bindText("#exifInfo","اختر صورة من القسم السابق، ثم اضغط «تحليل الصورة الآن».","Choose an image, then analyze its metadata.");
  bindText("#result h2","📋 تقرير VIRIFIXO","📋 VIRIFIXO Report");
- bindText("#reportScope","هذا التقرير خاص بفحص رابط YouTube. تحليل الصور والفيديوهات المحلية يتم بشكل مستقل في القسمين السابقين.","This report contains the available results for the selected check.");
+ bindText("#reportScope","هذا تقرير موحد يجمع أحدث نتائج الفحوص المنفذة في هذه الجلسة.","This unified report combines the latest results from checks performed in this session.");
  bindText("#result .warning","تنبيه مهني: جلب بيانات المنصة أو وجود بيانات EXIF لا يثبتان وحدهما أصالة المحتوى. كما أن غياب البيانات الوصفية لا يعني بالضرورة أن الصورة مزيفة.","Professional note: platform data or EXIF metadata alone do not prove authenticity. Missing metadata does not necessarily mean an image is fake.");
  bindText("#reset","بدء فحص جديد","Start a new check");
  bindMany("#about-project .section-intro h2",[
