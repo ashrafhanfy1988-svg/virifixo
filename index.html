@@ -655,6 +655,7 @@ footer{border-top:1px solid #293b54;margin-top:30px}
  $id("appQrAnalyze").addEventListener("click",()=>{$id("appQrStatus").textContent=currentLang==="ar"?"لم يُنفذ فك رمز QR أو فحص وجهته.":"QR decoding and destination checking have not run.";});
  try{language(localStorage.getItem("virifixo-ui-language")||"ar")}catch(_){language("ar")}
  window.VIRIFIXO_SHOW_REPORT=()=>show("appReportScreen");
+ window.VIRIFIXO_SHOW_HOME=()=>show("appHomeScreen");
  window.VIRIFIXO_REPORT_EMPTY=empty;
 })();
 
@@ -1038,6 +1039,22 @@ async function analyzeExif(file) {
     if (!found) {
       output.textContent = "لم يتم العثور على بيانات EXIF. قد تكون الصورة قد فقدت بياناتها الوصفية أو لم تتضمنها أصلاً.";
     }
+    report("تقرير الوسائط المحلية", {
+      "اسم الملف": file.name,
+      "نوع الملف": file.type || "غير محدد",
+      "حجم الملف": bytes(file.size),
+      "نتيجة EXIF": found ? "تم العثور على بيانات وصفية وعرضها في قسم التفاصيل." : "لم يتم العثور على بيانات EXIF قابلة للقراءة.",
+      "الشركة المصنعة": data.Make,
+      "طراز الكاميرا": data.Model,
+      "تاريخ الالتقاط": data.DateTimeOriginal,
+      "البرنامج المستخدم": data.Software,
+      "خط العرض": gps.Latitude,
+      "خط الطول": gps.Longitude,
+      "فحص الفيروسات والبرمجيات الخبيثة": "لم يُنفذ",
+      "كشف التوليد أو التلاعب بالذكاء الاصطناعي": "لم يُنفذ",
+      "الحكم على الأصالة": "لم يتم التحقق",
+      "الخلاصة": "تمت قراءة البيانات الوصفية فقط. لا تثبت بيانات EXIF وحدها أصالة الملف أو سلامته."
+    });
     return true;
 
   } catch (error) {
@@ -1051,6 +1068,16 @@ $("analyzeImage").addEventListener("click", async () => {
   if (!selectedImageFile) {
     if ($("videoPreview").src) {
       $("exifInfo").textContent = "لم يُنفذ تحليل أصالة أو فحص برمجيات خبيثة للفيديو. المتاح هو المعاينة واستخراج عينات الإطارات فقط.";
+      const videoFile = $("file").files[0];
+      report("تقرير الوسائط المحلية", {
+        "اسم الملف": videoFile ? videoFile.name : "غير متوفر",
+        "نوع الملف": videoFile ? videoFile.type : "فيديو",
+        "نطاق المعالجة": "معاينة محلية واستخراج إطارات عند طلب المستخدم",
+        "فحص الفيروسات والبرمجيات الخبيثة": "لم يُنفذ",
+        "كشف التوليد أو التلاعب بالذكاء الاصطناعي": "لم يُنفذ",
+        "الحكم على الأصالة": "لم يتم التحقق",
+        "الخلاصة": "المعاينة أو استخراج الإطارات لا يثبتان سلامة الفيديو أو أصالته."
+      });
       return;
     }
     $("exifInfo").textContent = "اختر صورة أو فيديو أولاً.";
@@ -1212,7 +1239,7 @@ $("reset").addEventListener("click", () => {
 
   extractedFrames = [];
   status("VIRIFIXO جاهز لفحص جديد.");
-  if(window.VIRIFIXO_SHOW_REPORT) window.scrollTo({top:0,behavior:"smooth"});
+  if(window.VIRIFIXO_SHOW_HOME) window.VIRIFIXO_SHOW_HOME();
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
