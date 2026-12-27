@@ -180,6 +180,7 @@ input[type="file"] { cursor:pointer; }
 .report-value { display:block; margin-top:5px; direction:auto; unicode-bidi:plaintext; overflow-wrap:anywhere; }
 .report-summary { padding:14px; border:1px solid #725c2a; border-radius:10px; background:#332d20; margin:12px 0 16px; line-height:1.85; }
 .report-summary strong { display:block; color:var(--light); }
+.local-full-report.is-collapsed { display:none !important; }
 .local-quick-result { border:1px solid var(--blue); border-radius:14px; padding:18px; margin:18px 0; background:linear-gradient(145deg,#152943,#101a2b); }
 .local-quick-result h2 { margin-bottom:6px; }
 .local-quick-file { color:var(--light); overflow-wrap:anywhere; font-weight:700; margin:8px 0 14px; }
@@ -609,7 +610,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
+<section class="panel result local-full-report is-collapsed" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🛡️ Local Media Verification Report | تقرير التحقق من الملفات المحلية</h2>
   <p class="muted">Evidence-based results for the selected image or video. Checks that were not executed remain clearly marked as not checked. | نتائج قائمة على الأدلة للصورة أو الفيديو المحدد. الفحوص التي لم تُنفذ ستظل موضحة بأنها لم تُفحص.</p>
   <div id="imageReportPreview"></div>
@@ -880,6 +881,8 @@ function openVerificationReport() {
 
 $("viewReport").addEventListener("click", openVerificationReport);
 $("viewLocalFullReport").addEventListener("click", () => {
+  $("imageResult").classList.remove("is-collapsed");
+  $("imageResult").style.display = "block";
   $("imageResult").scrollIntoView({behavior:"smooth", block:"start"});
 });
 
@@ -1082,6 +1085,7 @@ $("file").addEventListener("change", async event => {
   selectedVideoMetadata = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("imageResult").classList.add("is-collapsed");
   $("localQuickResult").style.display = "none";
   $("localQuickFile").textContent = "";
   $("localQuickGrid").replaceChildren();
