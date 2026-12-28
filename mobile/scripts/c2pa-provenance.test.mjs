@@ -26,7 +26,7 @@ test("C2PA distinguishes untrusted signer from failed integrity",()=>{
  const result=internals.summarizeManifestStore({validation_state:"Valid",manifests:{active:{}},validation_results:{activeManifest:{failure:[{code:"signingCredential.untrusted"}]}}});
  assert.equal(result.status,"MANIFEST_PRESENT_UNTRUSTED");
 });
-test("C2PA returns explicit no-manifest state when no reader is available through the summarizer",()=>{
+test("C2PA remains inconclusive when manifest store metadata is unavailable",()=>{
  const result=internals.summarizeManifestStore(null);
  assert.equal(result.status,"MANIFEST_PRESENT_UNVERIFIED");
 });
