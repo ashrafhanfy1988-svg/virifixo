@@ -233,7 +233,7 @@ test("Settings gear provides a direct path to the detailed video report",()=>{
  assert.match(settings,/id="openReportFromSettings"[^>]*data-go="report"/);
  assert.match(settings,/data-en="Open video report" data-ar="فتح تقرير الفيديو"/);
  assert.match(app,/function renderReport\(\)/);
- for(const field of ["YouTube publication date (not original creation date): ","Publishing channel / account (platform metadata): ","Original creator: ","Public official contact: ","Likes: ","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED"])assert.ok(app.includes(field),field+" must appear in the report");
+ for(const field of ["YouTube publication date (not original creation date): ","Publishing channel / account (platform metadata): ","Original creator: ","Public official contact: ","Likes: ","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video: NOT ANALYZED","AI-generated / manipulated video analysis: NOT TESTED","Composite / visual manipulation analysis: NOT ANALYZED","Independent fact-checking: NOT PERFORMED"])assert.ok(app.includes(field),field+" must appear in the relevant scoped report");
 });
 test("A global Report shortcut is available from every Android screen",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
