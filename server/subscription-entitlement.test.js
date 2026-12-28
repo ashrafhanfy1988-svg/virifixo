@@ -11,7 +11,7 @@ const {
 const SECRET = "test-only-secret-that-is-at-least-32-bytes-long";
 const NOW = 1_800_000_000;
 
-function sign(claimOverrides = {}, headerOverrides = {}) {
+function sign(claimOverrides = {}, headerOverrides = {}, nowSeconds = NOW) {
   const header = { alg: "HS256", typ: "JWT", ...headerOverrides };
   const claims = {
     iss: "virifixo",
@@ -20,8 +20,8 @@ function sign(claimOverrides = {}, headerOverrides = {}) {
     plan: "professional",
     scope: ["report:details"],
     report_id: "VF-TEST-001",
-    iat: NOW - 30,
-    exp: NOW + 300,
+    iat: nowSeconds - 30,
+    exp: nowSeconds + 300,
     ...claimOverrides
   };
   const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -95,7 +95,8 @@ test("middleware denies by default and only calls next for a verified token", ()
   assert.equal(body.ok, false);
   assert.equal(nextCalled, false);
 
-  req.headers.authorization = "Bearer " + sign();
+  // Middleware uses the real system clock; create a token valid at test execution time.
+  req.headers.authorization = "Bearer " + sign({}, {}, Math.floor(Date.now() / 1000));
   middleware(req, res, () => { nextCalled = true; });
   assert.equal(nextCalled, true);
   assert.equal(req.reportEntitlement.plan, "professional");
