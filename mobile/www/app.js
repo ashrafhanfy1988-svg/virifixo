@@ -511,8 +511,26 @@ analyzeButton.addEventListener("click",async()=>{
   analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";
  }
  const registry=window.VIRIFIXOEngineRegistry;
+ const reportId=reportData.meta&&reportData.meta.id;
  if(registry){const image=preview.querySelector("img"),dimensions=image?{width:image.naturalWidth,height:image.naturalHeight}:null;reportData.engineRegistry=registry.buildReport({document:file.type.startsWith("image/")?{file,dimensions,metadata:null}:null});}
  renderReport();go("report");
+ const c2pa=window.VIRIFIXOC2PA;
+ if(c2pa&&typeof c2pa.analyze==="function"&&(file.type.startsWith("image/")||file.type.startsWith("video/"))){
+  mediaInfo.textContent=tr("C2PA provenance review is running locally. The media file is not uploaded.","جارٍ فحص مصدر C2PA محلياً. لا يتم رفع ملف الوسائط.");
+  try{
+   const result=await c2pa.analyze(file);
+   if(reportData.meta&&reportData.meta.id===reportId&&reportData.engineRegistry&&registry){
+    registry.applyC2paResult(reportData.engineRegistry,result);
+    renderReport();
+    mediaInfo.textContent=tr("Local media review completed. C2PA result is included in the report.","اكتملت مراجعة الوسائط محلياً وأُضيفت نتيجة C2PA إلى التقرير.");
+   }
+  }catch(error){
+   if(reportData.meta&&reportData.meta.id===reportId&&reportData.engineRegistry&&registry){
+    registry.applyC2paResult(reportData.engineRegistry,{status:"ERROR",summary:"C2PA validation could not be completed.",limitations:["The local C2PA engine returned an error; provenance remains unverified."]});
+    renderReport();
+   }
+  }
+ }
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
