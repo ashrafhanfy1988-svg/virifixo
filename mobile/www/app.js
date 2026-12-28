@@ -142,26 +142,30 @@ function renderReport(){
   const lines=Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)];
   add(tr("QR image scan","فحص صورة QR"),lines[0]||tr("Local image decoding completed.","اكتمل فك الصورة محلياً."),lines);
  }
- add(tr("Checks not performed","فحوص لم تُنفذ"),tr("These are pending checks, not clean results.","هذه فحوص معلّقة وليست نتائج سليمة."),[
-  tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
-  tr("Hacker / channel-account compromise: NOT CHECKED.","اختراق الحساب أو القناة: لم يُفحص."),
-  tr("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها."),
-  tr("AI-generated video / image: NOT ANALYZED.","الفيديو أو الصورة المُنشأة بالذكاء الاصطناعي: لم يتم تحليلها."),
-  tr("Composite images / visual manipulation: NOT ANALYZED.","الصور المركبة أو التلاعب البصري: لم يتم تحليلها."),
-  tr("Fraud / impersonation / deception: NOT DETERMINED.","الاحتيال أو انتحال الهوية أو الخداع: لم يتم تحديده."),
-  tr("False or fabricated event: NOT VERIFIED.","الحدث الزائف أو المختلق: لم يتم التحقق منه."),
-  tr("Third-party social video content: NOT FETCHED / NOT ANALYZED.","محتوى فيديوهات المنصات الاجتماعية: لم يتم جلبه أو تحليله."),
-  tr("Misleading content / scam: NOT DETERMINED.","المحتوى المضلل أو الاحتيال: لم يتم تحديده."),
-  tr("Fake / not-real media: NOT ESTABLISHED.","الوسائط المزيفة أو غير الحقيقية: لم يتم إثباتها."),
-  tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.")
- ]);
- add(tr("Evidence limitations","حدود الأدلة"),tr("Evidence, not assumptions.","أدلة، لا افتراضات."),[
-  tr("YouTube metadata describes public platform fields; it does not prove video authenticity, publisher identity, or account security.","بيانات YouTube تصف الحقول العامة للمنصة؛ ولا تثبت أصالة الفيديو أو هوية الناشر أو أمان الحساب."),
-  tr("SafeLink and QR Shield provide local indicators only; they do not contact destinations or provide antivirus protection.","يقدم SafeLink وQR Shield مؤشرات محلية فقط؛ ولا يتصلان بوجهات الروابط ولا يوفران حماية مضاد فيروسات."),
-  tr("Shared Reels and social-media links are reviewed as URL text only; the hosted video content is not fetched or analyzed.","روابط Reels والروابط الاجتماعية تُراجع كنص رابط فقط؛ لا يتم جلب محتوى الفيديو المستضاف أو تحليله."),
-  tr("SHA-256 identifies the exact inspected file bytes; it does not prove authorship or authenticity.","تحدد بصمة SHA-256 بايتات الملف الذي تم فحصه؛ ولا تثبت المؤلف أو الأصالة."),
-  tr("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.","VIRIFIXO مشروع مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما.")
- ]);
+ const reportHasYoutube=!!(reportData.youtube||reportData.youtubeError);
+ const reportHasMedia=!!reportData.media;
+ const reportMediaLines=Array.isArray(reportData.media)?reportData.media:[String(reportData.media||"")];
+ const reportIsVideo=reportMediaLines.some(line=>/local video review|video frame samples/i.test(String(line)));
+ const reportHasLinks=!!(reportData.safeLink||reportData.qr||reportData.qrImage);
+ const pendingChecks=[tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ.")];
+ if(reportHasYoutube){
+  pendingChecks.push(tr("Hacker / channel-account compromise: NOT CHECKED.","اختراق الحساب أو القناة: لم يُفحص."));
+  if(reportData.youtube?.type==="video")pendingChecks.push(tr("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها."),tr("AI-generated video: NOT ANALYZED.","الفيديو المُنشأ بالذكاء الاصطناعي: لم يتم تحليله."),tr("Third-party social video content: NOT FETCHED / NOT ANALYZED.","محتوى فيديوهات المنصات الاجتماعية: لم يتم جلبه أو تحليله."));
+  pendingChecks.push(tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ."));
+ }
+ if(reportHasMedia){
+  pendingChecks.push(reportIsVideo?tr("AI-generated / manipulated video analysis: NOT TESTED.","تحليل الفيديو المُنشأ أو المعدل بالذكاء الاصطناعي: لم يُختبر."):tr("AI-generated / manipulated image analysis: NOT TESTED.","تحليل الصورة المُنشأة أو المعدلة بالذكاء الاصطناعي: لم يُختبر."));
+  pendingChecks.push(reportIsVideo?tr("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها."):tr("Image authenticity: NOT ESTABLISHED.","أصالة الصورة: لم يتم إثباتها."));
+  pendingChecks.push(tr("Composite / visual manipulation analysis: NOT ANALYZED.","تحليل الصور المركبة أو التلاعب البصري: لم يُنفذ."));
+ }
+ if(reportHasLinks)pendingChecks.push(tr("Destination content / malware: NOT FETCHED OR SCANNED.","لم يتم جلب محتوى الوجهة أو فحصه ضد البرمجيات الضارة."),tr("Fraud beyond URL or QR text indicators: NOT DETERMINED.","لم يتم تحديد الاحتيال بما يتجاوز مؤشرات نص الرابط أو QR."));
+ add(tr("Checks not performed","فحوص لم تُنفذ"),tr("These are pending checks, not clean results.","هذه فحوص معلّقة وليست نتائج سليمة."),pendingChecks);
+ const limitations=[];
+ if(reportHasYoutube)limitations.push(tr("YouTube metadata does not prove video authenticity, publisher identity, or account security.","بيانات YouTube لا تثبت أصالة الفيديو أو هوية الناشر أو أمان الحساب."));
+ if(reportHasLinks)limitations.push(tr("SafeLink and QR Shield provide local indicators only; they do not fetch destinations or provide antivirus protection.","يقدم SafeLink وQR Shield مؤشرات محلية فقط؛ ولا يجلبان محتوى الوجهات ولا يوفران حماية مضاد فيروسات."));
+ if(reportHasMedia)limitations.push(tr("SHA-256 identifies the exact inspected file bytes; it does not prove authorship or authenticity.","تحدد بصمة SHA-256 بايتات الملف الذي تم فحصه؛ ولا تثبت المؤلف أو الأصالة."));
+ limitations.push(tr("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.","VIRIFIXO مشروع مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما."));
+ add(tr("Evidence limitations","حدود الأدلة"),tr("Evidence, not assumptions.","أدلة، لا افتراضات."),limitations);
  persistYoutubeReport();
 }
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
