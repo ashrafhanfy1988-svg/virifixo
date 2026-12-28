@@ -35,7 +35,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .youtube-player-shell iframe{width:100%;height:100%;border:0;display:block}
 .youtube-player-placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:18px;color:var(--muted)}
 .video-meta{font-size:13px;color:var(--muted);margin-top:9px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#0b1728f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
 nav button{background:transparent;border:0;padding:7px 2px;font-size:11px;color:var(--muted)}
 nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius:9px}
 .screen[hidden]{display:none}
@@ -59,15 +59,15 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">VIRIFIXO</div><div style="display:flex;gap:7px"><button class="lang" id="settingsShortcut" type="button" aria-label="Settings" title="Settings">⚙</button><button class="lang report-shortcut" data-go="report" type="button" aria-label="Open VIRIFIXO report" title="Open VIRIFIXO report"><span aria-hidden="true">▤</span> <span data-en="Report" data-ar="التقرير">Report</span></button><button class="lang" id="language" type="button">العربية</button></div></header>
+<header><div class="brand">VIRIFIXO</div><div style="display:flex;gap:7px"><button class="lang" id="settingsShortcut" type="button" aria-label="Menu" title="Menu">☰</button><button class="lang report-shortcut" data-go="report" type="button" aria-label="Open VIRIFIXO report" title="Open VIRIFIXO report"><span aria-hidden="true">▤</span> <span data-en="Report" data-ar="التقرير">Report</span></button><button class="lang" id="language" type="button">العربية</button></div></header>
 <main>
 <section class="screen" id="home">
  <div class="eyebrow" data-en="INDEPENDENT MEDIA VERIFICATION" data-ar="منصة مستقلة لمراجعة الوسائط">INDEPENDENT MEDIA VERIFICATION</div>
- <h1 data-en="Review media evidence with care." data-ar="راجع أدلة الوسائط بعناية.">Review media evidence with care.</h1>
- <p data-en="Check public YouTube metadata or inspect image and video files locally on your device." data-ar="افحص البيانات العامة لقنوات وفيديوهات YouTube أو حلّل الصور والفيديو محلياً على جهازك.">Check public YouTube metadata or inspect image and video files locally on your device.</p>
+ <h1 data-en="Start a Check" data-ar="ابدأ فحصاً">Start a Check</h1>
+ <p data-en="Choose what you want to review. Each check runs in its own screen." data-ar="اختر ما تريد مراجعته. لكل نوع فحص شاشة مستقلة.">Choose what you want to review. Each check runs in its own screen.</p>
  <div class="actions">
   <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube check" data-ar="فحص YouTube">YouTube check</strong><small data-en="Channel or video URL" data-ar="رابط قناة أو فيديو">Channel or video URL</small></button>
-  <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="تحليل ملف محلي">Local media</strong><small data-en="Image, video, EXIF" data-ar="صورة وفيديو وبيانات EXIF">Image, video, EXIF</small></button><button class="action" data-go="report"><span class="ico">▤</span><strong data-en="Report" data-ar="تقرير">Report</strong><small data-en="Combined safety findings" data-ar="تقرير شامل عن نتائج الفحص">Combined safety findings</small></button>
+  <button class="action" data-go="media"><span class="ico">▧</span><strong data-en="Local media" data-ar="الوسائط المحلية">Local media</strong><small data-en="Image or video file" data-ar="ملف صورة أو فيديو">Image or video file</small></button><button class="action" data-go="safelink"><span class="ico">⌕</span><strong>SafeLink</strong><small data-en="Review a web address" data-ar="مراجعة رابط ويب">Review a web address</small></button><button class="action" data-go="qr"><span class="ico">▦</span><strong>QR Shield</strong><small data-en="Review QR content" data-ar="مراجعة محتوى QR">Review QR content</small></button>
  </div>
  <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="مؤشرات وليست أحكاماً">Evidence, not assumptions</h2><p data-en="Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated." data-ar="بيانات المنصة وخصائص الملفات مؤشرات مساعدة، ولا تثبت بمفردها أصالة المحتوى أو التلاعب به.">Platform metadata and file properties are supporting indicators. They do not independently prove that media is authentic or manipulated.</p></div>
  <div class="note" data-en="Preview only: public YouTube metadata checks use the VIRIFIXO server when available. Local media stays on this device; no account service or payment is active." data-ar="نسخة معاينة فقط: يتم فحص بيانات YouTube العامة عبر خادم VIRIFIXO عند توفر الاتصال. تبقى ملفات الوسائط محلياً على الجهاز، ولا توجد حسابات أو مدفوعات مفعّلة.">Preview only: public YouTube metadata checks use the VIRIFIXO server when available. Local media stays on this device; no account service or payment is active.</div>
@@ -141,26 +141,43 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
 </section>
 <section class="screen" id="settings" hidden>
- <div class="eyebrow" data-en="APP CONTROL CENTER" data-ar="مركز التحكم في التطبيق">APP CONTROL CENTER</div>
- <h1 data-en="Settings & security" data-ar="الضبط والأمان">Settings & security</h1>
- <p data-en="Manage how VIRIFIXO behaves on this device." data-ar="تحكم في طريقة عمل VIRIFIXO على هذا الجهاز.">Manage how VIRIFIXO behaves on this device.</p>
- <div class="card">
-  <h2 data-en="App preferences" data-ar="تفضيلات التطبيق">App preferences</h2>
-  <div class="plan"><div><strong data-en="Language" data-ar="اللغة">Language</strong><p data-en="Choose Arabic or English using the language button above." data-ar="اختر العربية أو الإنجليزية من زر اللغة بالأعلى.">Choose Arabic or English using the language button above.</p></div><span class="tag" data-en="Arabic / English" data-ar="عربي / إنجليزي">Arabic / English</span></div>
+ <div class="eyebrow" data-en="VIRIFIXO MENU" data-ar="قائمة VIRIFIXO">VIRIFIXO MENU</div>
+ <h1 data-en="Menu" data-ar="القائمة">Menu</h1>
+ <p data-en="Open a separate information screen." data-ar="افتح شاشة معلومات مستقلة.">Open a separate information screen.</p>
+ <div class="actions">
+  <button class="action" data-go="about"><span class="ico">◈</span><strong data-en="About" data-ar="عن التطبيق">About</strong><small data-en="Purpose and roadmap" data-ar="الهدف وخطة التطوير">Purpose and roadmap</small></button>
+  <button class="action" data-go="privacy"><span class="ico">▣</span><strong data-en="Privacy" data-ar="الخصوصية">Privacy</strong><small data-en="Data and device handling" data-ar="البيانات وطريقة التعامل معها">Data and device handling</small></button>
+  <button class="action" data-go="terms"><span class="ico">≡</span><strong data-en="Terms" data-ar="الشروط">Terms</strong><small data-en="Use and limitations" data-ar="الاستخدام والحدود">Use and limitations</small></button>
+  <button class="action" data-go="reviewGuide"><span class="ico">◎</span><strong data-en="Review Guide" data-ar="دليل المراجعة">Review Guide</strong><small data-en="How to interpret results" data-ar="كيفية فهم النتائج">How to interpret results</small></button>
  </div>
- <div class="card">
-  <h2 data-en="Privacy & device protection" data-ar="الخصوصية وحماية الجهاز">Privacy & device protection</h2>
-  <p data-en="Local image and video inspection stays on this device. VIRIFIXO does not currently perform a full antivirus scan, inspect other apps, or monitor the device in the background." data-ar="يظل تحليل الصور والفيديو محلياً على هذا الجهاز. لا ينفذ VIRIFIXO حالياً فحصاً شاملاً بمضاد فيروسات، ولا يفحص التطبيقات الأخرى أو يراقب الجهاز في الخلفية.">Local image and video inspection stays on this device. VIRIFIXO does not currently perform a full antivirus scan, inspect other apps, or monitor the device in the background.</p>
-  <p data-en="YouTube checks retrieve public metadata through the VIRIFIXO server. Never enter passwords, verification codes, or private account details into a video or link." data-ar="تسترجع فحوص YouTube البيانات العامة عبر خادم VIRIFIXO. لا تدخل كلمات المرور أو رموز التحقق أو بيانات الحساب الخاصة في أي فيديو أو رابط.">YouTube checks retrieve public metadata through the VIRIFIXO server. Never enter passwords, verification codes, or private account details into a video or link.</p>
- </div>
- <div class="card">
-  <h2 data-en="Report management" data-ar="إدارة التقارير">Report management</h2>
-  <p data-en="Open the latest video and security findings, or clear the report snapshot stored in this app session." data-ar="افتح أحدث تفاصيل الفيديو ونتائج مراجعة الأمان، أو امسح نسخة التقرير المحفوظة في جلسة التطبيق.">Open the latest video and security findings, or clear the report snapshot stored in this app session.</p>
-  <button class="primary" id="openReportFromSettings" data-go="report" type="button" data-en="Open video report" data-ar="فتح تقرير الفيديو">Open video report</button>
+ <div class="card"><h2 data-en="App preferences" data-ar="تفضيلات التطبيق">App preferences</h2><p data-en="Switch between Arabic and English using the language control at the top." data-ar="يمكن التبديل بين العربية والإنجليزية من زر اللغة بالأعلى.">Switch between Arabic and English using the language control at the top.</p></div>
+ <div class="card"><h2 data-en="Report management" data-ar="إدارة التقارير">Report management</h2><p data-en="Open or clear the latest report for this app session." data-ar="افتح أحدث تقرير أو امسحه من جلسة التطبيق الحالية.">Open or clear the latest report for this app session.</p>
+  <button class="primary" data-go="report" type="button" data-en="Open unified report" data-ar="فتح التقرير الموحد">Open unified report</button>
   <button class="primary" id="clearReportSnapshot" type="button" data-en="Clear current report" data-ar="مسح التقرير الحالي">Clear current report</button>
   <div id="settingsStatus" class="status" aria-live="polite" data-en="Settings apply to this app on this device." data-ar="تُطبق الإعدادات على هذا التطبيق في هذا الجهاز.">Settings apply to this app on this device.</div>
  </div>
- <div class="note" data-en="VIRIFIXO is an independent product and is not affiliated with or endorsed by Google or YouTube. Security indicators are not a guarantee that content or a device is safe." data-ar="VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما. مؤشرات الأمان لا تضمن خلو المحتوى أو الجهاز من المخاطر.">VIRIFIXO is an independent product and is not affiliated with or endorsed by Google or YouTube. Security indicators are not a guarantee that content or a device is safe.</div>
+</section>
+<section class="screen" id="about" hidden>
+ <div class="eyebrow">VIRIFIXO</div><h1 data-en="About VIRIFIXO" data-ar="عن VIRIFIXO">About VIRIFIXO</h1>
+ <p data-en="VIRIFIXO is an independent evidence-review tool designed to bring media, link and source indicators into one understandable report." data-ar="VIRIFIXO أداة مستقلة لمراجعة الأدلة تجمع مؤشرات الوسائط والروابط والمصدر في تقرير واحد واضح.">VIRIFIXO is an independent evidence-review tool designed to bring media, link and source indicators into one understandable report.</p>
+ <div class="card"><h2 data-en="Evidence, not assumptions" data-ar="الأدلة لا الافتراضات">Evidence, not assumptions</h2><p data-en="The product distinguishes performed checks from unavailable or unperformed checks. Metadata and provenance indicators do not independently prove authenticity." data-ar="يميّز المنتج بين الفحوص المنفذة والفحوص غير المتاحة أو غير المنفذة. ولا تثبت البيانات الوصفية ومؤشرات المصدر الأصالة بمفردها.">The product distinguishes performed checks from unavailable or unperformed checks. Metadata and provenance indicators do not independently prove authenticity.</p></div>
+ <div class="note" data-en="VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube. Planned capabilities remain subject to implementation and testing." data-ar="VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما. تظل الإمكانات المخطط لها خاضعة للتنفيذ والاختبار.">VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube. Planned capabilities remain subject to implementation and testing.</div>
+</section>
+<section class="screen" id="privacy" hidden>
+ <div class="eyebrow" data-en="DATA HANDLING" data-ar="التعامل مع البيانات">DATA HANDLING</div><h1 data-en="Privacy" data-ar="الخصوصية">Privacy</h1>
+ <div class="card"><p data-en="Local media and QR image processing are designed to run on this device. The app does not currently perform a full antivirus scan, inspect other apps or monitor the device in the background." data-ar="صُمم تحليل الوسائط المحلية وصور QR ليعمل على هذا الجهاز. لا ينفذ التطبيق حالياً فحصاً شاملاً بمضاد فيروسات، ولا يفحص التطبيقات الأخرى أو يراقب الجهاز في الخلفية.">Local media and QR image processing are designed to run on this device. The app does not currently perform a full antivirus scan, inspect other apps or monitor the device in the background.</p>
+ <p data-en="YouTube checks retrieve public metadata through the VIRIFIXO server. Do not submit passwords, verification codes or private account details." data-ar="تسترجع فحوص YouTube البيانات العامة عبر خادم VIRIFIXO. لا ترسل كلمات المرور أو رموز التحقق أو بيانات الحساب الخاصة.">YouTube checks retrieve public metadata through the VIRIFIXO server. Do not submit passwords, verification codes or private account details.</p></div>
+</section>
+<section class="screen" id="terms" hidden>
+ <div class="eyebrow" data-en="USE LIMITATIONS" data-ar="حدود الاستخدام">USE LIMITATIONS</div><h1 data-en="Terms & limitations" data-ar="الشروط والحدود">Terms & limitations</h1>
+ <div class="note" data-en="This preview is provided for evaluation, not as a guarantee of security or authenticity. Results are limited to the checks explicitly listed in each report. Do not rely on VIRIFIXO as the sole basis for safety, legal, financial or editorial decisions." data-ar="تُقدم هذه النسخة التجريبية للتقييم، ولا تمثل ضماناً للأمان أو الأصالة. تقتصر النتائج على الفحوص المذكورة صراحة في كل تقرير. لا تعتمد على VIRIFIXO وحده لاتخاذ قرارات أمنية أو قانونية أو مالية أو تحريرية.">This preview is provided for evaluation, not as a guarantee of security or authenticity. Results are limited to the checks explicitly listed in each report. Do not rely on VIRIFIXO as the sole basis for safety, legal, financial or editorial decisions.</div>
+ <p data-en="Features, availability and limitations may change during testing. No subscription or purchase is currently active in this preview." data-ar="قد تتغير الميزات والإتاحة والحدود أثناء الاختبار. لا توجد اشتراكات أو عمليات شراء مفعلة حالياً في هذه النسخة.">Features, availability and limitations may change during testing. No subscription or purchase is currently active in this preview.</p>
+</section>
+<section class="screen" id="reviewGuide" hidden>
+ <div class="eyebrow" data-en="UNDERSTANDING RESULTS" data-ar="فهم النتائج">UNDERSTANDING RESULTS</div><h1 data-en="Review Guide" data-ar="دليل المراجعة">Review Guide</h1>
+ <div class="card"><h2 data-en="Not verified" data-ar="لم يتم التحقق">Not verified</h2><p data-en="The relevant check was not performed or could not reach a supported conclusion. It does not mean safe or unsafe." data-ar="لم يُنفذ الفحص المعني أو لم يتمكن من الوصول إلى نتيجة مدعومة. وهذا لا يعني أن المحتوى آمن أو خطير.">The relevant check was not performed or could not reach a supported conclusion. It does not mean safe or unsafe.</p></div>
+ <div class="card"><h2 data-en="Indicators found" data-ar="ظهور مؤشرات">Indicators found</h2><p data-en="A warning pattern requires review. It is not, by itself, proof of malware, fraud or manipulation." data-ar="ظهرت علامة تحذير تستلزم المراجعة، لكنها لا تثبت بمفردها وجود برمجية ضارة أو احتيال أو تلاعب.">A warning pattern requires review. It is not, by itself, proof of malware, fraud or manipulation.</p></div>
+ <div class="card"><h2 data-en="Source evidence" data-ar="أدلة المصدر">Source evidence</h2><p data-en="Public metadata and C2PA signatures can provide context, but neither independently proves that depicted events are true or that AI was not used." data-ar="قد توفر البيانات العامة وتوقيعات C2PA سياقاً مفيداً، لكن أياً منهما لا يثبت بمفرده صحة الأحداث المصورة أو عدم استخدام الذكاء الاصطناعي.">Public metadata and C2PA signatures can provide context, but neither independently proves that depicted events are true or that AI was not used.</p></div>
 </section>
 <section class="screen" id="account" hidden>
  <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>
@@ -178,13 +195,9 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 <footer>Ideas, feedback &amp; suggestions | الأفكار والآراء والمقترحات: <a href="mailto:ashrafhanfy1988@gmail.com">ashrafhanfy1988@gmail.com</a><br>VIRIFIXO is independent and is not affiliated with or endorsed by YouTube or Google.</footer>
 </div>
 <nav aria-label="Main navigation">
- <button data-go="home" aria-current="page">⌂<br><span data-en="Home" data-ar="الرئيسية">Home</span></button>
- <button data-go="youtube">▶<br><span data-en="YouTube" data-ar="يوتيوب">YouTube</span></button>
- <button data-go="media">▧<br><span data-en="Media" data-ar="الوسائط">Media</span></button>
- <button data-go="safelink">⌕<br><span data-en="SafeLink" data-ar="الروابط">SafeLink</span></button>
- <button data-go="qr">▦<br><span data-en="QR Shield" data-ar="رمز QR">QR Shield</span></button>
- <button data-go="account">◎<br><span data-en="Account" data-ar="الحساب">Account</span></button>
- <button data-go="settings">⚙<br><span data-en="Settings" data-ar="الضبط">Settings</span></button>
+ <button data-go="home" aria-current="page">⌕<br><span data-en="Start" data-ar="ابدأ">Start</span></button>
+ <button data-go="report">▤<br><span data-en="Report" data-ar="التقرير">Report</span></button>
+ <button data-go="settings">☰<br><span data-en="Menu" data-ar="القائمة">Menu</span></button>
 </nav>
 
 <script src="safelink-analyzer.js" defer></script>
