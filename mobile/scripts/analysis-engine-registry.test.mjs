@@ -1,0 +1,107 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+const require=createRequire(import.meta.url);
+const registry=require("../www/analysis-engine-registry.js");
+
+test("unconnected AI, malware and C2PA checks remain NOT_TESTED",()=>{
+ const report=registry.buildReport();
+ for(const id of ["ai_media_detection","malware_scan","c2pa_provenance"])assert.equal(report.checks.find(x=>x.id===id).status,"NOT_TESTED");
+ assert.equal(report.outcome,"PARTIAL_REVIEW");
+});
+test("SafeLink no-flags result is not represented as safe",()=>{
+ const check=registry.buildReport({url:"https://example.com/article"}).checks.find(x=>x.id==="safe_link");
+ assert.equal(check.status,"NO_OBVIOUS_FLAGS");assert.match(check.summary,/No obvious indicators/);
+ assert.doesNotMatch(check.summary,/safe|secure|clean/i);assert.ok(check.limitations.some(x=>/does not prove/i.test(x)));
+});
+test("SafeLink warning indicators promote review without claiming malware",()=>{
+ const report=registry.buildReport({url:"http://bit.ly/login?next=https%3A%2F%2Fevil.example"});
+ const check=report.checks.find(x=>x.id==="safe_link");
+ assert.equal(check.status,"HIGH_RISK_INDICATORS");assert.equal(report.outcome,"REVIEW_REQUIRED");
+ assert.doesNotMatch(check.summary,/malware detected|virus detected/i);
+});
+test("QR analysis output is privacy-safe and does not open the destination",()=>{
+ const check=registry.buildReport({qrPayload:"https://paypa1.example.com/login?token=secret-value"}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(check.status,"HIGH_RISK_INDICATORS");assert.doesNotMatch(JSON.stringify(check),/secret-value/);
+ assert.ok(check.limitations.some(x=>/No DNS/i.test(x)));
+});
+test("document review preserves measured-only and not-verified states",()=>{
+ const bytes=new TextEncoder().encode("image-placeholder"),file={type:"image/jpeg",size:bytes.length,arrayBuffer:async()=>bytes.buffer};
+ const check=registry.buildReport({document:{file,dimensions:{width:640,height:480},metadata:{Model:"Example"},selection:{country:"SA",authority:"unknown",documentType:"passport"}}}).checks.find(x=>x.id==="document_verification");
+ assert.equal(check.status,"PARTIAL_REVIEW");
+ assert.ok(check.evidence.checks.some(x=>x.status==="MEASURED_ONLY"));
+ assert.ok(check.evidence.checks.some(x=>x.status==="NOT_VERIFIED"));
+});
+test("missing inputs remain NOT_TESTED",()=>{
+ const checks=registry.buildReport({url:"",qrPayload:"",document:null}).checks;
+ for(const id of ["safe_link","qr_shield","document_verification"])assert.equal(checks.find(x=>x.id===id).status,"NOT_TESTED");
+});
+test("invalid SafeLink input returns ERROR rather than a clean result",()=>{
+ const report=registry.buildReport({url:"javascript:alert(1)"});
+ assert.equal(report.checks.find(x=>x.id==="safe_link").status,"ERROR");assert.equal(report.outcome,"INCOMPLETE");
+});
+
+test("Android web assets bundle the shared document engine and load scripts in dependency order",()=>{
+ const root=path.resolve(new URL("..",import.meta.url).pathname);
+ const mobileRoot=path.join(root,"www","document-verification");
+ const sharedRoot=path.resolve(root,"..","shared","document-verification");
+ assert.equal(fs.readFileSync(path.join(mobileRoot,"engine.js"),"utf8").toString(),fs.readFileSync(path.join(sharedRoot,"engine.js"),"utf8").toString());
+ assert.equal(fs.readFileSync(path.join(mobileRoot,"profiles.js"),"utf8").toString(),fs.readFileSync(path.join(sharedRoot,"profiles.js"),"utf8").toString());
+ const html=fs.readFileSync(path.join(root,"www","index.html"),"utf8");
+ assert.ok(html.includes('src="document-verification/profiles.js"'));
+ assert.ok(html.includes('src="document-verification/engine.js"'));
+ assert.ok(html.includes('src="analysis-engine-registry.js"'));
+});
+
+
+test("sensitive QR payloads require review and never expose secret values",()=>{
+ const wifi=registry.buildReport({qrPayload:"WIFI:T:WPA;S:HomeNetwork;P:private-password;;"}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(wifi.status,"REVIEW_REQUIRED");
+ assert.doesNotMatch(JSON.stringify(wifi),/private-password/);
+ const token=registry.buildReport({qrPayload:"https://example.com/callback?access_token=secret-token"}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(token.status,"REVIEW_REQUIRED");
+ assert.equal(registry.buildReport({qrPayload:"https://example.com/callback?access_token=secret-token"}).outcome,"REVIEW_REQUIRED");
+ assert.doesNotMatch(JSON.stringify(token),/secret-token/);
+});
+
+test("invalid or rejected QR payloads never become no-obvious-flags",()=>{
+ const check=registry.buildReport({qrPayload:"x".repeat(4097)}).checks.find(x=>x.id==="qr_shield");
+ assert.equal(check.status,"ERROR");
+});
+
+
+test("each new analysis starts an isolated report snapshot",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/function beginFreshReport\(keep=null\)/);
+ assert.match(app,/if\(key!==keep\)reportData\[key\]=null/);
+ assert.match(app,/beginReport\(\);\s*persistYoutubeReport\(\)/);
+ assert.match(app,/beginFreshReport\(keep\)/);
+ assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
+ assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
+ assert.match(app,/reportData\.qrImage\|\|reportData\.engineRegistry/);
+});
+
+test("unified engine checks are visible in the report and risk statuses affect the summary",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/Unified engine checks/);
+ assert.match(app,/AI-generated \/ manipulated detection/);
+ assert.match(app,/Virus \/ malware scan/);
+ assert.match(app,/C2PA source provenance/);
+ assert.match(app,/registryRisk=.*HIGH_RISK_INDICATORS.*REVIEW_REQUIRED.*ACTION_REQUIRED/);
+ assert.match(app,/hasRisk\|\|registryRisk/);
+});
+
+test("unified report offers print or PDF and isolates the report in print layout",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ assert.match(html,/id="printUnifiedReport"/);
+ assert.match(html,/Print \/ Save as PDF/);
+ assert.match(html,/@media print/);
+ assert.match(html,/#report,\#report \*/);
+ assert.ok(html.includes("#report details:not([open]) > :not(summary){display:block!important}"));
+ assert.match(app,/getElementById\("printUnifiedReport"\)\.addEventListener\("click"/);
+ assert.match(app,/window\.print\(\)/);
+ assert.match(app,/Save report instead/);
+});

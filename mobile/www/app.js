@@ -3,13 +3,18 @@
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
-const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,safeLink:null,qr:null,qrImage:null,meta:null};
+const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,safeLink:null,qr:null,qrImage:null,engineRegistry:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
  const now=new Date(),stamp=now.toISOString().replace(/[-:TZ.]/g,"").slice(0,14);
  const suffix=Math.random().toString(36).slice(2,8).toUpperCase();
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
  return reportData.meta;
+}
+function beginFreshReport(keep=null){
+ for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage","engineRegistry"])if(key!==keep)reportData[key]=null;
+ beginReport();
+ persistYoutubeReport();
 }
 async function sha256File(file){
  if(!window.crypto||!window.crypto.subtle)return {ok:false,reason:"Web Crypto is unavailable on this device."};
@@ -37,18 +42,19 @@ function persistYoutubeReport(){
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");
  details.replaceChildren();summary.replaceChildren();
- const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
+ const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage||reportData.engineRegistry);
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
+ const registryRisk=(reportData.engineRegistry?.checks||[]).some(check=>["HIGH_RISK_INDICATORS","REVIEW_REQUIRED","ACTION_REQUIRED"].includes(check.status));
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const outcome=document.createElement("strong"),next=document.createElement("p"),meta=document.createElement("small");
  outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
   :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
-  :hasRisk?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
+  :(hasRisk||registryRisk)?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
   :tr("PARTIAL REVIEW — only the checks listed below were performed.","مراجعة جزئية — تم تنفيذ الفحوص الموضحة أدناه فقط.");
  next.textContent=!hasChecks?tr("Next action: run a YouTube, media, SafeLink or QR check.","الخطوة التالية: نفّذ فحص YouTube أو الوسائط أو SafeLink أو QR.")
   :onlyError?tr("Next action: retry when the connection is available. Do not treat this error as a safe result.","الخطوة التالية: أعد المحاولة عند توفر الاتصال. لا تعتبر الخطأ نتيجة أمان.")
-  :hasRisk?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
+  :(hasRisk||registryRisk)?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
   :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
  summary.append(outcome,next);
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
@@ -110,6 +116,14 @@ function renderReport(){
   const lines=Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)];
   add(tr("QR image scan","فحص صورة QR"),lines[0]||tr("Local image decoding completed.","اكتمل فك الصورة محلياً."),lines);
  }
+ if(reportData.engineRegistry){
+  const checks=reportData.engineRegistry.checks||[];
+  const lines=checks.map(check=>{
+   const label=check.id==="ai_media_detection"?tr("AI-generated / manipulated detection","كشف المحتوى المُنشأ أو المعدّل بالذكاء الاصطناعي"):check.id==="malware_scan"?tr("Virus / malware scan","فحص الفيروسات والبرمجيات الضارة"):check.id==="c2pa_provenance"?tr("C2PA source provenance","توثيق مصدر C2PA"):check.id==="safe_link"? "SafeLink":check.id==="qr_shield"?"QR Shield":check.id==="document_verification"?tr("Document review","مراجعة المستندات"):check.id;
+   return label+": "+check.status+" — "+check.summary+(check.limitations&&check.limitations.length?"\n"+check.limitations.map(item=>"  "+item).join("\n"):"");
+  });
+  add(tr("Unified engine checks","نتائج محركات الفحص الموحدة"),reportData.engineRegistry.outcome||tr("Partial review","مراجعة جزئية"),lines);
+ }
  add(tr("Checks not performed","فحوص لم تُنفذ"),tr("These are pending checks, not clean results.","هذه فحوص معلّقة وليست نتائج سليمة."),[
   tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
   tr("Hacker / channel-account compromise: NOT CHECKED.","اختراق الحساب أو القناة: لم يُفحص."),
@@ -136,7 +150,7 @@ function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
 document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
- reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;persistYoutubeReport();reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
+ reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;persistYoutubeReport();reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;reportData.engineRegistry=null;
  lastYoutubeResult=null;try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}renderReport();
  document.getElementById("settingsStatus").textContent=tr("Current report snapshot cleared. Run checks again to create a new report.","تم مسح نسخة التقرير الحالية. أعد الفحوص لإنشاء تقرير جديد.");
 });
@@ -268,7 +282,7 @@ document.getElementById("youtubeType").addEventListener("change",()=>{
 });
 document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
- beginReport();reportData.youtubeError=null;
+ beginFreshReport();reportData.youtubeError=null;
  const status=document.getElementById("youtubeStatus"),button=document.getElementById("verifyYoutube");
  cancelYoutubeRequest();lastYoutubeResult=null;reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();lastVerifiedType=null;verifiedYoutubeVideoId=null;lastPreplayReport=null;const reportBox=document.getElementById("preplaySafetyReport");reportBox.replaceChildren();reportBox.hidden=true;document.getElementById("createCheckReport").hidden=true;document.getElementById("checkReportActions").hidden=true;document.getElementById("checkReportText").value="";refreshYoutubePlayerAvailability();
  document.getElementById("youtubeResults").textContent=tr("No verification result yet.","لا توجد نتيجة فحص حتى الآن.");
@@ -296,7 +310,7 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  }
 });
 function buildCheckReportText(){
- const hasData=[reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].some(Boolean);
+ const hasData=[reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage,reportData.engineRegistry].some(Boolean);
  if(!hasData)return null;
  const meta=reportData.meta||beginReport(),lines=[
   "VIRIFIXO — UNIFIED EVIDENCE REPORT",
@@ -312,6 +326,7 @@ function buildCheckReportText(){
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
+ if(reportData.engineRegistry){lines.push("","UNIFIED ENGINE REGISTRY");for(const check of reportData.engineRegistry.checks||[]){lines.push(check.id+": "+check.status+" — "+check.summary);for(const limit of check.limitations||[])lines.push("  Limitation: "+limit);}}
  lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
@@ -440,7 +455,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- beginReport();reportData.media=null;
+ beginFreshReport();reportData.media=null;
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
@@ -495,11 +510,18 @@ analyzeButton.addEventListener("click",async()=>{
   mediaPicker.disabled=false;analyzeButton.disabled=!selectedMediaFile;
   analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";
  }
+ const registry=window.VIRIFIXOEngineRegistry;
+ if(registry){const image=preview.querySelector("img"),dimensions=image?{width:image.naturalWidth,height:image.naturalHeight}:null;reportData.engineRegistry=registry.buildReport({document:file.type.startsWith("image/")?{file,dimensions,metadata:null}:null});}
  renderReport();go("report");
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
- beginReport();renderReport();go("report");
+ const source=event.detail&&event.detail.source;
+ const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
+ beginFreshReport(keep);
+ const registry=window.VIRIFIXOEngineRegistry;
+ if(registry){const input={};if(source==="SafeLink")input.url=document.getElementById("safeLinkUrl").value.trim();if(source==="QR Shield")input.qrPayload=document.getElementById("qrPayload").value;reportData.engineRegistry=registry.buildReport(input);}
+ renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
  const shared=window.VIRIFIXOSharedLink;
@@ -541,6 +563,14 @@ document.getElementById("shareUnifiedReport").addEventListener("click",async()=>
  if(typeof navigator.share!=="function"){status.textContent=tr("Device sharing is unavailable. Use Copy or Save instead.","المشاركة غير متاحة على الجهاز. استخدم النسخ أو الحفظ.");return;}
  try{await navigator.share({title:"VIRIFIXO Unified Evidence Report",text});status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");}
  catch(error){if(error.name!=="AbortError")status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
+});
+document.getElementById("printUnifiedReport").addEventListener("click",()=>{
+ const report=getUnifiedReportText();
+ if(!report){document.getElementById("unifiedReportStatus").textContent=tr("Run a check before printing a report.","نفّذ فحصاً قبل طباعة التقرير.");return;}
+ if(typeof window.print!=="function"){document.getElementById("unifiedReportStatus").textContent=tr("Printing is unavailable in this app view. Use Save report instead.","الطباعة غير متاحة في هذه الشاشة. استخدم حفظ التقرير بدلاً من ذلك.");return;}
+ renderReport();
+ document.getElementById("unifiedReportStatus").textContent=tr("Print dialog requested. Choose Save as PDF in the print destination if available.","تم طلب نافذة الطباعة. اختر حفظ كملف PDF من وجهة الطباعة إذا كانت متاحة.");
+ window.print();
 });
 document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
  const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");

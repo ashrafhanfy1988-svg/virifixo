@@ -1,7 +1,7 @@
 # VIRIFIXO Android — physical-device acceptance checklist
 
 **Target device:** Samsung Galaxy A16 / Android 16  
-**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 2, version name 1.1.0  
+**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 3, version name 1.2.0  
 **Install rule:** install only as an update to the existing VIRIFIXO app after CI confirms the existing upload-certificate fingerprint. Do not install a differently signed package or a second package ID.
 
 For each item, record PASS / FAIL and the observed result. A screen appearing is not enough; confirm the actual behavior.
@@ -10,7 +10,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Existing VIRIFIXO app updates in place; no duplicate app icon/package is created.
 - [ ] App label is VIRIFIXO.
-- [ ] App version is 1.1.0 / version code 2.
+- [ ] App version is 1.2.0 / version code 3.
 - [ ] Android reports no signature conflict and no unexpected reinstallation prompt.
 - [ ] App launches with network disabled and reaches its local home screen.
 
@@ -63,11 +63,20 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Report Copy works or provides a usable manual-copy fallback.
 - [ ] Share report opens the Android share sheet when supported.
-- [ ] Save report creates a plain-text report file; native PDF export is not part of this candidate.
+- [ ] Save report creates a plain-text report file and the saved file opens with the expected report text.
+- [ ] Print / Save as PDF opens the Android system print destination from the installed WebView; if it does not open, record FAIL (do not infer success from the button message).
+- [ ] Choose Save as PDF, save the file, open the resulting PDF, and verify the report outcome, next action, and all evidence/limitations are present.
+- [ ] Confirm collapsed evidence sections are expanded in the PDF and no app navigation/buttons are printed.
+- [ ] Repeat PDF export in Arabic and English; verify RTL/LTR layout, readable text, and no clipped content.
+- [ ] If Android WebView does not expose a print destination, mark PDF NOT AVAILABLE on-device; do not claim native PDF export.
 - [ ] Arabic and English labels, alignment and direction remain readable.
 - [ ] Changing an input invalidates the prior result for that input.
 - [ ] Repeated checks do not crash, freeze or retain stale reports.
 - [ ] Large files and malformed media fail gracefully.
+
+## 7. Print / PDF acceptance (must be tested on the physical phone)
+
+The current implementation calls `window.print()` and supplies print CSS. This is a print-dialog request, not proof that Android WebView exposes a print service or that a PDF was saved. A PDF test passes only after the owner saves and opens the actual PDF file and checks its contents. No print-dialog screenshot alone is sufficient.
 
 ## Release decision
 
