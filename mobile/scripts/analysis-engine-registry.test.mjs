@@ -80,7 +80,7 @@ test("each new analysis starts an isolated report snapshot",()=>{
  assert.match(app,/beginFreshReport\(keep\)/);
  assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
  assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
- assert.match(app,/reportData\.qrImage\|\|reportData\.engineRegistry/);
+ assert.match(app,/reportData\.qrImage\|\|registryHasChecks/);
 });
 
 test("choosing a new local media file clears any previous report before analysis",()=>{
@@ -108,8 +108,19 @@ test("unified report offers print or PDF and isolates the report in print layout
  assert.match(app,/getElementById\("printUnifiedReport"\)\.addEventListener\("click"/);
  assert.match(app,/window\.print\(\)/);
  assert.match(app,/Save report instead/);
+ assert.ok(!html.includes("#report .note{display:none!important}"));
+ assert.ok(html.includes("#report details:not([open]) > :not(summary){display:block!important}"));
+ assert.ok(html.includes("#report .note{background:#fff!important;color:#111!important;border:1px solid #bbb!important}"));
 });
 
+
+test("YouTube errors do not mask local engine-registry evidence",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.ok(app.includes("const registryHasChecks=Array.isArray(reportData.engineRegistry?.checks)&&reportData.engineRegistry.checks.length>0;"));
+ assert.ok(app.includes("||registryHasChecks);"));
+ assert.ok(app.includes("&&!registryHasChecks;"));
+ assert.ok(app.includes('"INCONCLUSIVE","MANIFEST_INVALID","MANIFEST_PRESENT_UNTRUSTED"'));
+});
 
 test("local video review does not extract or display frame samples",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
