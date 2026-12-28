@@ -14,6 +14,7 @@ function beginReport(){
 function beginFreshReport(keep=null){
  for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage","engineRegistry"])if(key!==keep)reportData[key]=null;
  beginReport();
+ persistYoutubeReport();
 }
 async function sha256File(file){
  if(!window.crypto||!window.crypto.subtle)return {ok:false,reason:"Web Crypto is unavailable on this device."};
