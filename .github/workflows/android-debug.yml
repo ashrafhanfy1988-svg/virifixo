@@ -15,6 +15,7 @@ on:
     branches:
       - integration/android-api-report-unified-2026-12-26
       - fix/android-safety-center-report-verified-2026-12-26
+      - experiment/android-c2pa-local-integration-2026-12-28
     paths:
       - "mobile/**"
       - "server.js"
@@ -46,6 +47,8 @@ jobs:
           node --check www/qr-image.js
           node --check www/security-tools.js
           node --check www/shared-link.js
+          node --check www/c2pa-provenance.js
+          node --check scripts/bundle-c2pa.mjs
           node --check scripts/configure-android-native.mjs
           node --check scripts/configure-persistent-debug-signing.mjs
 
@@ -74,6 +77,10 @@ jobs:
       - name: Install pinned Capacitor packages
         working-directory: mobile
         run: npm install --no-audit --no-fund
+
+      - name: Bundle pinned local C2PA SDK
+        working-directory: mobile
+        run: npm run bundle:c2pa
 
       - name: Bundle local QR decoder
         working-directory: mobile
@@ -198,6 +205,10 @@ jobs:
             echo "::error::APK exceeds the 8 MB compact-build budget."
             exit 1
           fi
+          unzip -Z1 "$apk" | grep -F "assets/public/vendor/c2pa/c2pa-web.js"
+          unzip -Z1 "$apk" | grep -F "assets/public/vendor/c2pa/c2pa_worker.js"
+          unzip -Z1 "$apk" | grep -F "assets/public/vendor/c2pa/c2pa_bg.wasm"
+          echo "C2PA SDK assets are present in the built APK."
           sha256sum "$apk"
 
       - name: Print effective Android debug signing report
