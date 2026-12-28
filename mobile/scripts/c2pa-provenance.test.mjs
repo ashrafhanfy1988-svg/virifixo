@@ -77,3 +77,12 @@ test("Android C2PA bundle script uses the pinned official SDK and creates local 
   assert.match(script,/c2pa_bg\.wasm/);
   assert.match(script,/no CDN dependency/i);
 });
+
+test("C2PA evidence status, summary and limitations are localized in Arabic reports",()=>{
+  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+  assert.match(app,/function localizeC2paCheck\(check\)/);
+  assert.match(app,/سليم تشفيرياً؛ موثوقية الموقّع غير متحقق منها/);
+  assert.match(app,/لم يتم العثور على بيانات اعتماد محتوى C2PA في هذا الملف/);
+  assert.match(app,/صحة بيان C2PA لا تثبت أن المشهد المصوّر حقيقي/);
+  assert.match(app,/checks\.map\(rawCheck=>\{/);
+});
