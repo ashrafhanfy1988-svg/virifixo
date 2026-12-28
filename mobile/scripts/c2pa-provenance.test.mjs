@@ -8,7 +8,7 @@ require("../www/c2pa-provenance.js");
 const c2pa=globalThis.VIRIFIXOC2PA;
 const internals=globalThis.VIRIFIXOC2PAInternals;
 
-test("C2PA absent manifest is not treated as authentic or AI-free",()=>{
+test("C2PA manifest store without validation metadata remains inconclusive",()=>{
   const result=internals.summarizeManifestStore(null);
   assert.equal(result.status,"MANIFEST_PRESENT_UNVERIFIED");
   assert.match(result.summary,/conclusive validation state/i);
