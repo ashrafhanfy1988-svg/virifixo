@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import http from "node:http";
+import https from "node:https";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -15,7 +15,7 @@ const samples=[
 ];
 for(const sample of samples)if(!fs.existsSync(path.join(fixtures,sample.name)))throw new Error("Missing official C2PA test sample: "+sample.name);
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".wasm":"application/wasm",".css":"text/css; charset=utf-8",".json":"application/json"};
-const server=http.createServer((req,res)=>{
+const server=https.createServer({key:fs.readFileSync(process.env.C2PA_TLS_KEY),cert:fs.readFileSync(process.env.C2PA_TLS_CERT)},(req,res)=>{
   const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
   const target=path.resolve(www,"."+pathname);
   if(!target.startsWith(www+path.sep)&&target!==www){res.writeHead(403).end();return;}
@@ -28,10 +28,11 @@ await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 let browser;
 try{
   browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-  const page=await browser.newPage();
+  const context=await browser.newContext({ignoreHTTPSErrors:true});
+  const page=await context.newPage();
   page.on("console",msg=>{if(msg.type()==="error")console.error("Browser console:",msg.text());});
   page.on("pageerror",error=>console.error("Browser page error:",error.message));
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:"networkidle"});
+  await page.goto(`https://127.0.0.1:${server.address().port}/index.html`,{waitUntil:"networkidle"});
   await page.waitForFunction(()=>Boolean(window.VIRIFIXOC2PA),{timeout:15000});
   let failed=false;
   for(const sample of samples){
