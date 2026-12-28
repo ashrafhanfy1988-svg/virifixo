@@ -66,6 +66,13 @@ test("sensitive QR payloads require review and never expose secret values",()=>{
  assert.doesNotMatch(JSON.stringify(token),/secret-token/);
 });
 
+test("ambiguous QR review results promote the unified report to review required",()=>{
+ const report=registry.buildReport({qrPayload:"BEGIN:VCARD\nFN:Example Person\nEND:VCARD"});
+ const check=report.checks.find(x=>x.id==="qr_shield");
+ assert.equal(check.status,"INCONCLUSIVE");
+ assert.equal(report.outcome,"REVIEW_REQUIRED");
+});
+
 test("invalid or rejected QR payloads never become no-obvious-flags",()=>{
  const check=registry.buildReport({qrPayload:"x".repeat(4097)}).checks.find(x=>x.id==="qr_shield");
  assert.equal(check.status,"ERROR");
@@ -80,8 +87,9 @@ test("each new analysis starts an isolated report snapshot",()=>{
  assert.match(app,/beginFreshReport\(keep\)/);
  assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
  assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
- assert.match(app,/reportData\.qrImage\|\|reportData\.engineRegistry/);
-});
+ assert.match(app,/const registryHasChecks=Array\.isArray\(reportData\.engineRegistry\?\.checks\)&&reportData\.engineRegistry\.checks\.length>0/);
+ assert.match(app,/reportData\.qrImage\|\|registryHasChecks/);
+ });
 
 test("unified engine checks are visible in the report and risk statuses affect the summary",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
@@ -101,6 +109,7 @@ test("unified report offers print or PDF and isolates the report in print layout
  assert.match(html,/@media print/);
  assert.match(html,/#report,\#report \*/);
  assert.ok(html.includes("#report details:not([open]) > :not(summary){display:block!important}"));
+ assert.match(html,/id="report"[\s\S]*?Important: YouTube metadata does not detect hackers or malware/);
  assert.match(app,/getElementById\("printUnifiedReport"\)\.addEventListener\("click"/);
  assert.match(app,/window\.print\(\)/);
  assert.match(app,/Save report instead/);
