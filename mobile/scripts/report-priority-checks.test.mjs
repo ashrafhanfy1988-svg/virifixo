@@ -26,6 +26,6 @@ test("local URL indicators are not presented as a confirmed phishing or malware 
 });
 
 test("priority checks are inserted into the report summary before detailed report cards",()=>{
-  assert.match(app,/summary\\.appendChild\\(checksPanel\\)/);
+  assert.match(app,/summary\.appendChild\\(checksPanel\\)/);
   assert.ok(app.indexOf("summary.appendChild(checksPanel)")<app.indexOf("function add(title,lead,lines)"));
 });
