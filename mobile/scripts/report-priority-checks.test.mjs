@@ -9,18 +9,18 @@ const app=fs.readFileSync(path.join(root,"www","app.js"),"utf8");
 
 test("unified report visibly lists virus, phishing, account compromise and AI checks",()=>{
   for(const phrase of [
-    "VIRUS / MALWARE",
-    "HACK / PHISHING LINK",
-    "ACCOUNT / CHANNEL COMPROMISE",
-    "AI-GENERATED / MANIPULATED MEDIA",
-    "NOT TESTED — no antivirus engine is connected.",
-    "NOT CHECKED — VIRIFIXO does not inspect account security",
-    "NOT TESTED — no AI media detection model is connected."
+    "UPLOADED IMAGE / FILE — VIRUS SCAN",
+    "DOWNLOAD LINK — PHISHING / MALWARE",
+    "HACKED ACCOUNT / SOURCE",
+    "AI-GENERATED / MANIPULATED IMAGE",
+    "NOT TESTED — the uploaded file has not been scanned by an antivirus engine.",
+    "NOT CHECKED — an image file cannot establish whether its uploader, account, or device was hacked.
+    "NOT TESTED — no AI image detector is connected; visual appearance alone is not proof."
   ]) assert.ok(app.includes(phrase),`Missing visible report check: ${phrase}`);
 });
 
 test("local URL indicators are not presented as a confirmed phishing or malware scan",()=>{
-  assert.match(app,/LOCAL URL INDICATORS ONLY — not a confirmed phishing or malware scan/);
+  assert.match(app,/LOCAL URL INDICATORS ONLY — this is not a confirmed phishing, reputation, or malware scan/);\n  assert.match(app,/original download URL was not supplied/);\n  assert.match(app,/an image file cannot establish whether its uploader, account, or device was hacked/);
 });
 
 test("priority checks are inserted into the report summary before detailed report cards",()=>{
