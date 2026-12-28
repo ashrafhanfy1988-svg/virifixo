@@ -73,12 +73,13 @@ function renderReport(){
  const getCheck=id=>registryChecks.find(check=>check.id===id);
  const malware=getCheck("malware_scan");
  const ai=getCheck("ai_media_detection");
+ const mediaIsVideo=Array.isArray(reportData.media)&&reportData.media.some(line=>/Local video preview/.test(line));
  const linkChecked=!!reportData.safeLink;
  const priorityRows=[
   [tr("UPLOADED IMAGE / FILE — VIRUS SCAN","الصورة / الملف المرفوع — فحص الفيروسات"),malware?(malware.status+" — "+malware.summary):tr("NOT TESTED — the uploaded file has not been scanned by an antivirus engine.","لم يتم الفحص — لم يتم فحص الملف المرفوع بمحرك مضاد فيروسات.")],
   [tr("DOWNLOAD LINK — PHISHING / MALWARE","رابط التحميل — التصيد / البرمجيات الضارة"),linkChecked?tr("LOCAL URL INDICATORS ONLY — this is not a confirmed phishing, reputation, or malware scan.","مؤشرات محلية لنص الرابط فقط — ليست فحصاً مؤكداً للتصيد أو السمعة أو البرمجيات الضارة."):tr("NOT CHECKED — the original download URL was not supplied. Uploading an image alone cannot verify its download link.","لم يتم الفحص — لم يتم تقديم رابط التنزيل الأصلي. رفع الصورة وحده لا يسمح بالتحقق من رابط تنزيلها.")],
   [tr("HACKED ACCOUNT / SOURCE","الحساب / المصدر المخترق"),tr("NOT CHECKED — an image file cannot establish whether its uploader, account, or device was hacked. Source/account security needs separate evidence and authorized checks.","لم يتم الفحص — لا يمكن لملف صورة وحده إثبات اختراق الناشر أو الحساب أو الجهاز. يتطلب فحص أمان المصدر أو الحساب أدلة منفصلة وفحوصاً مصرحاً بها.")],
-  [tr("AI-GENERATED / MANIPULATED IMAGE","الصورة المنشأة / المعدلة بالذكاء الاصطناعي"),ai?(ai.status+" — "+ai.summary):tr("NOT TESTED — no AI image detector is connected; visual appearance alone is not proof.","لم يتم الفحص — لا يوجد كاشف صور بالذكاء الاصطناعي متصل؛ والمظهر وحده ليس دليلاً.")]
+  [mediaIsVideo?tr("AI-GENERATED / MANIPULATED VIDEO","الفيديو المُنشأ / المعدل بالذكاء الاصطناعي"):tr("AI-GENERATED / MANIPULATED IMAGE","الصورة المنشأة / المعدلة بالذكاء الاصطناعي"),ai?(ai.status+" — "+ai.summary):mediaIsVideo?tr("NOT TESTED — no AI video detector is connected; visual appearance alone is not proof.","لم يتم الفحص — لا يوجد كاشف فيديو بالذكاء الاصطناعي متصل؛ والمظهر وحده ليس دليلاً."):tr("NOT TESTED — no AI image detector is connected; visual appearance alone is not proof.","لم يتم الفحص — لا يوجد كاشف صور بالذكاء الاصطناعي متصل؛ والمظهر وحده ليس دليلاً.")]
  ];
  for(const [label,value] of priorityRows){
   const row=document.createElement("p");
