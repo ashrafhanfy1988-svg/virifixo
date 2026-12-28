@@ -89,7 +89,7 @@ test("unified engine checks are visible in the report and risk statuses affect t
  assert.match(app,/AI-generated \/ manipulated detection/);
  assert.match(app,/Virus \/ malware scan/);
  assert.match(app,/C2PA source provenance/);
- assert.match(app,/registryRisk=.*HIGH_RISK_INDICATORS.*REVIEW_REQUIRED.*ACTION_REQUIRED/);
+ assert.match(app,/registryRisk=.*HIGH_RISK_INDICATORS.*REVIEW_REQUIRED.*ACTION_REQUIRED.*MANIFEST_INVALID.*MANIFEST_PRESENT_UNTRUSTED/);
  assert.match(app,/hasRisk\|\|registryRisk/);
 });
 
