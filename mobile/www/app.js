@@ -539,6 +539,28 @@ analyzeButton.addEventListener("click",async()=>{
  }
  if(reportData.meta)reportData.meta.createdAt=new Date().toISOString();
   renderReport();go("report");
+ const mediaReportId=reportData.meta&&reportData.meta.id;
+ const c2pa=window.VIRIFIXOC2PA;
+ if(c2pa&&typeof c2pa.analyze==="function"&&(file.type.startsWith("image/")||file.type.startsWith("video/"))){
+  mediaInfo.textContent=tr("C2PA provenance review is running locally. The media file is not uploaded.","جارٍ فحص مصدر C2PA محلياً. لا يتم رفع ملف الوسائط.");
+  try{
+   const result=await c2pa.analyze(file);
+   if(reportData.meta&&reportData.meta.id===mediaReportId&&Array.isArray(reportData.media)){
+    reportData.media.push("C2PA provenance status: "+result.status);
+    reportData.media.push("C2PA result: "+(result.summary||"No conclusion returned."));
+    if(result.evidence&&Object.keys(result.evidence).length)reportData.media.push("C2PA evidence: "+JSON.stringify(result.evidence));
+    for(const limitation of result.limitations||[])reportData.media.push("C2PA limitation: "+limitation);
+    renderReport();
+    mediaInfo.textContent=tr("Local media review completed. C2PA provenance result is included in the report.","اكتملت مراجعة الوسائط محلياً وأُضيفت نتيجة مصدر C2PA إلى التقرير.");
+   }
+  }catch(error){
+   if(reportData.meta&&reportData.meta.id===mediaReportId&&Array.isArray(reportData.media)){
+    reportData.media.push("C2PA provenance status: ERROR");
+    reportData.media.push("C2PA error: "+String(error&&error.message||error||"Unknown error"));
+    renderReport();
+   }
+  }
+ }
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
