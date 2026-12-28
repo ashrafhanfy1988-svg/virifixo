@@ -74,7 +74,6 @@ function renderReport(){
  const malware=getCheck("malware_scan");
  const ai=getCheck("ai_media_detection");
  const linkChecked=!!reportData.safeLink;
- const hasUploadedMedia=!!reportData.media;
  const priorityRows=[
   [tr("UPLOADED IMAGE / FILE — VIRUS SCAN","الصورة / الملف المرفوع — فحص الفيروسات"),malware?(malware.status+" — "+malware.summary):tr("NOT TESTED — the uploaded file has not been scanned by an antivirus engine.","لم يتم الفحص — لم يتم فحص الملف المرفوع بمحرك مضاد فيروسات.")],
   [tr("DOWNLOAD LINK — PHISHING / MALWARE","رابط التحميل — التصيد / البرمجيات الضارة"),linkChecked?tr("LOCAL URL INDICATORS ONLY — this is not a confirmed phishing, reputation, or malware scan.","مؤشرات محلية لنص الرابط فقط — ليست فحصاً مؤكداً للتصيد أو السمعة أو البرمجيات الضارة."):tr("NOT CHECKED — the original download URL was not supplied. Uploading an image alone cannot verify its download link.","لم يتم الفحص — لم يتم تقديم رابط التنزيل الأصلي. رفع الصورة وحده لا يسمح بالتحقق من رابط تنزيلها.")],
