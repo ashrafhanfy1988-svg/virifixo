@@ -564,6 +564,14 @@ document.getElementById("shareUnifiedReport").addEventListener("click",async()=>
  try{await navigator.share({title:"VIRIFIXO Unified Evidence Report",text});status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");}
  catch(error){if(error.name!=="AbortError")status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
 });
+document.getElementById("printUnifiedReport").addEventListener("click",()=>{
+ const report=getUnifiedReportText();
+ if(!report){document.getElementById("unifiedReportStatus").textContent=tr("Run a check before printing a report.","نفّذ فحصاً قبل طباعة التقرير.");return;}
+ if(typeof window.print!=="function"){document.getElementById("unifiedReportStatus").textContent=tr("Printing is unavailable in this app view. Use Save report instead.","الطباعة غير متاحة في هذه الشاشة. استخدم حفظ التقرير بدلاً من ذلك.");return;}
+ renderReport();
+ document.getElementById("unifiedReportStatus").textContent=tr("Print dialog requested. Choose Save as PDF in the print destination if available.","تم طلب نافذة الطباعة. اختر حفظ كملف PDF من وجهة الطباعة إذا كانت متاحة.");
+ window.print();
+});
 document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
  const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="VIRIFIXO-"+meta.id+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
