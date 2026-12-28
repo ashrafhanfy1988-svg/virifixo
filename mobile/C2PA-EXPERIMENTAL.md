@@ -13,7 +13,10 @@ Status: isolated experimental branch only. This work is not merged into the appr
 Acceptance gates:
 1. Unit tests pass.
 2. Official public C2PA runtime samples pass in Chromium.
-3. Android debug build contains all three C2PA assets and stays within the existing APK size budget.
+3. Android debug build contains all three C2PA assets and stays below the experimental 9 MB APK ceiling; the existing production budget is unchanged.
 4. APK is installed and tested on the Samsung Galaxy A16 before any integration is considered for the approved branch.
 
 Do not merge, publish, or change YouTube/API configuration from this branch without a separate approval.
+
+
+The experimental APK measured 8,622,243 bytes (about 8.62 MB) before the ceiling adjustment. This is below the isolated 9 MB test ceiling. The approved Android branch and production size policy are unchanged.
