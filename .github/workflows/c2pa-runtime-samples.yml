@@ -56,8 +56,14 @@ jobs:
           curl --fail --location --retry 3 "$base/adobe-20220124-E-sig-CA.jpg" -o "$RUNNER_TEMP/c2pa-fixtures/adobe-20220124-E-sig-CA.jpg"
           sha256sum "$RUNNER_TEMP"/c2pa-fixtures/*.jpg
 
+      - name: Create ephemeral local HTTPS certificate for browser worker validation
+        run: |
+          openssl req -x509 -newkey rsa:2048 -keyout "$RUNNER_TEMP/c2pa-local.key" -out "$RUNNER_TEMP/c2pa-local.crt" -days 1 -nodes -subj "/CN=localhost"
+
       - name: Run actual C2PA validation in Chromium using packaged app assets
         working-directory: mobile
         env:
           C2PA_FIXTURES_DIR: ${{ runner.temp }}/c2pa-fixtures
+          C2PA_TLS_KEY: ${{ runner.temp }}/c2pa-local.key
+          C2PA_TLS_CERT: ${{ runner.temp }}/c2pa-local.crt
         run: node scripts/c2pa-runtime-samples.mjs
