@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - integration/android-api-report-unified-2026-12-26
+      - fix/report-print-expand-details-2026-12-28
     paths:
       - "mobile/**"
       - "server.js"
