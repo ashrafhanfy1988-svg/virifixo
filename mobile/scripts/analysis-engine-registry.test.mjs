@@ -80,7 +80,7 @@ test("each new analysis starts an isolated report snapshot",()=>{
  assert.match(app,/beginFreshReport\(keep\)/);
  assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
  assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
- assert.match(app,/reportData\.qrImage\|\|reportData\.engineRegistry/);
+ assert.match(app,/reportData\.qrImage\|\|registryHasChecks/);
 });
 
 test("choosing a new local media file clears any previous report before analysis",()=>{
