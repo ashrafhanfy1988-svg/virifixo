@@ -45,15 +45,16 @@ function renderReport(){
  const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage||reportData.engineRegistry);
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
+ const registryRisk=(reportData.engineRegistry?.checks||[]).some(check=>["HIGH_RISK_INDICATORS","REVIEW_REQUIRED","ACTION_REQUIRED"].includes(check.status));
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const outcome=document.createElement("strong"),next=document.createElement("p"),meta=document.createElement("small");
  outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
   :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
-  :hasRisk?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
+  :(hasRisk||registryRisk)?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
   :tr("PARTIAL REVIEW — only the checks listed below were performed.","مراجعة جزئية — تم تنفيذ الفحوص الموضحة أدناه فقط.");
  next.textContent=!hasChecks?tr("Next action: run a YouTube, media, SafeLink or QR check.","الخطوة التالية: نفّذ فحص YouTube أو الوسائط أو SafeLink أو QR.")
   :onlyError?tr("Next action: retry when the connection is available. Do not treat this error as a safe result.","الخطوة التالية: أعد المحاولة عند توفر الاتصال. لا تعتبر الخطأ نتيجة أمان.")
-  :hasRisk?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
+  :(hasRisk||registryRisk)?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
   :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
  summary.append(outcome,next);
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
@@ -114,6 +115,14 @@ function renderReport(){
  if(reportData.qrImage){
   const lines=Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)];
   add(tr("QR image scan","فحص صورة QR"),lines[0]||tr("Local image decoding completed.","اكتمل فك الصورة محلياً."),lines);
+ }
+ if(reportData.engineRegistry){
+  const checks=reportData.engineRegistry.checks||[];
+  const lines=checks.map(check=>{
+   const label=check.id==="ai_media_detection"?tr("AI-generated / manipulated detection","كشف المحتوى المُنشأ أو المعدّل بالذكاء الاصطناعي"):check.id==="malware_scan"?tr("Virus / malware scan","فحص الفيروسات والبرمجيات الضارة"):check.id==="c2pa_provenance"?tr("C2PA source provenance","توثيق مصدر C2PA"):check.id==="safe_link"? "SafeLink":check.id==="qr_shield"?"QR Shield":check.id==="document_verification"?tr("Document review","مراجعة المستندات"):check.id;
+   return label+": "+check.status+" — "+check.summary+(check.limitations&&check.limitations.length?"\n"+check.limitations.map(item=>"  "+item).join("\n"):"");
+  });
+  add(tr("Unified engine checks","نتائج محركات الفحص الموحدة"),reportData.engineRegistry.outcome||tr("Partial review","مراجعة جزئية"),lines);
  }
  add(tr("Checks not performed","فحوص لم تُنفذ"),tr("These are pending checks, not clean results.","هذه فحوص معلّقة وليست نتائج سليمة."),[
   tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
