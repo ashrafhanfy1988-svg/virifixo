@@ -100,6 +100,7 @@ test("unified report offers print or PDF and isolates the report in print layout
  assert.match(html,/Print \/ Save as PDF/);
  assert.match(html,/@media print/);
  assert.match(html,/#report,\#report \*/);
+ assert.ok(html.includes("#report details:not([open]) > :not(summary){display:block!important}"));
  assert.match(app,/getElementById\("printUnifiedReport"\)\.addEventListener\("click"/);
  assert.match(app,/window\.print\(\)/);
  assert.match(app,/Save report instead/);
