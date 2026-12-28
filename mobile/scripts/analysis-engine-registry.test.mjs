@@ -70,3 +70,14 @@ test("invalid or rejected QR payloads never become no-obvious-flags",()=>{
  const check=registry.buildReport({qrPayload:"x".repeat(4097)}).checks.find(x=>x.id==="qr_shield");
  assert.equal(check.status,"ERROR");
 });
+
+
+test("each new analysis starts an isolated report snapshot",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/function beginFreshReport\(keep=null\)/);
+ assert.match(app,/if\(key!==keep\)reportData\[key\]=null/);
+ assert.match(app,/beginFreshReport\(keep\)/);
+ assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
+ assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
+ assert.match(app,/reportData\.qrImage\|\|reportData\.engineRegistry/);
+});
