@@ -47,6 +47,9 @@ test("C2PA app adapter disables remote manifest and OCSP lookups",()=>{
   assert.match(source,/verifyTimestampTrust:false/);
   assert.match(source,/new URL\("\.\/vendor\/c2pa\/c2pa_worker\.js"/);
   assert.doesNotMatch(source,/FormData|sendBeacon|XMLHttpRequest/);
+  const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+  assert.match(html,/script-src 'self' 'wasm-unsafe-eval'/);
+  assert.doesNotMatch(html,/script-src[^;]*unsafe-eval(?![^;]*wasm-unsafe-eval)/);
 });
 test("engine registry maps C2PA results without upgrading untested checks",()=>{
   const registry=require("../www/analysis-engine-registry.js");
