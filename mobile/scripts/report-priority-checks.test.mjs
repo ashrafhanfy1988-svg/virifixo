@@ -31,3 +31,32 @@ test("priority checks are inserted into the report summary before detailed repor
   assert.match(app,/summary\.appendChild\(checksPanel\)/);
   assert.ok(app.indexOf("summary.appendChild(checksPanel)")<app.indexOf("function add(title,lead,lines)"));
 });
+
+test("free report is explicitly preliminary and includes the four essential security answers",()=>{
+  assert.match(app,/FREE PRELIMINARY REPORT/);
+  for(const phrase of [
+    "UPLOADED IMAGE / FILE — VIRUS SCAN",
+    "DOWNLOAD LINK — PHISHING / MALWARE",
+    "HACKED ACCOUNT / SOURCE",
+    "AI-GENERATED / MANIPULATED IMAGE",
+    "AI-GENERATED / MANIPULATED VIDEO"
+  ]) assert.ok(app.includes(phrase),`Missing free-report item: ${phrase}`);
+});
+
+test("subscriber detail preview is separate and does not pretend payments are active",()=>{
+  assert.match(app,/DETAILED REPORT — SUBSCRIBER FEATURE/);
+  assert.match(app,/Subscription access is not activated yet/);
+  assert.match(app,/No payment is requested or collected in this preview/);
+  assert.match(app,/details\.hidden=true;details\.style\.display="none"/);
+});
+
+test("free report export contains the preliminary findings, not raw technical detail sections",()=>{
+  const start=app.indexOf("function buildCheckReportText(){");
+  const end=app.indexOf("\nfunction ",start+10);
+  assert.ok(start>=0&&end>start);
+  const builder=app.slice(start,end);
+  assert.match(builder,/FREE PRELIMINARY EVIDENCE REPORT/);
+  assert.match(builder,/CORE SECURITY CHECKS/);
+  assert.match(builder,/PUBLIC SOURCE INFORMATION/);
+  assert.doesNotMatch(builder,/UNIFIED ENGINE REGISTRY|LOCAL MEDIA|Description:|Channel ID:/);
+});
