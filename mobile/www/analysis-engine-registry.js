@@ -47,12 +47,14 @@
   }
   function applyC2paResult(report,result) {
     if(!report||!Array.isArray(report.checks))return report;
-    const allowed=new Set(["NO_MANIFEST_FOUND","MANIFEST_VALID_TRUST_UNCHECKED","MANIFEST_TRUSTED","MANIFEST_INVALID","UNSUPPORTED_FORMAT","LIMIT_EXCEEDED","ERROR"]);
+    const allowed=new Set(["NO_MANIFEST_FOUND","MANIFEST_VALID_TRUST_UNCHECKED","MANIFEST_TRUSTED","MANIFEST_PRESENT_UNTRUSTED","MANIFEST_PRESENT_UNVERIFIED","MANIFEST_INVALID","UNSUPPORTED_FORMAT","LIMIT_EXCEEDED","ERROR"]);
     const status=allowed.has(result&&result.status)?result.status:"ERROR";
     const summaries={
       NO_MANIFEST_FOUND:"No C2PA Content Credentials manifest was found in this file.",
       MANIFEST_VALID_TRUST_UNCHECKED:"C2PA manifest found; cryptographic integrity checks passed. Signer trust was not checked.",
       MANIFEST_TRUSTED:"C2PA manifest passed validation and chains to a configured trusted signer.",
+      MANIFEST_PRESENT_UNTRUSTED:"C2PA manifest found, but the signing credential is not trusted or is no longer valid.",
+      MANIFEST_PRESENT_UNVERIFIED:"C2PA manifest found, but a conclusive validation state is unavailable.",
       MANIFEST_INVALID:"C2PA validation reported manifest or integrity failures.",
       UNSUPPORTED_FORMAT:"This file format is not enabled for the local C2PA prototype.",
       LIMIT_EXCEEDED:"The file exceeds the local C2PA analysis size limit.",
@@ -61,7 +63,7 @@
     const item=entry("c2pa_provenance","CAI C2PA Web SDK",status,(result&&result.summary)||summaries[status],result&&result.evidence||{},result&&result.limitations||[]);
     const index=report.checks.findIndex(x=>x.id==="c2pa_provenance");
     if(index>=0)report.checks[index]=item;else report.checks.push(item);
-    report.outcome=report.checks.some(x=>["HIGH_RISK_INDICATORS","ACTION_REQUIRED","REVIEW_REQUIRED","MANIFEST_INVALID"].includes(x.status))?"REVIEW_REQUIRED":report.checks.some(x=>x.status==="ERROR")?"INCOMPLETE":report.checks.every(x=>x.status==="NOT_TESTED")?"NOT_TESTED":"PARTIAL_REVIEW";
+    report.outcome=report.checks.some(x=>["HIGH_RISK_INDICATORS","ACTION_REQUIRED","REVIEW_REQUIRED","MANIFEST_INVALID","MANIFEST_PRESENT_UNTRUSTED"].includes(x.status))?"REVIEW_REQUIRED":report.checks.some(x=>x.status==="ERROR")?"INCOMPLETE":report.checks.every(x=>x.status==="NOT_TESTED")?"NOT_TESTED":"PARTIAL_REVIEW";
     report.generatedAt=new Date().toISOString();
     return report;
   }
