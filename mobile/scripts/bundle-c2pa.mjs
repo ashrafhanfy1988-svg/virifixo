@@ -16,7 +16,7 @@ await fs.mkdir(output,{recursive:true});
 const inlineWorkerStub={
   name:"virifixo-c2pa-external-worker-only",
   setup(builder){
-    builder.onResolve({filter:/\\?worker&inline$/},args=>({path:args.path,namespace:"virifixo-inline-worker-stub"}));
+    builder.onResolve({filter:/\?worker&inline$/},args=>({path:args.path,namespace:"virifixo-inline-worker-stub"}));
     builder.onLoad({filter:/.*/,namespace:"virifixo-inline-worker-stub"},()=>({
       contents:'export default class DisabledInlineWorker { constructor(){ throw new Error("VIRIFIXO requires the packaged same-origin C2PA worker."); } }',
       loader:"js"
