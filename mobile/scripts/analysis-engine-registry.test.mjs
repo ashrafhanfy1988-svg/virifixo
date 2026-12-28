@@ -83,6 +83,11 @@ test("each new analysis starts an isolated report snapshot",()=>{
  assert.match(app,/reportData\.qrImage\|\|reportData\.engineRegistry/);
 });
 
+test("choosing a new local media file clears any previous report before analysis",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/mediaPicker\.addEventListener\("change",\(\)=>\{\s*beginFreshReport\(\);selectedMediaFile=mediaPicker\.files\?\.\[0\]\|\|null;renderReport\(\);/);
+});
+
 test("unified engine checks are visible in the report and risk statuses affect the summary",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
  assert.match(app,/Unified engine checks/);
