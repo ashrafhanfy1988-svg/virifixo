@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - integration/android-api-report-unified-2026-12-26
+      - feature/unified-engine-registry-ci-integration-2026-12-27
     paths:
       - "mobile/**"
       - "server.js"
