@@ -67,6 +67,9 @@ test("engine registry maps C2PA results without upgrading untested checks",()=>{
   assert.equal(report.checks.find(x=>x.id==="c2pa_provenance").status,"MANIFEST_VALID_TRUST_UNCHECKED");
   assert.equal(report.checks.find(x=>x.id==="malware_scan").status,"NOT_TESTED");
   assert.equal(report.checks.find(x=>x.id==="ai_media_detection").status,"NOT_TESTED");
+  assert.ok(report.limitations.some(item=>/AI detection and malware scanning remain NOT_TESTED/i.test(item)));
+  assert.ok(report.limitations.some(item=>/C2PA status is reported separately/i.test(item)));
+  assert.ok(!report.limitations.some(item=>/C2PA validation remain NOT_TESTED/i.test(item)));
 });
 test("Android C2PA bundle script uses the pinned official SDK and creates local worker and WASM assets",()=>{
   const script=fs.readFileSync(path.resolve(new URL("./bundle-c2pa.mjs",import.meta.url).pathname),"utf8");
