@@ -66,7 +66,14 @@ test("sensitive QR payloads require review and never expose secret values",()=>{
  assert.doesNotMatch(JSON.stringify(token),/secret-token/);
 });
 
-test("ambiguous QR review results promote the unified report to review required",()=>{\n const report=registry.buildReport({qrPayload:"BEGIN:VCARD\\nFN:Example Person\\nEND:VCARD"});\n const check=report.checks.find(x=>x.id==="qr_shield");\n assert.equal(check.status,"INCONCLUSIVE");\n assert.equal(report.outcome,"REVIEW_REQUIRED");\n});\n\ntest("invalid or rejected QR payloads never become no-obvious-flags",()=>{
+test("ambiguous QR review results promote the unified report to review required",()=>{
+ const report=registry.buildReport({qrPayload:"BEGIN:VCARD\nFN:Example Person\nEND:VCARD"});
+ const check=report.checks.find(x=>x.id==="qr_shield");
+ assert.equal(check.status,"INCONCLUSIVE");
+ assert.equal(report.outcome,"REVIEW_REQUIRED");
+});
+
+test("invalid or rejected QR payloads never become no-obvious-flags",()=>{
  const check=registry.buildReport({qrPayload:"x".repeat(4097)}).checks.find(x=>x.id==="qr_shield");
  assert.equal(check.status,"ERROR");
 });
