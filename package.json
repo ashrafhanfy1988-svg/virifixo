@@ -1,11 +1,11 @@
-
 {
   "name": "virifixo",
   "version": "1.0.0",
   "description": "YouTube Channel Verification Platform",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test:entitlements": "node --test server/subscription-entitlement.test.js"
   },
   "engines": {
     "node": ">=20"
