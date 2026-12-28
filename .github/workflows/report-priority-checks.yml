@@ -1,0 +1,26 @@
+name: VIRIFIXO report preview checks
+
+on:
+  push:
+    branches:
+      - fix/report-visible-security-checks-2026-12-28
+    paths:
+      - "mobile/www/app.js"
+      - "mobile/scripts/report-priority-checks.test.mjs"
+      - ".github/workflows/report-priority-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  report-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run report safety and access-boundary tests
+        run: node --test mobile/scripts/report-priority-checks.test.mjs
