@@ -1,4 +1,4 @@
-name: C2PA real-sample runtime validation
+name: C2PA real-sample runtime validation (experimental Android integration)
 
 on:
   workflow_dispatch:
