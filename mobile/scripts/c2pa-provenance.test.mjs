@@ -63,5 +63,5 @@ test("Android C2PA bundle script uses the pinned official SDK and creates local 
   assert.equal(pkg.devDependencies.esbuild,"0.28.2");
   assert.match(script,/c2pa_worker\.js/);
   assert.match(script,/c2pa_bg\.wasm/);
-  assert.match(script,/No CDN dependency/);
+  assert.match(script,/no CDN dependency/i);
 });
