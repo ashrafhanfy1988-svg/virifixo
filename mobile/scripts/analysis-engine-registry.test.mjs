@@ -76,6 +76,7 @@ test("each new analysis starts an isolated report snapshot",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
  assert.match(app,/function beginFreshReport\(keep=null\)/);
  assert.match(app,/if\(key!==keep\)reportData\[key\]=null/);
+ assert.match(app,/beginReport\(\);\s*persistYoutubeReport\(\)/);
  assert.match(app,/beginFreshReport\(keep\)/);
  assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
  assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
