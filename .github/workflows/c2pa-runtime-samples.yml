@@ -9,6 +9,8 @@ on:
       - "mobile/scripts/c2pa-runtime-samples.mjs"
       - "mobile/scripts/bundle-c2pa.mjs"
       - "mobile/www/c2pa-provenance.js"
+      - "mobile/www/index.html"
+      - "mobile/scripts/c2pa-provenance.test.mjs"
       - ".github/workflows/c2pa-runtime-samples.yml"
 
 permissions:
