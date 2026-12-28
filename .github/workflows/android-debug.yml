@@ -39,6 +39,7 @@ jobs:
         working-directory: mobile
         run: |
           node --check www/app.js
+          node --check www/c2pa-provenance.js
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
           node --check www/qr-shield.js
@@ -83,6 +84,10 @@ jobs:
           mkdir -p www/vendor
           cp node_modules/jsqr/dist/jsQR.js www/vendor/jsQR.js
           cp node_modules/jsqr/LICENSE www/vendor/jsQR-LICENSE.txt
+
+      - name: Bundle local C2PA reader, worker and WebAssembly
+        working-directory: mobile
+        run: node scripts/bundle-c2pa.mjs
 
       - name: Audit mobile dependencies
         working-directory: mobile
