@@ -335,6 +335,12 @@ function buildCheckReportText(){
  const meta=reportData.meta||beginReport(),summary=document.getElementById("reportSummary");
  const overall=summary.querySelector("strong")?.textContent.trim()||"NOT AVAILABLE";
  const nextAction=summary.querySelector("p")?.textContent.trim()||"NOT AVAILABLE";
+ const hasYoutube=!!(reportData.youtube||reportData.youtubeError);
+ const hasMedia=!!reportData.media;
+ const mediaLines=Array.isArray(reportData.media)?reportData.media:[String(reportData.media||"")];
+ const isVideoMedia=mediaLines.some(line=>/local video review|video frame samples/i.test(String(line)));
+ const isImageMedia=hasMedia&&!isVideoMedia;
+ const hasLinks=!!(reportData.safeLink||reportData.qr||reportData.qrImage);
  const lines=[
   "VIRIFIXO — UNIFIED EVIDENCE REPORT",
   "Overall:",
@@ -344,17 +350,40 @@ function buildCheckReportText(){
   "Report ID:",
   meta.id,
   "Generated:",
-  meta.createdAt,
-  "",
-  "YOUTUBE"
+  meta.createdAt
  ];
- if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
- else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
- if(reportData.media)lines.push("","LOCAL MEDIA",...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]));
+ if(hasYoutube){
+  lines.push("","YOUTUBE");
+  if(reportData.youtube){
+   const y=reportData.youtube,s=y.statistics||{};
+   lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));
+   if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));
+   else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));
+   if(y.description)lines.push("Description: "+y.description);
+  }else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
+ }
+ if(hasMedia)lines.push("","LOCAL MEDIA",...mediaLines);
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
- lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
+ const pending=["Virus / malware scan: NOT PERFORMED"];
+ if(hasYoutube){
+  pending.push("Hacker / channel-account compromise: NOT CHECKED");
+  if(reportData.youtube?.type==="video")pending.push("Video authenticity: NOT ESTABLISHED","AI-generated video: NOT ANALYZED","Third-party social video content: NOT FETCHED / NOT ANALYZED");
+  pending.push("Independent fact-checking: NOT PERFORMED");
+ }
+ if(hasMedia){
+  pending.push(isVideoMedia?"AI-generated / manipulated video analysis: NOT TESTED":"AI-generated / manipulated image analysis: NOT TESTED");
+  pending.push(isVideoMedia?"Video authenticity: NOT ESTABLISHED":"Image authenticity: NOT ESTABLISHED");
+  pending.push("Composite / visual manipulation analysis: NOT ANALYZED");
+ }
+ if(hasLinks)pending.push("Destination content / malware: NOT FETCHED OR SCANNED","Fraud / impersonation beyond URL or QR text indicators: NOT DETERMINED");
+ if(!hasYoutube&&!hasMedia&&!hasLinks)pending.push("Authenticity: NOT ESTABLISHED");
+ lines.push("","NOT PERFORMED / NOT TESTED",...pending);
+ if(hasLinks)lines.push("SafeLink and QR Shield provide local text indicators only; destination content was not fetched or scanned.");
+ if(hasMedia)lines.push("SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.");
+ if(hasYoutube)lines.push("YouTube metadata describes public platform fields only; it does not prove video authenticity or account security.");
+ lines.push("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
