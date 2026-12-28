@@ -224,14 +224,18 @@ test("Local SafeLink and QR warnings use a review state, not a confirmed-threat 
  assert.match(html,/for\(const flag of urlFlags\)add/);
 });
 
-test("Settings gear provides a direct path to the detailed video report",()=>{
+test("Compact menu provides separate information screens and unified report access",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
  const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
  const settingsStart=html.indexOf('id="settings"');
  const settingsEnd=html.indexOf("</section>",settingsStart);
  const settings=settingsStart>=0&&settingsEnd>=0?html.slice(settingsStart,settingsEnd):"";
  assert.match(settings,/id="openReportFromSettings"[^>]*data-go="report"/);
- assert.match(settings,/data-en="Open video report" data-ar="فتح تقرير الفيديو"/);
+ assert.match(settings,/data-en="Open unified report" data-ar="فتح التقرير الموحد"/);
+ for(const id of ["about","privacy","terms","reviewGuide"])assert.match(settings,new RegExp('data-go="'+id+'"'));
+ const nav=html.match(/<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/);
+ assert.ok(nav);assert.equal((nav[1].match(/data-go=/g)||[]).length,3);
+ assert.match(html,/id="settingsShortcut"[^>]*aria-label="Menu"/);
  assert.match(app,/function renderReport\(\)/);
  for(const field of ["Publication date: ","Channel / page name: ","Likes: ","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED"])assert.ok(app.includes(field),field+" must appear in the report");
 });

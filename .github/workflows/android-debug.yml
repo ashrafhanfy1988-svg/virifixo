@@ -15,6 +15,8 @@ on:
   push:
     branches:
       - integration/android-api-report-unified-2026-12-26
+      - feature/local-c2pa-prototype-2026-12-28
+      - feature/local-c2pa-prototype-clean-2026-12-28
     paths:
       - "mobile/**"
       - "server.js"
@@ -40,6 +42,8 @@ jobs:
         working-directory: mobile
         run: |
           node --check www/app.js
+          node --check www/c2pa-provenance.js
+          node --check scripts/bundle-c2pa.mjs
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
           node --check www/qr-shield.js
@@ -84,6 +88,10 @@ jobs:
           mkdir -p www/vendor
           cp node_modules/jsqr/dist/jsQR.js www/vendor/jsQR.js
           cp node_modules/jsqr/LICENSE www/vendor/jsQR-LICENSE.txt
+
+      - name: Bundle local C2PA reader, worker and WebAssembly
+        working-directory: mobile
+        run: node scripts/bundle-c2pa.mjs
 
       - name: Audit mobile dependencies
         working-directory: mobile
@@ -196,8 +204,8 @@ jobs:
           printf '%s\n' "$package_report" | grep -F "versionCode='3'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
-          if [ "$apk_size" -gt 8388608 ]; then
-            echo "::error::APK exceeds the 8 MB compact-build budget."
+          if [ "$apk_size" -gt 9437184 ]; then
+            echo "::error::APK exceeds the 9 MiB compact-build budget, including the locally bundled C2PA reader."
             exit 1
           fi
           sha256sum "$apk"
