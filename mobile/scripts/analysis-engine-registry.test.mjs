@@ -119,3 +119,18 @@ test("local video review does not extract or display frame samples",()=>{
  assert.doesNotMatch(html,/videoFrames|frameGrid|Video frame samples|five video-frame samples/);
  assert.match(html,/No frame extraction, malware scan or AI manipulation detection is performed/);
 });
+
+test("Android navigation uses a compact start, report and menu bar with separate information screens",()=>{
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ const nav=html.match(/<nav aria-label="Main navigation">([\\s\\S]*?)<\\/nav>/);
+ assert.ok(nav,"main navigation exists");
+ assert.equal((nav[1].match(/data-go=/g)||[]).length,3,"bottom navigation has exactly three destinations");
+ for(const id of ["home","report","settings","about","privacy","terms","reviewGuide","youtube","media","safelink","qr"])assert.match(html,new RegExp('id="'+id+'"'));
+ for(const id of ["about","privacy","terms","reviewGuide"])assert.match(html,new RegExp('data-go="'+id+'"'));
+ assert.match(html,/id="settingsShortcut"[^>]*>☰<\\/button>/);
+ assert.doesNotMatch(html,/<nav[\\s\\S]*?data-go="account"/);
+ assert.match(app,/function go\\(id\\)/);
+ assert.match(app,/document\\.getElementById\\("settingsShortcut"\\)\\.addEventListener\\("click",\\(\\)=>go\\("settings"\\)\\)/);
+ assert.match(html,/Start a Check/);
+});
