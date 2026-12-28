@@ -7,6 +7,8 @@ on:
     paths:
       - "mobile/www/app.js"
       - "mobile/scripts/report-priority-checks.test.mjs"
+      - "server/**"
+      - "package.json"
       - ".github/workflows/report-priority-checks.yml"
 
 permissions:
@@ -23,4 +25,4 @@ jobs:
         with:
           node-version: 20
       - name: Run report safety and access-boundary tests
-        run: node --test mobile/scripts/report-priority-checks.test.mjs
+        run: node --test mobile/scripts/report-priority-checks.test.mjs server/subscription-entitlement.test.js
