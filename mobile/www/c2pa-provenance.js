@@ -10,8 +10,8 @@
     const failures=activeResults&&activeResults.activeManifest&&Array.isArray(activeResults.activeManifest.failure)?activeResults.activeManifest.failure:[];
     const legacy=store&&Array.isArray(store.validation_status)?store.validation_status:[];
     const failureCodes=[...failures,...legacy].map(item=>typeof item==="string"?item:item&&item.code).filter(Boolean).slice(0,12);
-    const trustFailure=failureCodes.some(code=>/signingCredential\\.(untrusted|expired|revoked)/i.test(code));
-    const nonTrustFailure=failureCodes.some(code=>!/signingCredential\\.(untrusted|expired|revoked)/i.test(code));
+    const trustFailure=failureCodes.some(code=>/signingCredential\.(untrusted|expired|revoked)/i.test(code));
+    const nonTrustFailure=failureCodes.some(code=>!/signingCredential\.(untrusted|expired|revoked)/i.test(code));
     const manifestCount=store&&store.manifests&&typeof store.manifests==="object"?Object.keys(store.manifests).length:0;
     if(state==="Invalid"||nonTrustFailure)return {status:"MANIFEST_INVALID",summary:"C2PA validation reported manifest or cryptographic integrity failures.",evidence:{validationState:state||"Invalid",manifestCount,failureCodes},limitations:["A failed C2PA validation is a provenance warning; it does not by itself identify who modified the file."]};
     if(state==="Trusted")return {status:"MANIFEST_TRUSTED",summary:"C2PA manifest passed validation and chains to a configured trusted signer.",evidence:{validationState:state,manifestCount},limitations:["A trusted provenance signature does not prove that the depicted scene is factually true or that the media contains no AI-generated elements."]};
