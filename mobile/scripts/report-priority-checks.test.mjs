@@ -60,3 +60,14 @@ test("free report export contains the preliminary findings, not raw technical de
   assert.match(builder,/PUBLIC SOURCE INFORMATION/);
   assert.doesNotMatch(builder,/UNIFIED ENGINE REGISTRY|LOCAL MEDIA|Description:|Channel ID:/);
 });
+
+test("extended evidence is not rendered into the browser before server-side subscription checks exist",()=>{
+  const start=app.indexOf("function renderReport(){");
+  const end=app.indexOf("\nfunction go(",start);
+  assert.ok(start>=0&&end>start);
+  const renderer=app.slice(start,end);
+  const gate=renderer.indexOf("persistYoutubeReport();\n return;");
+  const detailBuilder=renderer.indexOf("function add(title,lead,lines)");
+  assert.ok(gate>=0,"missing fail-closed detail-rendering gate");
+  assert.ok(detailBuilder>gate,"technical detail cards must remain unreachable in the client preview");
+});
