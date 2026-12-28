@@ -1,7 +1,7 @@
 # VIRIFIXO Android — physical-device acceptance checklist
 
 **Target device:** Samsung Galaxy A16 / Android 16  
-**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 2, version name 1.1.0  
+**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 3, version name 1.2.0  
 **Install rule:** install only as an update to the existing VIRIFIXO app after CI confirms the existing upload-certificate fingerprint. Do not install a differently signed package or a second package ID.
 
 For each item, record PASS / FAIL and the observed result. A screen appearing is not enough; confirm the actual behavior.
@@ -10,7 +10,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Existing VIRIFIXO app updates in place; no duplicate app icon/package is created.
 - [ ] App label is VIRIFIXO.
-- [ ] App version is 1.1.0 / version code 2.
+- [ ] App version is 1.2.0 / version code 3.
 - [ ] Android reports no signature conflict and no unexpected reinstallation prompt.
 - [ ] App launches with network disabled and reaches its local home screen.
 
@@ -42,7 +42,9 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Select a JPEG image and run analysis; confirm preview and supported EXIF observations.
 - [ ] Select a PNG/WebP image; unsupported EXIF parsing is disclosed without failure.
-- [ ] Select a short video; confirm local preview and five local frame samples.
+- [ ] Select a short video; confirm local preview only and verify no frame extraction or thumbnails are generated.
+- [ ] Run known C2PA fixtures: no manifest, valid manifest with signer trust unchecked, and invalid signature; confirm each distinct result.
+- [ ] Confirm C2PA runs with remote manifest fetching and OCSP lookups disabled.
 - [ ] SHA-256 matches a known external hash for a test file.
 - [ ] A file larger than 64 MB clearly reports that SHA-256 was not calculated.
 - [ ] Report excludes filename, MIME type, file size, dimensions, duration and frame thumbnails.
@@ -63,7 +65,10 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Report Copy works or provides a usable manual-copy fallback.
 - [ ] Share report opens the Android share sheet when supported.
-- [ ] Save report creates a plain-text report file; native PDF export is not part of this candidate.
+- [ ] Save report creates a plain-text report file and the saved file opens with the expected report text.
+- [ ] Print / Save as PDF opens the Android system print destination from the installed WebView; if it does not open, record FAIL.
+- [ ] Save and open the actual PDF; verify the summary, next action, expanded evidence, and limitations are present.
+- [ ] Repeat PDF export in Arabic and English; verify RTL/LTR layout and no clipped content.
 - [ ] Arabic and English labels, alignment and direction remain readable.
 - [ ] Changing an input invalidates the prior result for that input.
 - [ ] Repeated checks do not crash, freeze or retain stale reports.
