@@ -43,6 +43,18 @@ nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius
 .plan:last-child{border:0}.tag{font-size:11px;color:var(--gold)}
 footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 [dir=rtl] .note{border-left:0;border-right:3px solid var(--gold)}[dir=rtl] .action{text-align:right}
+@media print{
+ html,body{background:#fff!important;color:#111!important}
+ body{font:12pt/1.5 Arial,sans-serif!important}
+ body *{visibility:hidden!important}
+ #report,#report *{visibility:visible!important}
+ #report{display:block!important;position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important}
+ #report .actions,#report #unifiedReportStatus,#report #refreshReport,#report .note{display:none!important}
+ #report .card,#report details,#report .status{background:#fff!important;color:#111!important;border:1px solid #bbb!important;box-shadow:none!important;break-inside:avoid}
+ #report p,#report summary,#report small,#report strong,#report h1,#report h2{color:#111!important}
+ header,nav,footer{display:none!important}
+ a{color:#111!important;text-decoration:none!important}
+}
 </style>
 </head>
 <body>
@@ -124,7 +136,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
  <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
- <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div><div class="actions"><button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button><button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button><button id="saveUnifiedReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button></div><div id="unifiedReportStatus" class="status" aria-live="polite"></div>
+ <div id="reportSummary" class="status" aria-live="polite">No checks have been completed yet.</div><div id="reportDetails"></div><div class="actions"><button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button><button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button><button id="saveUnifiedReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button><button id="printUnifiedReport" type="button" data-en="Print / Save as PDF" data-ar="طباعة / حفظ PDF">Print / Save as PDF</button></div><div id="unifiedReportStatus" class="status" aria-live="polite"></div>
  <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
 </section>
@@ -177,6 +189,9 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 
 <script src="safelink-analyzer.js" defer></script>
 <script src="qr-shield.js" defer></script>
+<script src="document-verification/profiles.js" defer></script>
+<script src="document-verification/engine.js" defer></script>
+<script src="analysis-engine-registry.js" defer></script>
 <script src="vendor/jsQR.js" defer></script>
 <script src="qr-image.js" defer></script>
 <script src="security-tools.js" defer></script>

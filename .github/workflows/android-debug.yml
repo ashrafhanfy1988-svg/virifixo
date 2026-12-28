@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - integration/android-api-report-unified-2026-12-26
+      - feature/unified-engine-registry-ci-integration-2026-12-27
     paths:
       - "mobile/**"
       - "server.js"
@@ -48,6 +49,9 @@ jobs:
           node --check scripts/configure-android-native.mjs
           node --check scripts/configure-persistent-debug-signing.mjs
 
+
+      - name: Run unified engine registry regression tests
+        run: node --test mobile/scripts/analysis-engine-registry.test.mjs
 
       - name: Validate backend and Android API integration
         run: node --check server.js && node --check mobile/www/safelink-privacy.js && node --check mobile/www/qr-shield.js && node --check mobile/www/qr-image.js && node --check mobile/www/security-tools.js && node mobile/scripts/validate-api-integration.mjs
@@ -189,7 +193,7 @@ jobs:
           package_report="$("$aapt" dump badging "$apk")"
           printf '%s\n' "$package_report" | grep -F "package: name='$expected_app_id'"
           printf '%s\n' "$package_report" | grep -F "application-label:'$expected_app_name'"
-          printf '%s\n' "$package_report" | grep -F "versionCode='2'"
+          printf '%s\n' "$package_report" | grep -F "versionCode='3'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
           if [ "$apk_size" -gt 8388608 ]; then
