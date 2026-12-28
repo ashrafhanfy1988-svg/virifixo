@@ -92,3 +92,15 @@ test("unified engine checks are visible in the report and risk statuses affect t
  assert.match(app,/registryRisk=.*HIGH_RISK_INDICATORS.*REVIEW_REQUIRED.*ACTION_REQUIRED/);
  assert.match(app,/hasRisk\|\|registryRisk/);
 });
+
+test("unified report offers print or PDF and isolates the report in print layout",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ assert.match(html,/id="printUnifiedReport"/);
+ assert.match(html,/Print \/ Save as PDF/);
+ assert.match(html,/@media print/);
+ assert.match(html,/#report,\#report \*/);
+ assert.match(app,/getElementById\("printUnifiedReport"\)\.addEventListener\("click"/);
+ assert.match(app,/window\.print\(\)/);
+ assert.match(app,/Save report instead/);
+});
