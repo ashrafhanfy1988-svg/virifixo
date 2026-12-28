@@ -37,13 +37,16 @@ try{
   let failed=false;
   for(const sample of samples){
     const base64=fs.readFileSync(path.join(fixtures,sample.name)).toString("base64");
-    const result=await page.evaluate(async({name,base64})=>{
+    const inspected=await page.evaluate(async({name,base64})=>{
       const binary=atob(base64),data=new Uint8Array(binary.length);
       for(let i=0;i<binary.length;i++)data[i]=binary.charCodeAt(i);
-      return await window.VIRIFIXOC2PA.analyze(new File([data],name,{type:"image/jpeg"}));
+      const file=new File([data],name,{type:"image/jpeg"});
+      return {result:await window.VIRIFIXOC2PA.analyze(file),selectedFileSizeBytes:file.size};
     },{name:sample.name,base64});
-    console.log(JSON.stringify({sample:sample.description,file:sample.name,expected:sample.expected,actual:result.status,summary:result.summary,evidence:result.evidence,limitations:result.limitations}));
+    const result=inspected.result;
+    console.log(JSON.stringify({sample:sample.description,file:sample.name,expected:sample.expected,actual:result.status,selectedFileSizeBytes:inspected.selectedFileSizeBytes,evidence:result.evidence,limitations:result.limitations}));
     if(result.status!==sample.expected)failed=true;
+    if(result.evidence?.fileSizeBytes!==inspected.selectedFileSizeBytes)throw new Error("C2PA evidence size does not match the exact fixture bytes for "+sample.name);
   }
   if(failed)throw new Error("One or more real C2PA sample results did not match the expected outcome.");
   console.log("PASS: all three official C2PA samples returned their expected outcomes using the packaged browser SDK.");
