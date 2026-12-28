@@ -204,8 +204,8 @@ jobs:
           printf '%s\n' "$package_report" | grep -F "versionCode='3'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
-          if [ "$apk_size" -gt 8388608 ]; then
-            echo "::error::APK exceeds the 8 MB compact-build budget."
+          if [ "$apk_size" -gt 9437184 ]; then
+            echo "::error::APK exceeds the 9 MiB compact-build budget, including the locally bundled C2PA reader."
             exit 1
           fi
           sha256sum "$apk"
