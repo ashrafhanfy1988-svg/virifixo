@@ -121,6 +121,9 @@ function renderReport(){
   summary.appendChild(premium);
  }
  if(hasChecks){details.hidden=true;details.style.display="none";}
+ // Extended evidence is not rendered in the client preview; it must be served only after server-side entitlement verification exists.
+ persistYoutubeReport();
+ return;
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
  summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
