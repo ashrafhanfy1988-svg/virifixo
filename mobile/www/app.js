@@ -11,8 +11,8 @@ function beginReport(){
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
  return reportData.meta;
 }
-function beginFreshReport(){
- for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage","engineRegistry"])reportData[key]=null;
+function beginFreshReport(keep=null){
+ for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage","engineRegistry"])if(key!==keep)reportData[key]=null;
  beginReport();
 }
 async function sha256File(file){
@@ -508,7 +508,7 @@ analyzeButton.addEventListener("click",async()=>{
 window.addEventListener("virifixo:analysis-complete",event=>{
  const source=event.detail&&event.detail.source;
  const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
- beginFreshReport();
+ beginFreshReport(keep);
  const registry=window.VIRIFIXOEngineRegistry;
  if(registry){const input={};if(source==="SafeLink")input.url=document.getElementById("safeLinkUrl").value.trim();if(source==="QR Shield")input.qrPayload=document.getElementById("qrPayload").value;reportData.engineRegistry=registry.buildReport(input);}
  renderReport();go("report");
