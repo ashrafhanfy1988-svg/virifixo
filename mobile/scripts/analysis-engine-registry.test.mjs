@@ -109,3 +109,13 @@ test("unified report offers print or PDF and isolates the report in print layout
  assert.match(app,/window\.print\(\)/);
  assert.match(app,/Save report instead/);
 });
+
+
+test("local video review does not extract or display frame samples",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ assert.doesNotMatch(app,/sampleVideoFrames|waitForVideoEvent|videoFrames|frameGrid/);
+ assert.match(app,/Video frame extraction: NOT PERFORMED/);
+ assert.doesNotMatch(html,/videoFrames|frameGrid|Video frame samples|five video-frame samples/);
+ assert.match(html,/No frame extraction, malware scan or AI manipulation detection is performed/);
+});
