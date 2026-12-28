@@ -43,7 +43,7 @@
       entry("malware_scan","Malware scanner","NOT_TESTED","No malware-scanning engine is connected.",{},["No antivirus or malware-scanning engine is connected."]),
       entry("c2pa_provenance","C2PA provenance validator","NOT_TESTED","No C2PA manifest or signature validation was performed.",{},["No C2PA manifest or signature validation was performed."])
     ];
-    return {schemaVersion:"1.0",product:"VIRIFIXO",generatedAt:new Date().toISOString(),outcome:checks.some(x=>["HIGH_RISK_INDICATORS","ACTION_REQUIRED","REVIEW_REQUIRED"].includes(x.status))?"REVIEW_REQUIRED":checks.some(x=>x.status==="ERROR")?"INCOMPLETE":"PARTIAL_REVIEW",checks,limitations:["A result applies only to the exact input and checks listed in this report.","No obvious indicators is not proof that a link, file, or media item is safe or authentic.","AI detection, malware scanning, and C2PA validation remain NOT_TESTED until real engines are connected and validated."]};
+    return {schemaVersion:"1.0",product:"VIRIFIXO",generatedAt:new Date().toISOString(),outcome:checks.some(x=>["HIGH_RISK_INDICATORS","ACTION_REQUIRED","REVIEW_REQUIRED","INCONCLUSIVE"].includes(x.status))?"REVIEW_REQUIRED":checks.some(x=>x.status==="ERROR")?"INCOMPLETE":"PARTIAL_REVIEW",checks,limitations:["A result applies only to the exact input and checks listed in this report.","No obvious indicators is not proof that a link, file, or media item is safe or authentic.","AI detection, malware scanning, and C2PA validation remain NOT_TESTED until real engines are connected and validated."]};
   }
   return Object.freeze({buildReport,runSafeLink,runQr,runDocument});
 });
