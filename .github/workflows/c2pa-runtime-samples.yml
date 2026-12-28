@@ -6,7 +6,7 @@ on:
     branches:
       - feature/local-c2pa-prototype-clean-2026-12-28
     paths:
-      - "mobile/scripts/c2pa-runtime-samples.test.mjs"
+      - "mobile/scripts/c2pa-runtime-samples.mjs"
       - "mobile/scripts/bundle-c2pa.mjs"
       - "mobile/www/c2pa-provenance.js"
       - ".github/workflows/c2pa-runtime-samples.yml"
@@ -58,4 +58,4 @@ jobs:
         working-directory: mobile
         env:
           C2PA_FIXTURES_DIR: ${{ runner.temp }}/c2pa-fixtures
-        run: node scripts/c2pa-runtime-samples.test.mjs
+        run: node scripts/c2pa-runtime-samples.mjs
