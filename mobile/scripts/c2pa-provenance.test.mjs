@@ -1,10 +1,12 @@
 import test from "node:test";
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here=path.dirname(fileURLToPath(import.meta.url));
+const require=createRequire(import.meta.url);
 const source=fs.readFileSync(path.join(here,"../www/c2pa-provenance.js"),"utf8");
 require(path.join(here,"../www/c2pa-provenance.js"));
 const c2pa=globalThis.VIRIFIXOC2PA;
