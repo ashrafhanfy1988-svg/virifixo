@@ -3,6 +3,13 @@
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
+function localizeC2paCheck(check){
+ if(lang!=="ar"||check.id!=="c2pa_provenance")return check;
+ const statuses={NO_MANIFEST_FOUND:"لم يُعثر على بيان C2PA",MANIFEST_VALID_TRUST_UNCHECKED:"سليم تشفيرياً؛ موثوقية الموقّع غير متحقق منها",MANIFEST_TRUSTED:"بيان مرتبط بموقّع موثوق",MANIFEST_PRESENT_UNTRUSTED:"بيان بموقّع غير موثوق",MANIFEST_PRESENT_UNVERIFIED:"بيان غير محسوم",MANIFEST_INVALID:"بيان غير صالح",UNSUPPORTED_FORMAT:"تنسيق غير مدعوم",LIMIT_EXCEEDED:"تجاوز حد الحجم",ERROR:"تعذر الفحص"};
+ const summaries={NO_MANIFEST_FOUND:"لم يتم العثور على بيانات اعتماد محتوى C2PA في هذا الملف.",MANIFEST_VALID_TRUST_UNCHECKED:"تم العثور على بيان C2PA واجتاز فحوص السلامة التشفيرية؛ لم يتم التحقق من موثوقية الموقّع.",MANIFEST_TRUSTED:"اجتاز بيان C2PA التحقق ويرتبط بموقّع موثوق ضمن قائمة الثقة المهيأة.",MANIFEST_PRESENT_UNTRUSTED:"تم العثور على بيان C2PA، لكن بيانات اعتماد الموقّع غير موثوقة أو لم تعد صالحة.",MANIFEST_PRESENT_UNVERIFIED:"تم العثور على بيان C2PA، لكن لا تتوفر حالة تحقق حاسمة.",MANIFEST_INVALID:"أبلغ التحقق عن مشكلات في البيان أو سلامته.",UNSUPPORTED_FORMAT:"تنسيق الملف غير مدعوم في النموذج الأولي المحلي لـ C2PA.",LIMIT_EXCEEDED:"يتجاوز الملف الحد الأقصى للحجم المسموح به لفحص C2PA المحلي.",ERROR:"تعذر إكمال التحقق من C2PA."};
+ const limitations={"No online trust-list, certificate revocation or OCSP lookup was performed.":"لم يتم إجراء استعلام عبر الإنترنت عن قائمة الثقة أو إلغاء الشهادة أو OCSP.","A valid C2PA manifest does not prove that the depicted scene is true or that AI was not used.":"صحة بيان C2PA لا تثبت أن المشهد المصوّر حقيقي أو أن الذكاء الاصطناعي لم يُستخدم.","The original media file was not uploaded. Remote manifest fetching and OCSP lookups were disabled.":"لم يتم رفع ملف الوسائط الأصلي. تم تعطيل جلب البيانات عن بُعد واستعلامات OCSP.","No manifest found does not prove authenticity, originality or absence of AI manipulation.":"عدم العثور على بيان لا يثبت أصالة الملف أو أنه أصلي أو خلوه من التلاعب بالذكاء الاصطناعي.","Signer trust depends on the configured trust list and certificate status.":"تعتمد موثوقية الموقّع على قائمة الثقة المهيأة وحالة الشهادة.","A failed C2PA validation is a provenance warning; it does not by itself identify who modified the file.":"فشل تحقق C2PA تحذير بشأن المصدر، لكنه لا يحدد بمفرده من عدّل الملف.","The manifest was found, but a verified integrity or signer-trust conclusion is unavailable.":"تم العثور على البيان، لكن لا تتوفر نتيجة مؤكدة لسلامة المحتوى أو موثوقية الموقّع.","The file was not read by the C2PA engine.":"لم يقرأ محرك C2PA الملف.","The file was not uploaded.":"لم يتم رفع الملف.","The original file remained on this device; remote manifest and OCSP network lookups were disabled.":"ظل الملف الأصلي على هذا الجهاز؛ وتم تعطيل جلب البيانات عن بُعد واستعلامات OCSP."};
+ return {...check,status:statuses[check.status]||check.status,summary:summaries[check.status]||check.summary,limitations:(check.limitations||[]).map(item=>limitations[item]||item)};
+}
 const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,safeLink:null,qr:null,qrImage:null,engineRegistry:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
@@ -118,7 +125,8 @@ function renderReport(){
  }
  if(reportData.engineRegistry){
   const checks=reportData.engineRegistry.checks||[];
-  const lines=checks.map(check=>{
+  const lines=checks.map(rawCheck=>{
+   const check=localizeC2paCheck(rawCheck);
    const label=check.id==="ai_media_detection"?tr("AI-generated / manipulated detection","كشف المحتوى المُنشأ أو المعدّل بالذكاء الاصطناعي"):check.id==="malware_scan"?tr("Virus / malware scan","فحص الفيروسات والبرمجيات الضارة"):check.id==="c2pa_provenance"?tr("C2PA source provenance","توثيق مصدر C2PA"):check.id==="safe_link"? "SafeLink":check.id==="qr_shield"?"QR Shield":check.id==="document_verification"?tr("Document review","مراجعة المستندات"):check.id;
    return label+": "+check.status+" — "+check.summary+(check.limitations&&check.limitations.length?"\n"+check.limitations.map(item=>"  "+item).join("\n"):"");
   });
