@@ -64,6 +64,66 @@ function renderReport(){
   :(hasRisk||registryRisk)?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
   :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
  summary.append(outcome,next);
+ const freeHeading=document.createElement("strong");
+ freeHeading.textContent=tr("FREE PRELIMINARY REPORT","التقرير الأولي المجاني");
+ freeHeading.style.cssText="display:block;margin-top:12px;font-size:1.05em";
+ summary.appendChild(freeHeading);
+ if(reportData.youtube){
+  const y=reportData.youtube,source=document.createElement("section");
+  source.className="report-free-source";
+  source.style.cssText="display:grid;gap:4px;margin-top:8px;padding:10px;border:1px solid #52647a;border-radius:8px";
+  const rows=[
+   [tr("Public title","العنوان العام"),y.title||tr("Not returned","لم تُرجع البيانات")],
+   [tr("Public publisher / channel","الناشر / القناة العامة"),y.channelTitle||tr("Not returned","لم تُرجع البيانات")],
+   [tr("Publication date","تاريخ النشر"),y.statistics?.publishDate||tr("Not returned","لم تُرجع البيانات")]
+  ];
+  for(const [label,value] of rows){const p=document.createElement("p");p.style.margin="2px 0";const b=document.createElement("strong");b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));source.appendChild(p);}
+  summary.appendChild(source);
+ }
+ // Keep the priority safety questions visible in the free report.
+ const checksPanel=document.createElement("section");
+ checksPanel.className="report-priority-checks";
+ checksPanel.setAttribute("aria-label",tr("Priority security checks","فحوص الأمان الأساسية"));
+ checksPanel.style.cssText="display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid #52647a;border-radius:10px;background:#172235;color:#f4f7fc";
+ const registryChecks=reportData.engineRegistry?.checks||[];
+ const getCheck=id=>registryChecks.find(check=>check.id===id);
+ const malware=getCheck("malware_scan");
+ const ai=getCheck("ai_media_detection");
+ const mediaIsVideo=Array.isArray(reportData.media)&&reportData.media.some(line=>/Local video preview/.test(line));
+ const linkChecked=!!reportData.safeLink;
+ const priorityRows=[
+  [tr("UPLOADED IMAGE / FILE — VIRUS SCAN","الصورة / الملف المرفوع — فحص الفيروسات"),malware?(malware.status+" — "+malware.summary):tr("NOT TESTED — the uploaded file has not been scanned by an antivirus engine.","لم يتم الفحص — لم يتم فحص الملف المرفوع بمحرك مضاد فيروسات.")],
+  [tr("DOWNLOAD LINK — PHISHING / MALWARE","رابط التحميل — التصيد / البرمجيات الضارة"),linkChecked?tr("LOCAL URL INDICATORS ONLY — this is not a confirmed phishing, reputation, or malware scan.","مؤشرات محلية لنص الرابط فقط — ليست فحصاً مؤكداً للتصيد أو السمعة أو البرمجيات الضارة."):tr("NOT CHECKED — the original download URL was not supplied. Uploading an image alone cannot verify its download link.","لم يتم الفحص — لم يتم تقديم رابط التنزيل الأصلي. رفع الصورة وحده لا يسمح بالتحقق من رابط تنزيلها.")],
+  [tr("HACKED ACCOUNT / SOURCE","الحساب / المصدر المخترق"),tr("NOT CHECKED — an image file cannot establish whether its uploader, account, or device was hacked. Source/account security needs separate evidence and authorized checks.","لم يتم الفحص — لا يمكن لملف صورة وحده إثبات اختراق الناشر أو الحساب أو الجهاز. يتطلب فحص أمان المصدر أو الحساب أدلة منفصلة وفحوصاً مصرحاً بها.")],
+  [mediaIsVideo?tr("AI-GENERATED / MANIPULATED VIDEO","الفيديو المُنشأ / المعدل بالذكاء الاصطناعي"):tr("AI-GENERATED / MANIPULATED IMAGE","الصورة المنشأة / المعدلة بالذكاء الاصطناعي"),ai?(ai.status+" — "+ai.summary):mediaIsVideo?tr("NOT TESTED — no AI video detector is connected; visual appearance alone is not proof.","لم يتم الفحص — لا يوجد كاشف فيديو بالذكاء الاصطناعي متصل؛ والمظهر وحده ليس دليلاً."):tr("NOT TESTED — no AI image detector is connected; visual appearance alone is not proof.","لم يتم الفحص — لا يوجد كاشف صور بالذكاء الاصطناعي متصل؛ والمظهر وحده ليس دليلاً.")]
+ ];
+ for(const [label,value] of priorityRows){
+  const row=document.createElement("p");
+  row.style.cssText="margin:0;padding:7px 9px;border-bottom:1px solid #40516a;line-height:1.6;overflow-wrap:anywhere";
+  const strong=document.createElement("strong");strong.textContent=label+": ";
+  const span=document.createElement("span");span.textContent=value;
+  row.append(strong,span);checksPanel.appendChild(row);
+ }
+ summary.appendChild(checksPanel);
+ if(hasChecks){
+  const premium=document.createElement("section");
+  premium.className="report-premium-notice";
+  premium.style.cssText="display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid #b58a42;border-radius:10px;background:#24202a;color:#fff";
+  const heading=document.createElement("strong");
+  heading.textContent=tr("DETAILED REPORT — SUBSCRIBER FEATURE","التقرير التفصيلي — ميزة للمشتركين");
+  const intro=document.createElement("p");
+  intro.style.margin="0";
+  intro.textContent=tr("The extended report is planned to include technical evidence, engine-by-engine findings, expanded source details and C2PA information when available.","من المخطط أن يتضمن التقرير الموسع الأدلة الفنية ونتائج كل محرك وتفاصيل إضافية عن المصدر ومعلومات C2PA عند توفرها.");
+  const availability=document.createElement("p");
+  availability.style.margin="0";
+  availability.textContent=tr("Subscription access is not activated yet. No payment is requested or collected in this preview.","لم يتم تفعيل الاشتراكات بعد. لا يُطلب أي دفع ولا يتم تحصيل أموال في هذه النسخة التجريبية.");
+  premium.append(heading,intro,availability);
+  summary.appendChild(premium);
+ }
+ if(hasChecks){details.hidden=true;details.style.display="none";}
+ // Extended evidence is not rendered in the client preview; it must be served only after server-side entitlement verification exists.
+ persistYoutubeReport();
+ return;
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
  summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
@@ -320,58 +380,27 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
 function buildCheckReportText(){
  const hasData=[reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage,reportData.engineRegistry].some(Boolean);
  if(!hasData)return null;
- const meta=reportData.meta||beginReport(),lines=[
-  "VIRIFIXO — UNIFIED EVIDENCE REPORT",
-  "Overall: "+document.getElementById("reportSummary").textContent.replace(/\n/g," | "),
+ const meta=reportData.meta||beginReport(),summary=document.getElementById("reportSummary");
+ const priority=summary.querySelector(".report-priority-checks");
+ const source=summary.querySelector(".report-free-source");
+ const lines=[
+  "VIRIFIXO — FREE PRELIMINARY EVIDENCE REPORT",
+  "Overall: "+(summary.querySelector(":scope > strong")?.textContent||"PARTIAL REVIEW"),
   "Report ID: "+meta.id,
   "Generated: "+meta.createdAt,
   "",
-  "YOUTUBE"
+  "CORE SECURITY CHECKS",
+  ...(priority?Array.from(priority.children).map(row=>row.textContent):[
+   "Uploaded file malware scan: NOT TESTED",
+   "Download URL phishing / malware: NOT CHECKED",
+   "Publisher / account compromise: NOT CHECKED",
+   "AI-generated / manipulated media: NOT TESTED"
+  ])
  ];
- if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
- else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
- if(reportData.media)lines.push("","LOCAL MEDIA",...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]));
- if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
- if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
- if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
- if(reportData.engineRegistry){lines.push("","UNIFIED ENGINE REGISTRY");for(const check of reportData.engineRegistry.checks||[]){lines.push(check.id+": "+check.status+" — "+check.summary);for(const limit of check.limitations||[])lines.push("  Limitation: "+limit);}}
- lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
+ if(source)lines.push("","PUBLIC SOURCE INFORMATION",...Array.from(source.children).map(row=>row.textContent));
+ lines.push("","IMPORTANT LIMITATIONS","Only the checks explicitly listed as performed have been completed.","A missing or NOT TESTED result is not a clean result.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
-document.getElementById("createCheckReport").addEventListener("click",async()=>{
- const report=buildCheckReportText();
- if(!report){document.getElementById("checkReportStatus").textContent=tr("Run a fresh video check before creating a report.","أجرِ فحص فيديو جديداً قبل إنشاء التقرير.");return;}
- document.getElementById("checkReportText").value=report;
- document.getElementById("checkReportActions").hidden=false;
- document.getElementById("checkReportStatus").textContent=tr("Report created locally. Choose Copy or Save, or share it using your device's share menu if available.","تم إنشاء التقرير محلياً. اختر النسخ أو الحفظ، أو شاركه من قائمة المشاركة إذا كانت متاحة.");
- if(typeof navigator.share==="function"){
-  try{await navigator.share({title:"VIRIFIXO Media Check Report",text:report});document.getElementById("checkReportStatus").textContent=tr("Share sheet opened. The report was shared only if you selected a destination.","تم فتح قائمة المشاركة. لا تتم المشاركة إلا إذا اخترت جهة الإرسال.");}
-  catch(error){if(error.name!=="AbortError")document.getElementById("checkReportStatus").textContent=tr("The share sheet was unavailable. Use Copy or Save below.","تعذرت المشاركة المباشرة. استخدم النسخ أو الحفظ أدناه.");}
- }
-});
-document.getElementById("copyCheckReport").addEventListener("click",async()=>{
- const text=document.getElementById("checkReportText").value;if(!text)return;
- try{await navigator.clipboard.writeText(text);document.getElementById("checkReportStatus").textContent=tr("Report copied to clipboard.","تم نسخ التقرير.");}
- catch{const area=document.getElementById("checkReportText");area.focus();area.select();document.getElementById("checkReportStatus").textContent=tr("Automatic copy is unavailable. The report is selected; use your device's Copy command.","النسخ التلقائي غير متاح. تم تحديد التقرير؛ استخدم أمر النسخ في جهازك.");}
-});
-document.getElementById("saveCheckReport").addEventListener("click",()=>{
- const text=document.getElementById("checkReportText").value;if(!text)return;
- const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("checkReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
-});
-document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
- const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
- try{validatedYoutubeVideoId=type==="video"?getYoutubeVideoId(raw):null;}catch{validatedYoutubeVideoId=null;}
- if(!validatedYoutubeVideoId){document.getElementById("youtubeStatus").textContent=tr("Enter a valid single-video YouTube URL to play.","أدخل رابط فيديو YouTube صحيحاً لتشغيله.");refreshYoutubePlayerAvailability();return;}
- const shell=document.getElementById("youtubePlayerShell");shell.replaceChildren();
- const frame=document.createElement("iframe");
- frame.title="YouTube video player";
- frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(validatedYoutubeVideoId);
- frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
- frame.referrerPolicy="strict-origin-when-cross-origin";frame.allowFullscreen=true;
- shell.appendChild(frame);
-});
 function readJpegExif(buffer){
  const view=new DataView(buffer),has=(o,n)=>Number.isSafeInteger(o)&&Number.isSafeInteger(n)&&o>=0&&n>=0&&o+n<=view.byteLength;
  if(!has(0,4)||view.getUint16(0)!==0xffd8)return ["Not a readable JPEG file."];
