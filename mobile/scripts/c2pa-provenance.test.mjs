@@ -39,6 +39,15 @@ test("C2PA supports only explicitly enabled media types and applies a local size
   const tooLarge=await c2pa.analyze({type:"image/jpeg",size:c2pa.maxFileBytes+1,arrayBuffer:async()=>new ArrayBuffer(0)});
   assert.equal(tooLarge.status,"LIMIT_EXCEEDED");
 });
+test("C2PA reports the exact selected file size and the app rejects mismatched evidence",()=>{
+  const source=fs.readFileSync(path.resolve(new URL("../www/c2pa-provenance.js",import.meta.url).pathname),"utf8");
+  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+  assert.match(source,/fileSizeBytes:file\\.size/);
+  assert.match(app,/Selected file size: /);
+  assert.match(app,/c2paFileSize=result&&result\\.evidence&&result\\.evidence\\.fileSizeBytes/);
+  assert.match(app,/sizeMismatch=Number\\.isFinite\\(c2paFileSize\\)&&c2paFileSize!==file\\.size/);
+  assert.match(app,/C2PA evidence file size did not match the exact selected file/);
+});
 test("C2PA app adapter disables remote manifest and OCSP lookups",()=>{
   const source=fs.readFileSync(path.resolve(new URL("../www/c2pa-provenance.js",import.meta.url).pathname),"utf8");
   assert.match(source,/remoteManifestFetch:false/);
