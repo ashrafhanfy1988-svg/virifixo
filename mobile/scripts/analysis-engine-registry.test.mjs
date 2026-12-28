@@ -82,3 +82,13 @@ test("each new analysis starts an isolated report snapshot",()=>{
  assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
  assert.match(app,/reportData\.qrImage\|\|reportData\.engineRegistry/);
 });
+
+test("unified engine checks are visible in the report and risk statuses affect the summary",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/Unified engine checks/);
+ assert.match(app,/AI-generated \/ manipulated detection/);
+ assert.match(app,/Virus \/ malware scan/);
+ assert.match(app,/C2PA source provenance/);
+ assert.match(app,/registryRisk=.*HIGH_RISK_INDICATORS.*REVIEW_REQUIRED.*ACTION_REQUIRED/);
+ assert.match(app,/hasRisk\|\|registryRisk/);
+});
