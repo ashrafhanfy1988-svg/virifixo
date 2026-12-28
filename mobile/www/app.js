@@ -74,11 +74,12 @@ function renderReport(){
  const malware=getCheck("malware_scan");
  const ai=getCheck("ai_media_detection");
  const linkChecked=!!reportData.safeLink;
+ const hasUploadedMedia=!!reportData.media;
  const priorityRows=[
-  [tr("VIRUS / MALWARE","الفيروسات / البرمجيات الضارة"),malware?(malware.status+" — "+malware.summary):tr("NOT TESTED — no antivirus engine is connected.","لم يتم الفحص — لا توجد أداة مضاد فيروسات متصلة.")],
-  [tr("HACK / PHISHING LINK","روابط الاختراق / التصيد"),linkChecked?tr("LOCAL URL INDICATORS ONLY — not a confirmed phishing or malware scan.","مؤشرات محلية لنص الرابط فقط — ليست فحصاً مؤكداً للتصيد أو البرمجيات الضارة."):tr("NOT CHECKED — submit a link for local indicator review.","لم يتم الفحص — أرسل رابطاً لمراجعة مؤشراته محلياً.")],
-  [tr("ACCOUNT / CHANNEL COMPROMISE","اختراق الحساب / القناة"),tr("NOT CHECKED — VIRIFIXO does not inspect account security or private systems.","لم يتم الفحص — لا يفحص VIRIFIXO أمان الحسابات أو الأنظمة الخاصة.")],
-  [tr("AI-GENERATED / MANIPULATED MEDIA","محتوى منشأ / معدل بالذكاء الاصطناعي"),ai?(ai.status+" — "+ai.summary):tr("NOT TESTED — no AI media detection model is connected.","لم يتم الفحص — لا يوجد نموذج متصل لكشف المحتوى المُنشأ أو المعدل بالذكاء الاصطناعي.")]
+  [tr("UPLOADED IMAGE / FILE — VIRUS SCAN","الصورة / الملف المرفوع — فحص الفيروسات"),malware?(malware.status+" — "+malware.summary):tr("NOT TESTED — the uploaded file has not been scanned by an antivirus engine.","لم يتم الفحص — لم يتم فحص الملف المرفوع بمحرك مضاد فيروسات.")],
+  [tr("DOWNLOAD LINK — PHISHING / MALWARE","رابط التحميل — التصيد / البرمجيات الضارة"),linkChecked?tr("LOCAL URL INDICATORS ONLY — this is not a confirmed phishing, reputation, or malware scan.","مؤشرات محلية لنص الرابط فقط — ليست فحصاً مؤكداً للتصيد أو السمعة أو البرمجيات الضارة."):tr("NOT CHECKED — the original download URL was not supplied. Uploading an image alone cannot verify its download link.","لم يتم الفحص — لم يتم تقديم رابط التنزيل الأصلي. رفع الصورة وحده لا يسمح بالتحقق من رابط تنزيلها.")],
+  [tr("HACKED ACCOUNT / SOURCE","الحساب / المصدر المخترق"),tr("NOT CHECKED — an image file cannot establish whether its uploader, account, or device was hacked. Source/account security needs separate evidence and authorized checks.","لم يتم الفحص — لا يمكن لملف صورة وحده إثبات اختراق الناشر أو الحساب أو الجهاز. يتطلب فحص أمان المصدر أو الحساب أدلة منفصلة وفحوصاً مصرحاً بها.")],
+  [tr("AI-GENERATED / MANIPULATED IMAGE","الصورة المنشأة / المعدلة بالذكاء الاصطناعي"),ai?(ai.status+" — "+ai.summary):tr("NOT TESTED — no AI image detector is connected; visual appearance alone is not proof.","لم يتم الفحص — لا يوجد كاشف صور بالذكاء الاصطناعي متصل؛ والمظهر وحده ليس دليلاً.")]
  ];
  for(const [label,value] of priorityRows){
   const row=document.createElement("p");
