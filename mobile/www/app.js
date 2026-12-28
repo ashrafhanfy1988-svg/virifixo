@@ -476,6 +476,7 @@ analyzeButton.addEventListener("click",async()=>{
    reportData.media=[
     "Result: Local image review completed.",
     "Checked at: "+new Date().toISOString(),
+    "Selected file size: "+file.size+" bytes.",
     shaLine,
     "Hash scope: exact selected file bytes.",
     "EXIF observations: "+exifLines.join(" | "),
@@ -490,6 +491,7 @@ analyzeButton.addEventListener("click",async()=>{
    reportData.media=[
     "Result: Local video preview completed.",
     "Checked at: "+new Date().toISOString(),
+    "Selected file size: "+file.size+" bytes.",
     shaLine,
     "Hash scope: exact selected file bytes.",
     "Video frame samples: five local preview samples; not a forensic authenticity test. Thumbnails are not included in this report.",
@@ -519,8 +521,16 @@ analyzeButton.addEventListener("click",async()=>{
   mediaInfo.textContent=tr("C2PA provenance review is running locally. The media file is not uploaded.","جارٍ فحص مصدر C2PA محلياً. لا يتم رفع ملف الوسائط.");
   try{
    const result=await c2pa.analyze(file);
+   const c2paFileSize=result&&result.evidence&&result.evidence.fileSizeBytes;
+   const sizeMismatch=Number.isFinite(c2paFileSize)&&c2paFileSize!==file.size;
+   const checkedResult=sizeMismatch?{
+    status:"ERROR",
+    summary:"C2PA evidence file size did not match the exact selected file; provenance result was not accepted.",
+    evidence:{...(result.evidence||{}),selectedFileSizeBytes:file.size,reportedC2paFileSizeBytes:c2paFileSize},
+    limitations:[...(result.limitations||[]),"The C2PA result was withheld because its file-size evidence did not match the selected file."]
+   }:result;
    if(reportData.meta&&reportData.meta.id===reportId&&reportData.engineRegistry&&registry){
-    registry.applyC2paResult(reportData.engineRegistry,result);
+    registry.applyC2paResult(reportData.engineRegistry,checkedResult);
     renderReport();
     mediaInfo.textContent=tr("Local media review completed. C2PA result is included in the report.","اكتملت مراجعة الوسائط محلياً وأُضيفت نتيجة C2PA إلى التقرير.");
    }
