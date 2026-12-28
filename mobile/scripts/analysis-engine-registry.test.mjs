@@ -80,8 +80,9 @@ test("each new analysis starts an isolated report snapshot",()=>{
  assert.match(app,/beginFreshReport\(keep\)/);
  assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
  assert.match(app,/beginFreshReport\(\);reportData\.youtubeError=null/);
- assert.match(app,/const registryHasChecks=Array\.isArray\(reportData\.engineRegistry\?\.checks\)&&reportData\.engineRegistry\.checks\.length>0/);\n assert.match(app,/reportData\.qrImage\|\|registryHasChecks/);\n
-});
+ assert.match(app,/const registryHasChecks=Array\.isArray\(reportData\?\.engineRegistry\?\.checks\)&&reportData\.engineRegistry\.checks\.length>0/);
+ assert.match(app,/reportData\.qrImage\|\|registryHasChecks/);
+ });
 
 test("unified engine checks are visible in the report and risk statuses affect the summary",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
