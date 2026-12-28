@@ -44,6 +44,7 @@ test("C2PA app adapter disables remote manifest and OCSP lookups",()=>{
   assert.match(source,/remoteManifestFetch:false/);
   assert.match(source,/ocspFetch:false/);
   assert.match(source,/verifyTrust:false/);
+  assert.match(source,/verifyTimestampTrust:false/);
   assert.match(source,/new URL\("\.\/vendor\/c2pa\/c2pa_worker\.js"/);
   assert.doesNotMatch(source,/FormData|sendBeacon|XMLHttpRequest/);
 });
