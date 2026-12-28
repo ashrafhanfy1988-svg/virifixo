@@ -64,6 +64,30 @@ function renderReport(){
   :(hasRisk||registryRisk)?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
   :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
  summary.append(outcome,next);
+ // Keep the user's three priority safety questions visible at the top of every report.
+ const checksPanel=document.createElement("section");
+ checksPanel.className="report-priority-checks";
+ checksPanel.setAttribute("aria-label",tr("Priority security checks","فحوص الأمان الأساسية"));
+ checksPanel.style.cssText="display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid #52647a;border-radius:10px;background:#172235;color:#f4f7fc";
+ const registryChecks=reportData.engineRegistry?.checks||[];
+ const getCheck=id=>registryChecks.find(check=>check.id===id);
+ const malware=getCheck("malware_scan");
+ const ai=getCheck("ai_media_detection");
+ const linkChecked=!!reportData.safeLink;
+ const priorityRows=[
+  [tr("VIRUS / MALWARE","الفيروسات / البرمجيات الضارة"),malware?(malware.status+" — "+malware.summary):tr("NOT TESTED — no antivirus engine is connected.","لم يتم الفحص — لا توجد أداة مضاد فيروسات متصلة.")],
+  [tr("HACK / PHISHING LINK","روابط الاختراق / التصيد"),linkChecked?tr("LOCAL URL INDICATORS ONLY — not a confirmed phishing or malware scan.","مؤشرات محلية لنص الرابط فقط — ليست فحصاً مؤكداً للتصيد أو البرمجيات الضارة."):tr("NOT CHECKED — submit a link for local indicator review.","لم يتم الفحص — أرسل رابطاً لمراجعة مؤشراته محلياً.")],
+  [tr("ACCOUNT / CHANNEL COMPROMISE","اختراق الحساب / القناة"),tr("NOT CHECKED — VIRIFIXO does not inspect account security or private systems.","لم يتم الفحص — لا يفحص VIRIFIXO أمان الحسابات أو الأنظمة الخاصة.")],
+  [tr("AI-GENERATED / MANIPULATED MEDIA","محتوى منشأ / معدل بالذكاء الاصطناعي"),ai?(ai.status+" — "+ai.summary):tr("NOT TESTED — no AI media detection model is connected.","لم يتم الفحص — لا يوجد نموذج متصل لكشف المحتوى المُنشأ أو المعدل بالذكاء الاصطناعي.")]
+ ];
+ for(const [label,value] of priorityRows){
+  const row=document.createElement("p");
+  row.style.cssText="margin:0;padding:7px 9px;border-bottom:1px solid #40516a;line-height:1.6;overflow-wrap:anywhere";
+  const strong=document.createElement("strong");strong.textContent=label+": ";
+  const span=document.createElement("span");span.textContent=value;
+  row.append(strong,span);checksPanel.appendChild(row);
+ }
+ summary.appendChild(checksPanel);
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
  summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
