@@ -51,7 +51,7 @@ function getPendingCheckLines(){
  const hasYoutube=!!(reportData.youtube||reportData.youtubeError);
  if(hasYoutube){
   add("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ.");
-  add("Channel / account compromise: NOT CHECKED.","اختراق القناة أو الحساب: لم يُفحص.");
+  add("Hacker / channel-account compromise: NOT CHECKED.","اختراق القناة أو الحساب: لم يُفحص.");
   add("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها.");
   add("AI-generated / manipulated video: NOT ANALYZED.","الفيديو المُنشأ أو المعدّل بالذكاء الاصطناعي: لم يتم تحليله.");
   add("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.");
