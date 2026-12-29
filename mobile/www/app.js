@@ -19,7 +19,8 @@ function beginReport(){
  return reportData.meta;
 }
 function beginFreshReport(keep=null){
- for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage","engineRegistry"])if(key!==keep)reportData[key]=null;
+ const preserved=new Set(Array.isArray(keep)?keep:keep?[keep]:[]);
+ for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage","engineRegistry"])if(!preserved.has(key))reportData[key]=null;
  beginReport();
  persistYoutubeReport();
 }
@@ -509,7 +510,9 @@ analyzeButton.addEventListener("click",async()=>{
 
 window.addEventListener("virifixo:analysis-complete",event=>{
  const source=event.detail&&event.detail.source;
- const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
+ const qrFromImage=source==="QR Shield"&&window.VIRIFIXOQrImageReviewPending===true;
+ window.VIRIFIXOQrImageReviewPending=false;
+ const keep=qrFromImage?["qr","qrImage"]:source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
  beginFreshReport(keep);
  const registry=window.VIRIFIXOEngineRegistry;
  if(registry){const input={};if(source==="SafeLink"){input.kind="url";input.url=document.getElementById("safeLinkUrl").value.trim();}if(source==="QR Shield"){input.kind="qr";input.qrPayload=document.getElementById("qrPayload").value;}if(source==="QR image")input.kind="qr-image";if(source!=="QR image")reportData.engineRegistry=registry.buildReport(input);}
