@@ -81,11 +81,12 @@ export function patchMainActivity(source) {
   let classBody = output.slice(openBrace + 1, classClose);
   const additions = [];
   if (/\bvoid\s+onCreate\s*\(/.test(classBody)) {
-    if (!classBody.includes("deliverVIRIFIXOSharedText(getIntent(), 0)")) {
-      const call = "super.onCreate(savedInstanceState);";
-      if (!classBody.includes(call)) throw new Error("Existing MainActivity onCreate cannot be safely extended");
-      classBody = classBody.replace(call, call + "\n        installVIRIFIXOReportBridge();\n        deliverVIRIFIXOSharedText(getIntent(), 0);");
-    }
+    const call = "super.onCreate(savedInstanceState);";
+    if (!classBody.includes(call)) throw new Error("Existing MainActivity onCreate cannot be safely extended");
+    const lifecycleCalls = [];
+    if (!classBody.includes("installVIRIFIXOReportBridge();")) lifecycleCalls.push("installVIRIFIXOReportBridge();");
+    if (!classBody.includes("deliverVIRIFIXOSharedText(getIntent(), 0)")) lifecycleCalls.push("deliverVIRIFIXOSharedText(getIntent(), 0);");
+    if (lifecycleCalls.length) classBody = classBody.replace(call, call + "\n        " + lifecycleCalls.join("\n        "));
   } else {
     additions.push(
       "    @Override",
@@ -115,7 +116,7 @@ export function patchMainActivity(source) {
     );
   }
 
-  if (!classBody.includes("installVIRIFIXOReportBridge()")) {
+  if (!classBody.includes("private void installVIRIFIXOReportBridge()")) {
     additions.push(
       "",
       "    private String virifixoPendingReportText;",
