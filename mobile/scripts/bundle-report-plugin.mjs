@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 await build({
   stdin: {
-    contents: "import { registerPlugin } from '@capacitor/core';\\nwindow.VIRIFIXOReport = registerPlugin('VIRIFIXOReport');\\n",
+    contents: "import { registerPlugin } from '@capacitor/core';\nwindow.VIRIFIXOReport = registerPlugin('VIRIFIXOReport');\n",
     resolveDir: root,
     sourcefile: "native-report-plugin-entry.js",
     loader: "js"
@@ -17,4 +17,4 @@ await build({
   outfile: path.join(root, "www", "native-report-plugin.js"),
   legalComments: "none"
 });
-process.stdout.write("Capacitor report-save JavaScript bridge bundled.\\n");
+process.stdout.write("Capacitor report-save JavaScript bridge bundled.\n");
