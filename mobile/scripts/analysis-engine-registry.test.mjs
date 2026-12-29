@@ -145,3 +145,29 @@ test("Android navigation uses a compact start, report and menu bar with separate
  assert.match(app,/document\.getElementById\("settingsShortcut"\)\.addEventListener\("click",\(\)=>go\("settings"\)\)/);
  assert.match(html,/Start a Check/);
 });
+
+test("scoped media checks do not include URL, QR or document engines",()=>{
+ const report=registry.buildReport({kind:"media"});
+ assert.deepEqual(report.checks.map(x=>x.id),["ai_media_detection","malware_scan","c2pa_provenance"]);
+});
+test("scoped SafeLink checks do not include media, QR or document engines",()=>{
+ const report=registry.buildReport({kind:"url",url:"https://example.com"});
+ assert.deepEqual(report.checks.map(x=>x.id),["safe_link"]);
+});
+test("scoped QR checks do not include unrelated engines",()=>{
+ const report=registry.buildReport({kind:"qr",qrPayload:"https://example.com"});
+ assert.deepEqual(report.checks.map(x=>x.id),["qr_shield"]);
+});
+test("report summary is visually prioritized and does not label partial checks as safe",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ assert.match(app,/report-summary \+\(!hasChecks\|\|onlyError\?"state-neutral":warning\?"state-warning":"state-partial"\)/);
+ assert.match(app,/PARTIAL CHECK — NO SAFETY CERTIFICATE/);
+ assert.match(html,/\.report-summary strong\{[^}]*font-size:23px/);
+});
+test("text report includes only relevant sections and removes the long generic pending-check list",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/YOUTUBE — PUBLIC METADATA/);
+ assert.match(app,/RELEVANT ENGINE CHECKS/);
+ assert.doesNotMatch(app,/Independent fact-checking: NOT PERFORMED/);
+});
