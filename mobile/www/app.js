@@ -585,6 +585,17 @@ document.getElementById("copyUnifiedReport").addEventListener("click",async()=>{
 });
 document.getElementById("shareUnifiedReport").addEventListener("click",async()=>{
  const text=getUnifiedReportText(),status=document.getElementById("unifiedReportStatus");
+ const nativePlugin=window.VIRIFIXOReport;
+ if(nativePlugin&&typeof nativePlugin.shareText==="function"){
+  status.textContent=tr("Opening Android share sheet...","جارٍ فتح قائمة المشاركة في Android...");
+  try{
+   const result=await nativePlugin.shareText({title:"VIRIFIXO Unified Evidence Report",text});
+   status.textContent=result&&result.opened===true
+    ?tr("Android share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة في Android. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.")
+    :tr("Sharing was not confirmed. Use Copy or Save instead.","لم يتم تأكيد فتح المشاركة. استخدم النسخ أو الحفظ.");
+  }catch(error){status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
+  return;
+ }
  if(typeof navigator.share!=="function"){status.textContent=tr("Device sharing is unavailable. Use Copy or Save instead.","المشاركة غير متاحة على الجهاز. استخدم النسخ أو الحفظ.");return;}
  try{await navigator.share({title:"VIRIFIXO Unified Evidence Report",text});status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");}
  catch(error){if(error.name!=="AbortError")status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
