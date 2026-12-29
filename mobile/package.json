@@ -10,7 +10,8 @@
     "android:build:debug": "cd android && ./gradlew assembleDebug",
     "test": "node --test scripts/*.test.mjs",
     "android:configure-native": "node scripts/configure-android-native.mjs",
-    "bundle:c2pa": "node scripts/bundle-c2pa.mjs"
+    "bundle:c2pa": "node scripts/bundle-c2pa.mjs",
+    "bundle:report-plugin": "node scripts/bundle-report-plugin.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
