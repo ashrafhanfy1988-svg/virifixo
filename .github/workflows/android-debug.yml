@@ -1,4 +1,4 @@
-# CI rerun after Android native share configuration syntax fix (2026-12-26)
+# CI rerun after Android native report share, SAF save and print bridge updates (2026-12-29)
 name: Android debug build
 
 on:
