@@ -139,6 +139,7 @@ test("report screen provides New Check and clears the previous snapshot before r
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
  assert.match(html,/id="newCheckFromReport"[^>]*data-en="New Check"[^>]*data-ar="فحص جديد"/);
  assert.match(app,/function clearCurrentReportSnapshot\(\)/);
+ assert.match(app,/function clearCurrentReportSnapshot\(\)\{\s*cancelYoutubeRequest\(\);/);
  assert.match(app,/document\.getElementById\("newCheckFromReport"\)\.addEventListener\("click",\(\)=>\{\s*clearCurrentReportSnapshot\(\);go\("home"\);/);
  assert.match(app,/localStorage\.removeItem\(REPORT_STORAGE_KEY\)/);
  assert.match(app,/reportData\.youtube=null;reportData\.youtubeError=null;reportData\.meta=null;reportData\.media=null;reportData\.safeLink=null;reportData\.qr=null;reportData\.qrImage=null;reportData\.engineRegistry=null/);
