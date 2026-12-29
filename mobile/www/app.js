@@ -144,6 +144,7 @@ function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
 function clearCurrentReportSnapshot(){
+ cancelYoutubeRequest();
  reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;reportData.engineRegistry=null;
  lastYoutubeResult=null;lastPreplayReport=null;lastVerifiedType=null;verifiedYoutubeVideoId=null;
  try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}
@@ -157,6 +158,10 @@ function clearCurrentReportSnapshot(){
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=true;
  const player=document.getElementById("youtubePlayerShell");if(player)player.replaceChildren();
  const results=document.getElementById("youtubeResults");if(results)results.textContent=tr("Verification results will appear here.","ستظهر نتائج الفحص هنا.");
+ const youtubeStatus=document.getElementById("youtubeStatus");if(youtubeStatus)youtubeStatus.textContent=tr("Ready. No request has been sent.","جاهز. لم يتم إرسال أي طلب.");
+ const warning=document.getElementById("verifiedThreatWarning");if(warning){warning.replaceChildren();warning.hidden=true;}
+ for(const id of ["safeLinkResult","qrResult"]){const el=document.getElementById(id);if(el){el.replaceChildren();el.hidden=true;}}
+ for(const id of ["safeLinkStatus","qrStatus"]){const el=document.getElementById(id);if(el)el.textContent="";}
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  selectedMediaFile=null;persistYoutubeReport();renderReport();
 }
