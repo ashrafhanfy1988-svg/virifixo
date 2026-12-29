@@ -75,7 +75,10 @@ test("invalid or rejected QR payloads never become no-obvious-flags",()=>{
 test("each new analysis starts an isolated report snapshot",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
  assert.match(app,/function beginFreshReport\(keep=null\)/);
- assert.match(app,/if\(key!==keep\)reportData\[key\]=null/);
+ assert.match(app,/const preserved=new Set\(Array\.isArray\(keep\)\?keep:keep\?\[keep\]:\[\]\)/);
+ assert.match(app,/qrFromImage\?\["qr","qrImage"\]/);
+ const security=fs.readFileSync(path.resolve(new URL("../www/security-tools.js",import.meta.url).pathname),"utf8");
+ assert.match(security,/VIRIFIXOQrImageReviewPending=true/);
  assert.match(app,/beginReport\(\);\s*persistYoutubeReport\(\)/);
  assert.match(app,/beginFreshReport\(keep\)/);
  assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
