@@ -19,7 +19,6 @@ on:
       - feature/local-c2pa-prototype-2026-12-28
       - feature/local-c2pa-prototype-clean-2026-12-28
       - fix/c2pa-report-print-accuracy-2026-12-28
-      - fix/report-priority-isolation-2026-12-29
     paths:
       - "mobile/**"
       - "server.js"
