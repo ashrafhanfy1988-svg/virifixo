@@ -60,12 +60,12 @@ public class MainActivity extends BridgeActivity {
 
 test("generated report plugin uses Capacitor 9 activity result and method annotation packages", () => {
   const source = readFileSync(new URL("./configure-android-native.mjs", import.meta.url), "utf8");
-  assert.match(source, /import androidx\\.activity\\.result\\.ActivityResult/);
-  assert.match(source, /import com\\.getcapacitor\\.PluginMethod/);
-  assert.doesNotMatch(source, /import com\\.getcapacitor\\.ActivityResult/);
-  assert.doesNotMatch(source, /import com\\.getcapacitor\\.annotation\\.PluginMethod/);
-  assert.match(source, /public void shareText\\(PluginCall call\\)/);
-  assert.match(source, /Intent\\.createChooser\\(send, title\\)/);
+  assert.match(source, /import androidx\.activity\.result\.ActivityResult/);
+  assert.match(source, /import com\.getcapacitor\.PluginMethod/);
+  assert.doesNotMatch(source, /import com\.getcapacitor\.ActivityResult/);
+  assert.doesNotMatch(source, /import com\.getcapacitor\.annotation\.PluginMethod/);
+  assert.match(source, /public void shareText\(PluginCall call\)/);
+  assert.match(source, /Intent\.createChooser\(send, title\)/);
 });
 
 test("debug update increments Android version identity without changing package id", () => {
