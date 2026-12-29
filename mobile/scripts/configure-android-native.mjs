@@ -55,7 +55,7 @@ export function patchMainActivity(source) {
     "import android.os.Handler;",
     "import android.os.Looper;",
     "import org.json.JSONObject;",
-    "import com.virifixo.mobile.safetytest.VIRIFIXOReportPlugin;"
+    "import " + packageMatch[0].match(/[\\w.]+/)[0] + ".VIRIFIXOReportPlugin;"
   ];
   for (const line of imports) {
     if (!output.includes(line)) output = output.replace(packageMatch[0], packageMatch[0] + line + "\\n");
