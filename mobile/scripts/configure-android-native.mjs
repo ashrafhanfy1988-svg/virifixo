@@ -66,7 +66,7 @@ export function patchMainActivity(source) {
     "import java.io.OutputStream;",
     "import java.nio.charset.StandardCharsets;"
   ].filter(line => !source.includes(line)).join("\n");
-  let output = source.replace(packageMatch[0], packageMatch[0] + imports + "\n");
+  let output = imports ? source.replace(packageMatch[0], packageMatch[0] + imports + "\n") : source;
   if (!output.includes("import android.os.Bundle;")) {
     output = output.replace("import android.os.Handler;", "import android.os.Bundle;\nimport android.os.Handler;");
   }
