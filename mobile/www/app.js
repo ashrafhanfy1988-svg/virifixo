@@ -356,7 +356,7 @@ document.getElementById("copyCheckReport").addEventListener("click",async()=>{
  catch{const area=document.getElementById("checkReportText");area.focus();area.select();document.getElementById("checkReportStatus").textContent=tr("Automatic copy is unavailable. The report is selected; use your device's Copy command.","النسخ التلقائي غير متاح. تم تحديد التقرير؛ استخدم أمر النسخ في جهازك.");}
 });
 async function saveReportFile(reportText,fileName,statusElement){
- const nativePlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.VIRIFIXOReport;
+ const nativePlugin=window.VIRIFIXOReport;
  if(nativePlugin&&typeof nativePlugin.saveTextFile==="function"){
   statusElement.textContent=tr("Opening Android save dialog...","جارٍ فتح نافذة الحفظ في Android...");
   try{
