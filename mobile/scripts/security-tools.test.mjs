@@ -237,7 +237,8 @@ test("Compact menu provides separate information screens and unified report acce
  assert.ok(nav);assert.equal((nav[1].match(/data-go=/g)||[]).length,3);
  assert.match(html,/id="settingsShortcut"[^>]*aria-label="Menu"/);
  assert.match(app,/function renderReport\(\)/);
- for(const field of ["Publication date: ","Channel / page name: ","Likes: ","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED"])assert.ok(app.includes(field),field+" must appear in the report");
+ for(const field of ["Publication date: ","Channel / page name: ","Likes: ","Not performed: malware scan, AI video analysis, and channel/account compromise check.","Video content was not fetched or visually analyzed."])assert.ok(app.includes(field),field+" must appear in the report");
+ assert.doesNotMatch(app,/Hacker \/ channel-account compromise: NOT CHECKED|Composite images \/ visual manipulation: NOT ANALYZED|False or fabricated event: NOT VERIFIED/);
 });
 test("A global Report shortcut is available from every Android screen",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
