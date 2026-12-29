@@ -355,42 +355,11 @@ document.getElementById("copyCheckReport").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(text);document.getElementById("checkReportStatus").textContent=tr("Report copied to clipboard.","تم نسخ التقرير.");}
  catch{const area=document.getElementById("checkReportText");area.focus();area.select();document.getElementById("checkReportStatus").textContent=tr("Automatic copy is unavailable. The report is selected; use your device's Copy command.","النسخ التلقائي غير متاح. تم تحديد التقرير؛ استخدم أمر النسخ في جهازك.");}
 });
-let activeNativeReportSaveStatus = null;
-window.virifixoReportSaveResult = (saved, message) => {
- const status = activeNativeReportSaveStatus;
- activeNativeReportSaveStatus = null;
- if (!status) return;
- status.textContent = saved
-  ? tr("Report saved successfully.","تم حفظ التقرير بنجاح.")
-  : tr("Report was not saved. "+(message||"Please try again."),"لم يتم حفظ التقرير. حاول مرة أخرى.");
-};
-function saveReportWithAndroidPicker(reportText, fileName, statusElement) {
- const bridge = window.VIRIFIXOAndroid;
- if (!bridge || typeof bridge.saveTextFile !== "function") return false;
- try {
-  const bytes = new TextEncoder().encode(reportText);
-  let binary = "";
-  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-   binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-  }
-  activeNativeReportSaveStatus = statusElement;
-  statusElement.textContent = tr("Choose where to save the report.","اختر مكان حفظ التقرير.");
-  bridge.saveTextFile(fileName, "text/plain", btoa(binary));
-  return true;
- } catch (error) {
-  activeNativeReportSaveStatus = null;
-  statusElement.textContent = tr("Could not open the Android save dialog. Use Copy report instead.","تعذر فتح نافذة الحفظ في Android. استخدم نسخ التقرير.");
-  return true;
- }
-}
 document.getElementById("saveCheckReport").addEventListener("click",()=>{
  const text=document.getElementById("checkReportText").value;if(!text)return;
- const fileName="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"check")+".txt";
- const status=document.getElementById("checkReportStatus");
- if(saveReportWithAndroidPicker(text,fileName,status))return;
  const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=fileName;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- status.textContent=tr("Download requested by the browser. Check Downloads; saving is not yet confirmed.","تم طلب التنزيل من المتصفح. تحقق من التنزيلات؛ لم يتم تأكيد الحفظ بعد.");
+ a.href=url;a.download="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById("checkReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
@@ -612,11 +581,9 @@ document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  window.print();
 });
 document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
- const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),fileName="VIRIFIXO-"+meta.id+".txt";
- const status=document.getElementById("unifiedReportStatus");
- if(saveReportWithAndroidPicker(text,fileName,status))return;
- const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=fileName;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- status.textContent=tr("Download requested by the browser. Check Downloads; saving is not yet confirmed.","تم طلب التنزيل من المتصفح. تحقق من التنزيلات؛ لم يتم تأكيد الحفظ بعد.");
+ const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="VIRIFIXO-"+meta.id+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById("unifiedReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
 });
+
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
