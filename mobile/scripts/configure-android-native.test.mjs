@@ -55,6 +55,8 @@ public class MainActivity extends BridgeActivity {
   assert.match(output, /deliverVIRIFIXOSharedText\(getIntent\(\), 0\)/);
   assert.match(output, /deliverVIRIFIXOSharedText\(intent, 0\)/);
   assert.equal((output.match(/\{/g) || []).length, (output.match(/\}/g) || []).length);
+  assert.match(output, /addJavascriptInterface/);
+  assert.match(output, /private void installVIRIFIXOReportBridge/);
   assert.equal(patchMainActivity(output), output);
 });
 
