@@ -56,17 +56,18 @@ function renderReport(){
  const registryRisk=(reportData.engineRegistry?.checks||[]).some(check=>["HIGH_RISK_INDICATORS","REVIEW_REQUIRED","ACTION_REQUIRED","INCONCLUSIVE","MANIFEST_INVALID","MANIFEST_PRESENT_UNTRUSTED"].includes(check.status));
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage&&!registryHasChecks;
  const outcome=document.createElement("strong"),next=document.createElement("p"),meta=document.createElement("small");
- outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
-  :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
-  :(hasRisk||registryRisk)?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
-  :tr("PARTIAL REVIEW — only the checks listed below were performed.","مراجعة جزئية — تم تنفيذ الفحوص الموضحة أدناه فقط.");
- next.textContent=!hasChecks?tr("Next action: run a YouTube, media, SafeLink or QR check.","الخطوة التالية: نفّذ فحص YouTube أو الوسائط أو SafeLink أو QR.")
-  :onlyError?tr("Next action: retry when the connection is available. Do not treat this error as a safe result.","الخطوة التالية: أعد المحاولة عند توفر الاتصال. لا تعتبر الخطأ نتيجة أمان.")
-  :(hasRisk||registryRisk)?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
-  :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
+ const warning=hasRisk||registryRisk;
+ outcome.textContent=!hasChecks?tr("NOT VERIFIED","لم يتم التحقق")
+  :onlyError?tr("CHECK FAILED","فشل الفحص")
+  :warning?tr("WARNING — REVIEW BEFORE OPENING","تحذير — راجع قبل الفتح")
+  :tr("PARTIAL CHECK — NO SAFETY CERTIFICATE","فحص جزئي — ليس شهادة أمان");
+ next.textContent=!hasChecks?tr("Run a check to see the result.","ابدأ الفحص لعرض النتيجة.")
+  :onlyError?tr("Retry the check. No safety conclusion is available.","أعد الفحص. لا توجد نتيجة أمان.")
+  :warning?tr("Do not open or share until the warning is reviewed.","لا تفتح المحتوى أو تشاركه قبل مراجعة التحذير.")
+  :tr("Only the checks shown below were performed.","تم تنفيذ الفحوص الموضحة أدناه فقط.");
+ summary.className="status report-summary "+(!hasChecks||onlyError?"state-neutral":warning?"state-warning":"state-partial");
  summary.append(outcome,next);
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
- summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
@@ -322,22 +323,24 @@ function buildCheckReportText(){
  const hasData=[reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage,reportData.engineRegistry].some(Boolean);
  if(!hasData)return null;
  const meta=reportData.meta||beginReport(),lines=[
-  "VIRIFIXO — UNIFIED EVIDENCE REPORT",
-  "Overall: "+document.getElementById("reportSummary").textContent.replace(/\n/g," | "),
+  "VIRIFIXO — CHECK REPORT",
+  "Result: "+document.getElementById("reportSummary").textContent.replace(/\n/g," | "),
   "Report ID: "+meta.id,
-  "Generated: "+meta.createdAt,
-  "",
-  "YOUTUBE"
+  "Generated: "+meta.createdAt
  ];
- if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
- else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
+ if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("","YOUTUBE — PUBLIC METADATA","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"));else lines.push("Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
+ else if(reportData.youtubeError)lines.push("","YOUTUBE CHECK — ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("","LOCAL MEDIA",...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]));
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
- if(reportData.engineRegistry){lines.push("","UNIFIED ENGINE REGISTRY");for(const check of reportData.engineRegistry.checks||[]){lines.push(check.id+": "+check.status+" — "+check.summary);for(const limit of check.limitations||[])lines.push("  Limitation: "+limit);}}
- lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
- return lines.join("\n");
+ if(reportData.engineRegistry){lines.push("","RELEVANT ENGINE CHECKS");for(const check of reportData.engineRegistry.checks||[]){if(check.status==="NOT_TESTED")continue;lines.push(check.id+": "+check.status+" — "+check.summary);}}
+ lines.push("","Only the checks listed in this report were performed. NOT TESTED means no result is available; it does not mean safe or unsafe.");
+ if(reportData.youtube||reportData.youtubeError)lines.push("YouTube public metadata does not verify video authenticity or account security.");
+ if(reportData.safeLink||reportData.qr)lines.push("SafeLink and QR Shield provide local indicators only; no destination page or downloaded file was scanned.");
+ if(reportData.media)lines.push("No antivirus or AI media-detection engine is connected in this build.");
+ lines.push("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
+ return lines.join("\\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
  const report=buildCheckReportText();
@@ -494,7 +497,7 @@ analyzeButton.addEventListener("click",async()=>{
  }
  const registry=window.VIRIFIXOEngineRegistry;
  const reportId=reportData.meta&&reportData.meta.id;
- if(registry){const image=preview.querySelector("img"),dimensions=image?{width:image.naturalWidth,height:image.naturalHeight}:null;reportData.engineRegistry=registry.buildReport({document:file.type.startsWith("image/")?{file,dimensions,metadata:null}:null});}
+ if(registry){const image=preview.querySelector("img"),dimensions=image?{width:image.naturalWidth,height:image.naturalHeight}:null;reportData.engineRegistry=registry.buildReport({kind:"media"});}
  renderReport();go("report");
  const c2pa=window.VIRIFIXOC2PA;
  if(c2pa&&typeof c2pa.analyze==="function"&&(file.type.startsWith("image/")||file.type.startsWith("video/"))){
@@ -528,7 +531,7 @@ window.addEventListener("virifixo:analysis-complete",event=>{
  const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
  beginFreshReport(keep);
  const registry=window.VIRIFIXOEngineRegistry;
- if(registry){const input={};if(source==="SafeLink")input.url=document.getElementById("safeLinkUrl").value.trim();if(source==="QR Shield")input.qrPayload=document.getElementById("qrPayload").value;reportData.engineRegistry=registry.buildReport(input);}
+ if(registry){const input={};if(source==="SafeLink"){input.kind="url";input.url=document.getElementById("safeLinkUrl").value.trim();}if(source==="QR Shield"){input.kind="qr";input.qrPayload=document.getElementById("qrPayload").value;}if(source==="QR image")input.kind="qr-image";if(source!=="QR image")reportData.engineRegistry=registry.buildReport(input);}
  renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
