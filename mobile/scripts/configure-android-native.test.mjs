@@ -32,6 +32,11 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /Intent.EXTRA_TEXT/);
   assert.match(output, /JSONObject.quote/);
   assert.match(output, /window.virifixoReceiveSharedText/);
+  assert.match(output, /addJavascriptInterface/);
+  assert.match(output, /VIRIFIXOAndroid/);
+  assert.match(output, /ACTION_CREATE_DOCUMENT/);
+  assert.match(output, /createPrintDocumentAdapter/);
+  assert.match(output, /onActivityResult/);
   assert.equal(patchMainActivity(output), output);
 });
 
@@ -57,4 +62,21 @@ test("debug update increments Android version identity without changing package 
   const output = patchGradle('defaultConfig { versionCode 1; versionName "1.0" }');
   assert.match(output, /versionCode 3/);
   assert.match(output, /versionName "1.2.0"/);
+});
+
+test("native report action bridge is idempotent and supports share, document save and PDF print", () => {
+  const source = `package com.virifixo.mobile.safetytest;
+import com.getcapacitor.BridgeActivity;
+public class MainActivity extends BridgeActivity {}
+`;
+  const once = patchMainActivity(source);
+  const twice = patchMainActivity(once);
+  assert.equal(twice, once);
+  assert.match(once, /JavascriptInterface/);
+  assert.match(once, /shareText/);
+  assert.match(once, /saveText/);
+  assert.match(once, /printReport/);
+  assert.match(once, /ACTION_CREATE_DOCUMENT/);
+  assert.match(once, /createPrintDocumentAdapter/);
+  assert.match(once, /Report saved successfully/);
 });
