@@ -50,7 +50,7 @@
       const store=await reader.manifestStore();
       const result=summarizeManifestStore(store);
       result.evidence={...(result.evidence||{}),mimeType:file.type,fileSizeBytes:file.size,processing:"local WebAssembly worker"};
-      result.limitations=[...(result.limitations||[]),"The original media file was not uploaded. Remote manifest fetching and OCSP lookups were disabled."];
+      result.limitations=[...(result.limitations||[]),"The selected media file was analyzed locally; remote manifest fetching and OCSP lookups were disabled."];
       return result;
     }catch(error){
       const message=String(error&&error.message||error||"C2PA error");
