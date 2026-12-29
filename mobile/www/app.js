@@ -478,7 +478,7 @@ analyzeButton.addEventListener("click",async()=>{
  }
  const registry=window.VIRIFIXOEngineRegistry;
  const reportId=reportData.meta&&reportData.meta.id;
- if(registry){const image=preview.querySelector("img"),dimensions=image?{width:image.naturalWidth,height:image.naturalHeight}:null;reportData.engineRegistry=registry.buildReport({kind:"media"});}
+ if(registry)reportData.engineRegistry=registry.buildReport({kind:"media"});
  renderReport();go("report");
  const c2pa=window.VIRIFIXOC2PA;
  if(c2pa&&typeof c2pa.analyze==="function"&&(file.type.startsWith("image/")||file.type.startsWith("video/"))){
