@@ -55,6 +55,7 @@ jobs:
           node --check www/security-tools.js
           node --check www/shared-link.js
           node --check scripts/configure-android-native.mjs
+          node --check scripts/bundle-report-plugin.mjs
           node --check scripts/configure-persistent-debug-signing.mjs
 
 
@@ -85,6 +86,10 @@ jobs:
       - name: Install pinned Capacitor packages
         working-directory: mobile
         run: npm install --no-audit --no-fund
+
+      - name: Bundle Capacitor report-save JavaScript bridge
+        working-directory: mobile
+        run: npm run bundle:report-plugin
 
       - name: Bundle local QR decoder
         working-directory: mobile
