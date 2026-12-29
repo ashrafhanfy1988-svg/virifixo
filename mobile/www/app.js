@@ -94,6 +94,8 @@ function renderReport(){
    !video?tr("Video count: ","عدد الفيديوهات: ")+(stats.videoCount??"NOT RETURNED"):null,
    !video?tr("Total views: ","إجمالي المشاهدات: ")+(stats.totalViews??"NOT RETURNED"):null,
    !video?tr("Channel created: ","تاريخ إنشاء القناة: ")+(stats.joinedDate||"NOT RETURNED"):null,
+   video?tr("Not performed: malware scan, AI video analysis, and channel/account compromise check.","لم يُنفذ فحص البرمجيات الضارة أو تحليل الفيديو بالذكاء الاصطناعي أو فحص اختراق القناة/الحساب."):tr("Not performed: channel/account compromise check.","لم يتم فحص اختراق القناة أو الحساب."),
+   video?tr("Video content was not fetched or visually analyzed.","لم يتم جلب محتوى الفيديو أو تحليله بصرياً."):null,
    tr("Metadata received: ","وقت استلام البيانات: ")+(y.checkedAt||"NOT RECORDED"),
    tr("Source: ","المصدر: ")+(y.source||"YouTube Data API v3"),
    y.description?tr("Description: ","الوصف: ")+y.description:null,
@@ -310,7 +312,7 @@ function buildCheckReportText(){
   "Report ID: "+meta.id,
   "Generated: "+meta.createdAt
  ];
- if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("","YOUTUBE — PUBLIC METADATA","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"));else lines.push("Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
+ if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("","YOUTUBE — PUBLIC METADATA","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"),"Not performed: malware scan, AI video analysis, and channel/account compromise check.","Video content was not fetched or visually analyzed.");else lines.push("Channel created: "+(s.joinedDate??"NOT RETURNED"),"Not performed: channel/account compromise check.");if(y.description)lines.push("Description: "+y.description);}
  else if(reportData.youtubeError)lines.push("","YOUTUBE CHECK — ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("","LOCAL MEDIA",...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]));
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
