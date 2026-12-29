@@ -53,7 +53,10 @@ function getPendingCheckLines(){
   add("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ.");
   add("Hacker / channel-account compromise: NOT CHECKED.","اختراق القناة أو الحساب: لم يُفحص.");
   add("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها.");
-  add("AI-generated / manipulated video: NOT ANALYZED.","الفيديو المُنشأ أو المعدّل بالذكاء الاصطناعي: لم يتم تحليله.");
+  add("AI-generated video / image: NOT ANALYZED.","الفيديو أو الصورة المُنشأة بالذكاء الاصطناعي: لم يتم تحليلها.");
+  add("Composite images / visual manipulation: NOT ANALYZED.","الصور المركبة أو التلاعب البصري: لم يتم تحليلها.");
+  add("Fraud / impersonation / deception: NOT DETERMINED.","الاحتيال أو انتحال الهوية أو الخداع: لم يتم تحديده.");
+  add("False or fabricated event: NOT VERIFIED.","الحدث الزائف أو المختلق: لم يتم التحقق منه.");
   add("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.");
  }
  if(reportData.media){
