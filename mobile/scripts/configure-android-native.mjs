@@ -47,63 +47,56 @@ export function patchManifest(source) {
 }
 
 export function patchMainActivity(source) {
-  if (source.includes("virifixoReceiveSharedText")) return source;
-  const packageMatch = source.match(/^package\s+[\w.]+;\s*/m);
+  const packageMatch = source.match(/^package\\s+[\\w.]+;\\s*/m);
   if (!packageMatch) throw new Error("MainActivity Java package declaration was not found");
+  let output = source;
   const imports = [
     "import android.content.Intent;",
     "import android.os.Handler;",
     "import android.os.Looper;",
-    "import org.json.JSONObject;"
-  ].filter(line => !source.includes(line)).join("\n");
-  let output = source.replace(packageMatch[0], packageMatch[0] + imports + "\n");
-  if (!output.includes("import android.os.Bundle;")) {
-    output = output.replace("import android.os.Handler;", "import android.os.Bundle;\nimport android.os.Handler;");
+    "import org.json.JSONObject;",
+    "import com.virifixo.mobile.safetytest.VIRIFIXOReportPlugin;"
+  ];
+  for (const line of imports) {
+    if (!output.includes(line)) output = output.replace(packageMatch[0], packageMatch[0] + line + "\\n");
   }
-
+  if (!output.includes("import android.os.Bundle;")) {
+    output = output.replace("import android.os.Handler;", "import android.os.Bundle;\\nimport android.os.Handler;");
+  }
   const classStart = output.indexOf("public class MainActivity extends BridgeActivity");
   const openBrace = output.indexOf("{", classStart);
   const classClose = output.lastIndexOf("}");
-  if (classStart < 0 || openBrace < 0 || classClose <= openBrace) {
-    throw new Error("Capacitor MainActivity class body was not found");
-  }
-
+  if (classStart < 0 || openBrace < 0 || classClose <= openBrace) throw new Error("Capacitor MainActivity class body was not found");
   let classBody = output.slice(openBrace + 1, classClose);
   const additions = [];
-  if (/\bvoid\s+onCreate\s*\(/.test(classBody)) {
+  if (/\\bvoid\\s+onCreate\\s*\\(/.test(classBody)) {
+    const call = "super.onCreate(savedInstanceState);";
+    if (!classBody.includes(call)) throw new Error("Existing MainActivity onCreate cannot be safely extended");
+    if (!classBody.includes("registerPlugin(VIRIFIXOReportPlugin.class)")) {
+      classBody = classBody.replace(call, "registerPlugin(VIRIFIXOReportPlugin.class);\\n        " + call);
+    }
     if (!classBody.includes("deliverVIRIFIXOSharedText(getIntent(), 0)")) {
-      const call = "super.onCreate(savedInstanceState);";
-      if (!classBody.includes(call)) throw new Error("Existing MainActivity onCreate cannot be safely extended");
-      classBody = classBody.replace(call, call + "\n        deliverVIRIFIXOSharedText(getIntent(), 0);");
+      classBody = classBody.replace(call, call + "\\n        deliverVIRIFIXOSharedText(getIntent(), 0);");
     }
   } else {
     additions.push(
       "    @Override",
       "    public void onCreate(Bundle savedInstanceState) {",
+      "        registerPlugin(VIRIFIXOReportPlugin.class);",
       "        super.onCreate(savedInstanceState);",
       "        deliverVIRIFIXOSharedText(getIntent(), 0);",
       "    }"
     );
   }
-
-  if (/\bvoid\s+onNewIntent\s*\(/.test(classBody)) {
+  if (/\\bvoid\\s+onNewIntent\\s*\\(/.test(classBody)) {
     if (!classBody.includes("deliverVIRIFIXOSharedText(intent, 0)")) {
       const call = "super.onNewIntent(intent);";
       if (!classBody.includes(call)) throw new Error("Existing MainActivity onNewIntent cannot be safely extended");
-      classBody = classBody.replace(call, call + "\n        setIntent(intent);\n        deliverVIRIFIXOSharedText(intent, 0);");
+      classBody = classBody.replace(call, call + "\\n        setIntent(intent);\\n        deliverVIRIFIXOSharedText(intent, 0);");
     }
   } else {
-    additions.push(
-      "",
-      "    @Override",
-      "    protected void onNewIntent(Intent intent) {",
-      "        super.onNewIntent(intent);",
-      "        setIntent(intent);",
-      "        deliverVIRIFIXOSharedText(intent, 0);",
-      "    }"
-    );
+    additions.push("", "    @Override", "    protected void onNewIntent(Intent intent) {", "        super.onNewIntent(intent);", "        setIntent(intent);", "        deliverVIRIFIXOSharedText(intent, 0);", "    }");
   }
-
   if (!classBody.includes("private void deliverVIRIFIXOSharedText")) {
     additions.push(
       "",
@@ -116,30 +109,17 @@ export function patchMainActivity(source) {
       "        final Handler handler = new Handler(Looper.getMainLooper());",
       "        Runnable delivery = new Runnable() {",
       "            private int retries = attempt;",
-      "            @Override",
-      "            public void run() {",
-      "                if (getBridge() == null || getBridge().getWebView() == null) {",
-      "                    if (retries++ < 60) handler.postDelayed(this, 250);",
-      "                    return;",
-      "                }",
+      "            @Override public void run() {",
+      "                if (getBridge() == null || getBridge().getWebView() == null) { if (retries++ < 60) handler.postDelayed(this, 250); return; }",
       "                Runnable retryTask = this;",
-      "                getBridge().getWebView().evaluateJavascript(",
-      "                    \"(function(){if(typeof window.virifixoReceiveSharedText==='function'){window.virifixoReceiveSharedText(\" + quotedText + \");return 'delivered';}return 'pending';})()\",",
-      "                    value -> {",
-      "                        if ((value == null || value.contains(\"pending\")) && retries++ < 60) {",
-      "                            handler.postDelayed(retryTask, 250);",
-      "                        }",
-      "                    }",
-      "                );",
+      "                getBridge().getWebView().evaluateJavascript(\"(function(){if(typeof window.virifixoReceiveSharedText===\u0027function\u0027){window.virifixoReceiveSharedText(\" + quotedText + \");return \\\"delivered\\\";}return \\\"pending\\\";})()\", value -> { if ((value == null || value.contains(\"pending\")) && retries++ < 60) handler.postDelayed(retryTask, 250); });",
       "            }",
       "        };",
       "        handler.postDelayed(delivery, 300);",
       "    }"
     );
   }
-
-  const updatedBody = classBody + (additions.length ? "\n" + additions.join("\n") + "\n" : "");
-  output = output.slice(0, openBrace + 1) + updatedBody + output.slice(classClose);
+  output = output.slice(0, openBrace + 1) + classBody + (additions.length ? "\\n" + additions.join("\\n") + "\\n" : "") + output.slice(classClose);
   return output;
 }
 export function patchGradle(source) {
@@ -176,6 +156,9 @@ export function configureAndroidProject(projectRoot) {
   const activityPath = path.join(javaRoot, packagePath, "MainActivity.java");
   const activity = patchMainActivity(fs.readFileSync(activityPath, "utf8"));
   fs.writeFileSync(activityPath, activity);
+
+  const pluginPath = path.join(javaRoot, packagePath, "VIRIFIXOReportPlugin.java");
+  fs.writeFileSync(pluginPath, "package com.virifixo.mobile.safetytest;\n\nimport android.app.Activity;\nimport android.content.Intent;\nimport android.net.Uri;\nimport com.getcapacitor.ActivityResult;\nimport com.getcapacitor.JSObject;\nimport com.getcapacitor.Plugin;\nimport com.getcapacitor.PluginCall;\nimport com.getcapacitor.annotation.ActivityCallback;\nimport com.getcapacitor.annotation.CapacitorPlugin;\nimport com.getcapacitor.annotation.PluginMethod;\nimport java.io.OutputStream;\nimport java.nio.charset.StandardCharsets;\n\n@CapacitorPlugin(name = \"VIRIFIXOReport\")\npublic class VIRIFIXOReportPlugin extends Plugin {\n    private static final int MAX_REPORT_BYTES = 2 * 1024 * 1024;\n\n    @PluginMethod\n    public void saveTextFile(PluginCall call) {\n        String fileName = call.getString(\"fileName\", \"VIRIFIXO-report.txt\");\n        String reportText = call.getString(\"text\");\n        if (reportText == null || reportText.isEmpty()) { call.reject(\"The report is empty.\"); return; }\n        byte[] bytes = reportText.getBytes(StandardCharsets.UTF_8);\n        if (bytes.length > MAX_REPORT_BYTES) { call.reject(\"The report exceeds the 2 MiB export limit.\"); return; }\n        fileName = fileName.replaceAll(\"[^A-Za-z0-9._-]\", \"_\");\n        if (fileName.isEmpty()) fileName = \"VIRIFIXO-report.txt\";\n        if (!fileName.toLowerCase().endsWith(\".txt\")) fileName += \".txt\";\n        Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT);\n        picker.addCategory(Intent.CATEGORY_OPENABLE);\n        picker.setType(\"text/plain\");\n        picker.putExtra(Intent.EXTRA_TITLE, fileName);\n        startActivityForResult(call, picker, \"handleSaveResult\");\n    }\n\n    @ActivityCallback\n    private void handleSaveResult(PluginCall call, ActivityResult result) {\n        if (call == null) return;\n        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) { call.reject(\"Save was cancelled.\"); return; }\n        Uri destination = result.getData().getData();\n        String reportText = call.getString(\"text\");\n        if (reportText == null) { call.reject(\"No report data was available.\"); return; }\n        try (OutputStream stream = getContext().getContentResolver().openOutputStream(destination)) {\n            if (stream == null) throw new IllegalStateException(\"Could not open the selected destination.\");\n            stream.write(reportText.getBytes(StandardCharsets.UTF_8));\n            stream.flush();\n            JSObject response = new JSObject();\n            response.put(\"saved\", true);\n            response.put(\"uri\", destination.toString());\n            call.resolve(response);\n        } catch (Exception error) { call.reject(\"The report could not be written to the selected location.\", error); }\n    }\n}");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
