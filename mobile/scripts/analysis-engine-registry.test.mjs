@@ -75,7 +75,10 @@ test("invalid or rejected QR payloads never become no-obvious-flags",()=>{
 test("each new analysis starts an isolated report snapshot",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
  assert.match(app,/function beginFreshReport\(keep=null\)/);
- assert.match(app,/if\(key!==keep\)reportData\[key\]=null/);
+ assert.match(app,/const preserved=new Set\(Array\.isArray\(keep\)\?keep:keep\?\[keep\]:\[\]\)/);
+ assert.match(app,/qrFromImage\?\["qr","qrImage"\]/);
+ const security=fs.readFileSync(path.resolve(new URL("../www/security-tools.js",import.meta.url).pathname),"utf8");
+ assert.match(security,/VIRIFIXOQrImageReviewPending=true/);
  assert.match(app,/beginReport\(\);\s*persistYoutubeReport\(\)/);
  assert.match(app,/beginFreshReport\(keep\)/);
  assert.match(app,/beginFreshReport\(\);reportData\.media=null/);
@@ -131,6 +134,17 @@ test("local video review does not extract or display frame samples",()=>{
  assert.match(html,/No frame extraction, malware scan or AI manipulation detection is performed/);
 });
 
+test("report screen provides New Check and clears the previous snapshot before returning to Start",()=>{
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(html,/id="newCheckFromReport"[^>]*data-en="New Check"[^>]*data-ar="فحص جديد"/);
+ assert.match(app,/function clearCurrentReportSnapshot\(\)/);
+ assert.match(app,/function clearCurrentReportSnapshot\(\)\{\s*cancelYoutubeRequest\(\);/);
+ assert.match(app,/document\.getElementById\("newCheckFromReport"\)\.addEventListener\("click",\(\)=>\{\s*clearCurrentReportSnapshot\(\);go\("home"\);/);
+ assert.match(app,/localStorage\.removeItem\(REPORT_STORAGE_KEY\)/);
+ assert.match(app,/reportData\.youtube=null;reportData\.youtubeError=null;reportData\.meta=null;reportData\.media=null;reportData\.safeLink=null;reportData\.qr=null;reportData\.qrImage=null;reportData\.engineRegistry=null/);
+});
+
 test("Android navigation uses a compact start, report and menu bar with separate information screens",()=>{
  const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
@@ -144,4 +158,40 @@ test("Android navigation uses a compact start, report and menu bar with separate
  assert.match(app,/function go\(id\)/);
  assert.match(app,/document\.getElementById\("settingsShortcut"\)\.addEventListener\("click",\(\)=>go\("settings"\)\)/);
  assert.match(html,/Start a Check/);
+});
+
+test("scoped media checks do not include URL, QR or document engines",()=>{
+ const report=registry.buildReport({kind:"media"});
+ assert.deepEqual(report.checks.map(x=>x.id),["ai_media_detection","malware_scan","c2pa_provenance"]);
+});
+test("scoped SafeLink checks do not include media, QR or document engines",()=>{
+ const report=registry.buildReport({kind:"url",url:"https://example.com"});
+ assert.deepEqual(report.checks.map(x=>x.id),["safe_link"]);
+});
+test("scoped QR checks do not include unrelated engines",()=>{
+ const report=registry.buildReport({kind:"qr",qrPayload:"https://example.com"});
+ assert.deepEqual(report.checks.map(x=>x.id),["qr_shield"]);
+});
+test("YouTube report states key unperformed checks without unrelated social-link or file-hash boilerplate",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/Not performed: malware scan, AI video analysis, and channel\/account compromise check/);
+ assert.match(app,/Video content was not fetched or visually analyzed/);
+ const start=app.indexOf("function buildCheckReportText");
+ const end=app.indexOf("document.getElementById(\"createCheckReport\")",start);
+ const report=app.slice(start,end);
+ assert.doesNotMatch(report,/Shared Reels\/social links|SHA-256 identifies exact file bytes/);
+});
+
+test("report summary is visually prioritized and does not label partial checks as safe",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ assert.match(app,/summary\.className="status report-summary "\+\(!hasChecks\|\|onlyError\?"state-neutral":warning\?"state-warning":"state-partial"\)/);
+ assert.match(app,/PARTIAL CHECK — NO SAFETY CERTIFICATE/);
+ assert.match(html,/\.report-summary strong\{[^}]*font-size:23px/);
+});
+test("text report includes only relevant sections and removes the long generic pending-check list",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/YOUTUBE — PUBLIC METADATA/);
+ assert.match(app,/RELEVANT ENGINE CHECKS/);
+ assert.doesNotMatch(app,/Independent fact-checking: NOT PERFORMED/);
 });

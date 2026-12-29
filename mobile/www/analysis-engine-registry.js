@@ -37,12 +37,18 @@
     } catch(error) { return entry("document_verification","VIRIFIXO Document Verification","ERROR",error.message||"Document review failed.",{},[]); }
   }
   function buildReport(input={}) {
-    const checks=[
-      runSafeLink(input.url),runQr(input.qrPayload),runDocument(input.document),
-      entry("ai_media_detection","AI media detector","NOT_TESTED","No AI image/video detector is connected.",{},["No image or video AI-generation/manipulation model is connected."]),
-      entry("malware_scan","Malware scanner","NOT_TESTED","No malware-scanning engine is connected.",{},["No antivirus or malware-scanning engine is connected."]),
-      entry("c2pa_provenance","C2PA provenance validator","NOT_TESTED","No C2PA manifest or signature validation was performed.",{},["No C2PA manifest or signature validation was performed."])
-    ];
+    const kind=input.kind||"all";
+    const checks=[];
+    if(kind==="all"||kind==="url")checks.push(runSafeLink(input.url));
+    if(kind==="all"||kind==="qr")checks.push(runQr(input.qrPayload));
+    if(kind==="all"||kind==="document")checks.push(runDocument(input.document));
+    if(kind==="all"||kind==="media"){
+      checks.push(
+        entry("ai_media_detection","AI media detector","NOT_TESTED","No AI image/video detector is connected.",{},["No image or video AI-generation/manipulation model is connected."]),
+        entry("malware_scan","Malware scanner","NOT_TESTED","No malware-scanning engine is connected.",{},["No antivirus or malware-scanning engine is connected."]),
+        entry("c2pa_provenance","C2PA provenance validator","NOT_TESTED","No C2PA manifest or signature validation was performed.",{},["No C2PA manifest or signature validation was performed."])
+      );
+    }
     return {schemaVersion:"1.0",product:"VIRIFIXO",generatedAt:new Date().toISOString(),outcome:checks.some(x=>["HIGH_RISK_INDICATORS","ACTION_REQUIRED","REVIEW_REQUIRED"].includes(x.status))?"REVIEW_REQUIRED":checks.some(x=>x.status==="ERROR")?"INCOMPLETE":"PARTIAL_REVIEW",checks,limitations:["A result applies only to the exact input and checks listed in this report.","No obvious indicators is not proof that a link, file, or media item is safe or authentic.","AI detection and malware scanning remain NOT_TESTED until their respective engines are connected and validated. C2PA status is reported separately in its dedicated check."]};
   }
   function applyC2paResult(report,result) {
