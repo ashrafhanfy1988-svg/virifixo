@@ -321,7 +321,7 @@ function buildCheckReportText(){
  if(reportData.safeLink||reportData.qr)lines.push("SafeLink and QR Shield provide local indicators only; no destination page or downloaded file was scanned.");
  if(reportData.media)lines.push("No antivirus or AI media-detection engine is connected in this build.");
  lines.push("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
- return lines.join("\\n");
+ return lines.join("\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
  const report=buildCheckReportText();
