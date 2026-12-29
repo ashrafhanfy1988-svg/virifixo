@@ -64,6 +64,8 @@ test("generated report plugin uses Capacitor 9 activity result and method annota
   assert.match(source, /import com\\.getcapacitor\\.PluginMethod/);
   assert.doesNotMatch(source, /import com\\.getcapacitor\\.ActivityResult/);
   assert.doesNotMatch(source, /import com\\.getcapacitor\\.annotation\\.PluginMethod/);
+  assert.match(source, /public void shareText\\(PluginCall call\\)/);
+  assert.match(source, /Intent\\.createChooser\\(send, title\\)/);
 });
 
 test("debug update increments Android version identity without changing package id", () => {
