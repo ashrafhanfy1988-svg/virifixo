@@ -174,7 +174,7 @@ test("YouTube report states key unperformed checks without unrelated social-link
 test("report summary is visually prioritized and does not label partial checks as safe",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
  const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
- assert.match(app,/report-summary \+\(!hasChecks\|\|onlyError\?"state-neutral":warning\?"state-warning":"state-partial"\)/);
+ assert.match(app,/summary\.className="status report-summary "\+\(!hasChecks\|\|onlyError\?"state-neutral":warning\?"state-warning":"state-partial"\)/);
  assert.match(app,/PARTIAL CHECK — NO SAFETY CERTIFICATE/);
  assert.match(html,/\.report-summary strong\{[^}]*font-size:23px/);
 });
