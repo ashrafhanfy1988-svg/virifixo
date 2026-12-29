@@ -9,7 +9,7 @@ const registry=require("../www/analysis-engine-registry.js");
 test("unconnected AI, malware and C2PA checks remain NOT_TESTED",()=>{
  const report=registry.buildReport();
  for(const id of ["ai_media_detection","malware_scan","c2pa_provenance"])assert.equal(report.checks.find(x=>x.id===id).status,"NOT_TESTED");
- assert.equal(report.outcome,"PARTIAL_REVIEW");
+ assert.equal(report.outcome,"NOT_TESTED");
 });
 test("SafeLink no-flags result is not represented as safe",()=>{
  const check=registry.buildReport({url:"https://example.com/article"}).checks.find(x=>x.id==="safe_link");
