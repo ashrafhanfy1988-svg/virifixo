@@ -357,15 +357,33 @@ function buildCheckReportText(){
  lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
+async function shareReportText(title,text){
+ const nativeShare=window.Capacitor?.Plugins?.Share;
+ if(nativeShare&&typeof nativeShare.share==="function"){
+  await nativeShare.share({title,text,dialogTitle:tr("Share VIRIFIXO report","مشاركة تقرير VIRIFIXO")});
+  return "native";
+ }
+ if(typeof navigator.share==="function"){
+  await navigator.share({title,text});
+  return "web";
+ }
+ const unavailable=new Error("SHARE_UNAVAILABLE");
+ unavailable.name="ShareUnavailableError";
+ throw unavailable;
+}
 document.getElementById("createCheckReport").addEventListener("click",async()=>{
  const report=buildCheckReportText();
  if(!report){document.getElementById("checkReportStatus").textContent=tr("Run a fresh video check before creating a report.","أجرِ فحص فيديو جديداً قبل إنشاء التقرير.");return;}
  document.getElementById("checkReportText").value=report;
  document.getElementById("checkReportActions").hidden=false;
  document.getElementById("checkReportStatus").textContent=tr("Report created locally. Choose Copy or Save, or share it using your device's share menu if available.","تم إنشاء التقرير محلياً. اختر النسخ أو الحفظ، أو شاركه من قائمة المشاركة إذا كانت متاحة.");
- if(typeof navigator.share==="function"){
-  try{await navigator.share({title:"VIRIFIXO Media Check Report",text:report});document.getElementById("checkReportStatus").textContent=tr("Share sheet opened. The report was shared only if you selected a destination.","تم فتح قائمة المشاركة. لا تتم المشاركة إلا إذا اخترت جهة الإرسال.");}
-  catch(error){if(error.name!=="AbortError")document.getElementById("checkReportStatus").textContent=tr("The share sheet was unavailable. Use Copy or Save below.","تعذرت المشاركة المباشرة. استخدم النسخ أو الحفظ أدناه.");}
+ try{
+  await shareReportText("VIRIFIXO Media Check Report",report);
+  document.getElementById("checkReportStatus").textContent=tr("Share sheet opened. The report was shared only if you selected a destination.","تم فتح قائمة المشاركة. لا تتم المشاركة إلا إذا اخترت جهة الإرسال.");
+ }catch(error){
+  if(error.name!=="AbortError")document.getElementById("checkReportStatus").textContent=error.name==="ShareUnavailableError"
+   ?tr("Native sharing is unavailable in this build. Use Copy or Save below.","المشاركة الأصلية غير متاحة في هذا الإصدار. استخدم النسخ أو الحفظ أدناه.")
+   :tr("The share sheet was unavailable. Use Copy or Save below.","تعذرت المشاركة المباشرة. استخدم النسخ أو الحفظ أدناه.");
  }
 });
 document.getElementById("copyCheckReport").addEventListener("click",async()=>{
@@ -581,9 +599,14 @@ document.getElementById("copyUnifiedReport").addEventListener("click",async()=>{
 });
 document.getElementById("shareUnifiedReport").addEventListener("click",async()=>{
  const text=getUnifiedReportText(),status=document.getElementById("unifiedReportStatus");
- if(typeof navigator.share!=="function"){status.textContent=tr("Device sharing is unavailable. Use Copy or Save instead.","المشاركة غير متاحة على الجهاز. استخدم النسخ أو الحفظ.");return;}
- try{await navigator.share({title:"VIRIFIXO Unified Evidence Report",text});status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");}
- catch(error){if(error.name!=="AbortError")status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
+ try{
+  await shareReportText("VIRIFIXO Unified Evidence Report",text);
+  status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");
+ }catch(error){
+  if(error.name!=="AbortError")status.textContent=error.name==="ShareUnavailableError"
+   ?tr("Native sharing is unavailable. Use Copy or Save instead.","المشاركة الأصلية غير متاحة. استخدم النسخ أو الحفظ.")
+   :tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");
+ }
 });
 document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
  const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
