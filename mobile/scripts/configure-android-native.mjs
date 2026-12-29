@@ -112,7 +112,7 @@ export function patchMainActivity(source) {
       "            @Override public void run() {",
       "                if (getBridge() == null || getBridge().getWebView() == null) { if (retries++ < 60) handler.postDelayed(this, 250); return; }",
       "                Runnable retryTask = this;",
-      "                getBridge().getWebView().evaluateJavascript(\"(function(){if(typeof window.virifixoReceiveSharedText===\u0027function\u0027){window.virifixoReceiveSharedText(\" + quotedText + \");return \\"delivered\\";}return \\"pending\\";})()\", value -> { if ((value == null || value.contains(\"pending\")) && retries++ < 60) handler.postDelayed(retryTask, 250); });",
+      "                getBridge().getWebView().evaluateJavascript(\"(function(){if(typeof window.virifixoReceiveSharedText==='function'){window.virifixoReceiveSharedText(\" + quotedText + \");return 'delivered';}return 'pending';})()\", value -> { if ((value == null || value.contains(\"pending\")) && retries++ < 60) handler.postDelayed(retryTask, 250); });",
       "            }",
       "        };",
       "        handler.postDelayed(delivery, 300);",
