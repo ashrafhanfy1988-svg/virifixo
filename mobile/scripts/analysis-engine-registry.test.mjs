@@ -134,6 +134,16 @@ test("local video review does not extract or display frame samples",()=>{
  assert.match(html,/No frame extraction, malware scan or AI manipulation detection is performed/);
 });
 
+test("report screen provides New Check and clears the previous snapshot before returning to Start",()=>{
+ const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(html,/id="newCheckFromReport"[^>]*data-en="New Check"[^>]*data-ar="فحص جديد"/);
+ assert.match(app,/function clearCurrentReportSnapshot\(\)/);
+ assert.match(app,/document\.getElementById\("newCheckFromReport"\)\.addEventListener\("click",\(\)=>\{\s*clearCurrentReportSnapshot\(\);go\("home"\);/);
+ assert.match(app,/localStorage\.removeItem\(REPORT_STORAGE_KEY\)/);
+ assert.match(app,/reportData\.youtube=null;reportData\.youtubeError=null;reportData\.meta=null;reportData\.media=null;reportData\.safeLink=null;reportData\.qr=null;reportData\.qrImage=null;reportData\.engineRegistry=null/);
+});
+
 test("Android navigation uses a compact start, report and menu bar with separate information screens",()=>{
  const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
