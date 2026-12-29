@@ -161,6 +161,16 @@ test("scoped QR checks do not include unrelated engines",()=>{
  const report=registry.buildReport({kind:"qr",qrPayload:"https://example.com"});
  assert.deepEqual(report.checks.map(x=>x.id),["qr_shield"]);
 });
+test("YouTube report states key unperformed checks without unrelated social-link or file-hash boilerplate",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/Not performed: malware scan, AI video analysis, and channel\/account compromise check/);
+ assert.match(app,/Video content was not fetched or visually analyzed/);
+ const start=app.indexOf("function buildCheckReportText");
+ const end=app.indexOf("document.getElementById(\"createCheckReport\")",start);
+ const report=app.slice(start,end);
+ assert.doesNotMatch(report,/Shared Reels\/social links|SHA-256 identifies exact file bytes/);
+});
+
 test("report summary is visually prioritized and does not label partial checks as safe",()=>{
  const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
  const html=fs.readFileSync(path.resolve(new URL("../www/index.html",import.meta.url).pathname),"utf8");
