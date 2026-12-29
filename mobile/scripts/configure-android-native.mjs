@@ -47,14 +47,24 @@ export function patchManifest(source) {
 }
 
 export function patchMainActivity(source) {
-  if (source.includes("virifixoReceiveSharedText")) return source;
+  
   const packageMatch = source.match(/^package\s+[\w.]+;\s*/m);
   if (!packageMatch) throw new Error("MainActivity Java package declaration was not found");
   const imports = [
     "import android.content.Intent;",
     "import android.os.Handler;",
     "import android.os.Looper;",
-    "import org.json.JSONObject;"
+    "import org.json.JSONObject;",
+    "import android.content.Context;",
+    "import android.net.Uri;",
+    "import android.print.PrintAttributes;",
+    "import android.print.PrintDocumentAdapter;",
+    "import android.print.PrintManager;",
+    "import android.webkit.JavascriptInterface;",
+    "import android.webkit.WebView;",
+    "import android.webkit.WebViewClient;",
+    "import java.io.OutputStream;",
+    "import java.nio.charset.StandardCharsets;"
   ].filter(line => !source.includes(line)).join("\n");
   let output = source.replace(packageMatch[0], packageMatch[0] + imports + "\n");
   if (!output.includes("import android.os.Bundle;")) {
@@ -74,13 +84,14 @@ export function patchMainActivity(source) {
     if (!classBody.includes("deliverVIRIFIXOSharedText(getIntent(), 0)")) {
       const call = "super.onCreate(savedInstanceState);";
       if (!classBody.includes(call)) throw new Error("Existing MainActivity onCreate cannot be safely extended");
-      classBody = classBody.replace(call, call + "\n        deliverVIRIFIXOSharedText(getIntent(), 0);");
+      classBody = classBody.replace(call, call + "\n        installVIRIFIXOReportBridge();\n        deliverVIRIFIXOSharedText(getIntent(), 0);");
     }
   } else {
     additions.push(
       "    @Override",
       "    public void onCreate(Bundle savedInstanceState) {",
       "        super.onCreate(savedInstanceState);",
+      "        installVIRIFIXOReportBridge();",
       "        deliverVIRIFIXOSharedText(getIntent(), 0);",
       "    }"
     );
@@ -100,6 +111,94 @@ export function patchMainActivity(source) {
       "        super.onNewIntent(intent);",
       "        setIntent(intent);",
       "        deliverVIRIFIXOSharedText(intent, 0);",
+      "    }"
+    );
+  }
+
+  if (!classBody.includes("installVIRIFIXOReportBridge()")) {
+    additions.push(
+      "",
+      "    private String virifixoPendingReportText;",
+      "    private static final int VIRIFIXO_REPORT_SAVE_REQUEST = 7841;",
+      "",
+      "    private void installVIRIFIXOReportBridge() {",
+      "        if (getBridge() == null || getBridge().getWebView() == null) return;",
+      "        getBridge().getWebView().addJavascriptInterface(new Object() {",
+      "            @JavascriptInterface",
+      "            public void shareText(String title, String text) {",
+      "                runOnUiThread(() -> {",
+      "                    Intent send = new Intent(Intent.ACTION_SEND);",
+      "                    send.setType(\\"text/plain\\");",
+      "                    send.putExtra(Intent.EXTRA_TITLE, title == null ? \\"VIRIFIXO Report\\" : title);",
+      "                    send.putExtra(Intent.EXTRA_TEXT, text == null ? \\"\\" : text);",
+      "                    startActivity(Intent.createChooser(send, title == null ? \\"Share VIRIFIXO report\\" : title));",
+      "                });",
+      "            }",
+      "            @JavascriptInterface",
+      "            public void saveText(String title, String fileName, String text) {",
+      "                runOnUiThread(() -> {",
+      "                    virifixoPendingReportText = text == null ? \\"\\" : text;",
+      "                    Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);",
+      "                    create.addCategory(Intent.CATEGORY_OPENABLE);",
+      "                    create.setType(\\"text/plain\\");",
+      "                    create.putExtra(Intent.EXTRA_TITLE, fileName == null ? \\"VIRIFIXO-report.txt\\" : fileName);",
+      "                    startActivityForResult(create, VIRIFIXO_REPORT_SAVE_REQUEST);",
+      "                });",
+      "            }",
+      "            @JavascriptInterface",
+      "            public void printReport(String title, String html) {",
+      "                runOnUiThread(() -> openVIRIFIXOPrintDialog(title, html));",
+      "            }",
+      "        }, \\"VIRIFIXOAndroid\\");",
+      "    }",
+      "",
+      "    private void openVIRIFIXOPrintDialog(String title, String html) {",
+      "        final WebView printView = new WebView(this);",
+      "        printView.setWebViewClient(new WebViewClient() {",
+      "            @Override",
+      "            public void onPageFinished(WebView view, String url) {",
+      "                PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);",
+      "                if (manager == null) {",
+      "                    notifyVIRIFIXOReportResult(\\"pdf\\", false, \\"Android print service is unavailable.\\");",
+      "                    return;",
+      "                }",
+      "                PrintDocumentAdapter adapter = printView.createPrintDocumentAdapter(\\"VIRIFIXO Report\\");",
+      "                PrintAttributes attributes = new PrintAttributes.Builder()",
+      "                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)",
+      "                    .setResolution(new PrintAttributes.Resolution(\\"virifixo\\", \\"VIRIFIXO PDF\\", 300, 300))",
+      "                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)",
+      "                    .build();",
+      "                manager.print(title == null ? \\"VIRIFIXO Report\\" : title, adapter, attributes);",
+      "                notifyVIRIFIXOReportResult(\\"pdf\\", true, \\"Android print dialog opened. Choose Save as PDF to create the file.\\");",
+      "            }",
+      "        });",
+      "        String safeHtml = html == null ? \\"\\" : html;",
+      "        printView.loadDataWithBaseURL(null, safeHtml, \\"text/html\\", \\"UTF-8\\", null);",
+      "    }",
+      "",
+      "    private void notifyVIRIFIXOReportResult(String action, boolean success, String message) {",
+      "        if (getBridge() == null || getBridge().getWebView() == null) return;",
+      "        String script = \\"window.virifixoNativeReportResult && window.virifixoNativeReportResult(\\" + JSONObject.quote(action) + \\",\\" + success + \\",\\" + JSONObject.quote(message) + \");\\";",
+      "        getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(script, null));",
+      "    }",
+      "",
+      "    @Override",
+      "    protected void onActivityResult(int requestCode, int resultCode, Intent data) {",
+      "        super.onActivityResult(requestCode, resultCode, data);",
+      "        if (requestCode != VIRIFIXO_REPORT_SAVE_REQUEST) return;",
+      "        if (resultCode == RESULT_OK && data != null && data.getData() != null) {",
+      "            Uri target = data.getData();",
+      "            try (OutputStream stream = getContentResolver().openOutputStream(target)) {",
+      "                if (stream == null) throw new IllegalStateException(\\"Could not open the selected document.\\");",
+      "                stream.write((virifixoPendingReportText == null ? \\"\\" : virifixoPendingReportText).getBytes(StandardCharsets.UTF_8));",
+      "                notifyVIRIFIXOReportResult(\\"save\\", true, \\"Report saved successfully to the selected location.\\");",
+      "            } catch (Exception error) {",
+      "                notifyVIRIFIXOReportResult(\\"save\\", false, \\"Could not save report: \\" + error.getMessage());",
+      "            }",
+      "        } else {",
+      "            notifyVIRIFIXOReportResult(\\"save\\", false, \\"Save was cancelled; no file was created.\\");",
+      "        }",
+      "        virifixoPendingReportText = null;",
       "    }"
     );
   }
