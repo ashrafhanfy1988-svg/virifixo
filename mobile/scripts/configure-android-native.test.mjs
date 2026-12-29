@@ -62,8 +62,8 @@ public class MainActivity extends BridgeActivity {
 
 test("debug update increments Android version identity without changing package id", () => {
   const output = patchGradle('defaultConfig { versionCode 1; versionName "1.0" }');
-  assert.match(output, /versionCode 3/);
-  assert.match(output, /versionName "1.2.0"/);
+  assert.match(output, /versionCode 4/);
+  assert.match(output, /versionName "1.2.1"/);
 });
 
 test("native report action bridge is idempotent and supports share, document save and PDF print", () => {
