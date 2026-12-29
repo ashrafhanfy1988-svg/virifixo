@@ -100,10 +100,14 @@ test("report copy share save and PDF actions remain visible outside collapsed ev
   const details = html.indexOf('<details id="evidenceDisclosure"');
   assert.ok(actions >= 0 && details > actions, "report actions must precede the collapsed details disclosure");
   assert.match(html, /id="copyUnifiedReport"/);
+  assert.match(html, /id="shareCheckReport"/);
   assert.match(html, /id="shareUnifiedReport"/);
   assert.match(html, /id="saveUnifiedReport"/);
   assert.match(html, /id="printUnifiedReport"/);
   assert.match(app, /window\.VIRIFIXOAndroid\.shareText/);
+  assert.match(app, /window\.VIRIFIXOAndroid\.saveText/);
+  assert.match(app, /shareCheckReport/);
+  assert.match(app, /saveCheckReport/);
   assert.match(app, /window\.VIRIFIXOAndroid\.saveText/);
   assert.match(app, /window\.VIRIFIXOAndroid\.printReport/);
   assert.match(app, /window\.virifixoNativeReportResult/);
