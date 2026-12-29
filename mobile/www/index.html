@@ -173,10 +173,19 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
   <article class="safety-status-card safety-status-unknown" data-category="authenticity"><strong>AUTHENTICITY</strong><span class="safety-status-value">NOT CHECKED</span><small>No AI, deepfake or forensic manipulation detector is connected.</small></article>
   <article class="safety-status-card safety-status-unknown" data-category="source"><strong>SOURCE</strong><span class="safety-status-value">NOT CHECKED</span><small>Public publishing-source metadata has not been retrieved.</small></article>
  </div>
+ <div class="card" id="reportActions">
+  <h2 data-en="Report actions" data-ar="إجراءات التقرير">Report actions</h2>
+  <div class="actions">
+   <button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button>
+   <button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button>
+   <button id="saveUnifiedReport" type="button" data-en="Save TXT" data-ar="حفظ TXT">Save TXT</button>
+   <button id="printUnifiedReport" type="button" data-en="Save as PDF" data-ar="حفظ PDF">Save as PDF</button>
+  </div>
+  <div id="unifiedReportStatus" class="status" aria-live="polite"></div>
+ </div>
  <details id="evidenceDisclosure" class="evidence-disclosure">
   <summary data-en="View detailed evidence &amp; limitations" data-ar="عرض التفاصيل والأدلة والحدود">View detailed evidence &amp; limitations</summary>
   <div id="reportDetails"></div>
-  <div class="actions"><button id="copyUnifiedReport" type="button" data-en="Copy report" data-ar="نسخ التقرير">Copy report</button><button id="shareUnifiedReport" type="button" data-en="Share report" data-ar="مشاركة التقرير">Share report</button><button id="saveUnifiedReport" type="button" data-en="Save report" data-ar="حفظ التقرير">Save report</button></div><div id="unifiedReportStatus" class="status" aria-live="polite"></div>
  </details>
  <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
