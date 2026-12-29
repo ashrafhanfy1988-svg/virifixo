@@ -54,13 +54,7 @@ export function patchMainActivity(source) {
     "import android.content.Intent;",
     "import android.os.Handler;",
     "import android.os.Looper;",
-    "import org.json.JSONObject;",
-    "import android.app.Activity;",
-    "import android.net.Uri;",
-    "import android.util.Base64;",
-    "import android.webkit.JavascriptInterface;",
-    "import android.webkit.WebView;",
-    "import java.io.OutputStream;"
+    "import org.json.JSONObject;"
   ].filter(line => !source.includes(line)).join("\n");
   let output = source.replace(packageMatch[0], packageMatch[0] + imports + "\n");
   if (!output.includes("import android.os.Bundle;")) {
@@ -76,76 +70,6 @@ export function patchMainActivity(source) {
 
   let classBody = output.slice(openBrace + 1, classClose);
   const additions = [];
-
-  // Install a narrow, app-local bridge for the Android system document picker.
-  // The bridge accepts only a report filename, MIME type and base64 text payload.
-  if (!classBody.includes('addJavascriptInterface(new VIRIFIXOReportBridge(), "VIRIFIXOAndroid")')) {
-    const install = 'deliverVIRIFIXOSharedText(getIntent(), 0);';
-    if (!classBody.includes(install)) throw new Error("MainActivity onCreate share-delivery hook was not found");
-    classBody = classBody.replace(install, install + '\n        if (getBridge() != null && getBridge().getWebView() != null) {\n            getBridge().getWebView().addJavascriptInterface(new VIRIFIXOReportBridge(), "VIRIFIXOAndroid");\n        }');
-  }
-
-  if (!classBody.includes("private class VIRIFIXOReportBridge")) {
-    additions.push(
-      "",
-      "    private static final int VIRIFIXO_CREATE_REPORT_REQUEST = 7314;",
-      "    private byte[] virifixoPendingReportBytes;",
-      "",
-      "    private class VIRIFIXOReportBridge {",
-      "        @JavascriptInterface",
-      "        public void saveTextFile(String fileName, String mimeType, String base64Content) {",
-      "            try {",
-      "                byte[] bytes = Base64.decode(base64Content, Base64.DEFAULT);",
-      "                if (bytes.length == 0 || bytes.length > 2 * 1024 * 1024) throw new IllegalArgumentException(\"Invalid report size\");",
-      "                String safeName = (fileName == null ? \"VIRIFIXO-report.txt\" : fileName).replaceAll(\"[^A-Za-z0-9._-]\", \"_\");",
-      "                if (safeName.isEmpty()) safeName = \"VIRIFIXO-report.txt\";",
-      "                if (!safeName.toLowerCase().endsWith(\".txt\")) safeName += \".txt\";",
-      "                final String finalName = safeName;",
-      "                virifixoPendingReportBytes = bytes;",
-      "                runOnUiThread(() -> {",
-      "                    Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT);",
-      "                    picker.addCategory(Intent.CATEGORY_OPENABLE);",
-      "                    picker.setType(\"text/plain\");",
-      "                    picker.putExtra(Intent.EXTRA_TITLE, finalName);",
-      "                    try { startActivityForResult(picker, VIRIFIXO_CREATE_REPORT_REQUEST); }",
-      "                    catch (Exception error) { virifixoPendingReportBytes = null; notifyVIRIFIXOReportSave(false, \"Could not open the Android save dialog.\"); }",
-      "                });",
-      "            } catch (Exception error) {",
-      "                notifyVIRIFIXOReportSave(false, \"Could not prepare the report for saving.\");",
-      "            }",
-      "        }",
-      "    }",
-      "",
-      "    private void notifyVIRIFIXOReportSave(boolean saved, String message) {",
-      "        if (getBridge() == null || getBridge().getWebView() == null) return;",
-      "        WebView webView = getBridge().getWebView();",
-      "        String script = \"window.virifixoReportSaveResult && window.virifixoReportSaveResult(\" + saved + \",\" + JSONObject.quote(message) + \");\";",
-      "        webView.post(() -> webView.evaluateJavascript(script, null));",
-      "    }",
-      "",
-      "    @Override",
-      "    protected void onActivityResult(int requestCode, int resultCode, Intent data) {",
-      "        super.onActivityResult(requestCode, resultCode, data);",
-      "        if (requestCode != VIRIFIXO_CREATE_REPORT_REQUEST) return;",
-      "        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {",
-      "            virifixoPendingReportBytes = null;",
-      "            notifyVIRIFIXOReportSave(false, \"Save was cancelled.\");",
-      "            return;",
-      "        }",
-      "        byte[] bytes = virifixoPendingReportBytes;",
-      "        virifixoPendingReportBytes = null;",
-      "        if (bytes == null) { notifyVIRIFIXOReportSave(false, \"No report data was available to save.\"); return; }",
-      "        try (OutputStream stream = getContentResolver().openOutputStream(data.getData())) {",
-      "            if (stream == null) throw new IllegalStateException(\"Could not open the selected destination\");",
-      "            stream.write(bytes);",
-      "            stream.flush();",
-      "            notifyVIRIFIXOReportSave(true, \"Report saved successfully.\");",
-      "        } catch (Exception error) {",
-      "            notifyVIRIFIXOReportSave(false, \"The report could not be written to the selected location.\");",
-      "        }",
-      "    }"
-    );
-  }
   if (/\bvoid\s+onCreate\s*\(/.test(classBody)) {
     if (!classBody.includes("deliverVIRIFIXOSharedText(getIntent(), 0)")) {
       const call = "super.onCreate(savedInstanceState);";
