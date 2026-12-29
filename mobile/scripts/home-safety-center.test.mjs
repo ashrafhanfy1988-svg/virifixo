@@ -94,3 +94,17 @@ test("the first report view is limited to three summary categories", () => {
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
   assert.match(app, /Account compromise: NOT CHECKED/);
 });
+
+test("report copy share save and PDF actions remain visible outside collapsed evidence details", () => {
+  const actions = html.indexOf('<div class="card" id="reportActions">');
+  const details = html.indexOf('<details id="evidenceDisclosure"');
+  assert.ok(actions >= 0 && details > actions, "report actions must precede the collapsed details disclosure");
+  assert.match(html, /id="copyUnifiedReport"/);
+  assert.match(html, /id="shareUnifiedReport"/);
+  assert.match(html, /id="saveUnifiedReport"/);
+  assert.match(html, /id="printUnifiedReport"/);
+  assert.match(app, /window\.VIRIFIXOAndroid\.shareText/);
+  assert.match(app, /window\.VIRIFIXOAndroid\.saveText/);
+  assert.match(app, /window\.VIRIFIXOAndroid\.printReport/);
+  assert.match(app, /window\.virifixoNativeReportResult/);
+});
