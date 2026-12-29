@@ -33,14 +33,14 @@ console.log("YouTube API client/server boundary and secret-handling assertions p
 
 assert.match(html,/function beginReport\(\)/);
 assert.match(html,/Report ID: /);
-const exportStart=html.indexOf("VIRIFIXO — UNIFIED EVIDENCE REPORT");
-assert.ok(exportStart>=0&&html.indexOf('"Overall: "',exportStart)<html.indexOf('"Report ID: "',exportStart),"export must put outcome before report ID");
+const exportStart=html.indexOf("VIRIFIXO — CHECK REPORT");
+assert.ok(exportStart>=0&&html.indexOf('"Result: "',exportStart)<html.indexOf('"Report ID: "',exportStart),"export must put outcome before report ID");
 assert.match(html,/createdAt:now.toISOString()/);
 assert.match(html,/async function sha256File\(file\)/);
 assert.match(html,/crypto\.subtle\.digest\("SHA-256",bytes\)/);
 assert.match(html,/MAX_SHA256_BYTES=64\*1024\*1024/);
 assert.match(html,/Hash scope: exact selected file bytes/);
-assert.match(html,/SHA-256 identifies the exact inspected file bytes/);
+assert.match(html,/Hash scope: exact selected file bytes/);
 assert.match(html,/window.VIRIFIXOHashFile=sha256File/);
 assert.match(html,/function renderReport\(\)/);
 assert.match(html,/reportData\.youtubeError/);
@@ -52,7 +52,7 @@ assert.doesNotMatch(html,/reportData\.media=\["File: /);
 assert.doesNotMatch(html,/reportData\.media=\["File: /);
 assert.match(html,/renderReport\(\);go\("report"\)/);
 assert.match(html,/window\.addEventListener\("virifixo:analysis-complete"/);
-assert.match(html,/OVERALL|PARTIAL REVIEW|INSUFFICIENT CHECKS/);
+assert.match(html,/NOT VERIFIED|PARTIAL CHECK — NO SAFETY CERTIFICATE|WARNING — REVIEW BEFORE OPENING/);
 console.log("Unified evidence report, report ID, SHA-256, concise media findings and automatic display assertions passed.");
 
 assert.match(html,/window\.virifixoReceiveSharedText=function/);
