@@ -357,16 +357,25 @@ function buildCheckReportText(){
  lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
-document.getElementById("createCheckReport").addEventListener("click",async()=>{
+document.getElementById("createCheckReport").addEventListener("click",()=>{
  const report=buildCheckReportText();
  if(!report){document.getElementById("checkReportStatus").textContent=tr("Run a fresh video check before creating a report.","أجرِ فحص فيديو جديداً قبل إنشاء التقرير.");return;}
  document.getElementById("checkReportText").value=report;
  document.getElementById("checkReportActions").hidden=false;
- document.getElementById("checkReportStatus").textContent=tr("Report created locally. Choose Copy or Save, or share it using your device's share menu if available.","تم إنشاء التقرير محلياً. اختر النسخ أو الحفظ، أو شاركه من قائمة المشاركة إذا كانت متاحة.");
- if(typeof navigator.share==="function"){
-  try{await navigator.share({title:"VIRIFIXO Media Check Report",text:report});document.getElementById("checkReportStatus").textContent=tr("Share sheet opened. The report was shared only if you selected a destination.","تم فتح قائمة المشاركة. لا تتم المشاركة إلا إذا اخترت جهة الإرسال.");}
-  catch(error){if(error.name!=="AbortError")document.getElementById("checkReportStatus").textContent=tr("The share sheet was unavailable. Use Copy or Save below.","تعذرت المشاركة المباشرة. استخدم النسخ أو الحفظ أدناه.");}
- }
+ document.getElementById("checkReportStatus").textContent=tr("Report created locally. Review it, then choose Share, Copy or Save.","تم إنشاء التقرير محلياً. راجعه ثم اختر المشاركة أو النسخ أو الحفظ.");
+});
+document.getElementById("shareCheckReport").addEventListener("click",async()=>{
+ const text=document.getElementById("checkReportText").value,status=document.getElementById("checkReportStatus");
+ if(!text)return;
+ try{
+  if(window.VIRIFIXOAndroid&&typeof window.VIRIFIXOAndroid.shareText==="function"){
+   window.VIRIFIXOAndroid.shareText("VIRIFIXO Media Check Report",text);
+   status.textContent=tr("Android share menu opened. Select a destination to share the report.","تم فتح قائمة المشاركة في Android. اختر جهة لإرسال التقرير.");
+   return;
+  }
+  if(typeof navigator.share==="function"){await navigator.share({title:"VIRIFIXO Media Check Report",text});status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");return;}
+  status.textContent=tr("Sharing is unavailable on this device. Use Copy or Save.","المشاركة غير متاحة على هذا الجهاز. استخدم النسخ أو الحفظ.");
+ }catch(error){status.textContent=tr("Sharing failed: ","تعذرت المشاركة: ")+(error.message||"");}
 });
 document.getElementById("copyCheckReport").addEventListener("click",async()=>{
  const text=document.getElementById("checkReportText").value;if(!text)return;
@@ -375,9 +384,17 @@ document.getElementById("copyCheckReport").addEventListener("click",async()=>{
 });
 document.getElementById("saveCheckReport").addEventListener("click",()=>{
  const text=document.getElementById("checkReportText").value;if(!text)return;
- const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("checkReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
+ const status=document.getElementById("checkReportStatus");
+ try{
+  if(window.VIRIFIXOAndroid&&typeof window.VIRIFIXOAndroid.saveText==="function"){
+   window.VIRIFIXOAndroid.saveText("VIRIFIXO Media Check Report","VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt",text);
+   status.textContent=tr("Choose a folder and confirm Save. The file is not created until you confirm.","اختر مجلداً واضغط حفظ. لن يُنشأ الملف إلا بعد تأكيدك.");
+   return;
+  }
+  const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt";link.hidden=true;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent=tr("A browser download was requested. Check its Downloads list.","أرسل المتصفح طلب تنزيل. راجع قائمة التنزيلات.");
+ }catch(error){status.textContent=tr("Save failed: ","فشل الحفظ: ")+(error.message||"");}
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
@@ -580,7 +597,11 @@ document.getElementById("copyUnifiedReport").addEventListener("click",async()=>{
  catch{const area=document.getElementById("checkReportText");area.value=text;area.focus();area.select();status.textContent=tr("Automatic copy is unavailable. The report is selected in the YouTube report panel; use Copy.","النسخ التلقائي غير متاح. تم تحديد التقرير في لوحة YouTube؛ استخدم أمر النسخ.");}
 });
 window.virifixoNativeReportResult=(action,success,message)=>{
- const status=document.getElementById("unifiedReportStatus");
+ const checkActions=document.getElementById("checkReportActions");
+ const checkStatus=document.getElementById("checkReportStatus");
+ const unifiedStatus=document.getElementById("unifiedReportStatus");
+ const isCheckPanelVisible=checkActions&&!checkActions.hidden;
+ const status=isCheckPanelVisible?checkStatus:unifiedStatus;
  if(status)status.textContent=(success?"✓ ":"")+message;
 };
 function reportHtmlDocument(text){
