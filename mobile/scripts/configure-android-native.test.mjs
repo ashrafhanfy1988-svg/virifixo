@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { patchManifest, patchMainActivity, patchGradle } from "./configure-android-native.mjs";
 
 const manifest = `<manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -26,6 +27,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {}
 `;
   const output = patchMainActivity(source);
+  assert.match(output, /import com\.virifixo\.mobile\.safetytest\.VIRIFIXOReportPlugin;/);
+  assert.match(output, /registerPlugin\(VIRIFIXOReportPlugin\.class\)/);
   assert.match(output, /onCreate\(Bundle savedInstanceState\)/);
   assert.match(output, /onNewIntent\(Intent intent\)/);
   assert.match(output, /Intent.ACTION_SEND/);
@@ -47,14 +50,26 @@ public class MainActivity extends BridgeActivity {
 `;
   const output = patchMainActivity(source);
   assert.equal((output.match(/public void onCreate\(/g) || []).length, 1);
+  assert.match(output, /registerPlugin\(VIRIFIXOReportPlugin\.class\);\s+super\.onCreate\(savedInstanceState\);/);
   assert.match(output, /deliverVIRIFIXOSharedText\(getIntent\(\), 0\)/);
   assert.match(output, /deliverVIRIFIXOSharedText\(intent, 0\)/);
   assert.equal((output.match(/\{/g) || []).length, (output.match(/\}/g) || []).length);
   assert.equal(patchMainActivity(output), output);
 });
 
+
+test("generated report plugin uses Capacitor 9 activity result and method annotation packages", () => {
+  const source = readFileSync(new URL("./configure-android-native.mjs", import.meta.url), "utf8");
+  assert.match(source, /import androidx\.activity\.result\.ActivityResult/);
+  assert.match(source, /import com\.getcapacitor\.PluginMethod/);
+  assert.doesNotMatch(source, /import com\.getcapacitor\.ActivityResult/);
+  assert.doesNotMatch(source, /import com\.getcapacitor\.annotation\.PluginMethod/);
+  assert.match(source, /public void shareText\(PluginCall call\)/);
+  assert.match(source, /Intent\.createChooser\(send, title\)/);
+});
+
 test("debug update increments Android version identity without changing package id", () => {
   const output = patchGradle('defaultConfig { versionCode 1; versionName "1.0" }');
-  assert.match(output, /versionCode 3/);
-  assert.match(output, /versionName "1.2.0"/);
+  assert.match(output, /versionCode 4/);
+  assert.match(output, /versionName "1.2.1"/);
 });
