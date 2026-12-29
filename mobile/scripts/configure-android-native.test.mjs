@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { patchManifest, patchMainActivity, patchGradle } from "./configure-android-native.mjs";
 
 const manifest = `<manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -54,6 +55,15 @@ public class MainActivity extends BridgeActivity {
   assert.match(output, /deliverVIRIFIXOSharedText\(intent, 0\)/);
   assert.equal((output.match(/\{/g) || []).length, (output.match(/\}/g) || []).length);
   assert.equal(patchMainActivity(output), output);
+});
+
+
+test("generated report plugin uses Capacitor 9 activity result and method annotation packages", () => {
+  const source = readFileSync(new URL("./configure-android-native.mjs", import.meta.url), "utf8");
+  assert.match(source, /import androidx\\.activity\\.result\\.ActivityResult/);
+  assert.match(source, /import com\\.getcapacitor\\.PluginMethod/);
+  assert.doesNotMatch(source, /import com\\.getcapacitor\\.ActivityResult/);
+  assert.doesNotMatch(source, /import com\\.getcapacitor\\.annotation\\.PluginMethod/);
 });
 
 test("debug update increments Android version identity without changing package id", () => {
