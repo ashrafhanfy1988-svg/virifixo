@@ -355,11 +355,28 @@ document.getElementById("copyCheckReport").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(text);document.getElementById("checkReportStatus").textContent=tr("Report copied to clipboard.","تم نسخ التقرير.");}
  catch{const area=document.getElementById("checkReportText");area.focus();area.select();document.getElementById("checkReportStatus").textContent=tr("Automatic copy is unavailable. The report is selected; use your device's Copy command.","النسخ التلقائي غير متاح. تم تحديد التقرير؛ استخدم أمر النسخ في جهازك.");}
 });
-document.getElementById("saveCheckReport").addEventListener("click",()=>{
+async function saveReportFile(reportText,fileName,statusElement){
+ const nativePlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.VIRIFIXOReport;
+ if(nativePlugin&&typeof nativePlugin.saveTextFile==="function"){
+  statusElement.textContent=tr("Opening Android save dialog...","جارٍ فتح نافذة الحفظ في Android...");
+  try{
+   const result=await nativePlugin.saveTextFile({fileName,text:reportText});
+   if(result&&result.saved===true){statusElement.textContent=tr("Report saved successfully.","تم حفظ التقرير بنجاح.");return true;}
+   statusElement.textContent=tr("The report was not confirmed as saved.","لم يتم تأكيد حفظ التقرير.");return false;
+  }catch(error){
+   statusElement.textContent=tr("Report was not saved. The save dialog was cancelled or writing failed.","لم يتم حفظ التقرير. أُلغيت نافذة الحفظ أو تعذرت كتابة الملف.");return false;
+  }
+ }
+ const blob=new Blob([reportText],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=fileName;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ statusElement.textContent=tr("Browser download requested. Saving is not confirmed by VIRIFIXO; check your Downloads.","تم طلب التنزيل من المتصفح. لم يؤكد VIRIFIXO اكتمال الحفظ؛ تحقق من التنزيلات.");
+ return false;
+}
+
+document.getElementById("saveCheckReport").addEventListener("click",async()=>{
  const text=document.getElementById("checkReportText").value;if(!text)return;
- const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("checkReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
+ const fileName="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"check")+".txt";
+ await saveReportFile(text,fileName,document.getElementById("checkReportStatus"));
 });
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
@@ -580,10 +597,8 @@ document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  document.getElementById("unifiedReportStatus").textContent=tr("Print dialog requested. Choose Save as PDF in the print destination if available.","تم طلب نافذة الطباعة. اختر حفظ كملف PDF من وجهة الطباعة إذا كانت متاحة.");
  window.print();
 });
-document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
- const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIRIFIXO-"+meta.id+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("unifiedReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
+document.getElementById("saveUnifiedReport").addEventListener("click",async()=>{
+ const text=getUnifiedReportText(),meta=reportData.meta||beginReport();
+ await saveReportFile(text,"VIRIFIXO-"+meta.id+".txt",document.getElementById("unifiedReportStatus"));
 });
-
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
