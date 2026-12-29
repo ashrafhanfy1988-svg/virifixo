@@ -177,3 +177,17 @@ test("C2PA-only provenance warning does not tell users to stop opening the image
  assert.match(app,/provenanceOnlyWarning/);
  assert.match(app,/does not by itself prove malware, manipulation, or that the image is unsafe/);
 });
+
+test("C2PA local-analysis limitation does not imply that the selected file was never read",()=>{
+ const c2pa=fs.readFileSync(path.resolve(new URL("../www/c2pa-provenance.js",import.meta.url).pathname),"utf8");
+ assert.match(c2pa,/The selected media file was analyzed locally; remote manifest fetching and OCSP lookups were disabled/);
+ assert.doesNotMatch(c2pa,/The original media file was not uploaded/);
+});
+test("report evidence limitations are scoped to the actual check type",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/if\(reportData\.youtube\|\|reportData\.youtubeError\)limitations\.push/);
+ assert.match(app,/if\(reportData\.media\)limitations\.push/);
+ assert.match(app,/if\(reportData\.safeLink\)limitations\.push/);
+ assert.match(app,/if\(reportData\.qr\|\|reportData\.qrImage\)limitations\.push/);
+ assert.doesNotMatch(app,/Shared Reels and social-media links are reviewed as URL text only; the hosted video content is not fetched or analyzed/);
+});
