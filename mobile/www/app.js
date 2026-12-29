@@ -143,10 +143,29 @@ function renderReport(){
 function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===id?"page":"false"));if(id==="report")renderReport();window.scrollTo(0,0)}
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
+function clearCurrentReportSnapshot(){
+ reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;reportData.engineRegistry=null;
+ lastYoutubeResult=null;lastPreplayReport=null;lastVerifiedType=null;verifiedYoutubeVideoId=null;
+ try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}
+ const ids=["youtubeUrl","qrPayload","checkReportText"];
+ for(const id of ids){const el=document.getElementById(id);if(el)el.value="";}
+ const mediaInput=document.getElementById("mediaFile");if(mediaInput){mediaInput.value="";mediaInput.disabled=false;}
+ const preview=document.getElementById("mediaPreview");if(preview)preview.replaceChildren();
+ const exif=document.getElementById("exifInfo");if(exif){exif.hidden=true;exif.textContent="";}
+ const preplay=document.getElementById("preplaySafetyReport");if(preplay){preplay.replaceChildren();preplay.hidden=true;}
+ const reportActions=document.getElementById("checkReportActions");if(reportActions)reportActions.hidden=true;
+ const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=true;
+ const player=document.getElementById("youtubePlayerShell");if(player)player.replaceChildren();
+ const results=document.getElementById("youtubeResults");if(results)results.textContent=tr("Verification results will appear here.","ستظهر نتائج الفحص هنا.");
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ selectedMediaFile=null;persistYoutubeReport();renderReport();
+}
 document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
- reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;persistYoutubeReport();reportData.media=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;reportData.engineRegistry=null;
- lastYoutubeResult=null;try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}renderReport();
+ clearCurrentReportSnapshot();
  document.getElementById("settingsStatus").textContent=tr("Current report snapshot cleared. Run checks again to create a new report.","تم مسح نسخة التقرير الحالية. أعد الفحوص لإنشاء تقرير جديد.");
+});
+document.getElementById("newCheckFromReport").addEventListener("click",()=>{
+ clearCurrentReportSnapshot();go("home");
 });
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 document.getElementById("language").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.getElementById("language").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-en][data-ar]").forEach(el=>{if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")el.textContent=el.dataset[lang];});if(lastYoutubeResult)renderYoutubeResult(lastYoutubeResult);if(lastPreplayReport)renderPreplaySafetyReport(lastPreplayReport.raw,lastPreplayReport.metadata);});
