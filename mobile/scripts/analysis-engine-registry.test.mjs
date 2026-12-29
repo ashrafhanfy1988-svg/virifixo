@@ -145,3 +145,35 @@ test("Android navigation uses a compact start, report and menu bar with separate
  assert.match(app,/document\.getElementById\("settingsShortcut"\)\.addEventListener\("click",\(\)=>go\("settings"\)\)/);
  assert.match(html,/Start a Check/);
 });
+
+test("scoped media reports contain only media-relevant engine checks",()=>{
+ const report=registry.buildReport({scope:"media"});
+ assert.deepEqual(report.checks.map(x=>x.id),["ai_media_detection","malware_scan","c2pa_provenance"]);
+ assert.ok(report.checks.every(x=>x.status==="NOT_TESTED"));
+ assert.ok(!report.checks.some(x=>["safe_link","qr_shield","document_verification"].includes(x.id)));
+});
+test("scoped SafeLink and QR reports exclude unrelated modules",()=>{
+ const link=registry.buildReport({scope:"safelink",url:"https://example.com"});
+ assert.deepEqual(link.checks.map(x=>x.id),["safe_link","malware_scan"]);
+ const qr=registry.buildReport({scope:"qr",qrPayload:"https://example.com"});
+ assert.deepEqual(qr.checks.map(x=>x.id),["qr_shield"]);
+ assert.ok(!qr.checks.some(x=>["document_verification","safe_link"].includes(x.id)));
+});
+test("ordinary local image review does not trigger document compliance checks",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/registry\.buildReport\(\{scope:"media"\}\)/);
+ assert.doesNotMatch(app,/registry\.buildReport\(\{document:file\.type/);
+});
+test("local-media export omits empty YouTube heading and irrelevant generic video checks",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("","YOUTUBE"\)/);
+ assert.match(app,/function getPendingCheckLines\(\)/);
+ assert.match(app,/AI-generated \/ manipulated image: NOT TESTED/);
+ assert.match(app,/if\(pending\.length\)lines\.push/);
+ assert.doesNotMatch(app,/lines\.push\("","NOT PERFORMED \/ NOT TESTED","Virus \/ malware scan: NOT PERFORMED","Hacker \/ channel-account compromise/);
+});
+test("C2PA-only provenance warning does not tell users to stop opening the image",()=>{
+ const app=fs.readFileSync(path.resolve(new URL("../www/app.js",import.meta.url).pathname),"utf8");
+ assert.match(app,/provenanceOnlyWarning/);
+ assert.match(app,/does not by itself prove malware, manipulation, or that the image is unsafe/);
+});
