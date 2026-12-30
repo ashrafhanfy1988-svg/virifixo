@@ -381,12 +381,23 @@ function buildCheckReportText(){
  const meta=reportData.meta||beginReport(),summary=document.getElementById("reportSummary");
  const overall=summary.querySelector("strong")?.textContent.trim()||"NOT AVAILABLE";
  const nextAction=summary.querySelector("p")?.textContent.trim()||"NOT AVAILABLE";
+ const coreResults=Array.from(document.querySelectorAll("#safetyStatusCards .safety-status-card")).flatMap(card=>{
+  const label=card.querySelector("strong")?.textContent.trim()||"CATEGORY";
+  const state=card.querySelector(".safety-status-value")?.textContent.trim()||"NOT CHECKED";
+  const detail=card.querySelector("small")?.textContent.trim()||"";
+  return [label+": "+state,...(detail?[detail]:[])];
+ });
  const lines=[
   "VIRIFIXO — UNIFIED EVIDENCE REPORT",
   "Overall:",
   overall,
   "Next action:",
   nextAction,
+  "",
+  "CORE RESULTS",
+  ...coreResults,
+  "",
+  "DETAILED EVIDENCE",
   "Report ID:",
   meta.id,
   "Generated:",
