@@ -41,16 +41,17 @@ function renderReport(){
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
- const outcome=document.createElement("strong"),next=document.createElement("p"),meta=document.createElement("small");
+ const outcome=document.createElement("strong"),next=document.createElement("p");
  outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
   :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
   :hasRisk?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
-  :tr("PARTIAL REVIEW — only the checks listed below were performed.","مراجعة جزئية — تم تنفيذ الفحوص الموضحة أدناه فقط.");
+  :tr("LIMITED REVIEW","مراجعة محدودة");
  next.textContent=!hasChecks?tr("Next action: run a YouTube, media, SafeLink or QR check.","الخطوة التالية: نفّذ فحص YouTube أو الوسائط أو SafeLink أو QR.")
   :onlyError?tr("Next action: retry when the connection is available. Do not treat this error as a safe result.","الخطوة التالية: أعد المحاولة عند توفر الاتصال. لا تعتبر الخطأ نتيجة أمان.")
   :hasRisk?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
   :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
- summary.append(outcome,next);
+ summary.append(outcome);
+ if(!hasChecks||onlyError||hasRisk)summary.append(next);
  const safetyCards=document.getElementById("safetyStatusCards");
  if(safetyCards){
   safetyCards.replaceChildren();
@@ -80,15 +81,15 @@ function renderReport(){
    card.append(label,state,detail);safetyCards.appendChild(card);
   }
  }
- if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
- summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
+  summary.classList.toggle("risk-review",hasRisk||onlyError);
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
   card.append(head,body);details.appendChild(card);
  }
- const y=reportData.youtube;
+  if(hasChecks&&reportData.meta){add(tr("Report information","معلومات التقرير"),tr("Internal reference","مرجع داخلي"),[tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id,tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt]);}
+  const y=reportData.youtube;
  if(y){
   const video=y.type==="video",stats=y.statistics||{};
   const lead=video?tr("Public video and publishing-account metadata retrieved; original authorship and authenticity are NOT VERIFIED.","تم استلام بيانات الفيديو وحساب النشر العامة؛ لم يتم التحقق من صانع المحتوى الأصلي أو أصالة الفيديو.")
