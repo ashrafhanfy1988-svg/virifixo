@@ -134,7 +134,9 @@ function renderReport(){
    {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
    {key:"source",label:tr("SOURCE / PUBLISHER","المصدر / الناشر"),tone:sourceItem.tone||"unknown",...sourceItem}
   ];
-  const visibleItems=mediaOnly?items.filter(item=>item.key!=="link"):items;
+  const visibleItems=mediaOnly?items.filter(item=>item.key!=="link"&&(localKind!=="image"||item.key!=="audio")):items;
+  if(mediaOnly&&localKind==="image"){const visual=visibleItems.find(item=>item.key==="visual");if(visual)visual.label=tr("IMAGE","الصورة");}
+  if(mediaOnly&&localKind==="video"){const visual=visibleItems.find(item=>item.key==="visual");if(visual)visual.label=tr("VIDEO","الفيديو");}
   coreResultDetails=visibleItems.map(item=>item.label+": "+item.detail);
   for(const item of visibleItems){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span");
