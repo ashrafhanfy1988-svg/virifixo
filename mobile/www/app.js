@@ -96,6 +96,10 @@ function renderReport(){
    !video&&stats.subscribers!=null?tr("Public subscribers: ","المشتركون المعلنون: ")+stats.subscribers:null
   ].filter(Boolean).join(" · "):"";
   const sourceCaveat=tr("Public platform details do not prove account ownership or original authorship.","البيانات العامة للمنصة لا تثبت ملكية الحساب أو هوية صانع المحتوى الأصلي.");
+  const sourceSummary=y?[
+   y.channelTitle?(video?tr("Published by: ","حساب النشر: "):tr("Channel: ","القناة: "))+y.channelTitle:null,
+   video&&stats.publishDate?tr("Published: ","تاريخ النشر: ")+stats.publishDate:null
+  ].filter(Boolean).join(" · "):"";
   const audioItem=audioRelevant
    ?{state:tr("NOT ANALYZED","لم يتم تحليل الصوت"),detail:tr("The audio track was not analyzed for synthetic speech, voice cloning, edits, or authenticity.","لم يتم تحليل المسار الصوتي لاكتشاف الصوت الاصطناعي أو استنساخ الصوت أو التعديلات أو الأصالة.")}
    :localKind==="image"||channel
@@ -119,7 +123,7 @@ function renderReport(){
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No URL or QR security review has been run for this report.","لم يتم إجراء مراجعة أمان للرابط أو QR في هذا التقرير.")};
   linkItem.detail+=" "+tr("Account compromise is not checked or monitored.","لم يتم فحص اختراق الحساب أو مراقبته.");
   const sourceItem=y
-   ?{tone:"warning",state:tr("PUBLIC DETAILS FOUND","عُثر على بيانات عامة"),detail:(sourceFacts?sourceFacts+" · ":"")+sourceCaveat}
+   ?{tone:"warning",state:tr("PUBLIC DETAILS FOUND","عُثر على بيانات عامة"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+sourceCaveat}
    :hasLocalMedia
     ?{state:tr("LOCAL FILE — SOURCE UNKNOWN","ملف محلي — المصدر غير معروف"),detail:tr("The selected file was reviewed locally. No public publisher or original-source identity was established.","تمت مراجعة الملف المحدد محلياً. لم يتم تحديد ناشر عام أو هوية المصدر الأصلي.")}
     :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")};
@@ -135,7 +139,9 @@ function renderReport(){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span");
    card.className="safety-status-card safety-status-"+item.tone;card.dataset.category=item.key;card.dataset.detail=item.detail;
    label.textContent=item.label;state.className="safety-status-value";state.textContent=item.state;
-   card.append(label,state);safetyCards.appendChild(card);
+   card.append(label,state);
+   if(item.summary){const summaryLine=document.createElement("small");summaryLine.textContent=item.summary;card.appendChild(summaryLine);}
+   safetyCards.appendChild(card);
   }
  }
   summary.classList.toggle("risk-review",hasRisk||onlyError);
