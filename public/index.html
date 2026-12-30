@@ -323,7 +323,16 @@ footer {
   body.print-video-report #videoResult { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
   body.print-video-report #videoResult .item,
   body.print-video-report #videoResult .warning,
-  body.print-video-report #videoResult .frame-card { break-inside:avoid; }
+  body.print-video-report #videoResult .result-status-card { break-inside:avoid; }
+  body.print-report #result,
+  body.print-image-report #imageResult,
+  body.print-video-report #videoResult { break-inside:auto; }
+  body.print-report #result .report-evidence,
+  body.print-image-report #imageResult .report-evidence,
+  body.print-video-report #videoResult .report-evidence { display:block; border:0; padding:0; }
+  body.print-report #result .report-evidence > summary,
+  body.print-image-report #imageResult .report-evidence > summary,
+  body.print-video-report #videoResult .report-evidence > summary { display:none; }
   body.print-video-report #videoResult h2,
   body.print-video-report #videoResult h3 { color:#111; }
 }
@@ -413,7 +422,6 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 #videoReportFields .item,#videoReportTime,#videoResult .warning{unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
 #videoReportFields .item{break-inside:avoid}
 #videoReportFields .item strong,#videoReportFields .item span{unicode-bidi:isolate}
-#videoReportFrames .frame-card{break-inside:avoid}
 @media print{
  @page{size:auto;margin:12mm}
  body.print-image-report{background:#fff!important;color:#111!important}
@@ -1203,7 +1211,10 @@ $("file").addEventListener("change", async event => {
   $("imageResult").style.display = "none";
   $("videoResult").style.display = "none";
   $("videoReportFields").replaceChildren();
-  $("videoReportFrames").replaceChildren();
+  $("videoResultSummary").replaceChildren();
+  $("videoEvidenceDisclosure").open = false;
+  $("imageResultSummary").replaceChildren();
+  $("imageEvidenceDisclosure").open = false;
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("exifPanel").classList.toggle("hidden", !isImage);
@@ -1647,6 +1658,13 @@ $("captureFrames").addEventListener("click", async () => {
 function reportClipboardContent(reportElement) {
   const title = reportElement.querySelector("h2")?.textContent?.trim() || "VIRIFIXO Verification Report";
   const lines = [title];
+  reportElement.querySelectorAll(".result-status-card").forEach(card => {
+    const label = card.querySelector("strong")?.textContent?.trim() || "CATEGORY";
+    const state = card.querySelector(".result-status-value")?.textContent?.trim() || "NOT CHECKED";
+    lines.push(label + ": " + state);
+    const summary = card.querySelector("small")?.textContent?.trim();
+    if (summary) lines.push(summary);
+  });
   reportElement.querySelectorAll(".item").forEach(item => {
     const label = item.querySelector("strong")?.textContent?.trim() || "";
     const value = item.querySelector("span")?.textContent?.trim() || "";
@@ -1658,6 +1676,7 @@ function reportClipboardContent(reportElement) {
   });
   const plainText = lines.join("\n\n");
   const clone = reportElement.cloneNode(true);
+  clone.querySelectorAll("details").forEach(node => { node.open = true; });
   clone.querySelectorAll(".no-print").forEach(node => node.remove());
   clone.querySelectorAll(".item, .item strong, .item span, .warning, .status, .muted").forEach(node => {
     node.setAttribute("dir", "auto");
@@ -1711,8 +1730,13 @@ $("copyImageReport").addEventListener("click", () => copyVerificationReport("ima
 // طباعة تقرير الصورة أو فتح نافذة الطباعة لحفظه بصيغة PDF.
 function printImageVerificationReport() {
   if ($("imageResult").style.display === "none") return;
+  const disclosure = $("imageEvidenceDisclosure"), wasOpen = disclosure.open;
+  disclosure.open = true;
   document.body.classList.add("print-image-report");
-  window.addEventListener("afterprint", () => document.body.classList.remove("print-image-report"), {once:true});
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("print-image-report");
+    disclosure.open = wasOpen;
+  }, {once:true});
   window.print();
 }
 $("printImageReport").addEventListener("click", printImageVerificationReport);
@@ -1720,8 +1744,13 @@ $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
 function printVideoVerificationReport() {
   if ($("videoResult").style.display === "none") return;
+  const disclosure = $("videoEvidenceDisclosure"), wasOpen = disclosure.open;
+  disclosure.open = true;
   document.body.classList.add("print-video-report");
-  window.addEventListener("afterprint", () => document.body.classList.remove("print-video-report"), {once:true});
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("print-video-report");
+    disclosure.open = wasOpen;
+  }, {once:true});
   window.print();
 }
 $("printVideoReport").addEventListener("click", printVideoVerificationReport);
@@ -1747,7 +1776,10 @@ $("reset").addEventListener("click", () => {
   $("imageResult").style.display = "none";
   $("videoResult").style.display = "none";
   $("videoReportFields").replaceChildren();
-  $("videoReportFrames").replaceChildren();
+  $("videoResultSummary").replaceChildren();
+  $("videoEvidenceDisclosure").open = false;
+  $("imageResultSummary").replaceChildren();
+  $("imageEvidenceDisclosure").open = false;
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("exifPanel").classList.add("hidden");
