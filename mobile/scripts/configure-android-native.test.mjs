@@ -35,7 +35,7 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /addJavascriptInterface/);
   assert.match(output, /VIRIFIXOAndroid/);
   assert.match(output, /ACTION_CREATE_DOCUMENT/);
-  assert.match(output, /PdfDocument/);
+  assert.match(output, /createPrintDocumentAdapter/);
   assert.match(output, /host\.addView\(virifixoPdfWebView, host\.getChildCount\(\)/);
   assert.match(output, /virifixoPdfWebView\.bringToFront\(\)/);
   assert.match(output, /View\.LAYER_TYPE_SOFTWARE/);
@@ -89,7 +89,7 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /saveText/);
   assert.match(once, /printReport/);
   assert.match(once, /ACTION_CREATE_DOCUMENT/);
-  assert.match(once, /PdfDocument/);
+  assert.match(once, /createPrintDocumentAdapter/);
   assert.match(once, /host\.addView\(virifixoPdfWebView, host\.getChildCount\(\)/);
   assert.match(once, /virifixoPdfWebView\.bringToFront\(\)/);
   assert.match(once, /View\.LAYER_TYPE_SOFTWARE/);
