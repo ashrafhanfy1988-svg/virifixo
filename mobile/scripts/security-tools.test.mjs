@@ -218,8 +218,9 @@ test("QR image UI discloses when image scan results are incomplete",()=>{
 test("Local SafeLink and QR warnings use a review state, not a confirmed-threat verdict",()=>{
  const html=fs.readFileSync(path.join(root,"index.html"),"utf8")+"\n"+fs.readFileSync(path.join(root,"app.js"),"utf8");
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
- assert.match(html,/#reportSummary\{padding:8px 10px/);
- assert.doesNotMatch(html,/\.risk-review\{/);
+ assert.match(html,/\.report-summary\{margin:8px 0 4px/);
+ assert.match(html,/\.report-summary\.risk-review\{/);
+ assert.doesNotMatch(html,/#reportSummary\{/);
  assert.match(js,/Review indicators — not a confirmed threat/);
  assert.match(js,/Local QR indicators only; not a confirmed threat or antivirus verdict/);
  assert.match(html,/for\(const flag of urlFlags\)add/);
