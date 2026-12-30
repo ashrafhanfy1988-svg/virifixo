@@ -22,5 +22,6 @@ test("source card presents useful public publisher facts instead of a generic id
 
 test("limited URL clear state requires an exact limited-clear verdict", () => {
   assert.match(app, /const limitedUrlClear=hasUrlReview&&limitedClear;/);
-  assert.doesNotMatch(app, /includes\("SAFE"\)/);
+  assert.match(app, /parsedVerdicts\.includes\("SAFE"\)/);
+  assert.match(app, /parsedVerdicts\.includes\("NO_OBVIOUS_FLAGS"\)/);
 });
