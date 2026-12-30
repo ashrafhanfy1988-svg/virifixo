@@ -38,7 +38,7 @@ const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
 test("report text separates outcome, next action, ID and generated time", () => {
   assert.match(app, /const overall=summary\.querySelector\("strong"\)/);
   assert.match(app, /const nextAction=summary\.querySelector\("p"\)/);
-  assert.match(app, /"Overall:",\s*overall,\s*"Next action:",\s*nextAction,\s*"Report ID:",\s*meta\.id,\s*"Generated:",\s*meta\.createdAt/);
+  assert.match(app, /"Overall:",\s*overall,\s*"Next action:",\s*nextAction,\s*"",\s*"CORE RESULTS",\s*\.\.\.coreResults,\s*"",\s*"DETAILED EVIDENCE",\s*"Report ID:",\s*meta\.id,\s*"Generated:",\s*meta\.createdAt/);
   assert.doesNotMatch(app, /Overall: "\+document\.getElementById\("reportSummary"\)\.textContent\.replace/);
 });
 
@@ -51,11 +51,10 @@ test("local-media report timestamp is refreshed after the analysis finishes", ()
   assert.match(app, /if\(reportData\.meta\)reportData\.meta\.createdAt=new Date\(\)\.toISOString\(\);\s*renderReport\(\);go\("report"\);/);
 });
 
-test("the report opens as a three-category safety center with honest unknown states", () => {
+test("the report opens with five result categories and honest unknown states", () => {
   const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /id="safetyStatusCards"/);
-  assert.match(report, /data-category="safe"/);
-  assert.match(report, /data-category="authenticity"/);
+  for (const category of ["audio", "visual", "malware", "link", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
   assert.doesNotMatch(report, /data-category="hacker"/);
   assert.doesNotMatch(report, /data-category="virus"/);
   assert.match(report, /id="evidenceDisclosure" class="evidence-disclosure"/);
@@ -74,7 +73,7 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /YouTube publication date \(not original creation date\)/);
   assert.match(app, /Public official contact:/);
   assert.match(app, /Not retrieved or independently verified by this check/);
-  assert.match(app, /AI-generated or manipulated media detection has not been performed/);
+  assert.match(app, /AI-generation and visual-manipulation detection was not performed/);
 });
 
 test("report status cards use result-driven colors and keep unperformed checks neutral", () => {
@@ -82,10 +81,10 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(html, /safety-status-danger/);
   assert.match(html, /safety-status-warning/);
   assert.match(html, /data-category="source"/);
-  assert.match(app, /NO FLAGS IN LIMITED CHECK/);
+  assert.match(app, /NO OBVIOUS FLAGS — LIMITED CHECK/);
   assert.match(app, /HIGH-RISK INDICATOR/);
-  assert.match(app, /NOT CHECKED FOR MALWARE/);
-  assert.match(app, /PUBLIC PUBLISHER DETAILS FOUND/);
+  assert.match(app, /NOT SCANNED/);
+  assert.match(app, /PUBLIC DETAILS FOUND/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
