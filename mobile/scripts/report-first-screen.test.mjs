@@ -40,6 +40,15 @@ test("exported report begins with the same core result categories before detaile
   assert.match(app, /document\.querySelectorAll\("#safetyStatusCards \.safety-status-card"\)/);
 });
 
+
+test("each new check clears stale results from other media and security sections", () => {
+  assert.match(app, /function clearReportExcept\(keep\)/);
+  assert.match(app, /clearReportExcept\("youtube"\);beginReport\(\)/);
+  assert.match(app, /clearReportExcept\("media"\);beginReport\(\)/);
+  assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?"qr":source==="QR image"\?"qrImage":null/);
+  assert.match(app, /Account compromise is not checked or monitored/);
+});
+
 test("limited URL and QR checks are not described as antivirus or destination verification", () => {
   assert.match(app, /A URL-text review is not a virus scan/);
   assert.match(app, /Destination reputation and page contents were not scanned/);
