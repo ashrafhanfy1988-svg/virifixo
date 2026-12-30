@@ -41,7 +41,7 @@ function renderReport(){
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
- const outcome=document.createElement("strong"),next=document.createElement("p"),meta=document.createElement("small");
+ const outcome=document.createElement("strong"),next=document.createElement("p");
  outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
   :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
   :hasRisk?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
@@ -80,8 +80,6 @@ function renderReport(){
    card.append(label,state,detail);safetyCards.appendChild(card);
   }
  }
- if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
- summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
