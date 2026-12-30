@@ -17,6 +17,7 @@ on:
       - fix/android-safety-center-report-verified-2026-12-26
       - fix/android-native-report-actions-2026-12-29
       - fix/android-direct-pdf-export-2026-12-30
+      - fix/android-compact-report-summary-2026-12-30
     paths:
       - "mobile/**"
       - "server.js"
