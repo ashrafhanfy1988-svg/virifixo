@@ -257,6 +257,17 @@ footer {
 
 .hidden { display:none!important; }
 
+.result-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.result-status-card{min-width:0;display:flex;flex-direction:column;gap:6px;padding:11px 9px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}
+.result-status-card strong{font-size:12px;line-height:1.35;color:var(--muted)}
+.result-status-value{font-size:14px;line-height:1.35;font-weight:750;color:var(--text)}
+.result-status-card small{font-size:11px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.report-evidence{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.025)}
+.report-evidence>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:3px 0}
+.report-evidence[open]>summary{margin-bottom:12px}
+@media(min-width:850px){.result-summary-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:380px){.result-summary-grid{gap:6px}.result-status-card{padding:9px 6px}.result-status-value{font-size:12px}}
+
 @media(max-width:600px) {
   body { padding:9px; }
   .panel { padding:15px; }
@@ -601,14 +612,14 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <section class="panel result" id="videoResult" aria-labelledby="videoReportTitle">
   <h2 id="videoReportTitle">🎞️ Video Verification Report | تقرير فحص الفيديو</h2>
   <p class="muted">This report records local file properties, the SHA-256 fingerprint when available, and the sample frames extracted in this browser. | يسجل هذا التقرير خصائص الملف محلياً وبصمة SHA-256 عند توافرها والإطارات المستخرجة داخل المتصفح.</p>
-  <p class="status" id="videoReportSummary" dir="auto"></p>
-  <div id="videoReportFields"></div>
-  <div id="videoReportFrames" class="frame-grid"></div>
-  <details class="report-limitations" dir="auto">
-    <summary>Evidence limits | حدود الأدلة</summary>
-    <div class="warning">Sample frames support human review only; they are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes and can help compare byte-for-byte identity, but it does not prove authenticity, authorship, source, capture time, or that a file is malware-free. | الإطارات المستخرجة عينات للمراجعة البشرية فقط وليست تحليلاً جنائياً كاملاً للفيديو. تحدد بصمة SHA-256 بايتات الملف المحدد وتساعد على مقارنة تطابق البايتات، لكنها لا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+  <div id="videoResultSummary" class="result-summary-grid" aria-label="Five core report result categories"></div>
+  <details id="videoEvidenceDisclosure" class="report-evidence" dir="auto">
+    <summary>View file details and evidence limits | عرض تفاصيل الملف وحدود الأدلة</summary>
+    <p class="status" id="videoReportSummary" dir="auto"></p>
+    <div id="videoReportFields"></div>
+    <div class="warning">Sample frames are available separately for human review and are not included as report thumbnails. They are not a complete forensic analysis of the video. SHA-256 identifies the exact selected file bytes; it does not prove authenticity, authorship, source, capture time, or that a file is malware-free. | تتاح الإطارات بشكل منفصل للمراجعة البشرية ولا تُدرج كصور مصغرة في التقرير. وهي ليست تحليلاً جنائياً كاملاً للفيديو. تحدد بصمة SHA-256 بايتات الملف المحدد، لكنها لا تثبت الأصالة أو المؤلف أو المصدر أو وقت الالتقاط أو خلو الملف من البرمجيات الضارة.</div>
+    <p class="muted" id="videoReportTime" dir="auto"></p>
   </details>
-  <p class="muted" id="videoReportTime" dir="auto"></p>
   <div class="actions no-print">
     <button class="secondary" id="printVideoReport" type="button">🖨️ Print Video Report | طباعة تقرير الفيديو</button>
     <button class="secondary" id="saveVideoPdf" type="button">📄 Save as PDF | حفظ PDF</button>
@@ -635,12 +646,16 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
   <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
-  <div id="imageReportPreview"></div>
-  <div id="imageReportFields"></div>
-  <div class="warning" dir="auto">
-    EXIF metadata and file properties are supporting indicators only. They can be missing, altered, or incomplete and do not independently prove image authenticity or manipulation. | بيانات EXIF وخصائص الملف مؤشرات مساعدة فقط؛ فقد تكون مفقودة أو معدلة أو غير مكتملة، ولا تثبت بمفردها أصالة الصورة أو التلاعب بها.
-  </div>
-  <p class="muted" id="imageReportTime" dir="auto"></p>
+  <div id="imageResultSummary" class="result-summary-grid" aria-label="Five core report result categories"></div>
+  <details id="imageEvidenceDisclosure" class="report-evidence" dir="auto">
+    <summary>View file details, EXIF evidence and limitations | عرض تفاصيل الملف وأدلة EXIF والحدود</summary>
+    <div id="imageReportPreview"></div>
+    <div id="imageReportFields"></div>
+    <div class="warning" dir="auto">
+      EXIF metadata and file properties are supporting indicators only. They can be missing, altered, or incomplete and do not independently prove image authenticity or manipulation. | بيانات EXIF وخصائص الملف مؤشرات مساعدة فقط؛ فقد تكون مفقودة أو معدلة أو غير مكتملة، ولا تثبت بمفردها أصالة الصورة أو التلاعب بها.
+    </div>
+    <p class="muted" id="imageReportTime" dir="auto"></p>
+  </details>
   <div class="actions no-print">
     <button class="secondary" id="printImageReport" type="button">🖨️ Print Image Report | طباعة تقرير الصورة</button>
     <button class="secondary" id="saveImagePdf" type="button">📄 Save as PDF | حفظ PDF</button>
@@ -652,22 +667,21 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <section class="panel result" id="result">
   <h2>📋 VIRIFIXO Verification Report | تقرير VIRIFIXO</h2>
   <p class="muted" id="reportScope">This report covers the YouTube URL check. Local image and video analysis is handled separately above. | هذا التقرير خاص بفحص رابط YouTube. تحليل الصور والفيديوهات المحلية يتم بشكل مستقل في القسمين السابقين.</p>
-  <div id="channelHeader" class="channel-header"></div>
-  <div id="report"></div>
-
-  <div class="warning">
-    Professional note: Platform data or EXIF metadata alone do not prove content authenticity. Missing metadata does not necessarily mean an image is fake. | تنبيه مهني: جلب بيانات المنصة أو وجود بيانات EXIF لا يثبتان وحدهما أصالة المحتوى، كما أن غياب البيانات الوصفية لا يعني بالضرورة أن الصورة مزيفة.
-  </div>
-
-  <p class="muted" id="reportTime"></p>
+  <div id="youtubeResultSummary" class="result-summary-grid" aria-label="Five core report result categories"></div>
+  <details id="youtubeEvidenceDisclosure" class="report-evidence" dir="auto">
+    <summary>View detailed evidence and limitations | عرض الأدلة التفصيلية والحدود</summary>
+    <div id="channelHeader" class="channel-header"></div>
+    <div id="report"></div>
+    <div class="warning">
+      Professional note: Platform data or EXIF metadata alone do not prove content authenticity. Missing metadata does not necessarily mean an image is fake. | تنبيه مهني: جلب بيانات المنصة أو وجود بيانات EXIF لا يثبتان وحدهما أصالة المحتوى، كما أن غياب البيانات الوصفية لا يعني بالضرورة أن الصورة مزيفة.
+    </div>
+    <p class="muted" id="reportTime" dir="auto"></p>
+  </details>
 
   <div class="actions no-print" aria-label="Verification report actions | إجراءات تقرير التحقق">
-    <button class="secondary" id="viewReport" type="button">
-      👁️ View Report | عرض التقرير
-    </button>
-    <button class="secondary" id="reset" type="button">
-      Start New Check | بدء فحص جديد
-    </button>
+    <button class="secondary" id="viewReport" type="button">👁️ View Report | عرض التقرير</button>
+    <button class="secondary" id="printReport" type="button">📄 Save as PDF | حفظ PDF</button>
+    <button class="secondary" id="reset" type="button">Start New Check | بدء فحص جديد</button>
   </div>
 </section>
 
@@ -769,6 +783,29 @@ function displayValue(value) {
   if (Array.isArray(value)) return value.join("، ");
 
   return decodeHtmlEntities(value);
+}
+
+function renderCoreResultSummary(container, items) {
+  if (!container) return;
+  container.replaceChildren();
+  items.forEach(entry => {
+    const card = document.createElement("article");
+    card.className = "result-status-card";
+    card.dir = "auto";
+    const label = document.createElement("strong");
+    label.textContent = entry.label;
+    const state = document.createElement("span");
+    state.className = "result-status-value";
+    state.textContent = entry.state;
+    card.append(label, state);
+    if (entry.summary) {
+      const summary = document.createElement("small");
+      summary.textContent = entry.summary;
+      summary.dir = "auto";
+      card.appendChild(summary);
+    }
+    container.appendChild(card);
+  });
 }
 
 function expireYoutubeReportIfNeeded() {
