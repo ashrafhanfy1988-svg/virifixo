@@ -339,7 +339,7 @@ function buildCheckReportText(){
   overall,
   "Next action:",
   nextAction,
-  "Report ID:",
+  "Report ID: ",
   meta.id,
   "Generated:",
   meta.createdAt,
