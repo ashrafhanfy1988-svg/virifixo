@@ -816,6 +816,30 @@ function renderCoreResultSummary(container, items) {
   });
 }
 
+function clearReportViews() {
+  if (standaloneReportWindow && !standaloneReportWindow.closed) standaloneReportWindow.close();
+  standaloneReportWindow = null;
+  youtubeReportCreatedAt = null;
+  $("result").style.display = "none";
+  $("imageResult").style.display = "none";
+  $("videoResult").style.display = "none";
+  $("youtubeResultSummary").replaceChildren();
+  $("imageResultSummary").replaceChildren();
+  $("videoResultSummary").replaceChildren();
+  $("youtubeEvidenceDisclosure").open = false;
+  $("imageEvidenceDisclosure").open = false;
+  $("videoEvidenceDisclosure").open = false;
+  $("report").replaceChildren();
+  $("channelHeader").replaceChildren();
+  $("reportTime").textContent = "";
+  $("imageReportPreview").replaceChildren();
+  $("imageReportFields").replaceChildren();
+  $("imageReportTime").textContent = "";
+  $("videoReportFields").replaceChildren();
+  $("videoReportSummary").textContent = "";
+  $("videoReportTime").textContent = "";
+}
+
 function expireYoutubeReportIfNeeded() {
   if (!youtubeReportCreatedAt ||
       Date.now() - youtubeReportCreatedAt < YOUTUBE_REPORT_MAX_AGE_MS) {
@@ -946,6 +970,10 @@ function openVerificationReport() {
   .muted{color:#586579}
   .channel-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
+  .result-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+  .result-status-card{display:flex;flex-direction:column;gap:6px;padding:11px 9px;border:1px solid #d9e1ec;border-radius:10px;background:#f7f9fc;overflow-wrap:anywhere}
+  .result-status-card strong{font-size:12px;color:#586579}.result-status-value{font-size:14px;font-weight:700}.result-status-card small{font-size:11px;color:#586579;overflow-wrap:anywhere}
+  @media(min-width:850px){.result-summary-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body><main id="standaloneReport"></main>
@@ -1060,6 +1088,7 @@ $("verify").addEventListener("click", async () => {
     return;
   }
 
+  clearReportViews();
   const button = $("verify");
   button.disabled = true;
 
@@ -1200,6 +1229,7 @@ $("file").addEventListener("change", async event => {
     return;
   }
 
+  clearReportViews();
   if (currentFileURL) URL.revokeObjectURL(currentFileURL);
 
   currentFileURL = URL.createObjectURL(file);
@@ -1687,6 +1717,7 @@ function reportClipboardContent(reportElement) {
     'body{font-family:Tahoma,Arial,sans-serif;color:#111;line-height:1.7}' +
     '.item{display:block;margin:8px 0;padding:8px;border-bottom:1px solid #ddd;direction:auto;unicode-bidi:plaintext;text-align:start}' +
     '.item strong{font-weight:bold}.warning,.status,.muted{display:block;direction:auto;unicode-bidi:plaintext;text-align:start;margin:10px 0}' +
+    '.result-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.result-status-card{padding:8px;border:1px solid #ddd;border-radius:7px;break-inside:avoid}.result-status-card strong,.result-status-card small{display:block;color:#586579;font-size:11px}.result-status-value{font-weight:bold}' +
     '</style></head><body>' + clone.innerHTML + '</body></html>';
   return {plainText, htmlText};
 }
@@ -1759,6 +1790,7 @@ $("saveVideoPdf").addEventListener("click", printVideoVerificationReport);
 
 // بدء فحص جديد
 $("reset").addEventListener("click", () => {
+  clearReportViews();
   if (standaloneReportWindow && !standaloneReportWindow.closed) {
     standaloneReportWindow.close();
   }
