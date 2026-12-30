@@ -1466,23 +1466,34 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
   if (!file) return;
   const result = $("videoResult");
   const fields = $("videoReportFields");
-  const gallery = $("videoReportFrames");
   fields.replaceChildren();
-  gallery.replaceChildren();
+  $("videoEvidenceDisclosure").open = false;
+  renderCoreResultSummary($("videoResultSummary"), [
+    {label:"AUDIO | الصوت",state:"NOT ANALYZED | لم يتم التحليل"},
+    {label:"IMAGE / VIDEO | الصورة / الفيديو",state:"NOT VERIFIED | لم يتم التحقق"},
+    {label:"VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة",state:"NOT SCANNED | لم يتم الفحص"},
+    {label:"LINK / PHISHING | الرابط والتصيد",state:"NOT CHECKED | لم يتم الفحص"},
+    {label:"SOURCE / PUBLISHER | المصدر والناشر",state:"NOT IDENTIFIED | لم يتم تحديده",summary:"Local file; no public publisher was identified | ملف محلي؛ لم يتم تحديد ناشر عام"}
+  ]);
 
   const reportData = {
     "Report ID | رقم التقرير": createReportId(),
+    "Audio authenticity analysis | تحليل أصالة الصوت": "NOT PERFORMED. No audio track was analyzed for synthetic speech, voice cloning, or manipulation. | لم يتم تحليل المسار الصوتي لكشف الصوت الاصطناعي أو استنساخ الصوت أو التلاعب.",
+    "AI / visual manipulation verdict | حكم التلاعب البصري أو الذكاء الاصطناعي": "NOT VERIFIED. Sample frames are for human review only; no AI-generation or forensic manipulation detector was run. | لم يتم التحقق. الإطارات عينات للمراجعة البشرية فقط ولم يتم تشغيل كاشف للتوليد بالذكاء الاصطناعي أو التلاعب الجنائي.",
+    "Virus / malware scan | فحص الفيروسات والبرمجيات الضارة": "NOT SCANNED. No antivirus or malware engine scanned this file. | لم يتم الفحص. لم يفحص أي محرك مضاد للفيروسات هذا الملف.",
+    "Link / phishing review | مراجعة الرابط والتصيد": "NOT CHECKED. No URL or destination was submitted for link analysis. | لم يتم الفحص. لم يتم تقديم رابط أو وجهة لتحليلها.",
+    "Source / publisher | المصدر والناشر": "NOT IDENTIFIED. Local file metadata does not establish a public publisher or original source. | لم يتم التحديد. البيانات الوصفية للملف المحلي لا تثبت ناشراً عاماً أو مصدراً أصلياً.",
     "File Name | اسم الملف": file.name,
     "File Type | نوع الملف": file.type || "Not available | غير متوفر",
     "File Size | حجم الملف": bytes(file.size),
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Video Duration | مدة الفيديو": Number.isFinite(duration) ? duration.toFixed(2) + " sec | ثانية" : "Not available | غير متوفر",
     "Video Dimensions | أبعاد الفيديو": $("videoPreview").videoWidth + " × " + $("videoPreview").videoHeight + " px | بكسل",
-    "Sample Frames | الإطارات المستخرجة": frames.length + " / 5",
+    "Sample Frames | الإطارات المستخرجة": frames.length + " / 5 (human review only; thumbnails are not included in this report) | للمراجعة البشرية فقط؛ لا تُدرج صور مصغرة في التقرير",
     "Frame Extraction | نتيجة استخراج الإطارات": extractionError ? "Partial or failed | تعذر الاكتمال: " + extractionError : "Completed | اكتمل استخراج 5 إطارات",
     "SHA-256 | بصمة الملف": selectedMediaSha256 || ("NOT AVAILABLE | غير متاحة" + (selectedMediaHashError ? " — " + selectedMediaHashError : "")),
     "Hash Scope | نطاق البصمة": "Exact selected video file bytes | بايتات ملف الفيديو المحدد بالكامل",
-    "Recommended Next Step | الإجراء المقترح": "Review the extracted samples and verify the video source independently before relying on or sharing it. | راجع الإطارات المستخرجة وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته."
+    "Recommended Next Step | الإجراء المقترح": "Review the samples separately and verify the video source independently before relying on or sharing it. | راجع العينات بشكل منفصل وتحقق من مصدر الفيديو بصورة مستقلة قبل الاعتماد عليه أو مشاركته."
   };
 
   Object.entries(reportData).forEach(([key, value]) => {
@@ -1499,31 +1510,17 @@ function buildVideoVerificationReport(file, frames, duration, extractionError) {
     fields.appendChild(item);
   });
 
-  frames.forEach((source, index) => {
-    const card = document.createElement("div");
-    card.className = "frame-card";
-    const image = document.createElement("img");
-    image.src = source;
-    image.alt = "Video sample frame " + (index + 1) + " | عينة إطار فيديو " + (index + 1);
-    const label = document.createElement("small");
-    const time = Number.isFinite(duration) ? duration * (index + 1) / 6 : null;
-    label.textContent = "Frame " + (index + 1) + " | الإطار " + (index + 1) +
-      (time === null ? "" : " · " + time.toFixed(2) + " sec | ثانية");
-    card.append(image, label);
-    gallery.appendChild(card);
-  });
-
   const frameOutcome = extractionError
     ? frames.length + "/5 sample frames extracted; extraction was incomplete | تم استخراج " + frames.length + " من 5 إطارات؛ الاستخراج غير مكتمل"
     : "5/5 sample frames extracted | تم استخراج 5 من 5 إطارات";
   const hashOutcome = selectedMediaSha256
     ? "SHA-256 calculated | تم حساب بصمة SHA-256"
     : "SHA-256 unavailable | بصمة SHA-256 غير متاحة";
-  const nextStep = "Next step: review the samples and verify the source independently before relying on or sharing this video. | الإجراء التالي: راجع الإطارات وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته.";
-  $("videoReportSummary").textContent = "Processing status: " + frameOutcome + ". " + hashOutcome + ". " + nextStep + " No authenticity or malware verdict was performed. | حالة المعالجة: " +
+  $("videoReportSummary").textContent = "Processing: " + frameOutcome + ". " + hashOutcome +
+    ". No audio, AI-authenticity, malware, or link-security verdict was performed. | المعالجة: " +
     frames.length + " من 5 إطارات. " +
-    (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") + " " +
-    "الإجراء التالي: راجع الإطارات وتحقق من مصدر الفيديو بشكل مستقل قبل الاعتماد عليه أو مشاركته. لم يصدر حكم على الأصالة أو خلو الملف من البرمجيات الضارة.";
+    (selectedMediaSha256 ? "تم حساب بصمة SHA-256." : "بصمة SHA-256 غير متاحة.") +
+    " لم يتم إصدار حكم على الصوت أو أصالة المحتوى بالذكاء الاصطناعي أو البرمجيات الضارة أو أمان الروابط.";
   $("videoReportTime").dir = "auto";
   $("videoReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
   result.style.display = "block";
