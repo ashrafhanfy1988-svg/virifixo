@@ -242,7 +242,7 @@ export function patchMainActivity(source) {
       "        String script = \"window.virifixoNativeReportResult && window.virifixoNativeReportResult(\" + JSONObject.quote(action) + \",\" + success + \",\" + JSONObject.quote(message) + \");\";",
       "        getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(script, null));",
       "    }",
-      ""
+      "",
       "    @Override",
       "    protected void onActivityResult(int requestCode, int resultCode, Intent data) {",
       "        super.onActivityResult(requestCode, resultCode, data);",
