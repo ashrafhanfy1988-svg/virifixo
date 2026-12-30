@@ -67,3 +67,9 @@ test("limited URL and QR checks are not described as antivirus or destination ve
   assert.match(app, /Destination reputation and page contents were not scanned/);
   assert.match(app, /No URL or QR security review has been run for this report/);
 });
+
+
+test("local image and video reports do not contain an empty YouTube evidence section", () => {
+  assert.match(app, /if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("","YOUTUBE"\);/);
+  assert.doesNotMatch(app, /"Generated:",\s*meta\.createdAt,\s*"",\s*"YOUTUBE"/);
+});
