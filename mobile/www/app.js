@@ -373,12 +373,7 @@ document.getElementById("copyCheckReport").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(text);document.getElementById("checkReportStatus").textContent=tr("Report copied to clipboard.","تم نسخ التقرير.");}
  catch{const area=document.getElementById("checkReportText");area.focus();area.select();document.getElementById("checkReportStatus").textContent=tr("Automatic copy is unavailable. The report is selected; use your device's Copy command.","النسخ التلقائي غير متاح. تم تحديد التقرير؛ استخدم أمر النسخ في جهازك.");}
 });
-document.getElementById("saveCheckReport").addEventListener("click",()=>{
- const text=document.getElementById("checkReportText").value;if(!text)return;
- const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIRIFIXO-check-report-"+(verifiedYoutubeVideoId||"video")+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("checkReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
-});
+document.getElementById("saveCheckReport").addEventListener("click",()=>printUnifiedReport(document.getElementById("checkReportStatus")));
 document.getElementById("loadYoutubePlayer").addEventListener("click",()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
  try{validatedYoutubeVideoId=type==="video"?getYoutubeVideoId(raw):null;}catch{validatedYoutubeVideoId=null;}
@@ -585,10 +580,18 @@ document.getElementById("shareUnifiedReport").addEventListener("click",async()=>
  try{await navigator.share({title:"VIRIFIXO Unified Evidence Report",text});status.textContent=tr("Share sheet opened. Nothing was sent unless you selected a destination.","تم فتح قائمة المشاركة. لم يتم إرسال شيء إلا بعد اختيار جهة المشاركة.");}
  catch(error){if(error.name!=="AbortError")status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
 });
-document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
- const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VIRIFIXO-"+meta.id+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("unifiedReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
-});
+function printUnifiedReport(statusElement){
+ const status=statusElement||document.getElementById("unifiedReportStatus");
+ const hasData=[reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].some(Boolean);
+ if(!hasData){status.textContent=tr("Run a check before saving a report.","نفّذ فحصاً أولاً قبل حفظ التقرير.");return;}
+ renderReport();
+ const disclosure=document.getElementById("evidenceDisclosure");
+ if(disclosure)disclosure.open=true;
+ document.querySelectorAll("#reportDetails details").forEach(item=>item.open=true);
+ status.textContent=tr("Opening the system print dialog. Choose “Save as PDF” to create a PDF file.","جارٍ فتح نافذة الطباعة. اختر «حفظ بتنسيق PDF» لإنشاء ملف PDF.");
+ if(typeof window.print!=="function"){status.textContent=tr("PDF printing is not available in this app build.","ميزة الطباعة إلى PDF غير متاحة في إصدار التطبيق هذا.");return;}
+ window.setTimeout(()=>window.print(),250);
+}
+document.getElementById("saveUnifiedReport").addEventListener("click",()=>printUnifiedReport());
 
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
