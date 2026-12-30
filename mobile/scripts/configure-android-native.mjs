@@ -123,7 +123,7 @@ export function patchMainActivity(source) {
       "    private static final int VIRIFIXO_PDF_SAVE_REQUEST = 7842;",
       "    private WebView virifixoPdfWebView;",
       "    private String virifixoPendingPdfTitle;",
-      "    private boolean virifixoPdfPickerOpened;"
+      "    private boolean virifixoPdfPickerOpened;",
       "",
       "    private void installVIRIFIXOReportBridge() {",
       "        if (getBridge() == null || getBridge().getWebView() == null) return;",
