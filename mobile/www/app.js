@@ -106,10 +106,10 @@ function renderReport(){
     ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("No audio track is part of this image or channel-metadata check.","لا يوجد مسار صوتي ضمن فحص الصورة أو بيانات القناة.")}
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No audio analysis has been performed.","لم يتم إجراء تحليل للصوت.")};
   const imageVideoItem=imageVideoRelevant
-   ?{state:tr("NOT ANALYZED","لم يتم تحليل الصورة أو الفيديو"),detail:tr("A preview, file hash, EXIF fields, or sampled video frames do not establish originality. AI-generation and visual-manipulation detection was not performed.","المعاينة أو البصمة الرقمية أو بيانات EXIF أو عينات إطارات الفيديو لا تثبت الأصالة. لم يتم كشف التوليد بالذكاء الاصطناعي أو التلاعب البصري.")}
+   ?{state:tr("NOT ANALYZED","لم يتم تحليل الصورة أو الفيديو"),detail:localKind==="image"?tr("The image itself was not analyzed for AI generation, compositing, or visual manipulation. File metadata and SHA-256 do not establish originality.","لم يتم تحليل الصورة نفسها لاكتشاف التوليد بالذكاء الاصطناعي أو التركيب أو التلاعب البصري. البيانات الوصفية وبصمة SHA-256 لا تثبت الأصالة."):tr("A preview, file hash, EXIF fields, or sampled video frames do not establish originality. AI-generation and visual-manipulation detection was not performed.","المعاينة أو البصمة الرقمية أو بيانات EXIF أو عينات إطارات الفيديو لا تثبت الأصالة. لم يتم كشف التوليد بالذكاء الاصطناعي أو التلاعب البصري.")}
    :channel?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check retrieved channel metadata, not an image or video file.","استرجع هذا الفحص بيانات القناة، وليس ملف صورة أو فيديو.")}
     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual authenticity or AI-manipulation analysis has been performed.","لم يتم إجراء تحليل لأصالة الصورة أو التلاعب بالذكاء الاصطناعي.")};
-  const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
+  const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:mediaOnly?tr("No antivirus or malware engine scanned this selected file.","لم يفحص أي محرك مضاد للفيروسات أو البرمجيات الضارة هذا الملف المحدد."):tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
   const linkItem=hasUrlReview
    ?dangerVerdict
     ?{tone:"danger",state:tr("HIGH-RISK INDICATOR","مؤشر خطر مرتفع"),detail:tr("The limited URL/QR review returned a high-risk or block indicator. Do not treat this as a full malware scan.","أظهرت مراجعة الرابط أو QR المحدودة مؤشراً عالي الخطورة أو حظراً. هذا ليس فحصاً شاملاً للبرمجيات الضارة.")}
@@ -125,7 +125,7 @@ function renderReport(){
   const sourceItem=y
    ?{tone:"warning",state:tr("PUBLIC DETAILS FOUND","عُثر على بيانات عامة"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+sourceCaveat}
    :hasLocalMedia
-    ?{state:tr("LOCAL FILE — SOURCE UNKNOWN","ملف محلي — المصدر غير معروف"),detail:tr("The selected file was reviewed locally. No public publisher or original-source identity was established.","تمت مراجعة الملف المحدد محلياً. لم يتم تحديد ناشر عام أو هوية المصدر الأصلي.")}
+    ?{state:tr("LOCAL FILE — SOURCE UNKNOWN","ملف محلي — المصدر غير معروف"),detail:tr("Only the selected file metadata was reviewed locally. No public publisher or original-source identity was established.","تمت مراجعة البيانات الوصفية للملف المحدد محلياً فقط. لم يتم تحديد ناشر عام أو هوية المصدر الأصلي.")}
     :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")};
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
@@ -134,8 +134,9 @@ function renderReport(){
    {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
    {key:"source",label:tr("SOURCE / PUBLISHER","المصدر / الناشر"),tone:sourceItem.tone||"unknown",...sourceItem}
   ];
-  coreResultDetails=items.map(item=>item.label+": "+item.detail);
-  for(const item of items){
+  const visibleItems=mediaOnly?items.filter(item=>item.key!=="link"):items;
+  coreResultDetails=visibleItems.map(item=>item.label+": "+item.detail);
+  for(const item of visibleItems){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span");
    card.className="safety-status-card safety-status-"+item.tone;card.dataset.category=item.key;card.dataset.detail=item.detail;
    label.textContent=item.label;state.className="safety-status-value";state.textContent=item.state;
@@ -207,23 +208,34 @@ function renderReport(){
   const lines=Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)];
   add(tr("QR image scan","فحص صورة QR"),lines[0]||tr("Local image decoding completed.","اكتمل فك الصورة محلياً."),lines);
  }
- add(tr("Checks not performed","فحوص لم تُنفذ"),tr("These are pending checks, not clean results.","هذه فحوص معلّقة وليست نتائج سليمة."),[
-  tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
-  tr("Hacker / channel-account compromise: NOT CHECKED.","اختراق الحساب أو القناة: لم يُفحص."),
-  tr("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها."),
-  tr("AI-generated video / image: NOT ANALYZED.","الفيديو أو الصورة المُنشأة بالذكاء الاصطناعي: لم يتم تحليلها."),
-  tr("Composite images / visual manipulation: NOT ANALYZED.","الصور المركبة أو التلاعب البصري: لم يتم تحليلها."),
-  tr("Fraud / impersonation / deception: NOT DETERMINED.","الاحتيال أو انتحال الهوية أو الخداع: لم يتم تحديده."),
-  tr("False or fabricated event: NOT VERIFIED.","الحدث الزائف أو المختلق: لم يتم التحقق منه."),
-  tr("Third-party social video content: NOT FETCHED / NOT ANALYZED.","محتوى فيديوهات المنصات الاجتماعية: لم يتم جلبه أو تحليله."),
-  tr("Misleading content / scam: NOT DETERMINED.","المحتوى المضلل أو الاحتيال: لم يتم تحديده."),
-  tr("Fake / not-real media: NOT ESTABLISHED.","الوسائط المزيفة أو غير الحقيقية: لم يتم إثباتها."),
-  tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.")
- ]);
+
+ const notPerformedLines=mediaOnly
+  ?[
+   tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
+   tr("AI-generated image detection: NOT ANALYZED.","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل."),
+   tr("Composite image / visual manipulation analysis: NOT ANALYZED.","تحليل الصور المركبة أو التلاعب البصري: لم يتم التحليل."),
+   tr("Image authenticity and original authorship: NOT ESTABLISHED.","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما.")
+  ]
+  :[
+   tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
+   tr("Hacker / channel-account compromise: NOT CHECKED.","اختراق الحساب أو القناة: لم يُفحص."),
+   tr("Video authenticity: NOT ESTABLISHED.","أصالة الفيديو: لم يتم إثباتها."),
+   tr("AI-generated video / image: NOT ANALYZED.","الفيديو أو الصورة المُنشأة بالذكاء الاصطناعي: لم يتم تحليلها."),
+   tr("Composite images / visual manipulation: NOT ANALYZED.","الصور المركبة أو التلاعب البصري: لم يتم تحليلها."),
+   tr("Fraud / impersonation / deception: NOT DETERMINED.","الاحتيال أو انتحال الهوية أو الخداع: لم يتم تحديده."),
+   tr("False or fabricated event: NOT VERIFIED.","الحدث الزائف أو المختلق: لم يتم التحقق منه."),
+   tr("Third-party social video content: NOT FETCHED / NOT ANALYZED.","محتوى فيديوهات المنصات الاجتماعية: لم يتم جلبه أو تحليله."),
+   tr("Misleading content / scam: NOT DETERMINED.","المحتوى المضلل أو الاحتيال: لم يتم تحديده."),
+   tr("Fake / not-real media: NOT ESTABLISHED.","الوسائط المزيفة أو غير الحقيقية: لم يتم إثباتها."),
+   tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.")
+  ];
+ add(tr("Checks not performed","فحوص لم تُنفذ"),tr("These are pending checks, not clean results.","هذه فحوص معلّقة وليست نتائج سليمة."),notPerformedLines);
  add(tr("Evidence limitations","حدود الأدلة"),tr("Evidence, not assumptions.","أدلة، لا افتراضات."),[
-  tr("YouTube metadata describes public platform fields; it does not prove video authenticity, publisher identity, or account security.","بيانات YouTube تصف الحقول العامة للمنصة؛ ولا تثبت أصالة الفيديو أو هوية الناشر أو أمان الحساب."),
-  tr("SafeLink and QR Shield provide local indicators only; they do not contact destinations or provide antivirus protection.","يقدم SafeLink وQR Shield مؤشرات محلية فقط؛ ولا يتصلان بوجهات الروابط ولا يوفران حماية مضاد فيروسات."),
-  tr("Shared Reels and social-media links are reviewed as URL text only; the hosted video content is not fetched or analyzed.","روابط Reels والروابط الاجتماعية تُراجع كنص رابط فقط؛ لا يتم جلب محتوى الفيديو المستضاف أو تحليله."),
+  ...(mediaOnly?[]:[
+   tr("YouTube metadata describes public platform fields; it does not prove video authenticity, publisher identity, or account security.","بيانات YouTube تصف الحقول العامة للمنصة؛ ولا تثبت أصالة الفيديو أو هوية الناشر أو أمان الحساب."),
+   tr("SafeLink and QR Shield provide local indicators only; they do not contact destinations or provide antivirus protection.","يقدم SafeLink وQR Shield مؤشرات محلية فقط؛ ولا يتصلان بوجهات الروابط ولا يوفران حماية مضاد فيروسات."),
+   tr("Shared Reels and social-media links are reviewed as URL text only; the hosted video content is not fetched or analyzed.","روابط Reels والروابط الاجتماعية تُراجع كنص رابط فقط؛ لا يتم جلب محتوى الفيديو المستضاف أو تحليله.")
+  ]),
   tr("SHA-256 identifies the exact inspected file bytes; it does not prove authorship or authenticity.","تحدد بصمة SHA-256 بايتات الملف الذي تم فحصه؛ ولا تثبت المؤلف أو الأصالة."),
   tr("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.","VIRIFIXO مشروع مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما.")
  ]);
@@ -593,7 +605,7 @@ analyzeButton.addEventListener("click",async()=>{
    if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
    reportData.media=[
-    "Result: Local image review completed.",
+    "Result: Local file metadata review completed; image content was not analyzed.",
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
