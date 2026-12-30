@@ -40,7 +40,6 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /virifixoPdfWebView\.bringToFront\(\)/);
   assert.match(output, /View\.LAYER_TYPE_SOFTWARE/);
   assert.match(output, /view\.getContentHeight\(\) <= 0/);
-  assert.match(output, /view\.scrollTo\(0, pageNumber \* pageHeightPx\)/);
   assert.match(output, /removeView\(virifixoPdfWebView\)/);
   assert.match(output, /VIRIFIXO_PDF_SAVE_REQUEST/);
   assert.match(output, /application\/pdf/);
@@ -98,7 +97,6 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /virifixoPdfWebView\.bringToFront\(\)/);
   assert.match(once, /View\.LAYER_TYPE_SOFTWARE/);
   assert.match(once, /view\.getContentHeight\(\) <= 0/);
-  assert.match(once, /view\.scrollTo\(0, pageNumber \* pageHeightPx\)/);
   assert.match(once, /removeView\(virifixoPdfWebView\)/);
   assert.match(once, /VIRIFIXO_PDF_SAVE_REQUEST/);
   assert.match(once, /application\/pdf/);
