@@ -84,3 +84,11 @@ test("local image reports omit unrelated link, channel, and social-video checks"
   assert.match(app, /Image authenticity and original authorship: NOT ESTABLISHED/);
   assert.match(app, /\.\.\.\(mediaOnly\?\[\]:\[/);
 });
+
+
+test("local video reports use video-specific pending checks rather than image-only wording", () => {
+  assert.match(app, /const localVideoOnly=mediaOnly&&reportData\.mediaKind===\"video\"/);
+  assert.match(app, /Audio \/ synthetic speech analysis: NOT PERFORMED/);
+  assert.match(app, /AI-generated video \/ visual manipulation detection: NOT ANALYZED/);
+  assert.match(app, /Video authenticity and original authorship: NOT ESTABLISHED/);
+});
