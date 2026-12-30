@@ -36,7 +36,7 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /VIRIFIXOAndroid/);
   assert.match(output, /ACTION_CREATE_DOCUMENT/);
   assert.match(output, /PdfDocument/);
-  assert.match(output, /host\.addView\(virifixoPdfWebView/);
+  assert.match(output, /host\.addView\(virifixoPdfWebView, host\.getChildCount\(\)/);\n  assert.match(output, /virifixoPdfWebView\.bringToFront\(\)/);
   assert.match(output, /View\.LAYER_TYPE_SOFTWARE/);
   assert.match(output, /view\.getContentHeight\(\) <= 0/);
   assert.match(output, /view\.scrollTo\(0, pageNumber \* pageHeightPx\)/);
@@ -89,7 +89,7 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /printReport/);
   assert.match(once, /ACTION_CREATE_DOCUMENT/);
   assert.match(once, /PdfDocument/);
-  assert.match(once, /host\.addView\(virifixoPdfWebView/);
+  assert.match(once, /host\.addView\(virifixoPdfWebView, host\.getChildCount\(\)/);\n  assert.match(once, /virifixoPdfWebView\.bringToFront\(\)/);
   assert.match(once, /View\.LAYER_TYPE_SOFTWARE/);
   assert.match(once, /view\.getContentHeight\(\) <= 0/);
   assert.match(once, /view\.scrollTo\(0, pageNumber \* pageHeightPx\)/);
