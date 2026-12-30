@@ -282,7 +282,7 @@ export function patchMainActivity(source) {
       "    private void cleanupVIRIFIXOPdf() {",
       "        virifixoPdfPickerOpened = false;",
       "        if (virifixoPdfDescriptor != null) { try { virifixoPdfDescriptor.close(); } catch (Exception ignored) {} virifixoPdfDescriptor = null; }",
-      "        if (virifixoPdfAdapter != null) { try { virifixoPdfAdapter.onFinish(); } catch (Exception ignored) {} virifixoPdfAdapter = null; }"
+      "        if (virifixoPdfAdapter != null) { try { virifixoPdfAdapter.onFinish(); } catch (Exception ignored) {} virifixoPdfAdapter = null; }",
       "        if (virifixoPdfWebView != null) {",
       "            try {",
       "                android.view.ViewParent parent = virifixoPdfWebView.getParent();",
