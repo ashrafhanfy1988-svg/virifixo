@@ -153,6 +153,12 @@ function renderReport(){
   tr("Fake / not-real media: NOT ESTABLISHED.","الوسائط المزيفة أو غير الحقيقية: لم يتم إثباتها."),
   tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.")
  ]);
+ if(reportData.meta){
+  add(tr("Report metadata","بيانات التقرير"),tr("Reference details","تفاصيل المرجع"),[
+   tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id,
+   tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt
+  ]);
+ }
  add(tr("Evidence limitations","حدود الأدلة"),tr("Evidence, not assumptions.","أدلة، لا افتراضات."),[
   tr("YouTube metadata describes public platform fields; it does not prove video authenticity, publisher identity, or account security.","بيانات YouTube تصف الحقول العامة للمنصة؛ ولا تثبت أصالة الفيديو أو هوية الناشر أو أمان الحساب."),
   tr("SafeLink and QR Shield provide local indicators only; they do not contact destinations or provide antivirus protection.","يقدم SafeLink وQR Shield مؤشرات محلية فقط؛ ولا يتصلان بوجهات الروابط ولا يوفران حماية مضاد فيروسات."),
@@ -339,7 +345,7 @@ function buildCheckReportText(){
   overall,
   "Next action:",
   nextAction,
-  "Report ID: ",
+  "Report ID:",
   meta.id,
   "Generated:",
   meta.createdAt,
