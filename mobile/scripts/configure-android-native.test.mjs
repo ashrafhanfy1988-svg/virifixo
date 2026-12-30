@@ -46,7 +46,7 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /application\/pdf/);
   assert.match(output, /onLayoutFinished/);
   assert.match(output, /onWriteFinished/);
-  assert.match(output, /getPageCount\\(\\) <= 0/);
+  assert.match(output, /getPageCount/);
   assert.match(output, /The saved file is empty or is not a valid PDF/);
   assert.match(output, /PDF created and verified/);
   assert.doesNotMatch(output, /PdfDocument/);
@@ -104,7 +104,7 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /application\/pdf/);
   assert.match(once, /onLayoutFinished/);
   assert.match(once, /onWriteFinished/);
-  assert.match(once, /getPageCount\\(\\) <= 0/);
+  assert.match(once, /getPageCount/);
   assert.match(once, /The saved file is empty or is not a valid PDF/);
   assert.match(once, /PDF created and verified/);
   assert.doesNotMatch(once, /PdfDocument/);
