@@ -63,7 +63,7 @@ test("the report opens as a three-category safety center with honest unknown sta
   assert.match(app, /NOT ESTABLISHED/);
   assert.match(app, /NOT CHECKED/);
   assert.match(app, /NOT PERFORMED/);
-  assert.match(app, /Account compromise: NOT CHECKED/);
+  assert.match(app, /Hacker \\/ channel-account compromise: NOT CHECKED/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
@@ -74,7 +74,7 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /YouTube publication date \(not original creation date\)/);
   assert.match(app, /Public official contact:/);
   assert.match(app, /Not retrieved or independently verified by this check/);
-  assert.match(app, /No AI, deepfake or forensic manipulation detector is connected/);
+  assert.match(app, /AI-generated or manipulated media detection has not been performed/);
 });
 
 test("report status cards use result-driven colors and keep unperformed checks neutral", () => {
@@ -85,14 +85,14 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(app, /NO FLAGS IN LIMITED CHECK/);
   assert.match(app, /HIGH-RISK INDICATOR/);
   assert.match(app, /NOT CHECKED FOR MALWARE/);
-  assert.match(app, /PUBLISHER IDENTIFIED/);
+  assert.match(app, /PUBLIC PUBLISHER DETAILS FOUND/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
 test("the first report view is limited to three summary categories", () => {
   assert.equal((html.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 3);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
-  assert.match(app, /Account compromise: NOT CHECKED/);
+  assert.match(app, /Hacker \\/ channel-account compromise: NOT CHECKED/);
 });
 
 test("report copy share save and PDF actions remain visible outside collapsed evidence details", () => {
