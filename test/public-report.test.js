@@ -53,24 +53,31 @@ test("image and video workflows both fingerprint the exact selected file bytes",
 });
 
 
-test("video report has its own report container, ID, timestamp, and bilingual fields", () => {
+test("video report has five first-result categories and collapsible bilingual evidence", () => {
   assert.ok(html.includes('id="videoResult"'));
+  assert.ok(html.includes('id="videoResultSummary"'));
+  assert.ok(html.includes('id="videoEvidenceDisclosure"'));
   assert.ok(html.includes('id="videoReportFields"'));
-  assert.ok(html.includes('id="videoReportFrames"'));
+  assert.ok(!html.includes('id="videoReportFrames"'));
   assert.ok(script.includes("function buildVideoVerificationReport(file, frames, duration, extractionError)"));
   assert.ok(script.includes('"Report ID | رقم التقرير": createReportId()'));
   assert.ok(script.includes('"Video Duration | مدة الفيديو"'));
   assert.ok(script.includes('"Video Dimensions | أبعاد الفيديو"'));
   assert.ok(script.includes('"Sample Frames | الإطارات المستخرجة"'));
+  assert.ok(script.includes('renderCoreResultSummary($("videoResultSummary")'));
   assert.ok(script.includes('$("videoReportTime").textContent = "Report generated'));
 });
 
-test("video report includes the exact-file SHA-256 scope and extracted sample frames", () => {
+test("video report records sample counts but never embeds frame thumbnails", () => {
   assert.ok(script.includes('"SHA-256 | بصمة الملف": selectedMediaSha256'));
   assert.ok(script.includes('"Hash Scope | نطاق البصمة"'));
-  assert.ok(script.includes('frames.forEach((source, index) =>'));
-  assert.ok(script.includes('image.src = source'));
-  assert.ok(html.includes("Sample frames support human review only"));
+  assert.ok(script.includes('frames.length + " / 5'));
+  assert.ok(script.includes('$("frames").appendChild(card)'));
+  assert.ok(!script.includes('frames.forEach((source, index) =>'));
+  const videoReport = html.match(/<section class="panel result" id="videoResult"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  assert.ok(!videoReport.includes("frame-grid"));
+  assert.ok(!videoReport.includes("videoReportFrames"));
+  assert.ok(html.includes("Sample frames are available separately for human review"));
 });
 
 test("video report supports print and PDF through a report-only print view", () => {
@@ -88,13 +95,12 @@ test("video report is cleared when a new file is selected or the workflow is res
 });
 
 
-test("video report puts its observed outcome and recommended next step before the detailed fields", () => {
+test("video report keeps its concise processing note inside expandable evidence", () => {
   assert.ok(html.includes('id="videoReportSummary"'));
-  assert.ok(script.includes('const nextStep = "Next step: review the samples'));
-  assert.ok(script.includes("verify the source independently before relying on or sharing this video"));
-  assert.ok(script.includes("No authenticity or malware verdict was performed."));
-  assert.ok(html.includes('class="report-limitations"'));
-  assert.ok(html.includes("Sample frames support human review only"));
+  assert.ok(script.includes("No audio, AI-authenticity, malware, or link-security verdict was performed."));
+  assert.ok(script.includes("Review the samples separately and verify the video source independently"));
+  assert.ok(html.includes('id="videoEvidenceDisclosure"'));
+  assert.ok(html.includes("Sample frames are available separately for human review"));
 });
 
 test("EXIF panel is shown only for image selections and hidden for video or reset", () => {
@@ -115,6 +121,8 @@ test("image and video reports expose dedicated bilingual copy controls", () => {
 
 test("report clipboard export includes plain text, rich HTML, and Unicode bidi isolation", () => {
   assert.ok(script.includes("function reportClipboardContent(reportElement)"));
+  assert.ok(script.includes('reportElement.querySelectorAll(".result-status-card")'));
+  assert.ok(script.includes('clone.querySelectorAll("details").forEach(node => { node.open = true; })'));
   assert.ok(script.includes('"\\u2068" + value + "\\u2069"'));
   assert.ok(script.includes('"text/plain;charset=utf-8"'));
   assert.ok(script.includes('"text/html;charset=utf-8"'));
@@ -159,4 +167,59 @@ test("image URL inspection separates recognized metadata hosts from other URLs",
   assert.ok(result.urls.some(url => url.includes("example.test")));
   assert.ok(result.urls.some(url => url.includes("w3.org.example.test")));
   assert.ok(result.urls.some(url => url.includes("evil-w3.org")));
+});
+
+test("YouTube, image and video reports all lead with five independent result categories", () => {
+  for (const id of ["youtubeResultSummary", "imageResultSummary", "videoResultSummary"]) {
+    assert.ok(html.includes(`id="${id}"`), id + " must exist");
+  }
+  for (const key of ["AUDIO", "IMAGE / VIDEO", "VIRUSES / MALWARE", "LINK / PHISHING", "SOURCE / PUBLISHER"]) {
+    assert.ok(script.includes(`label:"${key}`), key + " must be represented");
+  }
+  assert.ok(script.includes("NOT ANALYZED"));
+  assert.ok(script.includes("NOT VERIFIED"));
+  assert.ok(script.includes("NOT SCANNED"));
+  assert.ok(script.includes("NOT CHECKED"));
+  assert.ok(script.includes("NOT IDENTIFIED"));
+});
+
+test("detailed report evidence is collapsed until requested and expanded for print or standalone view", () => {
+  for (const id of ["youtubeEvidenceDisclosure", "imageEvidenceDisclosure", "videoEvidenceDisclosure"]) {
+    assert.ok(html.includes(`<details id="${id}"`), id + " must be a details disclosure");
+    assert.ok(!html.includes(`<details id="${id}" open`), id + " must start collapsed");
+  }
+  assert.ok(script.includes('clone.querySelectorAll("details").forEach(element => { element.open = true; })'));
+  assert.ok(script.includes('disclosure.open = true'));
+  assert.ok(script.includes("function printYoutubeVerificationReport()"));
+});
+
+test("YouTube first result includes public publisher, publication date, and source URL", () => {
+  assert.ok(script.includes("Published by: "));
+  assert.ok(script.includes("Published: "));
+  assert.ok(script.includes("Source URL: "));
+  assert.ok(script.includes("URL FORMAT ONLY | التحقق من صيغة الرابط فقط"));
+  assert.ok(script.includes("No phishing reputation, destination-page, DNS, or antivirus scan was performed."));
+});
+
+test("image first result does not confuse local metadata with AI authenticity or malware scanning", () => {
+  assert.ok(script.includes('renderCoreResultSummary($("imageResultSummary")'));
+  assert.ok(script.includes("NOT VERIFIED. Local text indicators are not an AI-generation"));
+  assert.ok(script.includes("NOT SCANNED. This browser feature does not execute or scan the file"));
+  assert.ok(script.includes("NOT IDENTIFIED. Local file metadata does not establish a public publisher"));
+});
+
+test("video frame samples remain in the human-review area, not in the exported report", () => {
+  assert.ok(html.includes('id="frames"'));
+  assert.ok(!html.includes('id="videoReportFrames"'));
+  assert.ok(!script.includes('gallery.appendChild(card)'));
+  assert.ok(script.includes('$("frames").appendChild(card)'));
+});
+
+test("new file selection and reset clear first-result cards and close evidence disclosures", () => {
+  assert.ok(script.includes('$("videoResultSummary").replaceChildren()'));
+  assert.ok(script.includes('$("imageResultSummary").replaceChildren()'));
+  assert.ok(script.includes('$("videoEvidenceDisclosure").open = false'));
+  assert.ok(script.includes('$("imageEvidenceDisclosure").open = false'));
+  assert.ok(script.includes('$("youtubeResultSummary").replaceChildren()'));
+  assert.ok(script.includes('$("youtubeEvidenceDisclosure").open = false'));
 });
