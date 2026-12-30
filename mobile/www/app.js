@@ -52,6 +52,7 @@ function renderReport(){
  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
+ let coreResultDetails=[];
  const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
  const youtubeVideoOnly=youtubeOnly&&reportData.youtube.type==="video";
  const youtubeChannelOnly=youtubeOnly&&reportData.youtube.type==="channel";
@@ -128,11 +129,12 @@ function renderReport(){
    {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
    {key:"source",label:tr("SOURCE / PUBLISHER","المصدر / الناشر"),tone:sourceItem.tone||"unknown",...sourceItem}
   ];
+  coreResultDetails=items.map(item=>item.label+": "+item.detail);
   for(const item of items){
-   const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span"),detail=document.createElement("small");
-   card.className="safety-status-card safety-status-"+item.tone;card.dataset.category=item.key;
-   label.textContent=item.label;state.className="safety-status-value";state.textContent=item.state;detail.textContent=item.detail;
-   card.append(label,state,detail);safetyCards.appendChild(card);
+   const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span");
+   card.className="safety-status-card safety-status-"+item.tone;card.dataset.category=item.key;card.dataset.detail=item.detail;
+   label.textContent=item.label;state.className="safety-status-value";state.textContent=item.state;
+   card.append(label,state);safetyCards.appendChild(card);
   }
  }
   summary.classList.toggle("risk-review",hasRisk||onlyError);
@@ -142,6 +144,7 @@ function renderReport(){
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
   card.append(head,body);details.appendChild(card);
  }
+ if(coreResultDetails.length)add(tr("Core result explanations","شرح النتائج الأساسية"),tr("Coverage and limitations","نطاق الفحص والحدود"),coreResultDetails);
   if(hasChecks&&reportData.meta){add(tr("Report information","معلومات التقرير"),tr("Internal reference","مرجع داخلي"),[tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id,tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt]);}
   const y=reportData.youtube;
  if(y){
@@ -393,7 +396,7 @@ function buildCheckReportText(){
  const coreResults=Array.from(document.querySelectorAll("#safetyStatusCards .safety-status-card")).flatMap(card=>{
   const label=card.querySelector("strong")?.textContent.trim()||"CATEGORY";
   const state=card.querySelector(".safety-status-value")?.textContent.trim()||"NOT CHECKED";
-  const detail=card.querySelector("small")?.textContent.trim()||"";
+  const detail=card.dataset.detail||"";
   return [label+": "+state,...(detail?[detail]:[])];
  });
  const lines=[
