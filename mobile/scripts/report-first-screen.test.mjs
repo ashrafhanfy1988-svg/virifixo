@@ -35,6 +35,15 @@ test("source card presents public publisher facts with explicit ownership limits
   assert.match(app, /Public platform details do not prove account ownership or original authorship/);
 });
 
+test("first-view cards show only category and status while explanations stay in details", () => {
+  assert.match(app, /card\.append\(label,state\)/);
+  assert.match(app, /card\.dataset\.detail=item\.detail/);
+  assert.match(app, /Core result explanations/);
+  assert.match(app, /const detail=card\.dataset\.detail/);
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.doesNotMatch(report, /data-category="audio"[\s\S]*?<small>/);
+});
+
 test("exported report begins with the same core result categories before detailed evidence", () => {
   assert.match(app, /"CORE RESULTS",\s*\.\.\.coreResults,\s*"",\s*"DETAILED EVIDENCE"/);
   assert.match(app, /document\.querySelectorAll\("#safetyStatusCards \.safety-status-card"\)/);
