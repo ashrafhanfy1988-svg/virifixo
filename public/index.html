@@ -1375,6 +1375,15 @@ async function buildImageVerificationReport(file) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
+  $("imageEvidenceDisclosure").open = false;
+  renderCoreResultSummary($("imageResultSummary"), [
+    {label:"AUDIO | الصوت",state:"NOT APPLICABLE | لا ينطبق"},
+    {label:"IMAGE / VIDEO | الصورة / الفيديو",state:"NOT VERIFIED | لم يتم التحقق"},
+    {label:"VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة",state:"NOT SCANNED | لم يتم الفحص"},
+    {label:"LINK / PHISHING | الرابط والتصيد",state:"NOT CHECKED | لم يتم الفحص"},
+    {label:"SOURCE / PUBLISHER | المصدر والناشر",state:"NOT IDENTIFIED | لم يتم تحديده",summary:"Local file; no public publisher was identified | ملف محلي؛ لم يتم تحديد ناشر عام"}
+  ]);
+
   const image = document.createElement("img");
   image.className = "image-report-preview";
   image.src = currentFileURL || $("imagePreview").src;
@@ -1385,13 +1394,16 @@ async function buildImageVerificationReport(file) {
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
   const indicators = await inspectImageFileIndicators(file);
   const reportData = {
+    "Report ID | رقم التقرير": createReportId(),
+    "AI authenticity verdict | حكم أصالة الصورة بالذكاء الاصطناعي": "NOT VERIFIED. Local text indicators are not an AI-generation or forensic manipulation detector. | لم يتم التحقق. المؤشرات النصية المحلية ليست أداة لكشف التوليد بالذكاء الاصطناعي أو التلاعب الجنائي.",
     "AI generation assessment | تقييم التوليد بالذكاء الاصطناعي": indicators.aiIndicators.join(" "),
     "Natural camera-origin indicators | مؤشرات مصدر الكاميرا": indicators.cameraIndicators.join(" "),
     "Other URL-like strings for manual review | نصوص أخرى تشبه الروابط وتحتاج مراجعة يدوية": indicators.urls.length ? indicators.urls.join(" | ") + " | URL-like text is not proof of an active or malicious link. | النص الذي يشبه الرابط لا يثبت أنه رابط نشط أو ضار." : "No other URL-like strings were identified in the inspected portion. This does not rule out encoded or external references. | لم يتم تحديد نصوص أخرى تشبه الروابط ضمن الجزء المفحوص؛ ولا ينفي ذلك وجود مراجع مشفرة أو خارجية.",
     "Recognized metadata / standards references | مراجع بيانات وصفية ومعايير معروفة": indicators.metadataReferences.length ? indicators.metadataReferences.join(" | ") + " | These may be embedded standards, attribution, or certificate-service references; their presence alone is not evidence of a malicious link. | قد تكون مراجع معايير أو إسناد أو خدمات شهادات مضمّنة؛ ووجودها وحده ليس دليلاً على رابط ضار." : "No recognized metadata-reference hosts found in the inspected portion. | لم يتم العثور على نطاقات معروفة لمراجع البيانات الوصفية ضمن الجزء المفحوص.",
     "Suspicious active-content indicators | مؤشرات محتوى نشط مشبوه": indicators.activeMarkers.length ? indicators.activeMarkers.join(" | ") : "No listed script-like indicators found in the limited local text scan. This is not an antivirus scan. | لم تظهر المؤشرات النصية المحددة في الفحص المحلي المحدود؛ وهذا ليس فحصاً مضاداً للفيروسات.",
     "Malware / hacker assessment | تقييم البرمجيات الضارة أو الاختراق": "NOT SCANNED. This browser feature does not execute or scan the file with an antivirus engine. An image file alone cannot establish that a device or account was hacked. | لم يتم الفحص. هذه الميزة لا تفحص الملف بمحرك مضاد للفيروسات. ولا يثبت ملف الصورة وحده اختراق جهاز أو حساب.",
-    "Report ID | رقم التقرير": createReportId(),
+    "Link / phishing assessment | تقييم الرابط والتصيد": "NOT CHECKED. URL-like strings in file bytes are not treated as active destinations and no link reputation scan was run. | لم يتم الفحص. لا تُعامل النصوص المشابهة للروابط داخل بايتات الملف كوجهات نشطة، ولم يتم فحص سمعة أي رابط.",
+    "Source / publisher | المصدر والناشر": "NOT IDENTIFIED. Local file metadata does not establish a public publisher or original source. | لم يتم التحديد. البيانات الوصفية للملف المحلي لا تثبت ناشراً عاماً أو مصدراً أصلياً.",
     "File Name | اسم الملف": file.name,
     "File Type | نوع الملف": file.type || "Not available | غير متوفر",
     "File Size | حجم الملف": bytes(file.size),
