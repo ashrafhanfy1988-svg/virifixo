@@ -880,7 +880,7 @@ function report(title, data, thumbnailUrl) {
 
   const value = key => {
     const result = displayValue(data[key]);
-    return result === "Not available | غير متوفر" ? "" : result;
+    return result === "Not available | غير متوفر" || result === "Not publicly available | غير متاح علنياً" ? "" : result;
   };
   const checkType = value("Check Type").toLowerCase();
   const isVideo = checkType.includes("video");
