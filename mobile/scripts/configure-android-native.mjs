@@ -1,4 +1,4 @@
-// PDF export delegates pagination and PDF creation to Android's native print service.
+// PDF export delegates pagination and PDF creation to Android's native print service; success follows job completion.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
