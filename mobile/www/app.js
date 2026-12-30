@@ -44,7 +44,7 @@ function renderReport(){
  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
  const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
  const mediaOnly=!!reportData.media&&!reportData.youtube&&!hasUrlReview;
- const limitedUrlClear=hasUrlReview&&(verdictLines.some(line=>String(line).toUpperCase().includes("NO_OBVIOUS_FLAGS")||String(line).toUpperCase().includes("SAFE")));
+ const limitedUrlClear=hasUrlReview&&limitedClear;
  const outcome=document.createElement("strong"),next=document.createElement("p");
  outcome.textContent=!hasChecks?tr("NO RESULT YET — run a check to get findings.","لا توجد نتيجة بعد — ابدأ الفحص للحصول على معلومات.")
   :onlyError?tr("CHECK FAILED — no conclusion is available.","فشل الفحص — لا توجد نتيجة يمكن الاعتماد عليها.")
