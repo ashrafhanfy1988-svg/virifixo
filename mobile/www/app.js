@@ -35,8 +35,9 @@ function persistYoutubeReport(){
  }catch{}
 }
 function clearReportExcept(keep){
+ const keepKeys=new Set(Array.isArray(keep)?keep:[keep]);
  for(const key of ["youtube","youtubeError","media","mediaKind","safeLink","qr","qrImage"]){
-  if(key!==keep)reportData[key]=null;
+  if(!keepKeys.has(key))reportData[key]=null;
  }
  reportData.meta=null;
  persistYoutubeReport();
@@ -629,7 +630,7 @@ analyzeButton.addEventListener("click",async()=>{
 
 window.addEventListener("virifixo:analysis-complete",event=>{
  const source=event.detail&&event.detail.source;
- const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
+ const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?["qr","qrImage"]:source==="QR image"?"qrImage":null;
  if(keep)clearReportExcept(keep);
  beginReport();renderReport();go("report");
 });
