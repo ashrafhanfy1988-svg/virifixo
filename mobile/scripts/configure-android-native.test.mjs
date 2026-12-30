@@ -44,8 +44,12 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /removeView\(virifixoPdfWebView\)/);
   assert.match(output, /VIRIFIXO_PDF_SAVE_REQUEST/);
   assert.match(output, /application\/pdf/);
-  assert.match(output, /document.writeTo\(stream\)/);
-  assert.match(output, /PDF file created successfully/);
+  assert.match(output, /onLayoutFinished/);
+  assert.match(output, /onWriteFinished/);
+  assert.match(output, /getPageCount\\(\\) <= 0/);
+  assert.match(output, /The saved file is empty or is not a valid PDF/);
+  assert.match(output, /PDF created and verified/);
+  assert.doesNotMatch(output, /PdfDocument/);
   assert.match(output, /onActivityResult/);
   assert.equal(patchMainActivity(output), output);
 });
@@ -98,7 +102,11 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /removeView\(virifixoPdfWebView\)/);
   assert.match(once, /VIRIFIXO_PDF_SAVE_REQUEST/);
   assert.match(once, /application\/pdf/);
-  assert.match(once, /document.writeTo\(stream\)/);
-  assert.match(once, /PDF file created successfully/);
+  assert.match(once, /onLayoutFinished/);
+  assert.match(once, /onWriteFinished/);
+  assert.match(once, /getPageCount\\(\\) <= 0/);
+  assert.match(once, /The saved file is empty or is not a valid PDF/);
+  assert.match(once, /PDF created and verified/);
+  assert.doesNotMatch(once, /PdfDocument/);
   assert.match(once, /Report saved successfully/);
 });
