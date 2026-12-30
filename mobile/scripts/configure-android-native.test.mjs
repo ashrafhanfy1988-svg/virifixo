@@ -1,3 +1,4 @@
+// Regression coverage for native Android PDF pagination and post-write validation.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { patchManifest, patchMainActivity, patchGradle } from "./configure-android-native.mjs";
