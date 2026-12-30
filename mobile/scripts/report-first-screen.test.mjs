@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const app = readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../www/index.html", import.meta.url), "utf8");
+
+test("YouTube-only report leads with the actual scope of the check", () => {
+  assert.match(app, /PUBLIC VIDEO METADATA ONLY — SAFETY AND AUTHENTICITY NOT VERIFIED/);
+  assert.match(app, /does not scan the video or link for malware, or detect AI edits/);
+  assert.match(app, /PUBLIC CHANNEL DETAILS ONLY — ACCOUNT OWNERSHIP NOT VERIFIED/);
+});
+
+test("the first result separates the five user-facing evidence categories", () => {
+  for (const key of ["audio", "visual", "malware", "link", "source"]) {
+    assert.match(app, new RegExp(`key:"${key}"`));
+    assert.match(html, new RegExp(`data-category="${key}"`));
+  }
+  assert.match(app, /NOT ANALYZED/);
+  assert.match(app, /NOT SCANNED/);
+  assert.match(app, /NO OBVIOUS FLAGS — LIMITED CHECK/);
+  assert.match(app, /QR DECODED — LINK NOT CHECKED/);
+});
+
+test("local image and video reports never imply antivirus or AI analysis", () => {
+  assert.match(app, /AI-generation \/ manipulation analysis: NOT TESTED/);
+  assert.match(app, /Malware scan: NOT PERFORMED/);
+  assert.match(app, /Audio analysis: NOT PERFORMED/);
+  assert.match(app, /reportData.mediaKind=file.type.startsWith\("image\/"\)/);
+});
+
+test("source card presents public publisher facts with explicit ownership limits", () => {
+  assert.match(app, /Published by: /);
+  assert.match(app, /Published on: /);
+  assert.match(app, /Public platform details do not prove account ownership or original authorship/);
+});
+
+test("first-view cards show category and status, with concise public publisher facts only", () => {
+  assert.match(app, /card\.append\(label,state\)/);
+  assert.match(app, /card\.dataset\.detail=item\.detail/);
+  assert.match(app, /summary:sourceSummary/);
+  assert.match(app, /if\(item\.summary\)\{const summaryLine=document\.createElement\("small"\)/);
+  assert.match(app, /Published by: /);
+  assert.match(app, /Published: /);
+  assert.match(app, /Core result explanations/);
+  assert.match(app, /const detail=card\.dataset\.detail/);
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.doesNotMatch(report, /data-category="audio"[\s\S]*?<small>/);
+});
+
+test("exported report begins with the same core result categories before detailed evidence", () => {
+  assert.match(app, /"CORE RESULTS",\s*\.\.\.coreResults,\s*"",\s*"DETAILED EVIDENCE"/);
+  assert.match(app, /document\.querySelectorAll\("#safetyStatusCards \.safety-status-card"\)/);
+});
+
+
+test("each new check clears stale results from other media and security sections", () => {
+  assert.match(app, /function clearReportExcept\(keep\)/);
+  assert.match(app, /clearReportExcept\("youtube"\);beginReport\(\)/);
+  assert.match(app, /clearReportExcept\("media"\);beginReport\(\)/);
+  assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?\["qr","qrImage"\]:source==="QR image"\?"qrImage":null/);
+  assert.match(app, /Account compromise is not checked or monitored/);
+});
+
+test("limited URL and QR checks are not described as antivirus or destination verification", () => {
+  assert.match(app, /A URL-text review is not a virus scan/);
+  assert.match(app, /Destination reputation and page contents were not scanned/);
+  assert.match(app, /No URL or QR security review has been run for this report/);
+});
