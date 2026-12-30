@@ -40,6 +40,8 @@ function renderReport(){
  const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
+ const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
+ const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
  const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
@@ -65,10 +67,8 @@ function renderReport(){
  const safetyCards=document.getElementById("safetyStatusCards");
  if(safetyCards){
   safetyCards.replaceChildren();
-  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
   const dangerVerdict=parsedVerdicts.some(value=>value==="HIGH_RISK"||value==="BLOCK");
   const warningVerdict=parsedVerdicts.some(value=>["REVIEW","CAUTION","SENSITIVE","INVALID","REJECTED"].includes(value));
-  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
   const safetyTone=dangerVerdict?"danger":warningVerdict?"warning":limitedClear?"safe":"unknown";
   const safetyState=dangerVerdict?tr("HIGH-RISK INDICATOR","مؤشر خطر مرتفع")
    :warningVerdict?tr("REVIEW NEEDED","يتطلب المراجعة")
@@ -83,6 +83,8 @@ function renderReport(){
    :mediaOnly?tr("This file was not scanned by an antivirus engine. VIRIFIXO cannot confirm that it is free of viruses or malware.","لم يُفحص هذا الملف بمحرك مضاد للفيروسات. لا يستطيع VIRIFIXO تأكيد خلوه من الفيروسات أو البرمجيات الضارة.")
    :reportData.youtube?tr("YouTube public metadata does not scan the video or its destination for malware. No antivirus scan was performed.","بيانات YouTube العامة لا تفحص الفيديو أو وجهته ضد البرمجيات الضارة. لم يُنفذ فحص مضاد للفيروسات.")
    :tr("No antivirus or malware scan has been performed. Safety cannot be confirmed.","لم يُنفذ فحص للفيروسات أو البرمجيات الضارة. لا يمكن تأكيد الأمان.");
+  const accountLimit=tr("Account compromise is not checked or monitored.","لم يتم فحص اختراق الحساب أو مراقبته.");
+  const completeSafetyDetail=safetyDetail+" "+accountLimit;
   const y=reportData.youtube,video=!!(y&&y.type==="video"),stats=(y&&y.statistics)||{};
   const sourceFacts=y?[
    video&&y.title?tr("Video: ","الفيديو: ")+y.title:null,
@@ -92,7 +94,7 @@ function renderReport(){
   ].filter(Boolean).join(" · "):"";
   const sourceCaveat=tr("These are public platform details, not proof of account ownership or original authorship.","هذه بيانات عامة من المنصة، وليست دليلاً على ملكية الحساب أو هوية صانع المحتوى الأصلي.");
   const items=[
-   {key:"safe",label:tr("SAFETY","الأمان"),tone:hasUrlReview?safetyTone:"unknown",state:hasUrlReview?safetyState:tr("NOT SCANNED FOR MALWARE","لم يُفحص ضد الفيروسات"),detail:safetyDetail},
+   {key:"safe",label:tr("SAFETY","الأمان"),tone:hasUrlReview?safetyTone:"unknown",state:hasUrlReview?safetyState:tr("NOT SCANNED FOR MALWARE","لم يُفحص ضد الفيروسات"),detail:completeSafetyDetail},
    {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),tone:"unknown",state:tr("NOT ANALYZED","لم يتم التحليل"),detail:tr("AI-generated or manipulated media detection has not been performed. The available metadata does not establish whether this content is original.","لم يُنفذ كشف المحتوى المولّد أو المعدّل بالذكاء الاصطناعي. البيانات المتاحة لا تثبت ما إذا كان المحتوى أصلياً.")},
    {key:"source",label:tr("SOURCE","المصدر"),tone:y?"warning":"unknown",state:y?tr("PUBLIC PUBLISHER DETAILS FOUND","عُثر على بيانات الناشر العامة"):tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:y?(sourceFacts?sourceFacts+" · ":"")+sourceCaveat:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")}
   ];
