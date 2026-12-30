@@ -41,17 +41,27 @@ function renderReport(){
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
+ const hasUrlReview=!!(reportData.safeLink||reportData.qr);
+ const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
+ const mediaOnly=!!reportData.media&&!reportData.youtube&&!hasUrlReview;
+ const limitedUrlClear=hasUrlReview&&(verdictLines.some(line=>String(line).toUpperCase().includes("NO_OBVIOUS_FLAGS")||String(line).toUpperCase().includes("SAFE")));
  const outcome=document.createElement("strong"),next=document.createElement("p");
- outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
-  :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
-  :hasRisk?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
-  :tr("LIMITED REVIEW","مراجعة محدودة");
- next.textContent=!hasChecks?tr("Next action: run a YouTube, media, SafeLink or QR check.","الخطوة التالية: نفّذ فحص YouTube أو الوسائط أو SafeLink أو QR.")
-  :onlyError?tr("Next action: retry when the connection is available. Do not treat this error as a safe result.","الخطوة التالية: أعد المحاولة عند توفر الاتصال. لا تعتبر الخطأ نتيجة أمان.")
-  :hasRisk?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
-  :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
+ outcome.textContent=!hasChecks?tr("NO RESULT YET — run a check to get findings.","لا توجد نتيجة بعد — ابدأ الفحص للحصول على معلومات.")
+  :onlyError?tr("CHECK FAILED — no conclusion is available.","فشل الفحص — لا توجد نتيجة يمكن الاعتماد عليها.")
+  :hasRisk?tr("WARNING — review the risk indicators before opening or sharing.","تحذير — راجع مؤشرات الخطر قبل الفتح أو المشاركة.")
+  :youtubeOnly?tr("PUBLIC METADATA ONLY — VIDEO SAFETY AND AUTHENTICITY NOT VERIFIED","بيانات نشر عامة فقط — أمان الفيديو وأصالته غير متحقق منهما")
+  :mediaOnly?tr("FILE REVIEW ONLY — VIRUS AND AI SCANS NOT PERFORMED","مراجعة ملف فقط — لم يُفحص ضد الفيروسات أو التلاعب بالذكاء الاصطناعي")
+  :limitedUrlClear?tr("NO OBVIOUS URL FLAGS — LIMITED CHECK ONLY","لم تظهر مؤشرات واضحة في الرابط — فحص محدود فقط")
+  :tr("LIMITED REVIEW — see the findings below","مراجعة محدودة — راجع النتائج أدناه");
+ next.textContent=!hasChecks?tr("Choose the item you want to check, then run its analysis.","اختر العنصر الذي تريد فحصه ثم ابدأ التحليل.")
+  :onlyError?tr("Retry the check when the connection is available. A failed request is not a safe result.","أعد الفحص عند توفر الاتصال. فشل الطلب لا يعني أن المحتوى آمن.")
+  :hasRisk?tr("Pause before opening or sharing. Review the exact indicators and verify the source independently.","توقف قبل الفتح أو المشاركة. راجع المؤشرات المحددة وتحقق من المصدر بشكل مستقل.")
+  :youtubeOnly?tr("The report identifies public publisher details only. It does not scan the video or link for malware, or detect AI edits.","يعرض التقرير بيانات الناشر العامة فقط. لا يفحص الفيديو أو الرابط ضد البرمجيات الضارة ولا يكشف تعديلات الذكاء الاصطناعي.")
+  :mediaOnly?tr("File metadata and SHA-256 do not prove a file is safe or original. No antivirus or AI-manipulation detector ran.","البيانات الوصفية وبصمة SHA-256 لا تثبتان أن الملف آمن أو أصلي. لم يعمل فحص مضاد فيروسات أو كاشف تلاعب بالذكاء الاصطناعي.")
+  :limitedUrlClear?tr("Only limited URL/QR text patterns were reviewed. No antivirus scan or destination reputation check was performed.","تمت مراجعة أنماط نص الرابط أو QR المحدودة فقط. لم يُنفذ فحص فيروسات أو فحص لسمعة وجهة الرابط.")
+  :tr("Open the findings below to see what was actually checked and what remains unknown.","افتح النتائج أدناه لمعرفة ما تم فحصه فعلياً وما لا يزال غير معروف.");
  summary.append(outcome);
- if(!hasChecks||onlyError||hasRisk)summary.append(next);
+ if(hasChecks)summary.append(next);
  const safetyCards=document.getElementById("safetyStatusCards");
  if(safetyCards){
   safetyCards.replaceChildren();
@@ -64,8 +74,6 @@ function renderReport(){
    :warningVerdict?tr("REVIEW NEEDED","يتطلب المراجعة")
    :limitedClear?tr("NO FLAGS IN LIMITED CHECK","لا مؤشرات في الفحص المحدود")
    :tr("NOT CHECKED FOR MALWARE","لم يُفحص ضد الفيروسات");
-  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
-  const mediaOnly=!!reportData.media&&!reportData.youtube&&!hasUrlReview;
   const safetyDetail=hasUrlReview
    ?(dangerVerdict?tr("A high-risk or block indicator was found in the URL/QR review.","ظهر مؤشر خطر مرتفع أو حظر في مراجعة الرابط أو QR.")
     :warningVerdict?tr("The URL/QR review found indicators that need attention.","وجدت مراجعة الرابط أو QR مؤشرات تستدعي الانتباه.")
