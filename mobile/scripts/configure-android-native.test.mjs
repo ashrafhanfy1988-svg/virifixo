@@ -36,6 +36,10 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /VIRIFIXOAndroid/);
   assert.match(output, /ACTION_CREATE_DOCUMENT/);
   assert.match(output, /createPrintDocumentAdapter/);
+  assert.match(output, /VIRIFIXO_PDF_SAVE_REQUEST/);
+  assert.match(output, /application\/pdf/);
+  assert.match(output, /onWriteFinished/);
+  assert.match(output, /PDF file created successfully/);
   assert.match(output, /onActivityResult/);
   assert.equal(patchMainActivity(output), output);
 });
@@ -80,5 +84,9 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /printReport/);
   assert.match(once, /ACTION_CREATE_DOCUMENT/);
   assert.match(once, /createPrintDocumentAdapter/);
+  assert.match(once, /VIRIFIXO_PDF_SAVE_REQUEST/);
+  assert.match(once, /application\/pdf/);
+  assert.match(once, /onWriteFinished/);
+  assert.match(once, /PDF file created successfully/);
   assert.match(once, /Report saved successfully/);
 });
