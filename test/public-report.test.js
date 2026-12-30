@@ -74,7 +74,9 @@ test("video report records sample counts but never embeds frame thumbnails", () 
   assert.ok(script.includes('frames.length + " / 5'));
   assert.ok(script.includes('$("frames").appendChild(card)'));
   assert.ok(!script.includes('frames.forEach((source, index) =>'));
-  const videoReport = html.match(/<section class="panel result" id="videoResult"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const videoStart = html.indexOf('<section class="panel result" id="videoResult"');
+  const videoEnd = html.indexOf("</section>", videoStart);
+  const videoReport = videoStart >= 0 && videoEnd > videoStart ? html.slice(videoStart, videoEnd + 10) : "";
   assert.ok(!videoReport.includes("frame-grid"));
   assert.ok(!videoReport.includes("videoReportFrames"));
   assert.ok(html.includes("Sample frames are available separately for human review"));
