@@ -30,7 +30,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .threat-warning{background:#3b1015;border:2px solid #ef4444;border-radius:14px;padding:16px;margin:13px 0;color:#fff}.threat-warning h2{color:#fecaca}.threat-warning p{color:#fee2e2}.threat-warning strong{color:#fff}.threat-warning .threat-label{display:inline-block;background:#7f1d1d;border:1px solid #fca5a5;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;margin:4px 0 10px}
 .status{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
 .safety-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}@media(min-width:720px){.safety-status-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.safety-status-card{min-width:0;display:flex;flex-direction:column;gap:7px;padding:12px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:center;overflow-wrap:anywhere}
+.safety-status-card{min-width:0;display:flex;flex-direction:column;gap:5px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:center;overflow-wrap:anywhere}
 .safety-status-card strong{font-size:14px;letter-spacing:.5px}
 .safety-status-value{font-size:11px;font-weight:800;color:var(--gold)}
 .safety-status-card small{font-size:10px;line-height:1.45;color:var(--muted)}
@@ -170,11 +170,11 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
  <div id="reportSummary" class="report-summary" aria-live="polite">No checks have been completed yet.</div>
  <div id="safetyStatusCards" class="safety-status-grid" aria-label="Five core report result categories">
-  <article class="safety-status-card safety-status-unknown" data-category="audio"><strong>AUDIO</strong><span class="safety-status-value">NOT CHECKED</span><small>Audio authenticity has not been analyzed.</small></article>
-  <article class="safety-status-card safety-status-unknown" data-category="visual"><strong>IMAGE / VIDEO</strong><span class="safety-status-value">NOT CHECKED</span><small>Visual authenticity and AI manipulation have not been analyzed.</small></article>
-  <article class="safety-status-card safety-status-unknown" data-category="malware"><strong>VIRUSES / MALWARE</strong><span class="safety-status-value">NOT SCANNED</span><small>No antivirus engine has scanned this item.</small></article>
-  <article class="safety-status-card safety-status-unknown" data-category="link"><strong>LINK / PHISHING</strong><span class="safety-status-value">NOT CHECKED</span><small>No URL or QR security review has been run.</small></article>
-  <article class="safety-status-card safety-status-unknown" data-category="source"><strong>SOURCE / PUBLISHER</strong><span class="safety-status-value">NOT IDENTIFIED</span><small>No public publishing-source details have been retrieved.</small></article>
+  <article class="safety-status-card safety-status-unknown" data-category="audio"><strong>AUDIO</strong><span class="safety-status-value">NOT CHECKED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="visual"><strong>IMAGE / VIDEO</strong><span class="safety-status-value">NOT CHECKED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="malware"><strong>VIRUSES / MALWARE</strong><span class="safety-status-value">NOT SCANNED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="link"><strong>LINK / PHISHING</strong><span class="safety-status-value">NOT CHECKED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="source"><strong>SOURCE / PUBLISHER</strong><span class="safety-status-value">NOT IDENTIFIED</span></article>
  </div>
  <div class="card" id="reportActions">
   <h2 data-en="Report actions" data-ar="إجراءات التقرير">Report actions</h2>
