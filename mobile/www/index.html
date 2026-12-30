@@ -46,7 +46,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .evidence-disclosure>summary{cursor:pointer;font-weight:750;color:var(--cyan);padding:3px}
 .evidence-disclosure[open]>summary{margin-bottom:12px}
 @media(max-width:360px){.safety-status-grid{gap:6px}.safety-status-card{padding:10px 5px}.safety-status-card strong{font-size:12px}.safety-status-value{font-size:10px}}
-.risk-review{border:1px solid #d6a33d;background:#392e18;color:#ffedc2}.risk-review p{color:#ffedc2}.risk-review strong{color:#fff0c2}
+.risk-review{border:1px solid #d6a33d;background:#392e18;color:#ffedc2}.risk-review p{color:#ffedc2}.risk-review strong{color:#fff0c2}.report-summary{margin:8px 0 4px;padding:0;border:0;background:transparent;color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}.report-summary strong{font-weight:750}.report-summary p{margin:6px 0 0;font-size:12px}.report-summary.risk-review{padding:8px 10px;border:1px solid #d6a33d;border-inline-start-width:3px;border-radius:8px;background:#392e18;color:#ffedc2}.report-summary.risk-review p{color:#ffedc2}
 .preview{max-width:100%;max-height:270px;display:block;margin:12px auto;border-radius:10px}
 .youtube-player-shell{width:100%;aspect-ratio:16/9;background:#050b14;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
 .youtube-player-shell iframe{width:100%;height:100%;border:0;display:block}
@@ -168,7 +168,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
  <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
- <div id="reportSummary" class="status risk-review" aria-live="polite">No checks have been completed yet.</div>
+ <div id="reportSummary" class="report-summary" aria-live="polite">No checks have been completed yet.</div>
  <div id="safetyStatusCards" class="safety-status-grid" aria-label="Safety status categories">
   <article class="safety-status-card safety-status-unknown" data-category="safe"><strong>SAFETY</strong><span class="safety-status-value">NOT CHECKED</span><small>Virus scan not performed; account compromise not checked.</small></article>
   <article class="safety-status-card safety-status-unknown" data-category="authenticity"><strong>AUTHENTICITY</strong><span class="safety-status-value">NOT CHECKED</span><small>No AI, deepfake or forensic manipulation detector is connected.</small></article>

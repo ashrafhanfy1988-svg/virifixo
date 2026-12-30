@@ -39,39 +39,68 @@ function renderReport(){
  details.replaceChildren();summary.replaceChildren();
  const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
- const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
+ const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";});
+ const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
+ const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
- const outcome=document.createElement("strong"),next=document.createElement("p"),meta=document.createElement("small");
- outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
-  :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
-  :hasRisk?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
-  :tr("PARTIAL REVIEW — only the checks listed below were performed.","مراجعة جزئية — تم تنفيذ الفحوص الموضحة أدناه فقط.");
- next.textContent=!hasChecks?tr("Next action: run a YouTube, media, SafeLink or QR check.","الخطوة التالية: نفّذ فحص YouTube أو الوسائط أو SafeLink أو QR.")
-  :onlyError?tr("Next action: retry when the connection is available. Do not treat this error as a safe result.","الخطوة التالية: أعد المحاولة عند توفر الاتصال. لا تعتبر الخطأ نتيجة أمان.")
-  :hasRisk?tr("Next action: pause before opening or sharing the item; review the indicators and verify the source independently.","الخطوة التالية: توقف قبل فتح العنصر أو مشاركته؛ راجع المؤشرات وتحقق من المصدر بشكل مستقل.")
-  :tr("Next action: review the details and limitations; verify important claims through independent trusted sources.","الخطوة التالية: راجع التفاصيل والحدود، وتحقق من الادعاءات المهمة عبر مصادر مستقلة موثوقة.");
- summary.append(outcome,next);
+ const hasUrlReview=!!(reportData.safeLink||reportData.qr);
+ const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
+ const youtubeVideoOnly=youtubeOnly&&reportData.youtube.type==="video";
+ const youtubeChannelOnly=youtubeOnly&&reportData.youtube.type==="channel";
+ const mediaOnly=!!reportData.media&&!reportData.youtube&&!hasUrlReview;
+ const limitedUrlClear=hasUrlReview&&limitedClear;
+ const outcome=document.createElement("strong"),next=document.createElement("p");
+ outcome.textContent=!hasChecks?tr("NO RESULT YET — run a check to get findings.","لا توجد نتيجة بعد — ابدأ الفحص للحصول على معلومات.")
+  :onlyError?tr("CHECK FAILED — no conclusion is available.","فشل الفحص — لا توجد نتيجة يمكن الاعتماد عليها.")
+  :hasRisk?tr("WARNING — review the risk indicators before opening or sharing.","تحذير — راجع مؤشرات الخطر قبل الفتح أو المشاركة.")
+  :youtubeVideoOnly?tr("PUBLIC VIDEO METADATA ONLY — SAFETY AND AUTHENTICITY NOT VERIFIED","بيانات فيديو عامة فقط — الأمان والأصالة غير متحقق منهما")
+  :youtubeChannelOnly?tr("PUBLIC CHANNEL DETAILS ONLY — ACCOUNT OWNERSHIP NOT VERIFIED","بيانات القناة العامة فقط — ملكية الحساب غير متحقق منها")
+  :mediaOnly?tr("FILE REVIEW ONLY — VIRUS AND AI SCANS NOT PERFORMED","مراجعة ملف فقط — لم يُفحص ضد الفيروسات أو التلاعب بالذكاء الاصطناعي")
+  :limitedUrlClear?tr("NO OBVIOUS URL FLAGS — LIMITED CHECK ONLY","لم تظهر مؤشرات واضحة في الرابط — فحص محدود فقط")
+  :tr("LIMITED REVIEW — see the findings below","مراجعة محدودة — راجع النتائج أدناه");
+ next.textContent=!hasChecks?tr("Choose the item you want to check, then run its analysis.","اختر العنصر الذي تريد فحصه ثم ابدأ التحليل.")
+  :onlyError?tr("Retry the check when the connection is available. A failed request is not a safe result.","أعد الفحص عند توفر الاتصال. فشل الطلب لا يعني أن المحتوى آمن.")
+  :hasRisk?tr("Pause before opening or sharing. Review the exact indicators and verify the source independently.","توقف قبل الفتح أو المشاركة. راجع المؤشرات المحددة وتحقق من المصدر بشكل مستقل.")
+  :youtubeVideoOnly?tr("The report identifies public publisher details only. It does not scan the video or link for malware, or detect AI edits.","يعرض التقرير بيانات الناشر العامة فقط. لا يفحص الفيديو أو الرابط ضد البرمجيات الضارة ولا يكشف تعديلات الذكاء الاصطناعي.")
+  :youtubeChannelOnly?tr("Public channel fields do not verify account ownership, account security, or the identity of the original creator.","بيانات القناة العامة لا تثبت ملكية الحساب أو أمانه أو هوية صانع المحتوى الأصلي.")
+  :mediaOnly?tr("File metadata and SHA-256 do not prove a file is safe or original. No antivirus or AI-manipulation detector ran.","البيانات الوصفية وبصمة SHA-256 لا تثبتان أن الملف آمن أو أصلي. لم يعمل فحص مضاد فيروسات أو كاشف تلاعب بالذكاء الاصطناعي.")
+  :limitedUrlClear?tr("Only limited URL/QR text patterns were reviewed. No antivirus scan or destination reputation check was performed.","تمت مراجعة أنماط نص الرابط أو QR المحدودة فقط. لم يُنفذ فحص فيروسات أو فحص لسمعة وجهة الرابط.")
+  :tr("Open the findings below to see what was actually checked and what remains unknown.","افتح النتائج أدناه لمعرفة ما تم فحصه فعلياً وما لا يزال غير معروف.");
+ summary.append(outcome);
+ if(hasChecks)summary.append(next);
  const safetyCards=document.getElementById("safetyStatusCards");
  if(safetyCards){
   safetyCards.replaceChildren();
-  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
   const dangerVerdict=parsedVerdicts.some(value=>value==="HIGH_RISK"||value==="BLOCK");
   const warningVerdict=parsedVerdicts.some(value=>["REVIEW","CAUTION","SENSITIVE","INVALID","REJECTED"].includes(value));
-  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
-  const safetyTone=dangerVerdict?"danger":warningVerdict?"warning":limitedClear?"safe":"unknown";
+  const safetyTone=dangerVerdict?"danger":warningVerdict?"warning":"unknown";
   const safetyState=dangerVerdict?tr("HIGH-RISK INDICATOR","مؤشر خطر مرتفع")
    :warningVerdict?tr("REVIEW NEEDED","يتطلب المراجعة")
    :limitedClear?tr("NO FLAGS IN LIMITED CHECK","لا مؤشرات في الفحص المحدود")
    :tr("NOT CHECKED FOR MALWARE","لم يُفحص ضد الفيروسات");
-  const safetyDetail=(dangerVerdict?tr("A high-risk or block indicator was found in the local URL/QR review.","ظهر مؤشر خطر مرتفع أو حظر في مراجعة الرابط أو QR محلياً.")
-   :warningVerdict?tr("One or more URL/QR indicators need review.","توجد مؤشرات في الرابط أو QR تستدعي المراجعة.")
-   :limitedClear?tr("No obvious indicators were found by the limited URL/QR text check. This does not prove the destination or file is safe.","لم تظهر مؤشرات واضحة في فحص نص الرابط أو QR المحدود. هذا لا يثبت سلامة الوجهة أو الملف.")
-   :tr("The URL/QR safety review has not established a result.","لم تحسم مراجعة أمان الرابط أو QR النتيجة."))
-   +" "+tr("Virus / malware scan: NOT PERFORMED. Account compromise: NOT CHECKED.","فحص الفيروسات: لم يُنفذ. اختراق الحساب: لم يُفحص.");
+  const safetyDetail=hasUrlReview
+   ?(dangerVerdict?tr("A high-risk or block indicator was found in the URL/QR review.","ظهر مؤشر خطر مرتفع أو حظر في مراجعة الرابط أو QR.")
+    :warningVerdict?tr("The URL/QR review found indicators that need attention.","وجدت مراجعة الرابط أو QR مؤشرات تستدعي الانتباه.")
+    :limitedClear?tr("The limited URL/QR text check found no obvious flags. This does not prove the destination is safe.","لم يجد فحص نص الرابط أو QR المحدود مؤشرات واضحة. هذا لا يثبت سلامة الوجهة.")
+    :tr("The URL/QR review did not produce a clear safety verdict.","لم تنتج مراجعة الرابط أو QR حكماً واضحاً على الأمان."))
+    +" "+tr("No antivirus scan was performed.","لم يُنفذ فحص مضاد للفيروسات.")
+   :mediaOnly?tr("This file was not scanned by an antivirus engine. VIRIFIXO cannot confirm that it is free of viruses or malware.","لم يُفحص هذا الملف بمحرك مضاد للفيروسات. لا يستطيع VIRIFIXO تأكيد خلوه من الفيروسات أو البرمجيات الضارة.")
+   :reportData.youtube?tr("YouTube public metadata does not scan the video or its destination for malware. No antivirus scan was performed.","بيانات YouTube العامة لا تفحص الفيديو أو وجهته ضد البرمجيات الضارة. لم يُنفذ فحص مضاد للفيروسات.")
+   :tr("No antivirus or malware scan has been performed. Safety cannot be confirmed.","لم يُنفذ فحص للفيروسات أو البرمجيات الضارة. لا يمكن تأكيد الأمان.");
+  const accountLimit=tr("Account compromise is not checked or monitored.","لم يتم فحص اختراق الحساب أو مراقبته.");
+  const completeSafetyDetail=safetyDetail+" "+accountLimit;
+  const y=reportData.youtube,video=!!(y&&y.type==="video"),stats=(y&&y.statistics)||{};
+  const sourceFacts=y?[
+   video&&y.title?tr("Video: ","الفيديو: ")+y.title:null,
+   y.channelTitle?(video?tr("Published by: ","حساب النشر: "):tr("Channel: ","القناة: "))+y.channelTitle:null,
+   video&&stats.publishDate?tr("Published on: ","تاريخ النشر: ")+stats.publishDate:null,
+   !video&&stats.subscribers!=null?tr("Public subscribers: ","المشتركون المعلنون: ")+stats.subscribers:null
+  ].filter(Boolean).join(" · "):"";
+  const sourceCaveat=tr("These are public platform details, not proof of account ownership or original authorship.","هذه بيانات عامة من المنصة، وليست دليلاً على ملكية الحساب أو هوية صانع المحتوى الأصلي.");
   const items=[
-   {key:"safe",label:tr("SAFETY","الأمان"),tone:safetyTone,state:safetyState,detail:safetyDetail},
-   {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),tone:"unknown",state:tr("NOT CHECKED","لم يُفحص"),detail:tr("No AI, deepfake or forensic manipulation detector is connected.","لا توجد أداة متصلة لكشف التوليد بالذكاء الاصطناعي أو التزييف العميق أو التلاعب الجنائي.")},
-   {key:"source",label:tr("SOURCE","المصدر"),tone:reportData.youtube?"warning":"unknown",state:reportData.youtube?tr("PUBLISHER IDENTIFIED","تم التعرف على حساب النشر"):tr("NOT CHECKED","لم يُفحص"),detail:reportData.youtube?tr("Public platform metadata only. The original creator and account ownership are not verified.","بيانات عامة من المنصة فقط. لم يتم التحقق من صانع المحتوى الأصلي أو ملكية الحساب."):tr("No public publishing-source metadata has been retrieved yet.","لم يتم استرجاع بيانات عامة عن مصدر النشر بعد.")}
+   {key:"safe",label:tr("SAFETY","الأمان"),tone:hasUrlReview?safetyTone:"unknown",state:hasUrlReview?safetyState:tr("NOT SCANNED FOR MALWARE","لم يُفحص ضد الفيروسات"),detail:completeSafetyDetail},
+   {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),tone:"unknown",state:tr("NOT ANALYZED","لم يتم التحليل"),detail:tr("AI-generated or manipulated media detection has not been performed. The available metadata does not establish whether this content is original.","لم يُنفذ كشف المحتوى المولّد أو المعدّل بالذكاء الاصطناعي. البيانات المتاحة لا تثبت ما إذا كان المحتوى أصلياً.")},
+   {key:"source",label:tr("SOURCE","المصدر"),tone:y?"warning":"unknown",state:y?tr("PUBLIC PUBLISHER DETAILS FOUND","عُثر على بيانات الناشر العامة"):tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:y?(sourceFacts?sourceFacts+" · ":"")+sourceCaveat:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")}
   ];
   for(const item of items){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span"),detail=document.createElement("small");
@@ -80,15 +109,15 @@ function renderReport(){
    card.append(label,state,detail);safetyCards.appendChild(card);
   }
  }
- if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
- summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
+  summary.classList.toggle("risk-review",hasRisk||onlyError);
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
   card.append(head,body);details.appendChild(card);
  }
- const y=reportData.youtube;
+  if(hasChecks&&reportData.meta){add(tr("Report information","معلومات التقرير"),tr("Internal reference","مرجع داخلي"),[tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id,tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt]);}
+  const y=reportData.youtube;
  if(y){
   const video=y.type==="video",stats=y.statistics||{};
   const lead=video?tr("Public video and publishing-account metadata retrieved; original authorship and authenticity are NOT VERIFIED.","تم استلام بيانات الفيديو وحساب النشر العامة؛ لم يتم التحقق من صانع المحتوى الأصلي أو أصالة الفيديو.")
