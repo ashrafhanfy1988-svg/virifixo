@@ -35,9 +35,13 @@ test("source card presents public publisher facts with explicit ownership limits
   assert.match(app, /Public platform details do not prove account ownership or original authorship/);
 });
 
-test("first-view cards show only category and status while explanations stay in details", () => {
+test("first-view cards show category and status, with concise public publisher facts only", () => {
   assert.match(app, /card\.append\(label,state\)/);
   assert.match(app, /card\.dataset\.detail=item\.detail/);
+  assert.match(app, /summary:sourceSummary/);
+  assert.match(app, /if\(item\.summary\)\{const summaryLine=document\.createElement\("small"\)/);
+  assert.match(app, /Published by: /);
+  assert.match(app, /Published: /);
   assert.match(app, /Core result explanations/);
   assert.match(app, /const detail=card\.dataset\.detail/);
   const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
