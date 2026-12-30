@@ -15,6 +15,7 @@ on:
     branches:
       - integration/android-api-report-unified-2026-12-26
       - fix/android-safety-center-report-verified-2026-12-26
+      - fix/android-printable-evidence-report-2026-12-30
     paths:
       - "mobile/**"
       - "server.js"
