@@ -1,4 +1,4 @@
-// PDF export delegates pagination to Android PrintDocumentAdapter and verifies the saved PDF signature.
+// PDF export delegates pagination to Android PrintDocumentAdapter, validates written pages, and verifies the saved PDF signature.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
