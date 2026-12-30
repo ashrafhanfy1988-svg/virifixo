@@ -90,7 +90,7 @@ test("report status cards use result-driven colors and keep unperformed checks n
 });
 
 test("the first report view shows five distinct result categories", () => {
-  const report = html.match(/<section class="screen" id="report"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   for (const category of ["audio", "visual", "malware", "link", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
   assert.equal((report.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 5);
   assert.match(app, /CORE RESULTS/);
