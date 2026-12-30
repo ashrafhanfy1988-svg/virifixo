@@ -34,6 +34,14 @@ function persistYoutubeReport(){
   else localStorage.removeItem(REPORT_STORAGE_KEY);
  }catch{}
 }
+function clearReportExcept(keep){
+ for(const key of ["youtube","youtubeError","media","mediaKind","safeLink","qr","qrImage"]){
+  if(key!==keep)reportData[key]=null;
+ }
+ reportData.meta=null;
+ persistYoutubeReport();
+}
+window.VIRIFIXOClearReportExcept=clearReportExcept;
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");
  details.replaceChildren();summary.replaceChildren();
@@ -107,6 +115,7 @@ function renderReport(){
    :reportData.qrImage
     ?{state:tr("QR DECODED — LINK NOT CHECKED","تم فك QR — الرابط لم يُفحص"),detail:tr("The QR image was decoded, but its destination was not checked by SafeLink.","تم فك صورة QR، لكن لم يتم فحص وجهتها بواسطة SafeLink.")}
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No URL or QR security review has been run for this report.","لم يتم إجراء مراجعة أمان للرابط أو QR في هذا التقرير.")};
+  linkItem.detail+=" "+tr("Account compromise is not checked or monitored.","لم يتم فحص اختراق الحساب أو مراقبته.");
   const sourceItem=y
    ?{tone:"warning",state:tr("PUBLIC DETAILS FOUND","عُثر على بيانات عامة"),detail:(sourceFacts?sourceFacts+" · ":"")+sourceCaveat}
    :hasLocalMedia
@@ -325,7 +334,7 @@ function refreshYoutubePlayerAvailability(){
  try{validatedYoutubeVideoId=getYoutubeVideoId(raw);player.disabled=!validatedYoutubeVideoId;}
  catch{}
 }
-document.getElementById("youtubeUrl").addEventListener("input",()=>{lastYoutubeResult=null;reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();cancelYoutubeRequest();refreshYoutubePlayerAvailability();resetYoutubePlayer();});
+document.getElementById("youtubeUrl").addEventListener("input",()=>{clearReportExcept(null);lastYoutubeResult=null;cancelYoutubeRequest();refreshYoutubePlayerAvailability();resetYoutubePlayer();renderReport();});
 function cancelYoutubeRequest(){youtubeRequestId++;if(activeYoutubeRequest){activeYoutubeRequest.abort();activeYoutubeRequest=null;}const button=document.getElementById("verifyYoutube");button.disabled=false;button.textContent=tr("Check with VIRIFIXO","الفحص عبر VIRIFIXO");document.getElementById("youtubeStatus").textContent=tr("Input changed. Previous verification was cancelled; check again to use the new URL.","تم تغيير الرابط وإلغاء الفحص السابق. اضغط الفحص مرة أخرى للتحقق من الرابط الجديد.");}
 function resetYoutubePlayer(){
  lastYoutubeResult=null;lastPreplayReport=null;verifiedYoutubeVideoId=null;
@@ -340,7 +349,7 @@ function resetYoutubePlayer(){
  lastVerifiedType=null;
 }
 document.getElementById("youtubeType").addEventListener("change",()=>{
- cancelYoutubeRequest();resetYoutubePlayer();reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();
+ cancelYoutubeRequest();resetYoutubePlayer();clearReportExcept(null);renderReport();
  const type=document.getElementById("youtubeType").value,url=document.getElementById("youtubeUrl");
  url.placeholder=type==="video"?"https://www.youtube.com/watch?v=VIDEO_ID":"https://www.youtube.com/@channel";
  document.getElementById("youtubeResults").textContent="Verification results will appear here.";
@@ -348,7 +357,7 @@ document.getElementById("youtubeType").addEventListener("change",()=>{
 });
 document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
- beginReport();reportData.youtubeError=null;
+ clearReportExcept("youtube");beginReport();reportData.youtubeError=null;
  const status=document.getElementById("youtubeStatus"),button=document.getElementById("verifyYoutube");
  cancelYoutubeRequest();lastYoutubeResult=null;reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();lastVerifiedType=null;verifiedYoutubeVideoId=null;lastPreplayReport=null;const reportBox=document.getElementById("preplaySafetyReport");reportBox.replaceChildren();reportBox.hidden=true;document.getElementById("createCheckReport").hidden=true;document.getElementById("checkReportActions").hidden=true;document.getElementById("checkReportText").value="";refreshYoutubePlayerAvailability();
  document.getElementById("youtubeResults").textContent=tr("No verification result yet.","لا توجد نتيجة فحص حتى الآن.");
@@ -546,7 +555,7 @@ const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 mediaPicker.addEventListener("change",()=>{
- selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;reportData.mediaKind=null;renderReport();
+ clearReportExcept(null);selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;reportData.mediaKind=null;renderReport();
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
  preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
@@ -556,7 +565,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- beginReport();reportData.media=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
+ clearReportExcept("media");beginReport();reportData.media=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
@@ -616,6 +625,9 @@ analyzeButton.addEventListener("click",async()=>{
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
+ const source=event.detail&&event.detail.source;
+ const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
+ if(keep)clearReportExcept(keep);
  beginReport();renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
