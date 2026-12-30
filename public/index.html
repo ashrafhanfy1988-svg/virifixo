@@ -817,6 +817,8 @@ function expireYoutubeReportIfNeeded() {
   $("result").style.display = "none";
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
+  $("youtubeResultSummary").replaceChildren();
+  $("youtubeEvidenceDisclosure").open = false;
   $("reportTime").textContent = "";
   youtubeReportCreatedAt = null;
   return true;
@@ -826,6 +828,7 @@ function report(title, data, thumbnailUrl) {
   youtubeReportCreatedAt = Date.now();
   $("result").style.display = "block";
   $("report").replaceChildren();
+  $("youtubeEvidenceDisclosure").open = false;
 
   const heading = document.createElement("h3");
   heading.textContent = title;
@@ -841,26 +844,65 @@ function report(title, data, thumbnailUrl) {
     image.onerror = () => image.remove();
     header.appendChild(image);
   }
-
   header.appendChild(heading);
 
-  Object.entries(data).forEach(([key, value]) => {
+  const value = key => {
+    const result = displayValue(data[key]);
+    return result === "Not available | غير متوفر" ? "" : result;
+  };
+  const checkType = value("Check Type").toLowerCase();
+  const isVideo = checkType.includes("video");
+  const titleValue = value("Title | العنوان");
+  const channelName = value("Channel Name | اسم القناة");
+  const publicationDate = value("Publication Date | تاريخ النشر");
+  const sourceUrl = value("URL | الرابط");
+  const sourceSummary = [
+    isVideo && titleValue ? "Video: " + titleValue : null,
+    channelName ? (isVideo ? "Published by: " : "Channel: ") + channelName : null,
+    isVideo && publicationDate ? "Published: " + publicationDate : null,
+    sourceUrl ? "Source URL: " + sourceUrl : null
+  ].filter(Boolean).join(" · ") || "Public source details retrieved | تم استرجاع بيانات المصدر العامة";
+
+  renderCoreResultSummary($("youtubeResultSummary"), [
+    {label:"AUDIO | الصوت",state:isVideo?"NOT ANALYZED | لم يتم التحليل":"NOT APPLICABLE | لا ينطبق"},
+    {label:"IMAGE / VIDEO | الصورة / الفيديو",state:isVideo?"NOT ANALYZED | لم يتم التحليل":"NOT APPLICABLE | لا ينطبق"},
+    {label:"VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة",state:"NOT SCANNED | لم يتم الفحص"},
+    {label:"LINK / PHISHING | الرابط والتصيد",state:"URL FORMAT ONLY | التحقق من صيغة الرابط فقط"},
+    {label:"SOURCE / PUBLISHER | المصدر والناشر",state:"PUBLIC DETAILS FOUND | بيانات عامة متاحة",summary:sourceSummary}
+  ]);
+
+  const detailData = {
+    "Report ID | رقم التقرير": createReportId(),
+    ...data,
+    "Audio authenticity analysis | تحليل أصالة الصوت": isVideo
+      ? "NOT PERFORMED. No synthetic-speech, voice-cloning, or audio-manipulation detector was run. | لم يتم تشغيل أداة لكشف الصوت الاصطناعي أو استنساخ الصوت أو التلاعب الصوتي."
+      : "NOT APPLICABLE to a channel-metadata-only check. | لا ينطبق على فحص بيانات القناة فقط.",
+    "AI-generated or manipulated media detection | كشف المحتوى المولّد أو المعدّل بالذكاء الاصطناعي":
+      "NOT PERFORMED. Public YouTube metadata does not analyze the audiovisual content. | لم يتم التنفيذ. بيانات YouTube العامة لا تحلل المحتوى المرئي أو المسموع.",
+    "Virus / malware scan | فحص الفيروسات والبرمجيات الضارة":
+      "NOT PERFORMED. No antivirus or malware engine scanned the video or destination. | لم يتم التنفيذ. لم يفحص أي محرك مضاد للفيروسات الفيديو أو وجهته.",
+    "URL / phishing review | مراجعة الرابط والتصيد":
+      "YouTube URL format and host were validated only. No phishing reputation, destination-page, DNS, or antivirus scan was performed. | تم التحقق من صيغة رابط YouTube والنطاق فقط؛ لم يتم فحص سمعة التصيد أو صفحة الوجهة أو DNS أو الفيروسات.",
+    "Account compromise | اختراق الحساب":
+      "NOT CHECKED. Public channel metadata does not establish account security or ownership. | لم يتم الفحص. بيانات القناة العامة لا تثبت أمان الحساب أو ملكيته.",
+    "Report generated | تاريخ إنشاء التقرير": new Date().toLocaleString("en-GB")
+  };
+
+  Object.entries(detailData).forEach(([key, value]) => {
     const item = document.createElement("div");
     item.className = "item";
-
+    item.dir = "auto";
     const strong = document.createElement("strong");
+    strong.dir = "auto";
     strong.textContent = key + ": ";
-
     const span = document.createElement("span");
+    span.dir = "auto";
     span.textContent = displayValue(value);
-
     item.append(strong, span);
     $("report").appendChild(item);
   });
 
-  $("reportTime").textContent =
-    "Report date | تاريخ التقرير: " + new Date().toLocaleString("en-GB");
-
+  $("reportTime").textContent = "Report date | تاريخ التقرير: " + new Date().toLocaleString("en-GB");
   $("result").scrollIntoView({behavior:"smooth"});
 }
 
@@ -929,6 +971,7 @@ function openVerificationReport() {
 </html>`);
   previewWindow.document.close();
   const clone = previewWindow.document.importNode(reportSection, true);
+  clone.querySelectorAll("details").forEach(element => { element.open = true; });
   clone.querySelectorAll(".no-print").forEach(element => element.remove());
   const standaloneRoot = previewWindow.document.getElementById("standaloneReport");
   standaloneRoot.appendChild(clone);
@@ -950,6 +993,21 @@ function openVerificationReport() {
 }
 
 $("viewReport").addEventListener("click", openVerificationReport);
+
+function printYoutubeVerificationReport() {
+  if (expireYoutubeReportIfNeeded() || $("result").style.display === "none") return;
+  const disclosure = $("youtubeEvidenceDisclosure");
+  const wasOpen = disclosure.open;
+  disclosure.open = true;
+  document.body.classList.add("print-report");
+  const cleanup = () => {
+    document.body.classList.remove("print-report");
+    disclosure.open = wasOpen;
+  };
+  window.addEventListener("afterprint", cleanup, {once:true});
+  window.print();
+}
+$("printReport").addEventListener("click", printYoutubeVerificationReport);
 
 // فحص روابط YouTube
 $("verify").addEventListener("click", async () => {
