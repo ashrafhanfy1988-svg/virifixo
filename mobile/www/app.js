@@ -64,15 +64,29 @@ function renderReport(){
    :warningVerdict?tr("REVIEW NEEDED","يتطلب المراجعة")
    :limitedClear?tr("NO FLAGS IN LIMITED CHECK","لا مؤشرات في الفحص المحدود")
    :tr("NOT CHECKED FOR MALWARE","لم يُفحص ضد الفيروسات");
-  const safetyDetail=(dangerVerdict?tr("A high-risk or block indicator was found in the local URL/QR review.","ظهر مؤشر خطر مرتفع أو حظر في مراجعة الرابط أو QR محلياً.")
-   :warningVerdict?tr("One or more URL/QR indicators need review.","توجد مؤشرات في الرابط أو QR تستدعي المراجعة.")
-   :limitedClear?tr("No obvious indicators were found by the limited URL/QR text check. This does not prove the destination or file is safe.","لم تظهر مؤشرات واضحة في فحص نص الرابط أو QR المحدود. هذا لا يثبت سلامة الوجهة أو الملف.")
-   :tr("The URL/QR safety review has not established a result.","لم تحسم مراجعة أمان الرابط أو QR النتيجة."))
-   +" "+tr("Virus / malware scan: NOT PERFORMED. Account compromise: NOT CHECKED.","فحص الفيروسات: لم يُنفذ. اختراق الحساب: لم يُفحص.");
+  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
+  const mediaOnly=!!reportData.media&&!reportData.youtube&&!hasUrlReview;
+  const safetyDetail=hasUrlReview
+   ?(dangerVerdict?tr("A high-risk or block indicator was found in the URL/QR review.","ظهر مؤشر خطر مرتفع أو حظر في مراجعة الرابط أو QR.")
+    :warningVerdict?tr("The URL/QR review found indicators that need attention.","وجدت مراجعة الرابط أو QR مؤشرات تستدعي الانتباه.")
+    :limitedClear?tr("The limited URL/QR text check found no obvious flags. This does not prove the destination is safe.","لم يجد فحص نص الرابط أو QR المحدود مؤشرات واضحة. هذا لا يثبت سلامة الوجهة.")
+    :tr("The URL/QR review did not produce a clear safety verdict.","لم تنتج مراجعة الرابط أو QR حكماً واضحاً على الأمان."))
+    +" "+tr("No antivirus scan was performed.","لم يُنفذ فحص مضاد للفيروسات.")
+   :mediaOnly?tr("This file was not scanned by an antivirus engine. VIRIFIXO cannot confirm that it is free of viruses or malware.","لم يُفحص هذا الملف بمحرك مضاد للفيروسات. لا يستطيع VIRIFIXO تأكيد خلوه من الفيروسات أو البرمجيات الضارة.")
+   :reportData.youtube?tr("YouTube public metadata does not scan the video or its destination for malware. No antivirus scan was performed.","بيانات YouTube العامة لا تفحص الفيديو أو وجهته ضد البرمجيات الضارة. لم يُنفذ فحص مضاد للفيروسات.")
+   :tr("No antivirus or malware scan has been performed. Safety cannot be confirmed.","لم يُنفذ فحص للفيروسات أو البرمجيات الضارة. لا يمكن تأكيد الأمان.");
+  const y=reportData.youtube,video=!!(y&&y.type==="video"),stats=(y&&y.statistics)||{};
+  const sourceFacts=y?[
+   video&&y.title?tr("Video: ","الفيديو: ")+y.title:null,
+   y.channelTitle?tr("Published by: ","حساب النشر: ")+y.channelTitle:null,
+   video&&stats.publishDate?tr("Published on: ","تاريخ النشر: ")+stats.publishDate:null,
+   !video&&stats.subscribers!=null?tr("Public subscribers: ","المشتركون المعلنون: ")+stats.subscribers:null
+  ].filter(Boolean).join(" · "):"";
+  const sourceCaveat=tr("These are public platform details, not proof of account ownership or original authorship.","هذه بيانات عامة من المنصة، وليست دليلاً على ملكية الحساب أو هوية صانع المحتوى الأصلي.");
   const items=[
-   {key:"safe",label:tr("SAFETY","الأمان"),tone:safetyTone,state:safetyState,detail:safetyDetail},
-   {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),tone:"unknown",state:tr("NOT CHECKED","لم يُفحص"),detail:tr("No AI, deepfake or forensic manipulation detector is connected.","لا توجد أداة متصلة لكشف التوليد بالذكاء الاصطناعي أو التزييف العميق أو التلاعب الجنائي.")},
-   {key:"source",label:tr("SOURCE","المصدر"),tone:reportData.youtube?"warning":"unknown",state:reportData.youtube?tr("PUBLISHER IDENTIFIED","تم التعرف على حساب النشر"):tr("NOT CHECKED","لم يُفحص"),detail:reportData.youtube?tr("Public platform metadata only. The original creator and account ownership are not verified.","بيانات عامة من المنصة فقط. لم يتم التحقق من صانع المحتوى الأصلي أو ملكية الحساب."):tr("No public publishing-source metadata has been retrieved yet.","لم يتم استرجاع بيانات عامة عن مصدر النشر بعد.")}
+   {key:"safe",label:tr("SAFETY","الأمان"),tone:hasUrlReview?safetyTone:"unknown",state:hasUrlReview?safetyState:tr("NOT SCANNED FOR MALWARE","لم يُفحص ضد الفيروسات"),detail:safetyDetail},
+   {key:"authenticity",label:tr("AUTHENTICITY","الأصالة"),tone:"unknown",state:tr("NOT ANALYZED","لم يتم التحليل"),detail:tr("AI-generated or manipulated media detection has not been performed. The available metadata does not establish whether this content is original.","لم يُنفذ كشف المحتوى المولّد أو المعدّل بالذكاء الاصطناعي. البيانات المتاحة لا تثبت ما إذا كان المحتوى أصلياً.")},
+   {key:"source",label:tr("SOURCE","المصدر"),tone:y?"warning":"unknown",state:y?tr("PUBLIC PUBLISHER DETAILS FOUND","عُثر على بيانات الناشر العامة"):tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:y?(sourceFacts?sourceFacts+" · ":"")+sourceCaveat:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")}
   ];
   for(const item of items){
    const card=document.createElement("article"),label=document.createElement("strong"),state=document.createElement("span"),detail=document.createElement("small");
