@@ -645,7 +645,7 @@ document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  }
  try{
   window.VIRIFIXOAndroid.printReport("VIRIFIXO Evidence Report",reportHtmlDocument(text));
-  status.textContent=tr("Choose where to save the PDF. VIRIFIXO will create the PDF file directly after you confirm.","اختر مكان حفظ PDF. سيُنشئ VIRIFIXO ملف PDF مباشرة بعد تأكيد الحفظ.");
+  status.textContent=tr("Android print screen opened. Choose Save as PDF and select a destination.","تم فتح شاشة الطباعة في Android. اختر حفظ كملف PDF ثم حدد مكان الحفظ.");
  }catch(error){status.textContent=tr("PDF export failed: ","فشل تصدير PDF: ")+(error.message||"");}
 });
 
