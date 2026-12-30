@@ -76,7 +76,7 @@ test("local image and video reports do not contain an empty YouTube evidence sec
 
 
 test("local image reports omit unrelated link, channel, and social-video checks", () => {
-  assert.match(app, /const visibleItems=mediaOnly\?items\.filter\(item=>item\.key!==\"link\"\):items/);
+  assert.match(app, /const visibleItems=mediaOnly\?items\.filter\(item=>item\.key!==\"link\"&&\(localKind!==\"image\"\|\|item\.key!==\"audio\"\)\):items/);
   assert.match(app, /Local file metadata review completed; image content was not analyzed/);
   assert.match(app, /Only the selected file metadata was reviewed locally/);
   assert.match(app, /const localImageOnly=mediaOnly&&reportData\.mediaKind===\"image\"/);
@@ -91,4 +91,11 @@ test("local video reports use video-specific pending checks rather than image-on
   assert.match(app, /Audio \/ synthetic speech analysis: NOT PERFORMED/);
   assert.match(app, /AI-generated video \/ visual manipulation detection: NOT ANALYZED/);
   assert.match(app, /Video authenticity and original authorship: NOT ESTABLISHED/);
+});
+
+
+test("local image report shows image, malware, and source only; it omits audio and link categories", () => {
+  assert.match(app, /if\(mediaOnly&&localKind===\"image\"\)\{const visual=visibleItems\.find\(item=>item\.key===\"visual\"\);if\(visual\)visual\.label=tr\(\"IMAGE\",\"الصورة\"\);\}/);
+  assert.match(app, /item\.key!==\"audio\"/);
+  assert.match(app, /item\.key!==\"link\"/);
 });
