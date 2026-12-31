@@ -246,3 +246,35 @@ test("A global Report shortcut is available from every Android screen",()=>{
  assert.ok(html.includes('id="report"'));
  assert.ok(app.includes('document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)))'));
 });
+
+test("QR Shield sends extracted web URLs through the local SafeLink analyzer without external reputation requests",()=>{
+ const bridge=require("../www/qr-safelink-bridge.js");
+ const microsoft=bridge.analyze("https://www.microsoft.com/",qr,analyzer);
+ assert.equal(microsoft.qr.type,"WEB_URL");
+ assert.equal(microsoft.extractedUrlDomain,"www.microsoft.com");
+ assert.equal(microsoft.safeLink.verdict,"NO_OBVIOUS_FLAGS");
+ assert.equal(microsoft.combinedVerdict,"NO_OBVIOUS_FLAGS");
+ assert.deepEqual(microsoft.externalReputation,{status:"NOT_CONNECTED",performed:false,provider:null,message:"External reputation checking is not connected. No external reputation request was made."});
+ const warning=bridge.analyze("https://microsoft.com/login",qr,analyzer);
+ assert.ok(["REVIEW","CAUTION","HIGH_RISK","BLOCK"].includes(warning.combinedVerdict));
+ assert.notEqual(warning.combinedVerdict,"NO_OBVIOUS_FLAGS");
+ assert.ok(warning.safeLink.flags.length>0);
+ const lookalike=bridge.analyze("https://micr0soft-login.example/verify",qr,analyzer);
+ assert.equal(lookalike.combinedVerdict,"HIGH_RISK");
+ assert.notEqual(lookalike.combinedVerdict,"NO_OBVIOUS_FLAGS");
+});
+test("SafeLink never returns a clear verdict when any local warning indicator exists",()=>{
+ for(const url of ["https://example.com/login","https://example.com:8443/","https://bit.ly/short"]){
+  const result=analyzer.analyze(url);
+  assert.ok(result.flags.length>0,url+" must have a local indicator");
+  assert.notEqual(result.verdict,"NO_OBVIOUS_FLAGS",url+" must not be classified as clear");
+ }
+});
+test("QR/SafeLink bridge result is represented in the unified report and disconnected reputation stays explicit",()=>{
+ const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
+ const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
+ assert.match(js,/Combined QR\/SafeLink verdict:/);
+ assert.match(js,/External reputation: NOT CONNECTED/);
+ assert.match(app,/combined qr\\\/safelink verdict/i);
+ assert.match(app,/reportData\.qr/);
+});
