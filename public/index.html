@@ -413,6 +413,37 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .project-details .section-intro{margin-top:22px}
 @media(max-width:760px){.compact-hero{padding:22px 8px 18px}.project-details>summary{padding:13px}}
 </style>
+<style>
+
+/* VIRIFIXO_SETTINGS_NAV_V1 */
+.app-shell{max-width:980px;margin:0 auto;padding:14px 16px 36px}
+.app-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 2px 16px;border-bottom:1px solid var(--border,#34445a);margin-bottom:18px}
+.app-brand{font-size:21px;font-weight:900;letter-spacing:1.5px}
+.app-top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.app-top-actions button,.app-back{background:var(--panel,#142238);border:1px solid var(--border,#34445a);color:var(--text,#fff);border-radius:9px;padding:9px 12px;cursor:pointer}
+.app-home-intro{padding:20px 6px 16px}
+.app-home-intro h1{font-size:clamp(22px,4vw,30px);margin:8px 0}
+.app-home-intro p{color:var(--muted,#aab7c8);line-height:1.7}
+.app-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.app-home-card{display:flex;align-items:center;gap:13px;text-align:start;min-height:82px;padding:16px;border:1px solid var(--border,#34445a);border-radius:13px;background:var(--panel,#142238);color:var(--text,#fff);cursor:pointer}
+.app-home-card .symbol{font-size:24px;min-width:34px;text-align:center}
+.app-home-card strong{display:block;font-size:16px}
+.app-home-card small{display:block;color:var(--muted,#aab7c8);margin-top:5px;line-height:1.45}
+.app-screen{display:none}
+.app-screen.active{display:block}
+.app-screen-head{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.app-screen-head h1{font-size:21px;margin:0}
+.app-screen .panel,.app-screen .secondary-details{margin-top:12px}
+.app-placeholder{padding:20px;border:1px solid var(--border,#34445a);border-radius:12px;background:var(--panel,#142238)}
+.app-placeholder h2{margin-top:0}
+.app-placeholder p{line-height:1.7;color:var(--muted,#aab7c8)}
+.app-not-implemented{font-weight:700}
+.app-report-intro{padding:14px;border:1px solid var(--border,#34445a);border-radius:10px;margin-bottom:14px;line-height:1.6}
+.app-shell footer{margin-top:26px}
+@media(max-width:640px){.app-home-grid{grid-template-columns:1fr}.app-shell{padding:10px 10px 28px}.app-topbar{align-items:flex-start}.app-screen-head{align-items:flex-start}}
+@media print{.app-topbar,.app-home-grid,.app-home-intro,.app-screen-head,.app-report-intro,.no-print{display:none!important}.app-screen{display:none!important}#appReportScreen{display:block!important}}
+
+</style>
 </head>
 
 <body>
@@ -848,7 +879,166 @@ function openVerificationReport() {
   @media print{.report-actions{display:none!important}body{padding:0;background:#fff}main{border:0!important;padding:0!important}}
 </style>
 </head>
-<body><div class="report-actions"><button id="printCertificate" type="button">Print / Save as PDF | طباعة / حفظ PDF</button></div><main id="standaloneReport"></main></body>
+<body><div class="report-actions"><button id="printCertificate" type="button">Print / Save as PDF | طباعة / حفظ PDF</button></div><main id="standaloneReport"></main><script>
+
+/* VIRIFIXO_SETTINGS_NAV_V1: navigation shell for the current 6.0 DOM; existing check handlers remain intact. */
+(function initVIRIFIXOSettingsNavigation(){
+  "use strict";
+  const container=document.querySelector(".container");
+  if(!container || document.getElementById("virifixoSettingsShell")) return;
+  const byId=id=>document.getElementById(id);
+  const workspace=byId("workspace");
+  const localPanel=byId("file")?.closest("section.panel");
+  const exifDetails=container.querySelector(".secondary-details");
+  const localQuick=byId("localQuickResult");
+  const localFull=byId("imageResult");
+  const youtubeReport=byId("result");
+  const about=byId("about-project");
+  const footer=container.querySelector("footer");
+  if(!workspace||!localPanel||!youtubeReport||!about) return;
+
+  const shell=document.createElement("main");
+  shell.id="virifixoSettingsShell";
+  shell.className="app-shell";
+  const top=document.createElement("div");
+  top.className="app-topbar";
+  const brand=document.createElement("div");
+  brand.className="app-brand";
+  brand.textContent="VIRIFIXO";
+  const actions=document.createElement("div");
+  actions.className="app-top-actions";
+  const homeButton=document.createElement("button");
+  homeButton.type="button";homeButton.textContent="Home | الرئيسية";
+  homeButton.id="appHomeNav";
+  const reportButton=document.createElement("button");
+  reportButton.type="button";reportButton.textContent="Report | التقرير";
+  reportButton.id="appReportNav";
+  const resetButton=document.createElement("button");
+  resetButton.type="button";resetButton.textContent="New Check | فحص جديد";
+  resetButton.id="appNewCheck";
+  const langButton=document.createElement("button");
+  langButton.type="button";langButton.textContent="EN";
+  langButton.id="appLanguage";
+  actions.append(homeButton,reportButton,resetButton,langButton);
+  top.append(brand,actions);
+
+  const home=document.createElement("section");
+  home.id="appHomeScreen";home.className="app-screen active";
+  const intro=document.createElement("div");intro.className="app-home-intro";
+  const tagline=document.createElement("p");tagline.textContent="Evidence, not assumptions. | الأدلة لا الافتراضات.";
+  const h1=document.createElement("h1");h1.textContent="Choose a section | اختر القسم";
+  const desc=document.createElement("p");desc.textContent="Open one tool at a time. Your latest results are available in Report Center. | افتح كل أداة في شاشة مستقلة، وستجد أحدث النتائج في مركز التقارير.";
+  intro.append(tagline,h1,desc);
+  const grid=document.createElement("div");grid.className="app-home-grid";
+  const cards=[
+    ["▶️","YouTube Check","فحص YouTube","appYoutubeScreen","Review public YouTube metadata. | مراجعة بيانات YouTube العامة."],
+    ["🖼️","Local Media","الوسائط المحلية","appLocalScreen","Review an image or video file. | مراجعة صورة أو فيديو."],
+    ["🔗","SafeLink","فحص الروابط","appSafeScreen","Not implemented yet. | غير منفذ بعد."],
+    ["▦","QR Shield","فحص QR","appQrScreen","Not implemented yet. | غير منفذ بعد."],
+    ["📋","Report Center","مركز التقارير","appReportScreen","Open the latest available report. | افتح أحدث تقرير متاح."],
+    ["ⓘ","About VIRIFIXO","عن VIRIFIXO","appAboutScreen","Project information and roadmap. | معلومات المشروع وخارطة التطوير."]
+  ];
+  for(const item of cards){
+    const b=document.createElement("button");b.type="button";b.className="app-home-card";b.dataset.open=item[3];
+    const icon=document.createElement("span");icon.className="symbol";icon.textContent=item[0];
+    const body=document.createElement("span");const strong=document.createElement("strong");strong.textContent=item[1]+" | "+item[2];
+    const small=document.createElement("small");small.textContent=item[4];
+    body.append(strong,small);b.append(icon,body);grid.appendChild(b);
+  }
+  home.append(intro,grid);
+
+  function makeScreen(id,title){
+    const screen=document.createElement("section");screen.id=id;screen.className="app-screen";
+    const head=document.createElement("div");head.className="app-screen-head";
+    const back=document.createElement("button");back.type="button";back.className="app-back";back.dataset.home="1";back.textContent="← Home | الرئيسية";
+    const heading=document.createElement("h1");heading.textContent=title;
+    head.append(back,heading);screen.appendChild(head);return screen;
+  }
+  const youtube=makeScreen("appYoutubeScreen","YouTube Check | فحص YouTube");
+  const local=makeScreen("appLocalScreen","Local Media | الوسائط المحلية");
+  const safe=makeScreen("appSafeScreen","SafeLink");
+  const qr=makeScreen("appQrScreen","QR Shield");
+  const reports=makeScreen("appReportScreen","Report Center | مركز التقارير");
+  const aboutScreen=makeScreen("appAboutScreen","About VIRIFIXO | عن المشروع");
+
+  const safeBox=document.createElement("section");safeBox.className="app-placeholder";
+  safeBox.innerHTML='<h2>SafeLink</h2><p>URL security scanning is not implemented or independently tested in this preview. No safe or dangerous verdict is issued. | فحص أمان الروابط غير منفذ أو غير مختبر بصورة مستقلة في هذه المعاينة. لن نصدر حكماً بأن الرابط آمن أو خطير.</p><p class="app-not-implemented">Not implemented / لم يتم التنفيذ</p>';
+  safe.appendChild(safeBox);
+  const qrBox=document.createElement("section");qrBox.className="app-placeholder";
+  qrBox.innerHTML='<h2>QR Shield</h2><p>QR decoding and destination security checks are not implemented or independently tested in this preview. | فك رموز QR وفحص أمان الوجهة غير منفذين أو مختبرين بصورة مستقلة في هذه المعاينة.</p><p class="app-not-implemented">Not implemented / لم يتم التنفيذ</p>';
+  qr.appendChild(qrBox);
+
+  const reportIntro=document.createElement("div");reportIntro.className="app-report-intro";
+  reportIntro.textContent="Reports appear here after a check. Unperformed AI and malware checks remain Not verified. | ستظهر التقارير هنا بعد إجراء الفحص. وستظل فحوص الذكاء الاصطناعي والبرمجيات الضارة غير المنفذة بحالة «لم يتم التحقق».";
+  reports.appendChild(reportIntro);
+
+  container.parentNode.insertBefore(shell,container);
+  shell.append(top,home,youtube,local,safe,qr,reports,aboutScreen);
+  youtube.appendChild(workspace);
+  local.appendChild(localPanel);
+  if(exifDetails)local.appendChild(exifDetails);
+  if(localQuick)reports.appendChild(localQuick);
+  if(localFull)reports.appendChild(localFull);
+  reports.appendChild(youtubeReport);
+  aboutScreen.appendChild(about);
+  if(footer)shell.appendChild(footer);
+  container.style.display="none";
+
+  function show(id){
+    shell.querySelectorAll(".app-screen").forEach(s=>s.classList.toggle("active",s.id===id));
+    window.scrollTo({top:0,behavior:"smooth"});
+    if(id==="appReportScreen"){
+      const any=Boolean((localQuick&&localQuick.style.display==="block")||(localFull&&localFull.style.display==="block")||(youtubeReport&&youtubeReport.style.display==="block"));
+      reportIntro.style.display=any?"none":"block";
+    }
+  }
+  shell.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.open)));
+  shell.querySelectorAll("[data-home]").forEach(b=>b.addEventListener("click",()=>show("appHomeScreen")));
+  homeButton.addEventListener("click",()=>show("appHomeScreen"));
+  reportButton.addEventListener("click",()=>show("appReportScreen"));
+  resetButton.addEventListener("click",()=>{
+    const reset=byId("reset");
+    if(reset)reset.click();
+    else {
+      if(byId("channel"))byId("channel").value="";
+      if(byId("video"))byId("video").value="";
+      if(byId("file"))byId("file").value="";
+      if(youtubeReport)youtubeReport.style.display="none";
+      if(localQuick)localQuick.style.display="none";
+      if(localFull)localFull.style.display="none";
+    }
+    show("appHomeScreen");
+  });
+
+  let currentLanguage="en";
+  function applyLanguage(lang){
+    currentLanguage=lang;
+    const isArabic=lang==="ar";
+    document.documentElement.lang=lang;
+    document.documentElement.dir=isArabic?"rtl":"ltr";
+    document.body.dir=isArabic?"rtl":"ltr";
+    shell.dir=isArabic?"rtl":"ltr";
+    langButton.textContent=isArabic?"EN":"عربي";
+    const walker=document.createTreeWalker(shell,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+      const value=node.nodeValue;
+      const parts=value.split(/\s+\|\s+/,2);
+      if(parts.length===2)node.nodeValue=isArabic?parts[1]:parts[0];
+    }
+    try{localStorage.setItem("virifixo-ui-language",lang)}catch(_){}
+  }
+  langButton.addEventListener("click",()=>applyLanguage(currentLanguage==="en"?"ar":"en"));
+  try{
+    const saved=localStorage.getItem("virifixo-ui-language");
+    applyLanguage(saved==="ar"?"ar":"en");
+  }catch(_){applyLanguage("en")}
+  window.VIRIFIXO_SHOW_REPORT=()=>show("appReportScreen");
+  window.VIRIFIXO_SHOW_HOME=()=>show("appHomeScreen");
+})();
+
+</script>
+</body>
 </html>`);
   previewWindow.document.close();
   previewWindow.document.getElementById("printCertificate").addEventListener("click", () => previewWindow.print());
