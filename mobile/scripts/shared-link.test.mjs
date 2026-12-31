@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require=createRequire(import.meta.url);
-const {extractSharedUrl,classifySharedUrl}=require("../www/shared-link.js");
+const {extractSharedUrl,classifySharedUrl,inspectPublisherUrl}=require("../www/shared-link.js");
 
 test("extracts the first shared web URL from plain text, tabs and new lines",()=>{
  assert.equal(extractSharedUrl("Watch this:\t\nhttps://www.youtube.com/watch?v=abc123.\nThanks"),"https://www.youtube.com/watch?v=abc123");
@@ -32,4 +32,35 @@ test("routes Reels and other social links to SafeLink without opening them",()=>
 test("malformed shared web URLs remain in the SafeLink review path",()=>{
  const url="http://[invalid";
  assert.deepEqual(classifySharedUrl(url),{kind:"safelink",url,youtubeType:null});
+});
+
+test("extracts a Facebook account-path clue without claiming verified publisher identity",()=>{
+ const clue=inspectPublisherUrl("https://www.facebook.com/example.page/videos/12345/");
+ assert.equal(clue.platform,"Facebook");
+ assert.equal(clue.identifier,"example.page");
+ assert.equal(clue.identifierType,"account-path-identifier");
+ assert.equal(clue.status,"UNVERIFIED");
+ assert.match(clue.meaning,/not a verified display name/);
+});
+
+test("does not mistake Facebook route names or profile numeric IDs for publisher names",()=>{
+ assert.equal(inspectPublisherUrl("https://www.facebook.com/reel/12345/").identifier,null);
+ assert.equal(inspectPublisherUrl("https://www.facebook.com/profile.php?id=123456").identifier,null);
+});
+
+test("WhatsApp public channel IDs may be shown but sender phone numbers and invite tokens are never extracted",()=>{
+ const channel=inspectPublisherUrl("https://whatsapp.com/channel/AbCdEf123");
+ assert.equal(channel.platform,"WhatsApp");
+ assert.equal(channel.identifier,"AbCdEf123");
+ assert.equal(channel.status,"UNVERIFIED");
+ const chat=inspectPublisherUrl("https://wa.me/966500000000");
+ assert.equal(chat.identifier,null);
+ assert.match(chat.meaning,/phone numbers.*deliberately not extracted/);
+ const invite=inspectPublisherUrl("https://chat.whatsapp.com/secretInviteToken");
+ assert.equal(invite.identifier,null);
+});
+
+test("publisher URL clue parser rejects non-HTTPS URLs and credential-bearing URLs",()=>{
+ assert.equal(inspectPublisherUrl("http://facebook.com/example"),null);
+ assert.equal(inspectPublisherUrl("https://user:pass@facebook.com/example"),null);
 });
