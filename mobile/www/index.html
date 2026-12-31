@@ -106,7 +106,14 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 <section class="screen" id="creator" hidden>
  <div class="eyebrow" data-en="PUBLIC CREATOR INFORMATION" data-ar="معلومات صاحب القناة العامة">PUBLIC CREATOR INFORMATION</div>
  <h1 data-en="Creator identity & anti-impersonation" data-ar="هوية صاحب القناة ومكافحة الانتحال">Creator identity & anti-impersonation</h1>
- <p data-en="Record public contact routes that the creator has published, or details the owner has provided with permission. This prototype does not discover private phone numbers or verify external account ownership." data-ar="سجّل وسائل التواصل العامة التي نشرها صاحب القناة أو قدمها بموافقته. هذا النموذج لا يكشف أرقاماً خاصة ولا يتحقق من ملكية الحسابات الخارجية.">Record public contact routes that the creator has published, or details the owner has provided with permission. This prototype does not discover private phone numbers or verify external account ownership.</p>
+ <p data-en="Document the public account that posted the content and the public evidence connected to it. This prototype records submitted details only; it does not independently verify account ownership or identify a private individual." data-ar="وثّق الحساب العام الذي نشر المحتوى والأدلة العامة المرتبطة به. يسجل هذا النموذج البيانات المدخلة فقط ولا يتحقق بشكل مستقل من ملكية الحساب أو يكشف هوية شخصية خاصة.">Document the public account that posted the content and the public evidence connected to it. This prototype records submitted details only; it does not independently verify account ownership or identify a private individual.</p>
+ <label class="field" for="creatorDisplayName" data-en="Public account / page name" data-ar="اسم الحساب أو الصفحة العامة">Public account / page name</label><input id="creatorDisplayName" type="text" maxlength="120" autocomplete="off" placeholder="Public display name">
+ <label class="field" for="creatorPlatform" data-en="Platform" data-ar="المنصة">Platform</label><input id="creatorPlatform" type="text" maxlength="80" autocomplete="off" placeholder="Facebook / YouTube / WhatsApp Channel">
+ <label class="field" for="creatorProfileUrl" data-en="Public profile / page URL" data-ar="رابط الملف أو الصفحة العامة">Public profile / page URL</label><input id="creatorProfileUrl" type="url" placeholder="https://...">
+ <label class="field" for="creatorAvatarUrl" data-en="Public profile image URL (optional)" data-ar="رابط صورة الملف العامة (اختياري)">Public profile image URL (optional)</label><input id="creatorAvatarUrl" type="url" placeholder="https://...">
+ <label class="field" for="creatorPostUrl" data-en="Exact public post / video URL" data-ar="رابط المنشور أو الفيديو العام نفسه">Exact public post / video URL</label><input id="creatorPostUrl" type="url" placeholder="https://...">
+ <label class="field" for="creatorPublishedAt" data-en="Public publication date (optional)" data-ar="تاريخ النشر العام (اختياري)">Public publication date (optional)</label><input id="creatorPublishedAt" type="text" maxlength="80" autocomplete="off" placeholder="YYYY-MM-DD or as displayed">
+ <label class="field" for="creatorEvidence" data-en="Public evidence / context (optional)" data-ar="الأدلة أو السياق العام (اختياري)">Public evidence / context (optional)</label><textarea id="creatorEvidence" maxlength="2000" placeholder="Observable public facts and context only."></textarea>
  <label class="field" for="creatorChannel" data-en="YouTube video or channel URL" data-ar="رابط فيديو أو قناة YouTube">YouTube video or channel URL</label>
  <input id="creatorChannel" type="url" placeholder="https://www.youtube.com/@channel">
  <label class="field" for="creatorWebsite" data-en="Public website (optional)" data-ar="الموقع العام (اختياري)">Public website (optional)</label>
@@ -201,7 +208,7 @@ function renderReport(){
  add(lang==="ar"?"الصورة / الفيديو المحلي":"Local image / video",reportData.media?reportData.media.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("SafeLink",reportData.safeLink?reportData.safeLink.lines:[lang==="ar"?"لم يتم الفحص في هذه الجلسة.":"Not checked in this session."]);
  add("QR Shield",reportData.qr.length?reportData.qr:[lang==="ar"?"لم يتم فحص صورة QR.":"No QR image has been scanned."]);
- add(lang==="ar"?"هوية صاحب القناة ووسائل التواصل العامة":"Creator identity & public contact",reportData.creator?reportData.creator.lines:[lang==="ar"?"لم تُدخل بيانات عامة. لم يتم البحث عن بيانات خاصة أو التحقق من حسابات خارجية.":"No public details entered. No private data lookup or external account verification was performed."]);
+ add(lang==="ar"?"مساءلة الناشر والأدلة العامة":"Publisher accountability & public evidence",reportData.creator?reportData.creator.lines:[lang==="ar"?"لم تُدخل أدلة عامة عن الناشر. لم يتم التحقق من الحسابات خارجياً.":"No public publisher evidence entered. External account verification was not performed."]);
  add(lang==="ar"?"فحوص لم تُنفذ (NOT TESTED)":"Checks not performed (NOT TESTED)",lang==="ar"?["فحص مضاد الفيروسات والبرمجيات الخبيثة: NOT TESTED","فحص سمعة الروابط وقواعد بيانات التهديدات: NOT TESTED","كشف الصور/الفيديو المولدة بالذكاء الاصطناعي: NOT TESTED","كشف الصور المركبة أو التعديلات الجنائية: NOT TESTED","التحقق من ملكية حسابات YouTube/Facebook/WhatsApp: NOT TESTED","تحليل الصوت ومزامنة الصوت والفيديو: NOT TESTED"]:["Antivirus and malware scanning: NOT TESTED","External URL reputation and threat-intelligence lookup: NOT TESTED","AI-generated image/video detection: NOT TESTED","Composite-image and forensic manipulation detection: NOT TESTED","YouTube/Facebook/WhatsApp account ownership verification: NOT TESTED","Audio analysis and audio/video synchronization: NOT TESTED"]);
  const note=document.createElement("p");note.className="note";note.textContent=lang==="ar"?"نطاق التقرير: مؤشرات محلية وخصائص الملفات وعينات الإطارات فقط. لا يتم إجراء فحص مضاد فيروسات أو تحليل برمجيات خبيثة أو فحص سمعة الروابط خارجياً أو تحديد هوية الأشخاص. النتيجة الخالية من المؤشرات لا تعني أن المحتوى آمن.":"Scope: local heuristics, file properties and sampled frames only. No antivirus scan, malware execution analysis, external URL reputation lookup, or identity attribution is performed. A clean/low-indicator result does not mean safe.";details.appendChild(note);
 }
@@ -301,20 +308,35 @@ document.getElementById("scanQrImage").addEventListener("click",async()=>{
  }finally{button.disabled=false;}
 });
 document.getElementById("reviewCreator").addEventListener("click",()=>{
- const out=document.getElementById("creatorStatus"),channel=document.getElementById("creatorChannel").value.trim();
- const consent=document.getElementById("creatorConsent").checked;
+ const out=document.getElementById("creatorStatus");
+ const displayName=document.getElementById("creatorDisplayName").value.trim(),platform=document.getElementById("creatorPlatform").value.trim();
+ const profileUrl=document.getElementById("creatorProfileUrl").value.trim(),avatarUrl=document.getElementById("creatorAvatarUrl").value.trim(),postUrl=document.getElementById("creatorPostUrl").value.trim();
+ const publishedAt=document.getElementById("creatorPublishedAt").value.trim(),evidence=document.getElementById("creatorEvidence").value.trim();
+ const channel=document.getElementById("creatorChannel").value.trim(),consent=document.getElementById("creatorConsent").checked;
  const fields=[["Website",document.getElementById("creatorWebsite").value.trim(),/^https:\/\//i],["Facebook",document.getElementById("creatorFacebook").value.trim(),/^https:\/\/(?:www\.)?(?:facebook\.com|m\.facebook\.com|fb\.com)\//i],["WhatsApp Business",document.getElementById("creatorWhatsapp").value.trim(),/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i]];
  const phone=document.getElementById("creatorPhone").value.trim(),email=document.getElementById("creatorEmail").value.trim();
- if(!consent){out.textContent=lang==="ar"?"يرجى تأكيد أن بيانات التواصل منشورة علناً أو قُدمت بموافقة صاحبها.":"Confirm that contact details are public or owner-authorized.";return;}
- if(channel){try{const u=new URL(channel);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error();}catch{out.textContent=lang==="ar"?"رابط YouTube غير صالح.":"Invalid YouTube URL.";return;}}
+ if(!consent){out.textContent=lang==="ar"?"يرجى تأكيد أن البيانات المقدمة منشورة علناً أو قُدمت بموافقة صاحبها.":"Confirm the submitted details are public or owner-authorized.";return;}
+ const validPublicUrl=value=>{try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}};
+ for(const [label,value] of [["Public profile URL",profileUrl],["Public profile image URL",avatarUrl],["Exact public post URL",postUrl]])if(value&&!validPublicUrl(value)){out.textContent=(lang==="ar"?"رابط HTTPS عام غير صالح: ":"Invalid public HTTPS URL: ")+label;return;}
+ if(channel){try{const u=new URL(channel),host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error();}catch{out.textContent=lang==="ar"?"رابط YouTube غير صالح.":"Invalid YouTube URL.";return;}}
  const rows=[];
- if(channel)rows.push("YouTube URL — User-provided; channel ownership not independently verified: "+channel);
- for(const [label,value,pattern] of fields){if(!value)continue;try{const u=new URL(value);if(!pattern.test(value)||u.username||u.password)throw new Error();rows.push(label+" — User-provided; destination/ownership not independently verified: "+value);}catch{out.textContent=(lang==="ar"?"رابط غير صالح أو غير مدعوم: ":"Invalid or unsupported link: ")+label;return;}}
- if(phone){if(!/^\+?[0-9 ()-]{7,32}$/.test(phone)){out.textContent=lang==="ar"?"صيغة رقم الهاتف غير صالحة.":"Invalid phone number format.";return;}rows.push("Public business phone — User-provided; not independently verified: "+phone);}
- if(email){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){out.textContent=lang==="ar"?"صيغة البريد غير صالحة.":"Invalid email format.";return;}rows.push("Public business email — User-provided; not independently verified: "+email);}
- if(!rows.length){out.textContent=lang==="ar"?"أدخل رابطاً أو وسيلة تواصل عامة أولاً.":"Enter a public URL or contact route first.";return;}
+ if(displayName)rows.push("Public account/page name — user-provided, not independently verified: "+displayName);
+ if(platform)rows.push("Platform — user-provided: "+platform);
+ if(profileUrl)rows.push("Public profile/page URL — user-provided; account ownership NOT VERIFIED: "+profileUrl);
+ if(avatarUrl)rows.push("Public profile image URL — user-provided; image/account association NOT VERIFIED: "+avatarUrl);
+ if(postUrl)rows.push("Exact public post/video URL — user-provided; publisher attribution NOT VERIFIED: "+postUrl);
+ if(publishedAt)rows.push("Publication date as publicly displayed — user-provided; NOT independently verified: "+publishedAt);
+ if(evidence)rows.push("Public evidence/context supplied by user (not independently verified): "+evidence);
+ if(channel)rows.push("YouTube URL — user-provided; channel ownership not independently verified: "+channel);
+ for(const [label,value,pattern] of fields){if(!value)continue;try{const u=new URL(value);if(!pattern.test(value)||u.username||u.password)throw new Error();rows.push(label+" — user-provided; destination/ownership not independently verified: "+value);}catch{out.textContent=(lang==="ar"?"رابط غير صالح أو غير مدعوم: ":"Invalid or unsupported link: ")+label;return;}}
+ if(phone){if(!/^\+?[0-9 ()-]{7,32}$/.test(phone)){out.textContent=lang==="ar"?"صيغة رقم هاتف الأعمال غير صالحة.":"Invalid business phone format.";return;}rows.push("Public business phone — user-provided; publication/ownership NOT independently verified: "+phone);}
+ if(email){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){out.textContent=lang==="ar"?"صيغة بريد الأعمال غير صالحة.":"Invalid business email format.";return;}rows.push("Public business email — user-provided; publication/ownership NOT independently verified: "+email);}
+ if(!rows.length){out.textContent=lang==="ar"?"أدخل بيانات حساب عامة أو رابط منشور عام أولاً.":"Enter public account details or a public post URL first.";return;}
+ rows.push("ACCOUNTABILITY STATUS: USER-SUPPLIED PUBLIC CLAIMS ONLY — NOT INDEPENDENTLY VERIFIED.");
+ rows.push("No private identity, private address, private phone number, or hidden personal data was searched for or collected.");
+ rows.push("Do not infer that the account owner created the content, intended harm, or committed wrongdoing from reposting or an unverified allegation.");
  reportData.creator={lines:rows};
- out.textContent=(lang==="ar"?"تمت مراجعة التنسيق فقط. جميع البيانات التالية مقدمة من المستخدم وغير مؤكدة: ":"Format review only. The following details are user-provided and unverified: ")+rows.join("\n");
+ out.textContent=(lang==="ar"?"تم تسجيل الأدلة العامة المدخلة، لكنها غير متحققة بشكل مستقل: ":"Public evidence submitted; it has not been independently verified: ")+rows.join("\n");
 });
 document.getElementById("validateUrl").addEventListener("click",()=>{const raw=document.getElementById("youtubeUrl").value.trim();const out=document.getElementById("youtubeStatus");try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\./,"");if(u.protocol!=="https:"||!["youtube.com","m.youtube.com","youtu.be"].includes(host))throw new Error("Please enter a valid HTTPS YouTube URL.");out.textContent="URL format looks valid. Demo only — no YouTube API request was sent.";
  reportData.youtube={input:raw,status:"URL format valid",api:"YouTube metadata/API check was not performed; no claim about video safety, channel owner, hackers, or malware can be made."};}catch(e){out.textContent=e.message||"Please enter a valid URL.";reportData.youtube={input:raw,status:"Invalid or unsupported URL",api:"No YouTube API request was sent."}; }});
