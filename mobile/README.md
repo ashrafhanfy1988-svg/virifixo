@@ -1,15 +1,15 @@
 # VIRIFIXO Android — isolated integration candidate
 
-**Branch:** `fix/android-safety-center-report-verified-2026-12-26`  
-**Status:** source integration in progress; CI build and physical-device acceptance are still required.  
+**Branch:** `fix/android-about-no-frames-2026-12-31`  
+**Status:** CI build and automated tests passed for the 1.2.1 candidate; physical-device acceptance remains pending.  
 **Production:** no merge, deployment, or YouTube API/server change is included in this branch.
 
 ## App identity
 
 - App label: `VIRIFIXO`
 - Existing package ID retained: `com.virifixo.mobile.safetytest`
-- Android version code for the update candidate: `3`
-- Android version name: `1.2.0`
+- Android version code for the latest CI candidate: `4`
+- Android version name: `1.2.1`
 - Keep the existing installed app; do not install a second package.
 - The CI workflow must sign with the existing VIRIFIXO upload certificate (alias `virifixo-upload`) and verify its full SHA-256 fingerprint before producing an updateable APK. If the required signing secrets are missing or do not match, the build must fail rather than produce an APK signed with a temporary key.
 
@@ -21,7 +21,7 @@
 
 - YouTube video/channel metadata lookup through the existing Render endpoint `https://virifixo-1.onrender.com/api/verify`; the API key remains server-side.
 - Local image/video preview and limited JPEG EXIF inspection; media bytes are not uploaded.
-- Five video-frame samples remain available in the local preview screen. Frame thumbnails and verbose file metadata are not included in the evidence report.
+- Video files can be previewed locally; automatic frame extraction and frame thumbnails have been removed from this candidate and are not included in the report.
 - SHA-256 fingerprinting for files up to 64 MB. Larger files receive an explicit “not calculated” status to avoid excessive on-device memory use.
 - A unified evidence report with report ID, generation time, first-line outcome and next action, expandable evidence details, and explicit NOT TESTED / NOT PERFORMED disclosures.
 - SafeLink local URL-structure review and QR Shield payload review; no destination is opened automatically.
@@ -52,7 +52,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification. A committed npm lockfile is still required before a reproducible release build; current top-level package versions are pinned, but transitive dependency resolution is not yet frozen.
+The latest verified GitHub Actions run (run `52909032680`, commit `0257bd60f840e07da1484aba22731a86fb176a3e`) completed successfully: 71 JavaScript tests passed, EXIF parser checks passed, Android build succeeded, package identity was `com.virifixo.mobile.safetytest` / version code `4` / version name `1.2.1`, APK size was 4,886,032 bytes, and the APK signer matched the configured persistent certificate. This is CI evidence only, not physical-device acceptance. A committed npm lockfile is still required before a reproducible release build; current top-level package versions are pinned, but transitive dependency resolution is not yet frozen.
 
 **APK compact-build budget:** 8 MB.  
 **Required device acceptance:** install as an update to the existing package only after CI confirms the exact upload-certificate fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening. See [DEVICE-ACCEPTANCE-CHECKLIST.md](DEVICE-ACCEPTANCE-CHECKLIST.md) for the detailed pass/fail steps.
