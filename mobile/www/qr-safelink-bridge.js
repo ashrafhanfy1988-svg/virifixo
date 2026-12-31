@@ -16,7 +16,8 @@
   if(isWebUrl){
    if(!safeLinkAnalyzer||typeof safeLinkAnalyzer.analyze!=="function"){
     safeLinkError="SafeLink local analyzer is unavailable.";
-    combinedVerdict="REVIEW";
+    const qrUnavailableVerdict=normalizedVerdict(qr.verdict);
+    combinedVerdict=RANK[qrUnavailableVerdict]>RANK.REVIEW?qrUnavailableVerdict:"REVIEW";
    }else{
     try{
      const candidate=safeLinkAnalyzer.analyze(payload);
