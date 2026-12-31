@@ -259,7 +259,7 @@ test("QR Shield sends extracted web URLs through the local SafeLink analyzer wit
  assert.ok(["REVIEW","CAUTION","HIGH_RISK","BLOCK"].includes(warning.combinedVerdict));
  assert.notEqual(warning.combinedVerdict,"NO_OBVIOUS_FLAGS");
  assert.ok(warning.safeLink.flags.length>0);
- const lookalike=bridge.analyze("https://micr0soft-login.example/verify",qr,analyzer);
+ const lookalike=bridge.analyze("https://micr0soft-login.com/verify",qr,analyzer);
  assert.equal(lookalike.combinedVerdict,"HIGH_RISK");
  assert.notEqual(lookalike.combinedVerdict,"NO_OBVIOUS_FLAGS");
  const privateDestination=bridge.analyze("http://127.0.0.1/",qr,analyzer);
