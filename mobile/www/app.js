@@ -779,13 +779,14 @@ document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
  }catch(error){status.textContent=tr("Save failed: ","فشل الحفظ: ")+(error.message||"");}
 });
 document.getElementById("printUnifiedReport").addEventListener("click",()=>{
- const meta=reportData.meta||beginReport();
- meta.pdfExportStartedAt=new Date().toISOString();
- const text=getUnifiedReportText(),status=document.getElementById("unifiedReportStatus");
+ const status=document.getElementById("unifiedReportStatus");
  if(!window.VIRIFIXOAndroid||typeof window.VIRIFIXOAndroid.printReport!=="function"){
   status.textContent=tr("PDF export is available in the Android app build; this browser preview does not expose Android printing.","تصدير PDF متاح في نسخة Android؛ معاينة المتصفح هذه لا توفر طباعة Android.");
   return;
  }
+ const meta=reportData.meta||beginReport();
+ meta.pdfExportStartedAt=new Date().toISOString();
+ const text=getUnifiedReportText();
  try{
   window.VIRIFIXOAndroid.printReport("VIRIFIXO Evidence Report",reportHtmlDocument(text));
   status.textContent=tr("Android print screen opened. Choose Save as PDF and select a destination.","تم فتح شاشة الطباعة في Android. اختر حفظ كملف PDF ثم حدد مكان الحفظ.");
