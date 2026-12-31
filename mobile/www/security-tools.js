@@ -41,7 +41,7 @@
   if(data.host)addLine(qrResult,"Host | النطاق",data.host);
   if(data.type==="WEB_URL"){
    addLine(qrResult,"Extracted URL domain | اسم نطاق الرابط المستخرج",linkReview&&linkReview.extractedUrlDomain||data.host||"NOT AVAILABLE");
-   addLine(qrResult,"SafeLink local verdict | نتيجة SafeLink المحلية",linkReview&&linkReview.safeLink?linkReview.safeLink.verdict:"NOT AVAILABLE");
+   addLine(qrResult,"SafeLink local verdict | نتيجة SafeLink المحلية",linkReview&&linkReview.safeLink?linkReview.safeLink.verdict:"NOT COMPLETED");
    addLine(qrResult,"Combined QR / SafeLink verdict | النتيجة المجمعة",linkReview&&linkReview.combinedVerdict||"REVIEW");
    addLine(qrResult,"External reputation | سمعة الرابط الخارجية","NOT CONNECTED — no external provider request was made. | غير متصلة — لم يتم إرسال طلب إلى أي مزود خارجي.");
    if(linkReview&&linkReview.safeLink){
