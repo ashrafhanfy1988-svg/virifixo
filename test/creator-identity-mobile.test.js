@@ -18,7 +18,7 @@ assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, "Creator submit handle
 const handler = script.slice(handlerStart, handlerEnd);
 
 test("Creator screen exposes consent and all intended public-contact fields", () => {
-  for (const id of ["creatorChannel", "creatorWebsite", "creatorFacebook", "creatorWhatsapp", "creatorPhone", "creatorEmail", "creatorConsent", "reviewCreator", "creatorStatus"]) {
+  for (const id of ["creatorDisplayName", "creatorPlatform", "creatorProfileUrl", "creatorAvatarUrl", "creatorPostUrl", "creatorPublishedAt", "creatorEvidence", "creatorChannel", "creatorWebsite", "creatorFacebook", "creatorWhatsapp", "creatorPhone", "creatorEmail", "creatorConsent", "reviewCreator", "creatorStatus"]) {
     assert.match(creatorMarkup, new RegExp('id="' + id + '"'), "Missing Creator field: " + id);
   }
   assert.match(creatorMarkup, /does not discover private phone numbers/i);
@@ -27,7 +27,7 @@ test("Creator screen exposes consent and all intended public-contact fields", ()
 
 test("Creator form requires explicit consent before accepting details", () => {
   assert.match(handler, /if\(!consent\)/);
-  assert.match(handler, /Confirm that contact details are public or owner-authorized/);
+  assert.match(handler, /Confirm the submitted details are public or owner-authorized/);
 });
 
 test("Creator form validates supported public link domains and contact formats", () => {
@@ -41,7 +41,7 @@ test("Creator form validates supported public link domains and contact formats",
 test("Creator form labels submitted information as user-provided and unverified", () => {
   assert.match(handler, /User-provided/);
   assert.match(handler, /not independently verified/);
-  assert.match(handler, /ownership not independently verified/);
+  assert.match(handler, /ownership NOT VERIFIED/);\n  assert.match(handler, /publisher attribution NOT VERIFIED/);\n  assert.match(handler, /No private identity, private address, private phone number/);\n  assert.match(handler, /Do not infer that the account owner created the content/);
 });
 
 test("Creator form performs no network calls or automatic navigation", () => {
@@ -54,7 +54,7 @@ test("combined report includes a separate Creator identity section", () => {
   assert.ok(reportStart >= 0 && reportEnd > reportStart, "Report renderer must exist");
   const report = script.slice(reportStart, reportEnd);
   assert.match(report, /reportData\.creator/);
-  assert.match(report, /Creator identity & public contact/);
+  assert.match(report, /Publisher accountability & public evidence/);
   assert.match(report, /No private data lookup or external account verification was performed/);
 });
 
