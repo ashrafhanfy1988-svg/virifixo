@@ -20,6 +20,7 @@ on:
       - fix/android-direct-pdf-export-2026-12-30
       - fix/android-compact-report-summary-2026-12-30
       - fix/android-result-first-rebased-2026-12-30
+      - integration/qr-safelink-code5-2026-12-31
     paths:
       - "mobile/**"
       - "server.js"
@@ -48,6 +49,7 @@ jobs:
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
           node --check www/qr-shield.js
+          node --check www/report-verdicts.js
           node --check www/qr-image.js
           node --check www/security-tools.js
           node --check www/shared-link.js
@@ -195,8 +197,8 @@ jobs:
           package_report="$("$aapt" dump badging "$apk")"
           printf '%s\n' "$package_report" | grep -F "package: name='$expected_app_id'"
           printf '%s\n' "$package_report" | grep -F "application-label:'$expected_app_name'"
-          printf '%s\n' "$package_report" | grep -F "versionCode='4'"
-          printf '%s\n' "$package_report" | grep -F "versionName='1.2.1'"
+          printf '%s\n' "$package_report" | grep -F "versionCode='6'"
+          printf '%s\n' "$package_report" | grep -F "versionName='1.2.3'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
           if [ "$apk_size" -gt 8388608 ]; then

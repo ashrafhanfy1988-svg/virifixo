@@ -74,8 +74,9 @@ function renderReport(){
  details.replaceChildren();summary.replaceChildren();
  const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
  if(hasChecks&&reportData.meta&&!reportData.meta.reportCreatedAt)completeReport(reportData.meta.scanCompletedAt||reportData.youtube?.checkedAt||reportData.youtubeError?.checkedAt);
- const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
- const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";});
+ const verdictLines=window.VIRIFIXOReportVerdicts.collect(reportData.safeLink,reportData.qr);
+ const unsupportedQrText=!reportData.safeLink&&Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*UNKNOWN_TEXT$/i.test(String(line)));
+ const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return (value==="REVIEW"&&!unsupportedQrText)||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";});
  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
@@ -89,6 +90,7 @@ function renderReport(){
  const outcome=document.createElement("strong"),next=document.createElement("p");
  outcome.textContent=!hasChecks?tr("NO RESULT YET — run a check to get findings.","لا توجد نتيجة بعد — ابدأ الفحص للحصول على معلومات.")
   :onlyError?tr("CHECK FAILED — no conclusion is available.","فشل الفحص — لا توجد نتيجة يمكن الاعتماد عليها.")
+  :unsupportedQrText?tr("REVIEW NEEDED — UNSUPPORTED QR TEXT; NO THREAT CONFIRMED","يتطلب المراجعة — نص QR غير مدعوم؛ لم يتم تأكيد وجود تهديد")
   :hasRisk?tr("WARNING — review the risk indicators before opening or sharing.","تحذير — راجع مؤشرات الخطر قبل الفتح أو المشاركة.")
   :youtubeVideoOnly?tr("PUBLIC VIDEO METADATA ONLY — SAFETY AND AUTHENTICITY NOT VERIFIED","بيانات فيديو عامة فقط — الأمان والأصالة غير متحقق منهما")
   :youtubeChannelOnly?tr("PUBLIC CHANNEL DETAILS ONLY — ACCOUNT OWNERSHIP NOT VERIFIED","بيانات القناة العامة فقط — ملكية الحساب غير متحقق منها")
@@ -97,6 +99,7 @@ function renderReport(){
   :tr("LIMITED REVIEW — see the findings below","مراجعة محدودة — راجع النتائج أدناه");
  next.textContent=!hasChecks?tr("Choose the item you want to check, then run its analysis.","اختر العنصر الذي تريد فحصه ثم ابدأ التحليل.")
   :onlyError?tr("Retry the check when the connection is available. A failed request is not a safe result.","أعد الفحص عند توفر الاتصال. فشل الطلب لا يعني أن المحتوى آمن.")
+  :unsupportedQrText?tr("This payload is not a recognized web URL or supported QR format. Do not open or execute it automatically. This does not establish malware or phishing.","هذا المحتوى ليس رابط ويب معروفاً أو صيغة QR مدعومة. لا تفتحه أو تنفذه تلقائياً. وهذا لا يثبت وجود فيروس أو تصيد.")
   :hasRisk?tr("Pause before opening or sharing. Review the exact indicators and verify the source independently.","توقف قبل الفتح أو المشاركة. راجع المؤشرات المحددة وتحقق من المصدر بشكل مستقل.")
   :youtubeVideoOnly?tr("The report identifies public publisher details only. It does not scan the video or link for malware, or detect AI edits.","يعرض التقرير بيانات الناشر العامة فقط. لا يفحص الفيديو أو الرابط ضد البرمجيات الضارة ولا يكشف تعديلات الذكاء الاصطناعي.")
   :youtubeChannelOnly?tr("Public channel fields do not verify account ownership, account security, or the identity of the original creator.","بيانات القناة العامة لا تثبت ملكية الحساب أو أمانه أو هوية صانع المحتوى الأصلي.")
@@ -142,6 +145,8 @@ function renderReport(){
     ?{tone:"danger",state:tr("HIGH-RISK INDICATOR","مؤشر خطر مرتفع"),detail:tr("The limited URL/QR review returned a high-risk or block indicator. Do not treat this as a full malware scan.","أظهرت مراجعة الرابط أو QR المحدودة مؤشراً عالي الخطورة أو حظراً. هذا ليس فحصاً شاملاً للبرمجيات الضارة.")}
     :warningVerdict
      ?{tone:"warning",state:tr("REVIEW NEEDED","يتطلب المراجعة"),detail:tr("The limited URL/QR review found indicators that need attention. Destination reputation and page contents were not scanned.","وجدت مراجعة الرابط أو QR المحدودة مؤشرات تستدعي الانتباه. لم تُفحص سمعة الوجهة أو محتويات الصفحة.")}
+     :unsupportedQrText
+      ?{state:tr("UNSUPPORTED QR TEXT — NOT A THREAT VERDICT","نص QR غير مدعوم — ليست نتيجة تهديد"),detail:tr("The payload format is not recognized. No malware or phishing conclusion can be drawn from this result.","صيغة المحتوى غير معروفة. لا يمكن استنتاج وجود برمجية ضارة أو تصيد من هذه النتيجة.")}
      :limitedClear
       ?{state:tr("NO OBVIOUS FLAGS — LIMITED CHECK","لا مؤشرات واضحة — فحص محدود"),detail:tr("No obvious flags were found in the limited URL/QR text check. This does not prove the destination is safe.","لم تظهر مؤشرات واضحة في فحص نص الرابط أو QR المحدود. هذا لا يثبت أن الوجهة آمنة.")}
       :{state:tr("LIMITED REVIEW","مراجعة محدودة"),detail:tr("The URL/QR review did not establish a clear safety result. Destination reputation and page contents were not checked.","لم تحسم مراجعة الرابط أو QR نتيجة الأمان. لم تُفحص سمعة الوجهة أو محتويات الصفحة.")}
