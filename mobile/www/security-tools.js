@@ -76,7 +76,7 @@
    lines.push(...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened.");
    window.VIRIFIXOReportData.qr=lines;
   }
-  setText(qrStatus,"Reviewed locally. QR Shield and SafeLink URL-text analysis ran on this device; no URL was sent, no external reputation request was made, and no link was opened. | تمت المراجعة محلياً بواسطة QR Shield وSafeLink؛ لم يُرسل الرابط ولم يُطلب فحص سمعة خارجي ولم يُفتح الرابط.");notifyReport("QR Shield");
+  const statusMessage=result.type==="WEB_URL"&&!review.safeLink?"QR Shield completed locally, but SafeLink did not complete. The combined result remains at least REVIEW; no URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR محلياً لكن SafeLink لم يكتمل؛ تظل النتيجة المجمعة REVIEW على الأقل. لم يُرسل الرابط ولم يُفتح.":result.type==="WEB_URL"?"QR Shield and SafeLink URL-text analysis completed locally. No URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR وSafeLink محلياً دون إرسال الرابط أو فتحه.":"QR Shield completed locally. SafeLink is not applicable to this QR content. No data was uploaded or action launched. | اكتمل تحليل QR محلياً؛ لا ينطبق SafeLink على هذا المحتوى. لم يتم رفع البيانات أو تنفيذ أي إجراء.";setText(qrStatus,statusMessage);notifyReport("QR Shield");
  });
  $("qrScanImage").addEventListener("click",async()=>{
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
