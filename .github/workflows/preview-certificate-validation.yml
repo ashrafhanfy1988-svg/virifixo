@@ -32,11 +32,11 @@ jobs:
           const vm = require("node:vm");
           const assert = require("node:assert/strict");
           const html = fs.readFileSync("public/index.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
             .map(match => match[1])
             .filter(script => script.trim());
           assert.ok(scripts.length > 0, "Expected inline JavaScript");
-          const source = scripts.join("\\n");
+          const source = scripts.join("\n");
           new vm.Script(source, { filename: "virifixo-preview-inline.js" });
           for (const text of [
             "VIRIFIXO Video Review Certificate",
@@ -50,7 +50,7 @@ jobs:
             "NOT RETRIEVED",
             "printCertificate"
           ]) assert.ok(html.includes(text), "Missing expected certificate content: " + text);
-          assert.match(source, /Object\\.entries\\(evidenceData\\)/);
-          assert.match(source, /previewWindow\\.print\\(\\)/);
+          assert.match(source, /Object\.entries\(evidenceData\)/);
+          assert.match(source, /previewWindow\.print\(\)/);
           console.log("Preview certificate source validation passed.");
           NODE
