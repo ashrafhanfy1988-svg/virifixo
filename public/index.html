@@ -693,19 +693,31 @@ function report(title, data, thumbnailUrl) {
   $("report").replaceChildren();
 
   const isVideoCheck = String(data["Check Type"] || "").toLowerCase().includes("video");
+  const sourceValue = data["Data Source | المصدر"];
+  const hasPublicMetadata = sourceValue && typeof sourceValue === "object" && Object.prototype.hasOwnProperty.call(sourceValue, "value")
+    ? sourceValue.value !== null && sourceValue.value !== ""
+    : Boolean(sourceValue);
   const certificateId = "VF-YT-" + Date.now().toString(36).toUpperCase();
   const issuedAtText = new Date().toLocaleString("en-GB");
   $("youtubeCertificateVerdict").textContent = isVideoCheck
-    ? "WARNING — VIDEO SAFETY NOT VERIFIED | تحذير — لم يتم التحقق من سلامة الفيديو"
-    : "SOURCE REVIEW ONLY — ACCOUNT SECURITY NOT VERIFIED | مراجعة المصدر فقط — لم يتم التحقق من أمان الحساب";
+    ? (hasPublicMetadata
+      ? "WARNING — VIDEO SAFETY NOT VERIFIED | تحذير — لم يتم التحقق من سلامة الفيديو"
+      : "WARNING — CHECK NOT COMPLETED | تحذير — لم يكتمل الفحص")
+    : (hasPublicMetadata
+      ? "SOURCE REVIEW ONLY — ACCOUNT SECURITY NOT VERIFIED | مراجعة المصدر فقط — لم يتم التحقق من أمان الحساب"
+      : "WARNING — SOURCE DATA NOT RETRIEVED | تحذير — تعذر جلب بيانات المصدر");
   $("youtubeCertificateExplanation").textContent = isVideoCheck
-    ? "Only public YouTube metadata was retrieved. The video itself was not scanned for malware, account compromise, or AI-generated/manipulated content. | تم جلب بيانات YouTube العامة فقط. لم يُفحص الفيديو نفسه بحثاً عن الفيروسات أو اختراق الحساب أو المحتوى المصنوع أو المعدّل بالذكاء الاصطناعي."
-    : "Only public channel metadata was retrieved. This does not verify account ownership, account security, or the safety/authenticity of any video. | تم جلب بيانات القناة العامة فقط. هذا لا يثبت ملكية الحساب أو أمانه أو سلامة أي فيديو أو أصالته.";
+    ? (hasPublicMetadata
+      ? "Only public YouTube metadata was retrieved. The video itself was not scanned for malware, account compromise, or AI-generated/manipulated content. | تم جلب بيانات YouTube العامة فقط. لم يُفحص الفيديو نفسه بحثاً عن الفيروسات أو اختراق الحساب أو المحتوى المصنوع أو المعدّل بالذكاء الاصطناعي."
+      : "The YouTube metadata request did not complete. No safety, malware, account-security, or AI-authenticity check was performed. | لم يكتمل طلب بيانات YouTube. لم يُنفذ أي فحص للسلامة أو الفيروسات أو أمان الحساب أو أصالة المحتوى بالذكاء الاصطناعي.")
+    : (hasPublicMetadata
+      ? "Only public channel metadata was retrieved. This does not verify account ownership, account security, or the safety/authenticity of any video. | تم جلب بيانات القناة العامة فقط. هذا لا يثبت ملكية الحساب أو أمانه أو سلامة أي فيديو أو أصالته."
+      : "The public channel data could not be retrieved. Account ownership and security remain unverified. | تعذر جلب بيانات القناة العامة. تظل ملكية الحساب وأمنه دون تحقق.");
   $("youtubeCertificateMeta").textContent =
     "Certificate ID | رقم الشهادة: " + certificateId + " · Issued | تاريخ الإصدار: " + issuedAtText;
 
   const quickChecks = [
-    ["SAFETY", "السلامة", isVideoCheck ? "WARNING — NOT VERIFIED" : "NOT ASSESSED", isVideoCheck ? "تحذير — لم يتم التحقق" : "لم يتم التقييم",
+    ["SAFETY", "السلامة", isVideoCheck ? (hasPublicMetadata ? "WARNING — NOT VERIFIED" : "NOT VERIFIED — CHECK FAILED") : "NOT ASSESSED", isVideoCheck ? (hasPublicMetadata ? "تحذير — لم يتم التحقق" : "لم يتم التحقق — تعذر الفحص") : "لم يتم التقييم",
       "The video itself was not scanned. Do not treat this metadata review as a safety clearance.",
       "لم يُفحص الفيديو نفسه. لا تعتبر مراجعة البيانات الوصفية تصريحاً بسلامته.", "warning"],
     ["VIRUS / MALWARE", "الفيروسات والبرمجيات الضارة", "NOT SCANNED", "لم يتم الفحص",
@@ -720,9 +732,9 @@ function report(title, data, thumbnailUrl) {
     ["LINK / PHISHING", "الرابط / التصيد", "FORMAT CHECK ONLY", "فحص الصيغة فقط",
       "The YouTube URL format and host were validated; no phishing reputation, DNS, destination, or malware scan was performed.",
       "تم التحقق من صيغة رابط YouTube والنطاق فقط؛ ولم تُفحص سمعة التصيد أو DNS أو الوجهة أو البرمجيات الضارة.", "warning"],
-    ["SOURCE / PUBLISHER", "المصدر / الناشر", "PUBLIC METADATA", "بيانات عامة من المنصة",
-      "Public YouTube details were retrieved; publisher identity and original authorship were not independently verified.",
-      "تم جلب بيانات YouTube العامة؛ ولم يتم التحقق المستقل من هوية الناشر أو المؤلف الأصلي.", "info"]
+    ["SOURCE / PUBLISHER", "المصدر / الناشر", hasPublicMetadata ? "PUBLIC METADATA" : "NOT RETRIEVED", hasPublicMetadata ? "بيانات عامة من المنصة" : "لم يتم جلب البيانات",
+      hasPublicMetadata ? "Public YouTube details were retrieved; publisher identity and original authorship were not independently verified." : "The YouTube source data could not be retrieved; publisher details remain unavailable.",
+      hasPublicMetadata ? "تم جلب بيانات YouTube العامة؛ ولم يتم التحقق المستقل من هوية الناشر أو المؤلف الأصلي." : "تعذر جلب بيانات مصدر YouTube؛ وتظل بيانات الناشر غير متاحة.", hasPublicMetadata ? "info" : "warning"]
   ];
   quickChecks.forEach(row => {
     const card = document.createElement("article");
@@ -762,8 +774,12 @@ function report(title, data, thumbnailUrl) {
     ...data,
     "VIRIFIXO Certificate ID | رقم شهادة VIRIFIXO": certificateId,
     "Overall result | النتيجة العامة": isVideoCheck
-      ? "WARNING — Video safety was not verified by this metadata-only check. | تحذير — لم يتم التحقق من سلامة الفيديو في هذا الفحص القائم على البيانات الوصفية فقط."
-      : "Public channel metadata review only; account security and ownership are not verified. | مراجعة بيانات القناة العامة فقط؛ لم يتم التحقق من أمان الحساب أو ملكيته.",
+      ? (hasPublicMetadata
+        ? "WARNING — Video safety was not verified by this metadata-only check. | تحذير — لم يتم التحقق من سلامة الفيديو في هذا الفحص القائم على البيانات الوصفية فقط."
+        : "WARNING — YouTube source metadata could not be retrieved; no safety checks were completed. | تحذير — تعذر جلب بيانات مصدر YouTube؛ ولم تكتمل فحوص السلامة.")
+      : (hasPublicMetadata
+        ? "Public channel metadata review only; account security and ownership are not verified. | مراجعة بيانات القناة العامة فقط؛ لم يتم التحقق من أمان الحساب أو ملكيته."
+        : "Channel source metadata could not be retrieved. | تعذر جلب بيانات مصدر القناة."),
     "Virus / malware scan | فحص الفيروسات والبرمجيات الضارة": "NOT PERFORMED. No antivirus or malware engine scanned the video or destination. | لم يتم التنفيذ. لم يفحص أي محرك مضاد للفيروسات الفيديو أو وجهته.",
     "Hacker / account compromise | الهاكر / اختراق الحساب": "NOT CHECKED. Public metadata cannot establish whether an account or device is compromised. | لم يتم التحقق. لا تثبت البيانات العامة ما إذا كان حساب أو جهاز مخترقاً.",
     "AI-made / manipulated media detection | كشف المحتوى المصنوع أو المعدّل": isVideoCheck
@@ -827,11 +843,15 @@ function openVerificationReport() {
   .certificate-meta{font-size:12px;overflow-wrap:anywhere}
   .certificate-card{break-inside:avoid}
   .certificate-card .certificate-state{font-weight:800;color:#705400}
+  .report-actions{max-width:900px;margin:0 auto 12px;text-align:right}
+  .report-actions button{padding:10px 16px;border:0;border-radius:8px;background:#245f9f;color:#fff;font-weight:700;cursor:pointer}
+  @media print{.report-actions{display:none!important}body{padding:0;background:#fff}main{border:0!important;padding:0!important}}
 </style>
 </head>
-<body><main id="standaloneReport"></main></body>
+<body><div class="report-actions"><button id="printCertificate" type="button">Print / Save as PDF | طباعة / حفظ PDF</button></div><main id="standaloneReport"></main></body>
 </html>`);
   previewWindow.document.close();
+  previewWindow.document.getElementById("printCertificate").addEventListener("click", () => previewWindow.print());
   const clone = previewWindow.document.importNode(reportSection, true);
   clone.querySelectorAll(".no-print").forEach(element => element.remove());
   const standaloneRoot = previewWindow.document.getElementById("standaloneReport");
@@ -1051,7 +1071,25 @@ $("verify").addEventListener("click", async () => {
       error.name === "TimeoutError" || error.name === "AbortError"
         ? "VIRIFIXO server connection timed out after 25 seconds. Check the Render service. | انتهت مهلة الاتصال بخادم VIRIFIXO بعد 25 ثانية. تحقق من تشغيل خدمة Render."
         : error.message;
-    status("Verification failed | تعذر الفحص: " + message, "error");
+    let certificateCreated = false;
+    try {
+      report("YouTube Verification Attempt | محاولة فحص YouTube", {
+        "Check Type": channel ? "Channel | قناة" : "Video | فيديو",
+        "URL | الرابط": target,
+        "Data Source | المصدر": null,
+        "Verification error | خطأ التحقق": message
+      });
+      certificateCreated = true;
+    } catch (_) {
+      // Preserve the original verification error if report rendering itself is unavailable.
+    }
+    status(
+      "Verification failed | تعذر الفحص: " + message +
+      (certificateCreated
+        ? " — A warning certificate was created; no safety checks were completed. | تم إنشاء شهادة تحذير؛ ولم تكتمل فحوص السلامة."
+        : ""),
+      "error"
+    );
   } finally {
     button.disabled = false;
   }
