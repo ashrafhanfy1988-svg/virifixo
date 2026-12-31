@@ -131,3 +131,17 @@ test("video preview does not extract or display frame thumbnails", () => {
   assert.doesNotMatch(app, /sampleVideoFrames|waitForVideoEvent|drawImage\(video/);
   assert.match(app, /Video preview completed/);
 });
+
+
+test("latest evidence report button appears below all check choices", () => {
+  assert.ok(home.indexOf('data-go="qr"') >= 0);
+  assert.ok(home.indexOf('id="homeReportButton"') > home.indexOf('data-go="qr"'));
+});
+
+test("starting a new check clears the previous report and returns to the safety center", () => {
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.match(report, /id="newCheckFromReport"/);
+  assert.match(app, /function clearCurrentReport\(\)/);
+  assert.match(app, /clearReportExcept\(null\)/);
+  assert.match(app, /newCheckFromReport[\s\S]*?clearCurrentReport\(\);[\s\S]*?go\("home"\)/);
+});
