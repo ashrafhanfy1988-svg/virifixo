@@ -58,7 +58,7 @@ test("each new check clears stale results from other media and security sections
   assert.match(app, /function clearReportExcept\(keep\)/);
   assert.match(app, /clearReportExcept\("youtube"\);beginReport\(\)/);
   assert.match(app, /clearReportExcept\("media"\);beginReport\(\)/);
-  assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?\["qr","qrImage"\]:source==="QR image"\?"qrImage":null/);
+  assert.match(app, /source==="SafeLink"\?\["safeLink","publisherSource"\]:source==="QR Shield"\?\["qr","qrImage","publisherSource"\]:source==="QR image"\?"qrImage":null/);
   assert.match(app, /Account compromise is not checked or monitored/);
 });
 
@@ -139,4 +139,28 @@ test("local video reports list audio and video-relevant pending checks", () => {
 test("EXIF embedded dates are explicitly described as unverified", () => {
   assert.match(app, /EXIF observations \(unverified metadata; embedded dates do not prove capture date\)/);
   assert.match(app, /EXIF date\/time is device-supplied metadata and was not independently verified as the original capture date/);
+});
+
+test("local media never guesses the original Facebook or WhatsApp publisher", () => {
+  assert.match(app, /A Facebook or WhatsApp forwarded file alone does not identify its original uploader or account/);
+  assert.match(app, /A public account name may be shown only when returned by a supported official public source/);
+  assert.match(app, /no face matching, private phone lookup, or personal-location tracking is performed/);
+  assert.match(app, /ملف أعيد توجيهه عبر Facebook أو WhatsApp لا يكشف وحده الحساب أو الناشر الأصلي/);
+});
+
+test("unified report distinguishes public URL identifiers from verified publisher identity", () => {
+  assert.match(app, /URL CLUE ONLY — NOT VERIFIED/);
+  assert.match(app, /PUBLIC PUBLISHER URL CLUES/);
+  assert.match(app, /reportData\.publisherSource\.meaning/);
+  assert.match(app, /reportData\.publisherSource\.privacy/);
+  assert.match(app, /reportData\.publisherSource=null/);
+  assert.match(app, /\["safeLink","publisherSource"\]/);
+  assert.match(app, /\["qr","qrImage","publisherSource"\]/);
+});
+
+test("SafeLink and QR analysis attach only public URL-path publisher clues", () => {
+  const security = readFileSync(new URL("../www/security-tools.js", import.meta.url), "utf8");
+  assert.match(security, /inspectPublisherUrl\(raw\)/);
+  assert.match(security, /inspectPublisherUrl\(payload\)/);
+  assert.match(security, /No URL was sent and no link was opened/);
 });

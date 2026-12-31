@@ -8,17 +8,18 @@
   b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));parent.appendChild(p);
  }
  function notifyReport(source){window.dispatchEvent(new CustomEvent("virifixo:analysis-complete",{detail:{source}}));}
- $("safeLinkUrl").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;safeResult.replaceChildren();safeResult.hidden=true;});
- $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;qrResult.replaceChildren();qrResult.hidden=true;});
+ $("safeLinkUrl").addEventListener("input",()=>{if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.safeLink=null;window.VIRIFIXOReportData.publisherSource=null;}safeResult.replaceChildren();safeResult.hidden=true;});
+ $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.qr=null;window.VIRIFIXOReportData.publisherSource=null;}qrResult.replaceChildren();qrResult.hidden=true;});
  $("qrImage").addEventListener("change",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;qrResult.replaceChildren();qrResult.hidden=true;});
 
  $("safeLinkAnalyze").addEventListener("click",()=>{
-  safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
+  safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.safeLink=null;window.VIRIFIXOReportData.publisherSource=null;}
   const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
   if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");return;}
   if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");return;}
   try{
    const data=analyzer.analyze(raw);
+   if(window.VIRIFIXOReportData){const source=window.VIRIFIXOSharedLink&&window.VIRIFIXOSharedLink.inspectPublisherUrl(raw);window.VIRIFIXOReportData.publisherSource=source||null;}
    window.VIRIFIXOReportData.safeLink=["Verdict: "+data.verdict,"Checked at: "+new Date().toISOString(),"Indicator score (not probability): "+data.score+"/100","Host: "+data.hostname,"Summary: "+data.message,...data.flags.map(f=>f.code+": "+f.detail),...data.limitations.map(x=>"Limit: "+x)];
    safeResult.className=data.flags.length?"status risk-review":"status";
    const h=document.createElement("h2");h.textContent=data.flags.length?"Review indicators — not a confirmed threat | مؤشرات تستدعي المراجعة وليست تهديداً مؤكداً":"Local result — limited URL-text check | نتيجة محلية — فحص محدود لنص الرابط";safeResult.appendChild(h);
@@ -43,11 +44,12 @@
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
  }
  $("qrAnalyze").addEventListener("click",()=>{
-  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;
+  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.qr=null;window.VIRIFIXOReportData.publisherSource=null;}
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
   if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
   const result=analyzer.analyzePayload(payload);renderQr(result);
+  if(window.VIRIFIXOReportData){const source=window.VIRIFIXOSharedLink&&window.VIRIFIXOSharedLink.inspectPublisherUrl(payload);window.VIRIFIXOReportData.publisherSource=source||null;}
   if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=["Type: "+(result.type||"UNKNOWN"),"Verdict: "+(result.verdict||"REVIEW"),"Checked at: "+new Date().toISOString(),...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened."];
   setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");notifyReport("QR Shield");
  });

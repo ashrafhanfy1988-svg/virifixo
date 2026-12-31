@@ -1,4 +1,5 @@
 # CI rerun after Android native report share, SAF save and print bridge updates (2026-12-29)
+# Publisher URL clue regression coverage enabled for this isolated feature branch (2026-12-31)
 name: Android debug build
 
 on:
@@ -20,6 +21,7 @@ on:
       - fix/android-direct-pdf-export-2026-12-30
       - fix/android-compact-report-summary-2026-12-30
       - fix/android-result-first-rebased-2026-12-30
+      - feature/public-publisher-attribution-guardrails-2026-12-31
     paths:
       - "mobile/**"
       - "server.js"
