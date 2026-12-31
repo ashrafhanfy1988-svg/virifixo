@@ -49,6 +49,7 @@ jobs:
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
           node --check www/qr-shield.js
+          node --check www/report-verdicts.js
           node --check www/qr-image.js
           node --check www/security-tools.js
           node --check www/shared-link.js
