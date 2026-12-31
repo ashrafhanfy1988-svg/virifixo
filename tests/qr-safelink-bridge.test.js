@@ -106,3 +106,9 @@ test("real analyzers identify shortened URLs without expanding or contacting the
  assert.ok(result.safeLink.flags.some(flag=>flag.code==="URL_SHORTENER"));
  assert.match(result.safeLink.limitations.join(" "),/not expanded/i);
 });
+
+test("preserves a QR BLOCK verdict when SafeLink is unavailable",()=>{
+ const result=analyze("http://127.0.0.1",qrAnalyzer(webQr({verdict:"BLOCK"})),null);
+ assert.equal(result.combinedVerdict,"BLOCK");
+ assert.match(result.safeLinkError,/unavailable/i);
+});
