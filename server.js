@@ -106,7 +106,7 @@ app.post("/api/safelink",verifyRateLimit,async(q,s)=>{
    verifiedAt:typeof result.verified_at==="string"?result.verified_at:null,
    detailUrl,
    checkedAt:new Date().toISOString(),
-   message:verified?"تم العثور على الرابط في قاعدة PhishTank مع حالة تصيد مؤكدة.":inDatabase?"عُثر على الرابط في قاعدة PhishTank لكن لم يتم تأكيده.":"لم يتم العثور على مطابقة لهذا الرابط في قاعدة PhishTank.",
+   message:verified?(valid===false?"تم العثور على سجل تصيد موثق في PhishTank، لكن القاعدة تشير إلى أنه غير صالح حالياً.":"تم العثور على سجل تصيد موثق في قاعدة PhishTank.") :inDatabase?"عُثر على الرابط في قاعدة PhishTank لكن لم يتم تأكيده.":"لم يتم العثور على مطابقة لهذا الرابط في قاعدة PhishTank.",
    disclaimer:"عدم وجود مطابقة لا يثبت أن الرابط آمن؛ النتيجة تعتمد على تغطية قاعدة PhishTank ووقت تحديثها. لم يتم فتح الرابط أو تنزيل محتواه."
   });
  }catch(e){
