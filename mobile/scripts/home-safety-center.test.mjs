@@ -121,7 +121,7 @@ test("media report shortcut is placed below the image and video preview and hidd
   const reportButton = media.indexOf('id="mediaEvidenceReportButton"');
   assert.ok(preview >= 0 && frames > preview && reportButton > frames);
   assert.match(media, /id="mediaEvidenceReportButton"[^>]*data-go="report"/);
-  assert.match(app, /mediaEvidenceReportButton[^;]*hidden=!reportData\.media/);
+  assert.match(app, /mediaReportButton\.hidden=!reportData\.media/);
 });
 
 test("each new check clears previous categories and SafeLink / QR reports retain only the latest result", () => {
