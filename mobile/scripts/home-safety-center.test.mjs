@@ -140,3 +140,8 @@ test("the report provides an explicit new-check action that clears previous inpu
   assert.match(app, /mediaPreview"\)\.replaceChildren\(\)/);
   assert.match(app, /go\("home"\)/);
 });
+
+test("local-media-only evidence reports omit the empty YouTube section heading", () => {
+  assert.match(app, /if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("","YOUTUBE"\)/);
+  assert.doesNotMatch(app, /"Generated:",\s*meta\.createdAt,\s*"",\s*"YOUTUBE"/);
+});
