@@ -152,7 +152,7 @@ function renderReport(){
   const sourceItem=y
    ?{tone:"warning",state:tr("PUBLIC DETAILS FOUND","عُثر على بيانات عامة"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+sourceCaveat}
    :hasLocalMedia
-    ?{state:tr("LOCAL FILE — SOURCE UNKNOWN","ملف محلي — المصدر غير معروف"),detail:tr("Only the selected file metadata was reviewed locally. No public publisher or original-source identity was established.","تمت مراجعة البيانات الوصفية للملف المحدد محلياً فقط. لم يتم تحديد ناشر عام أو هوية المصدر الأصلي.")}
+    ?{state:tr("LOCAL FILE — SOURCE UNKNOWN","ملف محلي — المصدر غير معروف"),detail:tr("Only the selected file metadata was reviewed locally. A Facebook or WhatsApp forwarded file alone does not identify its original uploader or account. A public account name may be shown only when returned by a supported official public source; no face matching, private phone lookup, or personal-location tracking is performed.","تمت مراجعة البيانات الوصفية للملف المحدد محلياً فقط. ملف أعيد توجيهه عبر Facebook أو WhatsApp لا يكشف وحده الحساب أو الناشر الأصلي. لا يظهر اسم حساب عام إلا إذا أعادته جهة رسمية مدعومة من مصدر عام؛ ولا يتم التعرف على الأشخاص من الوجوه أو البحث عن أرقام خاصة أو تتبع المواقع الشخصية.")}
     :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")};
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
