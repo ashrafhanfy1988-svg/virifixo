@@ -425,6 +425,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .app-home-intro h1{font-size:clamp(22px,4vw,30px);margin:8px 0}
 .app-home-intro p{color:var(--muted,#aab7c8);line-height:1.7}
 .app-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.app-legal-nav{display:flex;gap:16px;flex-wrap:wrap;padding:18px 4px}.app-legal-nav a{color:var(--link,#8bbcff);text-decoration:underline}
 .app-home-card{display:flex;align-items:center;gap:13px;text-align:start;min-height:82px;padding:16px;border:1px solid var(--border,#34445a);border-radius:13px;background:var(--panel,#142238);color:var(--text,#fff);cursor:pointer}
 .app-home-card .symbol{font-size:24px;min-width:34px;text-align:center}
 .app-home-card strong{display:block;font-size:16px}
@@ -1673,6 +1674,11 @@ setInterval(updateSiteToday, 60000);
     body.append(strong,small);b.append(icon,body);grid.appendChild(b);
   }
   home.append(intro,grid);
+  const legalNav=document.createElement("nav");legalNav.className="app-legal-nav";
+  for(const item of [["Privacy Policy","سياسة الخصوصية","privacy-policy.html"],["Terms of Use","شروط الاستخدام","terms-of-service.html"],["Review Guide","دليل المراجعة","review-guide.html"]]){
+    const link=document.createElement("a");link.href=item[2];link.textContent=item[0]+" | "+item[1];legalNav.appendChild(link);
+  }
+  home.appendChild(legalNav);
 
   function makeScreen(id,title){
     const screen=document.createElement("section");screen.id=id;screen.className="app-screen";
