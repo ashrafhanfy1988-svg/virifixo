@@ -5,26 +5,39 @@
  if(root)root.VIRIFIXOQrSafeLinkBridge=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
  const RANK={NO_OBVIOUS_FLAGS:0,REVIEW:1,CAUTION:2,SENSITIVE:2,HIGH_RISK:3,BLOCK:4};
+ const KNOWN_VERDICTS=new Set(Object.keys(RANK));
+ function normalizedVerdict(value){return KNOWN_VERDICTS.has(value)?value:"REVIEW";}
  function analyze(payload,qrAnalyzer,safeLinkAnalyzer){
   if(!qrAnalyzer||typeof qrAnalyzer.analyzePayload!=="function")throw new Error("QR Shield analyzer is unavailable.");
   const qr=qrAnalyzer.analyzePayload(payload);
-  const isWebUrl=!!(qr&&qr.ok&&qr.type==="WEB_URL");
-  let safeLink=null,safeLinkError=null,combinedVerdict=qr&&qr.verdict||"REVIEW";
+  if(!qr||typeof qr!=="object")throw new Error("QR Shield returned an invalid result.");
+  const isWebUrl=!!(qr.ok&&qr.type==="WEB_URL");
+  let safeLink=null,safeLinkError=null,combinedVerdict=normalizedVerdict(qr.verdict);
   if(isWebUrl){
    if(!safeLinkAnalyzer||typeof safeLinkAnalyzer.analyze!=="function"){
     safeLinkError="SafeLink local analyzer is unavailable.";
     combinedVerdict="REVIEW";
    }else{
-    try{safeLink=safeLinkAnalyzer.analyze(payload);}
-    catch(error){safeLinkError=error&&error.message||"SafeLink rejected the extracted URL.";}
-    const qrIndicators=Array.isArray(qr.indicators)?qr.indicators:[];
-    const genericOnly=qrIndicators.length===1&&/^A web URL was identified\./i.test(qrIndicators[0]);
-    const qrVerdict=genericOnly&&qr.verdict==="REVIEW"?"NO_OBVIOUS_FLAGS":qr.verdict;
-    if(safeLink){
-     combinedVerdict=(RANK[qrVerdict]||0)>=(RANK[safeLink.verdict]||0)?qrVerdict:safeLink.verdict;
-     if(qrVerdict==="NO_OBVIOUS_FLAGS"&&safeLink.flags.length>0&&combinedVerdict==="NO_OBVIOUS_FLAGS")combinedVerdict="REVIEW";
+    try{
+     const candidate=safeLinkAnalyzer.analyze(payload);
+     if(!candidate||typeof candidate!=="object"||!KNOWN_VERDICTS.has(candidate.verdict)||
+        !Array.isArray(candidate.flags)||!Array.isArray(candidate.limitations)){
+      throw new Error("SafeLink returned an incomplete or invalid result.");
+     }
+     safeLink=candidate;
+    }catch(error){
+     safeLinkError=error&&error.message||"SafeLink rejected the extracted URL.";
+    }
+    if(!safeLink){
+     combinedVerdict="REVIEW";
     }else{
-     combinedVerdict=qrVerdict||"REVIEW";
+     const qrIndicators=Array.isArray(qr.indicators)?qr.indicators:[];
+     const genericOnly=qrIndicators.length===1&&
+      /^(?:A web URL was identified\.|تم التعرف على رابط ويب، لكن لم يتم فحص سمعته أو محتوى وجهته\.)/i.test(qrIndicators[0]);
+     const qrVerdict=genericOnly&&qr.verdict==="REVIEW"?"NO_OBVIOUS_FLAGS":normalizedVerdict(qr.verdict);
+     let safeVerdict=normalizedVerdict(safeLink.verdict);
+     if(safeVerdict==="NO_OBVIOUS_FLAGS"&&safeLink.flags.length>0)safeVerdict="REVIEW";
+     combinedVerdict=RANK[qrVerdict]>=RANK[safeVerdict]?qrVerdict:safeVerdict;
     }
    }
   }
