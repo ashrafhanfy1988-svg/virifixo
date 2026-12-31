@@ -1732,7 +1732,7 @@ setInterval(updateSiteToday, 60000);
     const note=document.createElement("p");note.className="muted";setSafeText(note,"The destination was not opened, downloaded, or scanned for malware.","لم يتم فتح الوجهة أو تنزيل محتواها أو فحصها بحثاً عن البرمجيات الضارة.");safeReport.appendChild(note);
   }
   safeForm.addEventListener("submit",async event=>{
-    event.preventDefault();safeResult.hidden=true;safeViewReport.hidden=true;safeReport.style.display="none";
+    event.preventDefault();safeResult.hidden=true;safeViewReport.hidden=true;safeReport.style.display="none";if(localQuick)localQuick.style.display="none";if(localFull)localFull.style.display="none";if(youtubeReport)youtubeReport.style.display="none";
     if(!safeConsent.checked){setSafeText(safeStatus,"Consent is required before sending the URL to PhishTank.","يجب الموافقة قبل إرسال الرابط إلى PhishTank.");return;}
     safeAnalyze.disabled=true;setSafeText(safeStatus,"Checking PhishTank reputation…","جارٍ فحص السمعة عبر PhishTank…");
     try{
@@ -1781,6 +1781,7 @@ setInterval(updateSiteToday, 60000);
       if(localQuick)localQuick.style.display="none";
       if(localFull)localFull.style.display="none";
     }
+    if(safeReport)safeReport.style.display="none";
     show("appHomeScreen");
   });
 
