@@ -262,6 +262,11 @@ test("QR Shield sends extracted web URLs through the local SafeLink analyzer wit
  const lookalike=bridge.analyze("https://micr0soft-login.example/verify",qr,analyzer);
  assert.equal(lookalike.combinedVerdict,"HIGH_RISK");
  assert.notEqual(lookalike.combinedVerdict,"NO_OBVIOUS_FLAGS");
+ const privateDestination=bridge.analyze("http://127.0.0.1/",qr,analyzer);
+ assert.equal(privateDestination.qr.verdict,"BLOCK");
+ assert.equal(privateDestination.safeLink,null);
+ assert.ok(privateDestination.safeLinkError);
+ assert.equal(privateDestination.combinedVerdict,"BLOCK");
 });
 test("SafeLink never returns a clear verdict when any local warning indicator exists",()=>{
  for(const url of ["https://example.com/login","https://example.com:8443/","https://bit.ly/short"]){
