@@ -1661,7 +1661,7 @@ setInterval(updateSiteToday, 60000);
   const cards=[
     ["▶️","YouTube Check","فحص YouTube","appYoutubeScreen","Review public YouTube metadata. | مراجعة بيانات YouTube العامة."],
     ["🖼️","Local Media","الوسائط المحلية","appLocalScreen","Review an image or video file. | مراجعة صورة أو فيديو."],
-    ["🔗","SafeLink","فحص الروابط","appSafeScreen","Not implemented yet. | غير منفذ بعد."],
+    ["🔗","SafeLink","فحص الروابط","appSafeScreen","Check URL reputation with PhishTank. | فحص سمعة الرابط عبر PhishTank."],
     ["▦","QR Shield","فحص QR","appQrScreen","Not implemented yet. | غير منفذ بعد."],
     ["📋","Report Center","مركز التقارير","appReportScreen","Open the latest available report. | افتح أحدث تقرير متاح."],
     ["ⓘ","About VIRIFIXO","عن VIRIFIXO","appAboutScreen","Project information and roadmap. | معلومات المشروع وخارطة التطوير."]
@@ -1695,7 +1695,7 @@ setInterval(updateSiteToday, 60000);
   const aboutScreen=makeScreen("appAboutScreen","About VIRIFIXO | عن المشروع");
 
   const safeBox=document.createElement("section");safeBox.className="app-placeholder";
-  safeBox.innerHTML='<h2>SafeLink</h2><p>URL security scanning is not implemented or independently tested in this preview. No safe or dangerous verdict is issued. | فحص أمان الروابط غير منفذ أو غير مختبر بصورة مستقلة في هذه المعاينة. لن نصدر حكماً بأن الرابط آمن أو خطير.</p><p class="app-not-implemented">Not implemented / لم يتم التنفيذ</p>';
+  safeBox.innerHTML='<h2>SafeLink | فحص الروابط</h2><p>Check a submitted URL against the PhishTank community phishing database. The destination will not be opened. | افحص الرابط مقابل قاعدة بيانات PhishTank المجتمعية للتصيد. لن يتم فتح وجهة الرابط.</p><form id="safeLinkForm"><label for="safeLinkUrl">URL to check | الرابط المراد فحصه</label><input id="safeLinkUrl" name="url" type="url" maxlength="4096" placeholder="https://example.com" required autocomplete="url"><label class="safe-consent"><input id="safeLinkConsent" type="checkbox" required> I agree to send this URL to PhishTank (Cisco Talos) for a reputation lookup. | أوافق على إرسال هذا الرابط إلى PhishTank (Cisco Talos) للاستعلام عن سمعته.</label><button id="safeLinkAnalyze" type="submit">Check URL | افحص الرابط</button></form><p id="safeLinkStatus" role="status" aria-live="polite"></p><section id="safeLinkResult" hidden></section><button id="safeLinkViewReport" type="button" hidden>View Report | عرض التقرير</button><p class="muted">A missing match does not prove a URL is safe. Results depend on PhishTank coverage and update time. | عدم وجود مطابقة لا يثبت أن الرابط آمن؛ فالنتيجة تعتمد على تغطية قاعدة البيانات ووقت تحديثها.</p>';
   safe.appendChild(safeBox);
   const qrBox=document.createElement("section");qrBox.className="app-placeholder";
   qrBox.innerHTML='<h2>QR Shield</h2><p>QR decoding and destination security checks are not implemented or independently tested in this preview. | فك رموز QR وفحص أمان الوجهة غير منفذين أو مختبرين بصورة مستقلة في هذه المعاينة.</p><p class="app-not-implemented">Not implemented / لم يتم التنفيذ</p>';
@@ -1713,6 +1713,46 @@ setInterval(updateSiteToday, 60000);
   if(localQuick)reports.appendChild(localQuick);
   if(localFull)reports.appendChild(localFull);
   reports.appendChild(youtubeReport);
+  const safeReport=document.createElement("section");safeReport.id="safeLinkReport";safeReport.className="app-placeholder";safeReport.style.display="none";
+  reports.appendChild(safeReport);
+  const safeForm=byId("safeLinkForm"),safeUrlInput=byId("safeLinkUrl"),safeConsent=byId("safeLinkConsent"),safeStatus=byId("safeLinkStatus"),safeResult=byId("safeLinkResult"),safeAnalyze=byId("safeLinkAnalyze"),safeViewReport=byId("safeLinkViewReport");
+  function setSafeText(node,en,ar){node.textContent=en+" | "+ar;}
+  function renderSafeReport(data,url){
+    safeReport.replaceChildren();safeReport.style.display="block";
+    const title=document.createElement("h2");setSafeText(title,"VIRIFIXO SafeLink Report","تقرير فحص الروابط من VIRIFIXO");safeReport.appendChild(title);
+    const cert=document.createElement("p");cert.className="muted";cert.textContent="Certificate: VF-SL-"+Date.now().toString(36).toUpperCase();safeReport.appendChild(cert);
+    const status=document.createElement("h3");
+    const en=data.status==="PHISH_CONFIRMED"?"CONFIRMED PHISHING":data.status==="MATCH_UNVERIFIED"?"UNVERIFIED DATABASE MATCH":"NO MATCH IN PHISHTANK";
+    const ar=data.status==="PHISH_CONFIRMED"?"تم تأكيد التصيد":data.status==="MATCH_UNVERIFIED"?"مطابقة غير مؤكدة في قاعدة البيانات":"لا توجد مطابقة في PhishTank";
+    setSafeText(status,en,ar);safeReport.appendChild(status);
+    for(const [label,value] of [["URL | الرابط",url],["Provider | مصدر الفحص","PhishTank"],["Verified | حالة التحقق",data.verified?"Yes | نعم":"No | لا"],["Checked at | وقت الفحص",data.checkedAt||new Date().toISOString()],["Result | النتيجة",data.message||""],["Limitations | حدود الفحص",data.disclaimer||""]]){
+      const p=document.createElement("p");p.className="report-value";const strong=document.createElement("strong");strong.textContent=label+": ";p.append(strong,document.createTextNode(String(value)));safeReport.appendChild(p);
+    }
+    if(data.detailUrl){const link=document.createElement("a");link.href=data.detailUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open PhishTank evidence | افتح دليل PhishTank";safeReport.appendChild(link);}
+    const note=document.createElement("p");note.className="muted";setSafeText(note,"The destination was not opened, downloaded, or scanned for malware.","لم يتم فتح الوجهة أو تنزيل محتواها أو فحصها بحثاً عن البرمجيات الضارة.");safeReport.appendChild(note);
+  }
+  safeForm.addEventListener("submit",async event=>{
+    event.preventDefault();safeResult.hidden=true;safeViewReport.hidden=true;safeReport.style.display="none";
+    if(!safeConsent.checked){setSafeText(safeStatus,"Consent is required before sending the URL to PhishTank.","يجب الموافقة قبل إرسال الرابط إلى PhishTank.");return;}
+    safeAnalyze.disabled=true;setSafeText(safeStatus,"Checking PhishTank reputation…","جارٍ فحص السمعة عبر PhishTank…");
+    try{
+      const response=await fetch("https://virifixo-preview-api.onrender.com/api/safelink",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:safeUrlInput.value,consent:true}),signal:AbortSignal.timeout(16000)});
+      const data=await response.json().catch(()=>null);
+      if(!response.ok||!data||data.ok!==true)throw new Error(data?.error||"PhishTank lookup could not be completed.");
+      safeResult.replaceChildren();safeResult.hidden=false;
+      const heading=document.createElement("h3"),message=document.createElement("p");
+      if(data.status==="PHISH_CONFIRMED")setSafeText(heading,"CONFIRMED PHISHING","تم تأكيد التصيد");
+      else if(data.status==="MATCH_UNVERIFIED")setSafeText(heading,"UNVERIFIED MATCH","مطابقة غير مؤكدة");
+      else setSafeText(heading,"NO MATCH IN PHISHTANK — NOT A SAFETY CLEARANCE","لا توجد مطابقة في PhishTank — ليست شهادة سلامة");
+      setSafeText(message,data.message||"No additional details returned.","لم يتم إرجاع تفاصيل إضافية.");
+      safeResult.append(heading,message);
+      setSafeText(safeStatus,"Lookup completed. Open Report Center for the certificate.","اكتمل الاستعلام. افتح مركز التقارير لعرض الشهادة.");
+      renderSafeReport(data,safeUrlInput.value);safeViewReport.hidden=false;
+    }catch(error){setSafeResultMessage(error.message||"Lookup failed.",safeResult);safeResult.hidden=false;setSafeText(safeStatus,"The check was not completed; no safety verdict was issued.","لم يكتمل الفحص؛ ولم يصدر حكم بالسلامة.");}
+    finally{safeAnalyze.disabled=false;}
+  });
+  function setSafeResultMessage(message,node){node.replaceChildren();const p=document.createElement("p");p.textContent=message;node.appendChild(p);}
+  safeViewReport.addEventListener("click",()=>show("appReportScreen"));
   aboutScreen.appendChild(about);
   if(footer)shell.appendChild(footer);
   container.style.display="none";
@@ -1721,7 +1761,7 @@ setInterval(updateSiteToday, 60000);
     shell.querySelectorAll(".app-screen").forEach(s=>s.classList.toggle("active",s.id===id));
     window.scrollTo({top:0,behavior:"smooth"});
     if(id==="appReportScreen"){
-      const any=Boolean((localQuick&&localQuick.style.display==="block")||(localFull&&localFull.style.display==="block")||(youtubeReport&&youtubeReport.style.display==="block"));
+      const any=Boolean((localQuick&&localQuick.style.display==="block")||(localFull&&localFull.style.display==="block")||(youtubeReport&&youtubeReport.style.display==="block")||(safeReport&&safeReport.style.display==="block"));
       reportIntro.style.display=any?"none":"block";
     }
   }
@@ -1737,6 +1777,7 @@ setInterval(updateSiteToday, 60000);
       if(byId("video"))byId("video").value="";
       if(byId("file"))byId("file").value="";
       if(youtubeReport)youtubeReport.style.display="none";
+      if(safeReport)safeReport.style.display="none";
       if(localQuick)localQuick.style.display="none";
       if(localFull)localFull.style.display="none";
     }
