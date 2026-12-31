@@ -99,3 +99,29 @@ test("local image report shows image, malware, and source only; it omits audio a
   assert.match(app, /item\.key!==\"audio\"/);
   assert.match(app, /item\.key!==\"link\"/);
 });
+
+
+test("report timestamps distinguish scan start, scan completion, report creation, and PDF export", () => {
+  assert.match(app, /scanStartedAt:iso,scanCompletedAt:null,reportCreatedAt:null,pdfExportStartedAt:null,pdfExportCompletedAt:null/);
+  assert.match(app, /function completeReport\(checkedAt\)/);
+  assert.match(app, /function formatReportTimestamp\(value\)/);
+  assert.match(app, /Scan started at:/);
+  assert.match(app, /Scan completed at:/);
+  assert.match(app, /Report created at:/);
+  assert.match(app, /PDF export started at:/);
+  assert.match(app, /PDF export completed at:/);
+  assert.match(app, /meta\.pdfExportCompletedAt=new Date\(\)\.toISOString\(\)/);
+  assert.doesNotMatch(app, /"Generated:",\s*meta\.createdAt/);
+});
+
+test("legacy saved YouTube reports are upgraded without inventing a scan-start time", () => {
+  assert.match(app, /normalizeReportMeta\(saved\.meta,saved\.youtube\.checkedAt\)/);
+  assert.match(app, /scanStartedAt:meta\.scanStartedAt\|\|null/);
+  assert.match(app, /scanCompletedAt:meta\.scanCompletedAt\|\|checkedAt\|\|legacyCreatedAt/);
+  assert.match(app, /reportCreatedAt:legacyCreatedAt/);
+});
+
+test("report timestamps are formatted in the device local time zone", () => {
+  assert.match(app, /timeZoneName:"short"/);
+  assert.match(app, /lang==="ar"\?"ar-SA":"en-GB"/);
+});
