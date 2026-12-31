@@ -1,0 +1,42 @@
+name: SafeLink API tests
+
+on:
+  push:
+    branches:
+      - feat/safelink-phishtank-check-2026-12-31
+    paths:
+      - "server.js"
+      - "public/index.html"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/safelink-tests.yml"
+  pull_request:
+    branches:
+      - ux/instant-trust-first-report-2026-12-26
+    paths:
+      - "server.js"
+      - "public/index.html"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/safelink-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  safelink-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Install API dependency
+        run: npm install --no-audit --no-fund
+      - name: Check backend JavaScript syntax
+        run: node --check server.js
+      - name: Run SafeLink API and preview syntax tests
+        run: npm test
