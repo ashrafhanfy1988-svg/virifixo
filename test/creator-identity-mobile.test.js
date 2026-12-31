@@ -39,7 +39,7 @@ test("Creator form validates supported public link domains and contact formats",
 });
 
 test("Creator form labels submitted information as user-provided and unverified", () => {
-  assert.match(handler, /User-provided/);
+  assert.match(handler, /user-provided/i);
   assert.match(handler, /not independently verified/i);
   assert.match(handler, /ownership NOT VERIFIED/);
   assert.match(handler, /publisher attribution NOT VERIFIED/);
