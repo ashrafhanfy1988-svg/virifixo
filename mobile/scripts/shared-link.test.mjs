@@ -64,3 +64,22 @@ test("publisher URL clue parser rejects non-HTTPS URLs and credential-bearing UR
  assert.equal(inspectPublisherUrl("http://facebook.com/example"),null);
  assert.equal(inspectPublisherUrl("https://user:pass@facebook.com/example"),null);
 });
+
+test("extracts a public publisher URL clue from QR text containing surrounding words",()=>{
+ const clue=inspectPublisherUrl("Forwarded clip: https://www.facebook.com/example.page/videos/12345/ please review");
+ assert.equal(clue.platform,"Facebook");
+ assert.equal(clue.identifier,"example.page");
+});
+
+test("does not infer publisher identity from Facebook short-video redirect URLs",()=>{
+ const clue=inspectPublisherUrl("https://fb.watch/AbCdEf123/");
+ assert.equal(clue.platform,"Facebook");
+ assert.equal(clue.identifier,null);
+ assert.equal(clue.status,"UNVERIFIED");
+});
+
+test("accepts WhatsApp public channel URLs with www host form",()=>{
+ const clue=inspectPublisherUrl("https://www.whatsapp.com/channel/AbCdEf123");
+ assert.equal(clue.platform,"WhatsApp");
+ assert.equal(clue.identifier,"AbCdEf123");
+});
