@@ -6,6 +6,9 @@ const tr=(en,ar)=>lang==="ar"?ar:en;
 const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
+ for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage"])reportData[key]=null;
+ lastYoutubeResult=null;
+ try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}
  const now=new Date(),stamp=now.toISOString().replace(/[-:TZ.]/g,"").slice(0,14);
  const suffix=Math.random().toString(36).slice(2,8).toUpperCase();
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
@@ -81,6 +84,7 @@ function renderReport(){
   }
  }
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
+  const mediaReportButton=document.getElementById("mediaEvidenceReportButton");if(mediaReportButton)mediaReportButton.hidden=!reportData.media;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
@@ -492,6 +496,18 @@ let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
+document.getElementById("startNewCheckButton").addEventListener("click",()=>{
+ beginReport();
+ mediaPicker.value="";selectedMediaFile=null;analyzeButton.disabled=true;
+ mediaInfo.textContent=tr("No file selected.","لم يتم اختيار ملف.");
+ document.getElementById("mediaPreview").replaceChildren();
+ const exif=document.getElementById("exifInfo");exif.replaceChildren();exif.hidden=true;
+ document.getElementById("videoFrames").hidden=true;document.getElementById("frameGrid").replaceChildren();
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ document.getElementById("youtubeUrl").value="";document.getElementById("safeLinkUrl").value="";
+ document.getElementById("qrPayload").value="";document.getElementById("qrImage").value="";
+ renderReport();go("home");
+});
 mediaPicker.addEventListener("change",()=>{
  selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;renderReport();
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
@@ -563,7 +579,12 @@ analyzeButton.addEventListener("click",async()=>{
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
- beginReport();renderReport();go("report");
+ const source=event.detail&&event.detail.source;
+ const keys={"SafeLink":"safeLink","QR Shield":"qr","QR image":"qrImage"};
+ const key=keys[source],latest=key?reportData[key]:null;
+ beginReport();
+ if(key&&latest)reportData[key]=latest;
+ renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
  const shared=window.VIRIFIXOSharedLink;
