@@ -3,7 +3,7 @@
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
-const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,safeLink:null,qr:null,qrImage:null,meta:null};
+const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,safeLink:null,qr:null,qrImage:null,publisherSource:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
  const now=new Date(),iso=now.toISOString(),stamp=iso.replace(/[-:TZ.]/g,"").slice(0,14);
@@ -62,7 +62,7 @@ function persistYoutubeReport(){
 }
 function clearReportExcept(keep){
  const keepKeys=new Set(Array.isArray(keep)?keep:[keep]);
- for(const key of ["youtube","youtubeError","media","mediaKind","safeLink","qr","qrImage"]){
+ for(const key of ["youtube","youtubeError","media","mediaKind","safeLink","qr","qrImage","publisherSource"]){
   if(!keepKeys.has(key))reportData[key]=null;
  }
  reportData.meta=null;
@@ -153,7 +153,9 @@ function renderReport(){
    ?{tone:"warning",state:tr("PUBLIC DETAILS FOUND","عُثر على بيانات عامة"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+sourceCaveat}
    :hasLocalMedia
     ?{state:tr("LOCAL FILE — SOURCE UNKNOWN","ملف محلي — المصدر غير معروف"),detail:tr("Only the selected file metadata was reviewed locally. A Facebook or WhatsApp forwarded file alone does not identify its original uploader or account. A public account name may be shown only when returned by a supported official public source; no face matching, private phone lookup, or personal-location tracking is performed.","تمت مراجعة البيانات الوصفية للملف المحدد محلياً فقط. ملف أعيد توجيهه عبر Facebook أو WhatsApp لا يكشف وحده الحساب أو الناشر الأصلي. لا يظهر اسم حساب عام إلا إذا أعادته جهة رسمية مدعومة من مصدر عام؛ ولا يتم التعرف على الأشخاص من الوجوه أو البحث عن أرقام خاصة أو تتبع المواقع الشخصية.")}
-    :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")};
+    :reportData.publisherSource
+     ?{state:tr("URL CLUE ONLY — NOT VERIFIED","مؤشر من الرابط فقط — غير متحقق"),summary:reportData.publisherSource.identifier?tr(reportData.publisherSource.platform+" URL identifier: "+reportData.publisherSource.identifier,"معرّف في رابط "+reportData.publisherSource.platform+": "+reportData.publisherSource.identifier):tr(reportData.publisherSource.platform+" link — no publisher name exposed","رابط "+reportData.publisherSource.platform+" — لا يظهر اسم الناشر"),detail:tr(reportData.publisherSource.meaning+" "+reportData.publisherSource.privacy,"المعلومة مستخرجة من مسار الرابط المقدم فقط، ولا تثبت اسم الحساب المعروض أو مالكه أو أنه الناشر الأصلي. لا يتم كشف مرسل WhatsApp أو أرقام الهواتف الخاصة أو تتبع المواقع.")}
+     :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")};
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
    {key:"visual",label:tr("IMAGE / VIDEO","الصورة / الفيديو"),tone:"unknown",...imageVideoItem},
@@ -293,7 +295,7 @@ function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
 document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
- reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;persistYoutubeReport();reportData.media=null;reportData.mediaKind=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
+ reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;persistYoutubeReport();reportData.media=null;reportData.mediaKind=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;reportData.publisherSource=null;
  lastYoutubeResult=null;try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}renderReport();
  document.getElementById("settingsStatus").textContent=tr("Current report snapshot cleared. Run checks again to create a new report.","تم مسح نسخة التقرير الحالية. أعد الفحوص لإنشاء تقرير جديد.");
 });
@@ -489,6 +491,7 @@ function buildCheckReportText(){
  if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
  else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("","LOCAL MEDIA",...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]));
+ if(reportData.publisherSource)lines.push("","PUBLIC PUBLISHER URL CLUES","Platform: "+reportData.publisherSource.platform,"URL identifier: "+(reportData.publisherSource.identifier||"NOT EXPOSED"),"Identifier type: "+reportData.publisherSource.identifierType,"Verification: NOT VERIFIED","Evidence: "+reportData.publisherSource.evidence,"Interpretation: "+reportData.publisherSource.meaning,"Privacy: "+reportData.publisherSource.privacy);
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
@@ -708,7 +711,7 @@ analyzeButton.addEventListener("click",async()=>{
 
 window.addEventListener("virifixo:analysis-complete",event=>{
  const source=event.detail&&event.detail.source;
- const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?["qr","qrImage"]:source==="QR image"?"qrImage":null;
+ const keep=source==="SafeLink"?["safeLink","publisherSource"]:source==="QR Shield"?["qr","qrImage","publisherSource"]:source==="QR image"?"qrImage":null;
  if(keep)clearReportExcept(keep);
  beginReport();reportData.meta.scanStartedAt=null;completeReport(event.detail&&event.detail.checkedAt);renderReport();go("report");
 });
