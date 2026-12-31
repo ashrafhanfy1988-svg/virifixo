@@ -54,7 +54,7 @@
   inspectRedirect(url,0);
   if(nestedExternal)add("EXTERNAL_REDIRECT_PARAMETER","A redirect-style parameter contains a different web destination; nested destinations were inspected as URL text only and no redirect was followed.",15);
   if(nestedPrivate)add("PRIVATE_REDIRECT_DESTINATION","A nested redirect parameter points to a local, private, or special-purpose host. Do not open this URL.",25);
-  const score=Math.min(100,flags.reduce((sum,f)=>sum+f.weight,0)),verdict=score>=40?"HIGH_RISK":score>=15?"REVIEW":"NO_OBVIOUS_FLAGS";
+  const score=Math.min(100,flags.reduce((sum,f)=>sum+f.weight,0)),verdict=score>=40?"HIGH_RISK":flags.length?"REVIEW":"NO_OBVIOUS_FLAGS";
   return {ok:true,verdict,score,hostname:host,flags:flags.map(({weight,...f})=>f),message:verdict==="NO_OBVIOUS_FLAGS"?"No obvious indicators were found by this limited URL-text check.":"One or more URL indicators need review. This is not a determination that the site is malicious.",limitations:["Analysis was performed locally on this device; the URL was not sent to a server.","No DNS, reputation, malware, certificate, page-content, or antivirus check was performed.","Redirects were not followed and shortened URLs were not expanded.","A low indicator score does not prove a link is safe; a high score does not prove fraud."]};
  }
  return {analyze,isPrivateHost:privateHost};
