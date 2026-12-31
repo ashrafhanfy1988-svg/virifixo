@@ -125,3 +125,18 @@ test("report timestamps are formatted in the device local time zone", () => {
   assert.match(app, /timeZoneName:"short"/);
   assert.match(app, /lang==="ar"\?"ar-SA":"en-GB"/);
 });
+
+
+test("local image reports list only image-relevant pending checks", () => {
+  assert.match(app, /localImageOnly[\s\S]*?AI-generated image detection: NOT ANALYZED[\s\S]*?Image authenticity and original authorship: NOT ESTABLISHED/);
+  assert.match(app, /if\(!localImageOnly&&!localVideoOnly\)lines\.push/);
+});
+
+test("local video reports list audio and video-relevant pending checks", () => {
+  assert.match(app, /localVideoOnly[\s\S]*?Audio \/ synthetic speech analysis: NOT PERFORMED[\s\S]*?Video authenticity and original authorship: NOT ESTABLISHED/);
+});
+
+test("EXIF embedded dates are explicitly described as unverified", () => {
+  assert.match(app, /EXIF observations \(unverified metadata; embedded dates do not prove capture date\)/);
+  assert.match(app, /EXIF date\/time is device-supplied metadata and was not independently verified as the original capture date/);
+});
