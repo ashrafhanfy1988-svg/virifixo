@@ -2,6 +2,8 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {analyze}=require("../mobile/www/qr-safelink-bridge.js");
+const qrShield=require("../mobile/www/qr-shield.js");
+const safeLinkAnalyzer=require("../mobile/www/safelink-analyzer.js");
 const webQr=(overrides={})=>({
  ok:true,type:"WEB_URL",verdict:"REVIEW",host:"example.com",
  indicators:["A web URL was identified. Its reputation and destination content have not been checked."],
@@ -72,4 +74,35 @@ test("external reputation remains explicitly disconnected",()=>{
  const result=analyze("https://example.com",qrAnalyzer(webQr()),safeAnalyzer(safe()));
  assert.deepEqual(result.externalReputation,{status:"NOT_CONNECTED",performed:false,provider:null,
   message:"External reputation checking is not connected. No external reputation request was made."});
+});
+
+test("preserves a QR BLOCK verdict when SafeLink rejects the same private destination",()=>{
+ const result=analyze("http://127.0.0.1",qrAnalyzer({
+  ok:true,type:"WEB_URL",verdict:"BLOCK",host:"127.0.0.1",indicators:["Private destination"]
+ }),{analyze(){throw new Error("Private destinations are rejected.");}});
+ assert.equal(result.combinedVerdict,"BLOCK");
+ assert.match(result.safeLinkError,/private destinations/i);
+});
+
+test("real analyzers agree on a recognized public HTTPS domain",()=>{
+ const result=analyze("https://www.microsoft.com/",qrShield,safeLinkAnalyzer);
+ assert.equal(result.qr.type,"WEB_URL");
+ assert.equal(result.safeLink.verdict,"NO_OBVIOUS_FLAGS");
+ assert.equal(result.combinedVerdict,"NO_OBVIOUS_FLAGS");
+});
+
+test("real analyzers retain HTTP and phishing-language warnings",()=>{
+ const http=analyze("http://example.com/",qrShield,safeLinkAnalyzer);
+ const phishing=analyze("https://example.com/login",qrShield,safeLinkAnalyzer);
+ assert.equal(http.combinedVerdict,"CAUTION");
+ assert.ok(http.safeLink.flags.some(flag=>flag.code==="HTTP_NOT_ENCRYPTED"));
+ assert.equal(phishing.combinedVerdict,"CAUTION");
+ assert.ok(phishing.safeLink.flags.some(flag=>flag.code==="SENSITIVE_LANGUAGE"));
+});
+
+test("real analyzers identify shortened URLs without expanding or contacting them",()=>{
+ const result=analyze("https://bit.ly/example",qrShield,safeLinkAnalyzer);
+ assert.equal(result.combinedVerdict,"CAUTION");
+ assert.ok(result.safeLink.flags.some(flag=>flag.code==="URL_SHORTENER"));
+ assert.match(result.safeLink.limitations.join(" "),/not expanded/i);
 });
