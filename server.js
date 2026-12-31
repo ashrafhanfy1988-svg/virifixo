@@ -93,13 +93,18 @@ app.post("/api/safelink",verifyRateLimit,async(q,s)=>{
   if(!response.ok||!data||Number(data.meta?.status_code||response.status)!==200){
    const e=Error("لم يتمكن PhishTank من إكمال الاستعلام حالياً.");e.status=502;throw e;
   }
-  const result=data.results||{},inDatabase=result.in_database===true;
-  const verified=inDatabase&&(result.verified===true||String(result.verified).toLowerCase()==="yes");
+  const result=data.results||{};
+  const asFlag=value=>value===true||["true","yes","y","1"].includes(String(value??"").toLowerCase());
+  const inDatabase=asFlag(result.in_database),verified=inDatabase&&asFlag(result.verified),valid=inDatabase?(result.valid===undefined?null:asFlag(result.valid)):null;
   const status=verified?"PHISH_CONFIRMED":inDatabase?"MATCH_UNVERIFIED":"NO_MATCH";
+  let detailUrl=null;
+  const rawDetail=result.phish_detail_page||result.phish_detail_url;
+  if(typeof rawDetail==="string")try{const detail=new URL(rawDetail,"https://phishtank.org");if(detail.protocol==="https:"&&["phishtank.org","www.phishtank.org"].includes(detail.hostname))detailUrl=detail.href;}catch{}
   return s.json({
    ok:true,status,provider:"PhishTank",
-   inDatabase,verified,
-   detailUrl:typeof result.phish_detail_url==="string"?result.phish_detail_url:null,
+   inDatabase,verified,valid,
+   verifiedAt:typeof result.verified_at==="string"?result.verified_at:null,
+   detailUrl,
    checkedAt:new Date().toISOString(),
    message:verified?"تم العثور على الرابط في قاعدة PhishTank مع حالة تصيد مؤكدة.":inDatabase?"عُثر على الرابط في قاعدة PhishTank لكن لم يتم تأكيده.":"لم يتم العثور على مطابقة لهذا الرابط في قاعدة PhishTank.",
    disclaimer:"عدم وجود مطابقة لا يثبت أن الرابط آمن؛ النتيجة تعتمد على تغطية قاعدة PhishTank ووقت تحديثها. لم يتم فتح الرابط أو تنزيل محتواه."
