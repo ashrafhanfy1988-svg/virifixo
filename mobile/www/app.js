@@ -497,7 +497,11 @@ const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 document.getElementById("startNewCheckButton").addEventListener("click",()=>{
- beginReport();
+ beginReport();resetYoutubePlayer();
+ document.getElementById("youtubeResults").textContent=tr("Verification results will appear here.","ستظهر نتائج الفحص هنا.");
+ document.getElementById("youtubeStatus").textContent=tr("Ready. No request has been sent.","جاهز. لم يتم إرسال أي طلب.");
+ document.getElementById("safeLinkResult").replaceChildren();document.getElementById("safeLinkResult").hidden=true;
+ document.getElementById("qrResult").replaceChildren();document.getElementById("qrResult").hidden=true;
  mediaPicker.value="";selectedMediaFile=null;analyzeButton.disabled=true;
  mediaInfo.textContent=tr("No file selected.","لم يتم اختيار ملف.");
  document.getElementById("mediaPreview").replaceChildren();
