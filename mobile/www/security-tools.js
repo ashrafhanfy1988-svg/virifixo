@@ -34,7 +34,7 @@
  const qrStatus=$("qrStatus"), qrResult=$("qrResult");
  function renderQr(data,linkReview){
   qrResult.replaceChildren();qrResult.hidden=false;
-  qrResult.className=Array.isArray(data.indicators)&&data.indicators.length?"status risk-review":"status";
+  qrResult.className=(Array.isArray(data.indicators)&&data.indicators.length)||(linkReview&&linkReview.safeLink&&linkReview.safeLink.flags&&linkReview.safeLink.flags.length)?"status risk-review":"status";
   addLine(qrResult,"Interpretation | التفسير","Local QR indicators only; not a confirmed threat or antivirus verdict. | مؤشرات محلية فقط؛ وليست تأكيداً لتهديد أو نتيجة مضاد فيروسات.");
   addLine(qrResult,"Type | النوع",data.type||"UNKNOWN");
   addLine(qrResult,"Verdict | التقييم",data.verdict||"REVIEW");
@@ -54,7 +54,7 @@
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
  }
  $("qrAnalyze").addEventListener("click",()=>{
-  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;
+  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.qr=null;window.VIRIFIXOReportData.safeLink=null;}
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
   if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
