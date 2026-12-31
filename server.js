@@ -1,5 +1,21 @@
 "use strict";
 const express=require("express"),app=express();
+app.set("trust proxy",1);
+const VERIFY_RATE_LIMIT=30,VERIFY_WINDOW_MS=15*60*1000,verifyBuckets=new Map();
+function verifyRateLimit(req,res,next){
+ const now=Date.now(),ip=req.ip||req.socket.remoteAddress||"unknown";
+ let bucket=verifyBuckets.get(ip);
+ if(!bucket||now>=bucket.resetAt){bucket={count:0,resetAt:now+VERIFY_WINDOW_MS};verifyBuckets.set(ip,bucket);}
+ if(verifyBuckets.size>10000){for(const [key,value] of verifyBuckets)if(now>=value.resetAt)verifyBuckets.delete(key);}
+ res.setHeader("X-RateLimit-Limit",String(VERIFY_RATE_LIMIT));
+ res.setHeader("X-RateLimit-Remaining",String(Math.max(0,VERIFY_RATE_LIMIT-bucket.count-1)));
+ res.setHeader("X-RateLimit-Reset",String(Math.ceil(bucket.resetAt/1000)));
+ if(bucket.count>=VERIFY_RATE_LIMIT){
+  res.setHeader("Retry-After",String(Math.max(1,Math.ceil((bucket.resetAt-now)/1000))));
+  return res.status(429).json({ok:false,error:"تم تجاوز الحد المؤقت لطلبات الفحص. يرجى الانتظار ثم المحاولة مجدداً."});
+ }
+ bucket.count++;return next();
+}
 const PORT=Number(process.env.PORT)||10000,VERSION="5.5",API_KEY=process.env.YOUTUBE_API_KEY||"";
 const ORIGINS=new Set(["https://ashrafhanfy1988-svg.github.io","https://virifixo-desktop-preview.onrender.com","https://localhost"]);
 app.disable("x-powered-by");
@@ -45,7 +61,7 @@ async function channel(ref){
  const s=x.snippet||{},st=x.statistics||{};
  return {ok:true,type:"channel",version:VERSION,title:s.title||"",channelTitle:s.title||"",channelId:x.id||"",channelUrl:"https://www.youtube.com/channel/"+x.id,description:s.description||"",thumbnailUrl:thumb(s.thumbnails),statistics:{subscribers:val(st.subscriberCount),videoCount:val(st.videoCount),totalViews:val(st.viewCount),joinedDate:s.publishedAt||null},source:"YouTube Data API v3",note:"بيانات عامة أعادتها YouTube Data API v3؛ قد تكون أعداد المشتركين مخفية. هذه البيانات لا تثبت هوية القناة أو أصالة محتواها."};
 }
-app.post("/api/verify",async(q,s)=>{
+app.post("/api/verify",verifyRateLimit,async(q,s)=>{
  const b=q.body;if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,error:"أرسل طلب JSON صحيحاً."});
  if(!["video","channel"].includes(b.type))return s.status(400).json({ok:false,error:"نوع الفحص يجب أن يكون video أو channel."});
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
