@@ -275,6 +275,6 @@ test("QR/SafeLink bridge result is represented in the unified report and disconn
  const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
  assert.match(js,/Combined QR\/SafeLink verdict:/);
  assert.match(js,/External reputation: NOT CONNECTED/);
- assert.match(app,/combined qr\\\/safelink verdict/i);
+ assert.match(app,/combined qr[/]safelink verdict/i);
  assert.match(app,/reportData\.qr/);
 });
