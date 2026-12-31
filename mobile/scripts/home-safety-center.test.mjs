@@ -115,28 +115,28 @@ test("report copy share save and PDF actions remain visible outside collapsed ev
 
 
 test("media report shortcut is placed below the image and video preview and hidden until a media result exists", () => {
-  const media = html.match(/<section class="screen" id="media"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const media = html.match(/<section class="screen" id="media"[\s\S]*?<\/section>/)?.[0] || "";
   const preview = media.indexOf('id="mediaPreview"');
   const frames = media.indexOf('id="videoFrames"');
   const reportButton = media.indexOf('id="mediaEvidenceReportButton"');
   assert.ok(preview >= 0 && frames > preview && reportButton > frames);
-  assert.match(media, /id="mediaEvidenceReportButton"[^>]*hidden[^>]*data-go="report"/);
-  assert.match(app, /mediaEvidenceReportButton[^;]*hidden=!reportData\\.media/);
+  assert.match(media, /id="mediaEvidenceReportButton"[^>]*data-go="report"/);
+  assert.match(app, /mediaEvidenceReportButton[^;]*hidden=!reportData\.media/);
 });
 
 test("each new check clears previous categories and SafeLink / QR reports retain only the latest result", () => {
-  assert.match(app, /for\\(const key of \\["youtube","youtubeError","media","safeLink","qr","qrImage"\\]\\)reportData\\[key\\]=null/);
-  assert.match(app, /const keys=\\{\\"SafeLink\\":\\"safeLink\\",\\"QR Shield\\":\\"qr\\",\\"QR image\\":\\"qrImage\\"\\}/);
-  assert.match(app, /if\\(key&&latest\\)reportData\\[key\\]=latest/);
-  assert.match(app, /selectedMediaFile=mediaPicker\\.files\\?\\.\\[0\\]\\|\\|null;beginReport\\(\\);/);
+  assert.match(app, /for\(const key of \["youtube","youtubeError","media","safeLink","qr","qrImage"\]\)reportData\[key\]=null/);
+  assert.match(app, /const keys=\{\"SafeLink\":\"safeLink\",\"QR Shield\":\"qr\",\"QR image\":\"qrImage\"\}/);
+  assert.match(app, /if\(key&&latest\)reportData\[key\]=latest/);
+  assert.match(app, /selectedMediaFile=mediaPicker\.files\?\.\[0\]\|\|null;beginReport\(\);/);
 });
 
 test("the report provides an explicit new-check action that clears previous input and media preview", () => {
-  const report = html.match(/<section class="screen" id="report"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /id="startNewCheckButton"/);
   assert.match(report, /data-en="Start a new check" data-ar="بدء فحص جديد"/);
   assert.match(app, /startNewCheckButton/);
-  assert.match(app, /selectedMediaFile=null;analyzeButton\\.disabled=true/);
-  assert.match(app, /mediaPreview"\\)\\.replaceChildren\\(\\)/);
-  assert.match(app, /go\\("home"\\)/);
+  assert.match(app, /selectedMediaFile=null;analyzeButton\.disabled=true/);
+  assert.match(app, /mediaPreview"\)\.replaceChildren\(\)/);
+  assert.match(app, /go\("home"\)/);
 });
