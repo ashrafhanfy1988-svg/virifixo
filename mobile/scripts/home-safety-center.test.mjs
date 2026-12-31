@@ -155,3 +155,12 @@ test("home screen places available checks and media review cards before the late
   assert.ok(available >= 0 && youtube > available && media > youtube && report > media,
     "available checks, YouTube and image/video cards must appear above the latest report button");
 });
+
+test("home screen omits the large limitations note and exposes limitations under About", () => {
+  const home = html.match(/<section class="screen" id="home"[\s\S]*?<\/section>/)?.[0] || "";
+  const about = html.match(/<section class="screen" id="about"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.doesNotMatch(home, /Important limits: VIRIFIXO|حدود مهمة/);
+  assert.match(html, /data-go="about"[^>]*data-en="About VIRIFIXO"/);
+  assert.match(about, /does not currently scan the device for viruses/);
+  assert.match(about, /لا يفحص VIRIFIXO الجهاز حالياً/);
+});
