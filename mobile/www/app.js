@@ -603,42 +603,14 @@ function readJpegExif(buffer){
  }
  return ["No readable JPEG EXIF segment found."];
 }
-async function waitForVideoEvent(video,successEvent,errorMessage,timeoutMs=10000,trigger=()=>{}){
- await new Promise((resolve,reject)=>{
-  let timer;const cleanup=()=>{clearTimeout(timer);video.removeEventListener(successEvent,done);video.removeEventListener("error",fail);};
-  const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error(errorMessage));};
-  video.addEventListener(successEvent,done,{once:true});video.addEventListener("error",fail,{once:true});
-  timer=setTimeout(()=>{cleanup();reject(new Error("Video processing timed out. Try a shorter or supported video."));},timeoutMs);
-  try{trigger();}catch(error){cleanup();reject(error);}
- });
-}
-async function sampleVideoFrames(video){
- const wrap=document.getElementById("videoFrames"),grid=document.getElementById("frameGrid");grid.replaceChildren();wrap.hidden=false;
- if(video.readyState<1)await waitForVideoEvent(video,"loadedmetadata","Video metadata could not be read.");
- if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error("Video duration is unavailable.");
- if(!video.videoWidth||!video.videoHeight)throw new Error("Video dimensions are unavailable or unsupported.");
- const times=[1,2,3,4,5].map(n=>video.duration*n/6);
- try{
-  for(let i=0;i<times.length;i++){
-   await waitForVideoEvent(video,"seeked","Could not seek this video frame.",10000,()=>{video.currentTime=times[i];});
-   const canvas=document.createElement("canvas");canvas.width=Math.min(video.videoWidth,480);canvas.height=Math.max(1,Math.round(video.videoHeight*(canvas.width/video.videoWidth)));
-   const context=canvas.getContext("2d");if(!context)throw new Error("Video frame canvas is unavailable.");
-   context.drawImage(video,0,0,canvas.width,canvas.height);
-   const tile=document.createElement("div"),img=document.createElement("img");img.className="preview";img.src=canvas.toDataURL("image/jpeg",0.75);img.alt="Video frame "+(i+1);
-   const caption=document.createElement("small");caption.textContent="Frame "+(i+1)+" — "+times[i].toFixed(2)+" s";tile.append(img,caption);grid.appendChild(tile);
-  }
- }finally{
-  try{video.currentTime=0;}catch{}
- }
-}
 let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 mediaPicker.addEventListener("change",()=>{
  clearReportExcept(null);selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;reportData.mediaKind=null;renderReport();
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  analyzeButton.disabled=!selectedMediaFile;
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
@@ -649,8 +621,8 @@ analyzeButton.addEventListener("click",async()=>{
  clearReportExcept("media");beginReport();reportData.media=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent=tr("Reviewing the selected file locally…","جارٍ مراجعة الملف المحدد محلياً…");
  let shaLine="SHA-256: NOT AVAILABLE";
@@ -678,19 +650,17 @@ analyzeButton.addEventListener("click",async()=>{
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
-   await sampleVideoFrames(video);
    reportData.media=[
     "Result: Local video preview completed.",
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
-    "Video frame samples: five local preview samples; not a forensic authenticity test. Thumbnails are not included in this report.",
     "Malware scan: NOT PERFORMED.",
     "Audio analysis: NOT PERFORMED.",
     "AI-generation / manipulation analysis: NOT TESTED.",
     "Authenticity: NOT ESTABLISHED."
    ];
-   mediaInfo.textContent=tr("Video preview and five local frame samples completed. No file was uploaded.","اكتملت معاينة الفيديو واستخراج خمس عينات محلية. لم يتم رفع الملف.");
+   mediaInfo.textContent=tr("Video preview completed. No file was uploaded.","اكتملت معاينة الفيديو محلياً. لم يتم رفع الملف.");
   }else{
    reportData.media=["Result: Unsupported file type.","SHA-256: NOT CALCULATED — unsupported file type.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
    mediaInfo.textContent=tr("Unsupported preview type.","نوع الملف غير مدعوم.");
