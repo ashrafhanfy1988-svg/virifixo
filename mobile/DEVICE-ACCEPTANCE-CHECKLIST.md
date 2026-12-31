@@ -1,14 +1,14 @@
 # VIRIFIXO Android — physical-device acceptance checklist
 
 **Target device:** Samsung Galaxy A16 / Android 16  
-**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 3, version name 1.2.0  
+**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 4, version name 1.2.1  
 **Install rule:** install only as an update to the existing VIRIFIXO app after CI confirms the existing upload-certificate fingerprint. Do not install a differently signed package or a second package ID.
 
 For each item, record PASS / FAIL and the observed result. A screen appearing is not enough; confirm the actual behavior.
 
 ## 1. Install and identity
 
-- [ ] Report shortcut is visible in the home header and does not clip on a narrow screen.
+- [ ] “Open latest evidence report” is visible below the home check choices and does not clip on a narrow screen.
 - [ ] Home presents YouTube, local media, link/scam indicators, and account-security guidance without scrolling to hidden controls.
 - [ ] QR Shield is reachable from the home page and bottom navigation.
 - [ ] Account-security guidance states that automated compromise detection is not connected and never asks for credentials.
@@ -16,7 +16,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Existing VIRIFIXO app updates in place; no duplicate app icon/package is created.
 - [ ] App label is VIRIFIXO.
-- [ ] App version is 1.2.0 / version code 3.
+- [ ] App version is 1.2.1 / version code 4.
 - [ ] Android reports no signature conflict and no unexpected reinstallation prompt.
 - [ ] App launches with network disabled and reaches its local home screen.
 
@@ -38,7 +38,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 - [ ] A valid channel URL returns channel metadata.
 - [ ] The unified report opens automatically after a completed check.
 - [ ] The first lines show the outcome and next action before technical details.
-- [ ] Report ID, generation time and per-check time are visible.
+- [ ] Report ID, scan start/completion times and report creation time are distinguished; PDF export timestamps are shown only when recorded.
 - [ ] The report clearly says metadata does not prove authenticity or account security.
 - [ ] An offline or server error is shown as ERROR, never as a safe result.
 - [ ] The report button remains available after a completed check.
@@ -48,10 +48,10 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Select a JPEG image and run analysis; confirm preview and supported EXIF observations.
 - [ ] Select a PNG/WebP image; unsupported EXIF parsing is disclosed without failure.
-- [ ] Select a short video; confirm local preview and five local frame samples.
+- [ ] Select a short video; confirm local preview works and no frame extraction or frame thumbnails are generated.
 - [ ] SHA-256 matches a known external hash for a test file.
 - [ ] A file larger than 64 MB clearly reports that SHA-256 was not calculated.
-- [ ] Report excludes filename, MIME type, file size, dimensions, duration and frame thumbnails.
+- [ ] Report excludes filename, MIME type, file size, dimensions, duration and frame thumbnails; no frame extraction is presented as a completed check.
 - [ ] Report says malware scanning and AI/manipulation analysis were not performed.
 - [ ] Airplane-mode testing confirms local media analysis does not require upload or network access.
 
@@ -76,7 +76,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 - [ ] Plain-text Save and Share actions remain available and work independently.
 - [ ] Arabic and English labels, alignment and direction remain readable.
 - [ ] Changing an input invalidates the prior result for that input.
-- [ ] Repeated checks do not crash, freeze or retain stale reports.
+- [ ] Repeated checks do not crash, freeze or retain stale reports; a new check replaces the previous report and the latest-report button opens only that report.
 - [ ] Large files and malformed media fail gracefully.
 
 ## Release decision
