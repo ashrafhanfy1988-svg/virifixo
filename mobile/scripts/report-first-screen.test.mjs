@@ -58,7 +58,7 @@ test("each new check clears stale results from other media and security sections
   assert.match(app, /function clearReportExcept\(keep\)/);
   assert.match(app, /clearReportExcept\("youtube"\);beginReport\(\)/);
   assert.match(app, /clearReportExcept\("media"\);beginReport\(\)/);
-  assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?\["qr","qrImage"\]:source==="QR image"\?"qrImage":null/);
+  assert.match(app, /source==="SafeLink"\?\["safeLink","publisherSource"\]:source==="QR Shield"\?\["qr","qrImage","publisherSource"\]:source==="QR image"\?"qrImage":null/);
   assert.match(app, /Account compromise is not checked or monitored/);
 });
 
