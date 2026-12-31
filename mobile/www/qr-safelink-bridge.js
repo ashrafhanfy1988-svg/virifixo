@@ -35,7 +35,7 @@
     }else{
      const qrIndicators=Array.isArray(qr.indicators)?qr.indicators:[];
      const genericOnly=qrIndicators.length===1&&
-      /^(?:A web URL was identified\.|تم التعرف على رابط ويب، لكن لم يتم فحص سمعته أو محتوى وجهته\.)/i.test(qrIndicators[0]);
+      /^(?:A web URL was identified\.|تم التعرف على رابط ويب، لكن لم يتم فحص سمعته أو محتوى وجهته)/i.test(qrIndicators[0]);
      const qrVerdict=genericOnly&&qr.verdict==="REVIEW"?"NO_OBVIOUS_FLAGS":normalizedVerdict(qr.verdict);
      let safeVerdict=normalizedVerdict(safeLink.verdict);
      if(safeVerdict==="NO_OBVIOUS_FLAGS"&&safeLink.flags.length>0)safeVerdict="REVIEW";
