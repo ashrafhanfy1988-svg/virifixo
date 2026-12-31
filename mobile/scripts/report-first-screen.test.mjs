@@ -147,3 +147,20 @@ test("local media never guesses the original Facebook or WhatsApp publisher", ()
   assert.match(app, /no face matching, private phone lookup, or personal-location tracking is performed/);
   assert.match(app, /ملف أعيد توجيهه عبر Facebook أو WhatsApp لا يكشف وحده الحساب أو الناشر الأصلي/);
 });
+
+test("unified report distinguishes public URL identifiers from verified publisher identity", () => {
+  assert.match(app, /URL CLUE ONLY — NOT VERIFIED/);
+  assert.match(app, /PUBLIC PUBLISHER URL CLUES/);
+  assert.match(app, /reportData\.publisherSource\.meaning/);
+  assert.match(app, /reportData\.publisherSource\.privacy/);
+  assert.match(app, /reportData\.publisherSource=null/);
+  assert.match(app, /\["safeLink","publisherSource"\]/);
+  assert.match(app, /\["qr","qrImage","publisherSource"\]/);
+});
+
+test("SafeLink and QR analysis attach only public URL-path publisher clues", () => {
+  const security = readFileSync(new URL("../www/security-tools.js", import.meta.url), "utf8");
+  assert.match(security, /inspectPublisherUrl\(raw\)/);
+  assert.match(security, /inspectPublisherUrl\(payload\)/);
+  assert.match(security, /No URL was sent and no link was opened/);
+});
