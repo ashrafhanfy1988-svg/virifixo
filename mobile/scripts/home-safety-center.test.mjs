@@ -145,3 +145,13 @@ test("local-media-only evidence reports omit the empty YouTube section heading",
   assert.match(app, /if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("","YOUTUBE"\)/);
   assert.doesNotMatch(app, /"Generated:",\s*meta\.createdAt,\s*"",\s*"YOUTUBE"/);
 });
+
+test("home screen places available checks and media review cards before the latest evidence report button", () => {
+  const home = html.match(/<section class="screen" id="home"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const available = home.indexOf('data-ar="الفحوص المتاحة"');
+  const youtube = home.indexOf('data-go="youtube"');
+  const media = home.indexOf('data-ar="مراجعة الصور والفيديو"');
+  const report = home.indexOf('id="homeReportButton"');
+  assert.ok(available >= 0 && youtube > available && media > youtube && report > media,
+    "available checks, YouTube and image/video cards must appear above the latest report button");
+});
