@@ -9,7 +9,7 @@
   if(!qrAnalyzer||typeof qrAnalyzer.analyzePayload!=="function")throw new Error("QR Shield analyzer is unavailable.");
   const qr=qrAnalyzer.analyzePayload(payload);
   const isWebUrl=qr&&qr.ok&&qr.type==="WEB_URL";
-  let safeLink=null,combinedVerdict=qr&&qr.verdict||"REVIEW";
+  let safeLink=null,safeLinkError=null,combinedVerdict=qr&&qr.verdict||"REVIEW";
   if(isWebUrl){
    if(!safeLinkAnalyzer||typeof safeLinkAnalyzer.analyze!=="function"){
     combinedVerdict="REVIEW";
@@ -23,7 +23,7 @@
    }
   }
   return {
-   qr,safeLink,combinedVerdict,
+   qr,safeLink,safeLinkError,combinedVerdict,
    extractedUrlDomain:isWebUrl?(safeLink&&safeLink.hostname||qr.host||null):null,
    externalReputation:{status:"NOT_CONNECTED",performed:false,provider:null,
     message:"External reputation checking is not connected. No external reputation request was made."}
