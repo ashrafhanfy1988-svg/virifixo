@@ -140,3 +140,10 @@ test("EXIF embedded dates are explicitly described as unverified", () => {
   assert.match(app, /EXIF observations \(unverified metadata; embedded dates do not prove capture date\)/);
   assert.match(app, /EXIF date\/time is device-supplied metadata and was not independently verified as the original capture date/);
 });
+
+test("local media never guesses the original Facebook or WhatsApp publisher", () => {
+  assert.match(app, /A Facebook or WhatsApp forwarded file alone does not identify its original uploader or account/);
+  assert.match(app, /A public account name may be shown only when returned by a supported official public source/);
+  assert.match(app, /no face matching, private phone lookup, or personal-location tracking is performed/);
+  assert.match(app, /ملف أعيد توجيهه عبر Facebook أو WhatsApp لا يكشف وحده الحساب أو الناشر الأصلي/);
+});
