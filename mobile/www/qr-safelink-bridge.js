@@ -29,7 +29,8 @@
      safeLinkError=error&&error.message||"SafeLink rejected the extracted URL.";
     }
     if(!safeLink){
-     combinedVerdict="REVIEW";
+     const qrFailureVerdict=normalizedVerdict(qr.verdict);
+     combinedVerdict=RANK[qrFailureVerdict]>RANK.REVIEW?qrFailureVerdict:"REVIEW";
     }else{
      const qrIndicators=Array.isArray(qr.indicators)?qr.indicators:[];
      const genericOnly=qrIndicators.length===1&&
