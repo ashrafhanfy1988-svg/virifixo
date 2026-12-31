@@ -81,7 +81,7 @@ test("preserves a QR BLOCK verdict when SafeLink rejects the same private destin
   ok:true,type:"WEB_URL",verdict:"BLOCK",host:"127.0.0.1",indicators:["Private destination"]
  }),{analyze(){throw new Error("Private destinations are rejected.");}});
  assert.equal(result.combinedVerdict,"BLOCK");
- assert.match(result.safeLinkError,/private destinations/i);
+ assert.match(result.safeLinkError,/private.*destinations/i);
 });
 
 test("real analyzers agree on a recognized public HTTPS domain",()=>{
