@@ -1722,10 +1722,10 @@ setInterval(updateSiteToday, 60000);
     const title=document.createElement("h2");setSafeText(title,"VIRIFIXO SafeLink Report","تقرير فحص الروابط من VIRIFIXO");safeReport.appendChild(title);
     const cert=document.createElement("p");cert.className="muted";cert.textContent="Certificate: VF-SL-"+Date.now().toString(36).toUpperCase();safeReport.appendChild(cert);
     const status=document.createElement("h3");
-    const en=data.status==="PHISH_CONFIRMED"?"CONFIRMED PHISHING":data.status==="MATCH_UNVERIFIED"?"UNVERIFIED DATABASE MATCH":"NO MATCH IN PHISHTANK";
-    const ar=data.status==="PHISH_CONFIRMED"?"تم تأكيد التصيد":data.status==="MATCH_UNVERIFIED"?"مطابقة غير مؤكدة في قاعدة البيانات":"لا توجد مطابقة في PhishTank";
+    const en=data.status==="PHISH_CONFIRMED"?(data.valid===false?"VERIFIED PHISHING RECORD — NOT CURRENTLY VALID":"VERIFIED PHISHING RECORD"):data.status==="MATCH_UNVERIFIED"?"UNVERIFIED DATABASE MATCH":"NO MATCH IN PHISHTANK";
+    const ar=data.status==="PHISH_CONFIRMED"?(data.valid===false?"سجل تصيد موثق — غير صالح حالياً":"سجل تصيد موثق"):data.status==="MATCH_UNVERIFIED"?"مطابقة غير مؤكدة في قاعدة البيانات":"لا توجد مطابقة في PhishTank";
     setSafeText(status,en,ar);safeReport.appendChild(status);
-    for(const [label,value] of [["URL | الرابط",url],["Provider | مصدر الفحص","PhishTank"],["Verified | حالة التحقق",data.verified?"Yes | نعم":"No | لا"],["Checked at | وقت الفحص",data.checkedAt||new Date().toISOString()],["Result | النتيجة",data.message||""],["Limitations | حدود الفحص",data.disclaimer||""]]){
+    for(const [label,value] of [["URL | الرابط",url],["Provider | مصدر الفحص","PhishTank"],["Verified | حالة التحقق",data.verified?"Yes | نعم":"No | لا"],["Current validity | الصلاحية الحالية",data.valid===true?"Valid | صالح":data.valid===false?"Not currently valid | غير صالح حالياً":"Not returned | لم ترد"],["Verified at | تاريخ التوثيق",data.verifiedAt||"Not returned | لم يرد"],["Checked at | وقت الفحص",data.checkedAt||new Date().toISOString()],["Result | النتيجة",data.message||""],["Limitations | حدود الفحص",data.disclaimer||""]]){
       const p=document.createElement("p");p.className="report-value";const strong=document.createElement("strong");strong.textContent=label+": ";p.append(strong,document.createTextNode(String(value)));safeReport.appendChild(p);
     }
     if(data.detailUrl){const link=document.createElement("a");link.href=data.detailUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open PhishTank evidence | افتح دليل PhishTank";safeReport.appendChild(link);}
@@ -1741,7 +1741,7 @@ setInterval(updateSiteToday, 60000);
       if(!response.ok||!data||data.ok!==true)throw new Error(data?.error||"PhishTank lookup could not be completed.");
       safeResult.replaceChildren();safeResult.hidden=false;
       const heading=document.createElement("h3"),message=document.createElement("p");
-      if(data.status==="PHISH_CONFIRMED")setSafeText(heading,"CONFIRMED PHISHING","تم تأكيد التصيد");
+      if(data.status==="PHISH_CONFIRMED")setSafeText(heading,data.valid===false?"VERIFIED PHISHING RECORD — NOT CURRENTLY VALID":"VERIFIED PHISHING RECORD",data.valid===false?"سجل تصيد موثق — غير صالح حالياً":"سجل تصيد موثق");
       else if(data.status==="MATCH_UNVERIFIED")setSafeText(heading,"UNVERIFIED MATCH","مطابقة غير مؤكدة");
       else setSafeText(heading,"NO MATCH IN PHISHTANK — NOT A SAFETY CLEARANCE","لا توجد مطابقة في PhishTank — ليست شهادة سلامة");
       setSafeText(message,data.message||"No additional details returned.","لم يتم إرجاع تفاصيل إضافية.");
