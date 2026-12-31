@@ -1,7 +1,7 @@
 # VIRIFIXO Android — physical-device acceptance checklist
 
 **Target device:** Samsung Galaxy A16 / Android 16  
-**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 4, version name 1.2.1  
+**Candidate identity:** `com.virifixo.mobile.safetytest`, version code 5, version name 1.2.2  
 **Install rule:** install only as an update to the existing VIRIFIXO app after CI confirms the existing upload-certificate fingerprint. Do not install a differently signed package or a second package ID.
 
 For each item, record PASS / FAIL and the observed result. A screen appearing is not enough; confirm the actual behavior.
@@ -16,7 +16,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Existing VIRIFIXO app updates in place; no duplicate app icon/package is created.
 - [ ] App label is VIRIFIXO.
-- [ ] App version is 1.2.1 / version code 4.
+- [ ] App version is 1.2.2 / version code 5.
 - [ ] Android reports no signature conflict and no unexpected reinstallation prompt.
 - [ ] App launches with network disabled and reaches its local home screen.
 
