@@ -1,42 +1,45 @@
-# Creator Identity & Anti-Impersonation — Test Plan
+# Publisher Accountability — Test Plan
 
-**Target:** `mobile/www/index.html` Creator Identity screen  
-**Status:** Publisher-accountability prototype fields and report integration implemented on the feature branch. Automated source/privacy tests updated; CI and interactive browser/device tests are pending. No independent Facebook/WhatsApp lookup or identity verification is implemented.  
+**Target:** `mobile/www/index.html` Creator screen and combined report  
+**Status:** Prototype implementation on the feature branch. Source-level regression tests have been repaired and expanded. CI, browser interaction, and physical Android tests remain pending. No automatic Facebook/WhatsApp lookup, IP collection, private-number discovery, or independent account verification is implemented.  
 **Release:** Internal prototype only.
 
-## Static checks completed
-- Creator screen markup exists.
-- Navigation entries point to the creator screen.
-- Creator state is included in the combined report.
-- The combined report count includes five sections.
-- The creator form handler contains no network request.
-- Inline JavaScript parses successfully with a JavaScript syntax check.
+## Implemented prototype behavior
+- Records a public account/page display name, platform, profile URL, public avatar URL, exact public post/video URL, displayed publication date, and user-supplied public context.
+- Allows an optional publicly listed business phone and business location.
+- Records the source details as user-provided and not independently verified.
+- Includes the submitted details in a separate publisher-accountability section of the combined report.
+- Requires explicit confirmation that contact details are publicly published or owner-authorized.
+- Rejects non-HTTPS profile, avatar, and post URLs and validates supported Facebook, WhatsApp Business, YouTube, phone, and email formats.
+- Does not perform network lookups, open submitted URLs, discover private contact details, or infer a person's current location.
+- Labels the public business location as user-provided and explicitly states that current physical presence is not verified.
 
 ## Manual functional tests — pending
-1. Open Creator from Home and from bottom navigation; confirm the screen is reachable.
+1. Open Creator from Home and bottom navigation.
 2. Submit without consent; confirm the form refuses to add details.
-3. Submit a public account name, platform, profile URL, image URL, exact post URL, publication date and evidence context with consent; confirm each is labeled user-provided and unverified.\n4. Confirm malformed/non-HTTPS profile, image and post URLs are rejected.
-4. Submit a malformed YouTube URL; confirm a validation error.
-5. Submit a non-Facebook URL in the Facebook field; confirm a validation error.
-6. Submit an unsupported WhatsApp URL; confirm a validation error.
-7. Submit malformed phone and email values; confirm validation errors.
-8. Submit only optional contact fields with no YouTube URL; confirm this is allowed when consent is checked.
-9. Open the combined report; confirm creator details appear in their own section and no ownership-verification claim is made.
-11. Switch to Arabic; verify the screen and report remain usable and readable in RTL.
-12. Reload/exit the app; confirm the prototype does not persist or upload contact entries.
-13. Test on a physical Android device after a debug APK is built; verify keyboard behavior, scrolling, accessibility labels, and screen navigation.
+3. Submit a public account name, platform, profile URL, avatar URL, exact post URL, publication date, evidence context, and consent; confirm each is labeled user-provided/unverified.
+4. Submit a publicly listed business phone and location; confirm both appear in the report with verification limitations.
+5. Confirm malformed/non-HTTPS profile, image, and post URLs are rejected.
+6. Submit malformed YouTube, Facebook, WhatsApp, phone, and email values; confirm validation errors.
+7. Submit only optional public contact fields with consent; confirm this is allowed.
+8. Open the combined report; confirm publisher details appear in their own section and no ownership-verification claim is made.
+9. Switch to Arabic; verify the screen and report remain usable and readable in RTL.
+10. Reload/exit the app; confirm the prototype does not persist or upload contact entries.
+11. Test on a physical Android device after a debug APK is built; verify keyboard behavior, scrolling, accessibility labels, and navigation.
 
 ## Security/privacy checks — pending
-- Confirm no fetch, XHR, WebSocket, or external script is invoked by the Creator form.
+- Confirm no fetch, XHR, WebSocket, or external navigation is invoked by the Creator form.
 - Confirm no contact data is written to local storage, cookies, analytics, or logs.
 - Confirm external links are not automatically opened.
 - Confirm a blank phone field remains blank; no phone lookup or inference occurs.
+- Confirm a business address is included only when publicly listed or owner-authorized.
 - Confirm matching names/profile pictures never create a verified identity result.
+- Confirm no IP address, cell-tower identifier, private phone number, or precise location is collected from a third party.
 
 ## Acceptance gate
-Do not describe the feature as live identity verification or impersonation detection until authorized data sources, owner-verification flow, evidence provenance, and false-positive testing are implemented and documented. The current UI is a user-entered public-contact organizer only.
+Do not describe the feature as live identity verification, publisher identification, or impersonation detection until authorized data sources, an owner-verification flow, evidence provenance, and false-positive testing are implemented and documented. The current UI is a user-entered public-account and public-business-contact organizer only.
 
-## Automated regression coverage added
-- Added `test/creator-identity-mobile.test.js` with seven Node.js assertions covering public publisher name/platform/profile/image/post/date/evidence fields, consent gating, accepted public-link/contact formats, user-provided/unverified labeling, explicit non-attribution language, absence of network/navigation calls in the Creator submit handler, report inclusion, navigation, and Arabic labels.
-- Added the new test file to `.github/workflows/android-debug.yml` alongside the existing SafeLink and QR Shield test suite.
-- The current workflow is configured for manual dispatch or pushes to `android/google-play-prep`; this feature branch push does not automatically trigger it. The tests must run in CI before treating them as passed.
+## Automated regression coverage
+- `test/creator-identity-mobile.test.js` covers public publisher/account fields, public business phone/location, consent gating, accepted public-link/contact formats, user-provided/unverified labeling, non-attribution language, absence of network/navigation calls in the Creator submit handler, report inclusion, navigation, and Arabic labels.
+- The Android debug workflow references this test file alongside the SafeLink, QR Shield, report-status, SHA-256, and EXIF tests.
+- The workflow is configured for manual dispatch or pushes/pull requests targeting `android/google-play-prep`; changes to this feature branch do not automatically trigger it. CI must run successfully before tests are described as passed.
