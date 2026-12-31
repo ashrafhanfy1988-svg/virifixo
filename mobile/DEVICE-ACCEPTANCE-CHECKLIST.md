@@ -69,7 +69,11 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Report Copy works or provides a usable manual-copy fallback.
 - [ ] Share report opens the Android share sheet when supported.
-- [ ] Save report creates a plain-text report file; native PDF export is not part of this candidate.
+- [ ] PDF export opens Android's Save As document picker with `application/pdf` and a `.pdf` filename.
+- [ ] Saving to Downloads creates a non-empty PDF that opens in a PDF reader.
+- [ ] PDF includes the report heading, full report text, Arabic/English characters and multiple pages when needed.
+- [ ] Cancelling the PDF picker creates no file and does not report success.
+- [ ] Plain-text Save and Share actions remain available and work independently.
 - [ ] Arabic and English labels, alignment and direction remain readable.
 - [ ] Changing an input invalidates the prior result for that input.
 - [ ] Repeated checks do not crash, freeze or retain stale reports.

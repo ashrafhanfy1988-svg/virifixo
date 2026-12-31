@@ -27,6 +27,7 @@
 - SafeLink local URL-structure review and QR Shield payload review; no destination is opened automatically.
 - QR image decoding uses the browser BarcodeDetector when available and a bundled offline jsQR fallback otherwise; the QR image report also records a SHA-256 fingerprint.
 - Android `ACTION_SEND` text-link reception for shared links, plus explicit Paste buttons. Shared links are only prefilled; no check or link opening occurs automatically.
+- Native Android PDF export uses the Storage Access Framework to select a destination, renders the report WebView into A4 PDF pages, and reports success only after the PDF stream is written. Plain-text save and sharing remain separate actions.
 - App label updated to VIRIFIXO while preserving the installed package ID.
 
 ## Honest capability limits
@@ -36,7 +37,7 @@
 - AI-generated media and forensic manipulation detection are NOT TESTED because no detector is integrated.
 - SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.
 - The Android share receiver accepts shared text links; it does not import or upload shared media files. Non-YouTube social links (including Reels) are reviewed as URL text only; the hosted video is not fetched or analyzed.
-- Report actions currently copy, share, or save a plain-text evidence report; native PDF export is not implemented in this candidate.
+- Report export does not add malware scanning, AI detection, or authenticity verification; it only formats the existing evidence report as a PDF.
 
 ## Build and validation
 

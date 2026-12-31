@@ -1,3 +1,4 @@
+// Regression coverage for native Android PDF pagination and print-job completion.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { patchManifest, patchMainActivity, patchGradle } from "./configure-android-native.mjs";
@@ -36,6 +37,17 @@ public class MainActivity extends BridgeActivity {}
   assert.match(output, /VIRIFIXOAndroid/);
   assert.match(output, /ACTION_CREATE_DOCUMENT/);
   assert.match(output, /createPrintDocumentAdapter/);
+  assert.match(output, /PrintManager/);
+  assert.match(output, /printManager[.]print/);
+  assert.match(output, /isCompleted[(][)]/);
+  assert.match(output, /isFailed[(][)]/);
+  assert.match(output, /isCancelled[(][)]/);
+  assert.match(output, /host\.addView\(virifixoPdfWebView, host\.getChildCount\(\)/);
+  assert.match(output, /virifixoPdfWebView\.bringToFront\(\)/);
+  assert.match(output, /View\.LAYER_TYPE_SOFTWARE/);
+  assert.match(output, /view\.getContentHeight\(\) <= 0/);
+  assert.match(output, /removeView\(virifixoPdfWebView\)/);
+  assert.doesNotMatch(output, /PdfDocument/);
   assert.match(output, /onActivityResult/);
   assert.equal(patchMainActivity(output), output);
 });
@@ -80,5 +92,16 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /printReport/);
   assert.match(once, /ACTION_CREATE_DOCUMENT/);
   assert.match(once, /createPrintDocumentAdapter/);
+  assert.match(once, /PrintManager/);
+  assert.match(once, /printManager[.]print/);
+  assert.match(once, /isCompleted[(][)]/);
+  assert.match(once, /isFailed[(][)]/);
+  assert.match(once, /isCancelled[(][)]/);
+  assert.match(once, /host\.addView\(virifixoPdfWebView, host\.getChildCount\(\)/);
+  assert.match(once, /virifixoPdfWebView\.bringToFront\(\)/);
+  assert.match(once, /View\.LAYER_TYPE_SOFTWARE/);
+  assert.match(once, /view\.getContentHeight\(\) <= 0/);
+  assert.match(once, /removeView\(virifixoPdfWebView\)/);
+  assert.doesNotMatch(once, /PdfDocument/);
   assert.match(once, /Report saved successfully/);
 });

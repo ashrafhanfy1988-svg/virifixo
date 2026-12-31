@@ -112,3 +112,55 @@ test("report copy share save and PDF actions remain visible outside collapsed ev
   assert.match(app, /window\.VIRIFIXOAndroid\.printReport/);
   assert.match(app, /window\.virifixoNativeReportResult/);
 });
+
+
+test("media report shortcut is placed below the image and video preview and hidden until a media result exists", () => {
+  const media = html.match(/<section class="screen" id="media"[\s\S]*?<\/section>/)?.[0] || "";
+  const preview = media.indexOf('id="mediaPreview"');
+  const frames = media.indexOf('id="videoFrames"');
+  const reportButton = media.indexOf('id="mediaEvidenceReportButton"');
+  assert.ok(preview >= 0 && frames > preview && reportButton > frames);
+  assert.match(media, /id="mediaEvidenceReportButton"[^>]*data-go="report"/);
+  assert.match(app, /mediaReportButton\.hidden=!reportData\.media/);
+});
+
+test("each new check clears previous categories and SafeLink / QR reports retain only the latest result", () => {
+  assert.match(app, /for\(const key of \["youtube","youtubeError","media","safeLink","qr","qrImage"\]\)reportData\[key\]=null/);
+  assert.match(app, /const keys=\{\"SafeLink\":\"safeLink\",\"QR Shield\":\"qr\",\"QR image\":\"qrImage\"\}/);
+  assert.match(app, /if\(key&&latest\)reportData\[key\]=latest/);
+  assert.match(app, /selectedMediaFile=mediaPicker\.files\?\.\[0\]\|\|null;beginReport\(\);/);
+});
+
+test("the report provides an explicit new-check action that clears previous input and media preview", () => {
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.match(report, /id="startNewCheckButton"/);
+  assert.match(report, /data-en="Start a new check" data-ar="بدء فحص جديد"/);
+  assert.match(app, /startNewCheckButton/);
+  assert.match(app, /selectedMediaFile=null;analyzeButton\.disabled=true/);
+  assert.match(app, /mediaPreview"\)\.replaceChildren\(\)/);
+  assert.match(app, /go\("home"\)/);
+});
+
+test("local-media-only evidence reports omit the empty YouTube section heading", () => {
+  assert.match(app, /if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("","YOUTUBE"\)/);
+  assert.doesNotMatch(app, /"Generated:",\s*meta\.createdAt,\s*"",\s*"YOUTUBE"/);
+});
+
+test("home screen places available checks and media review cards before the latest evidence report button", () => {
+  const home = html.match(/<section class="screen" id="home"[\s\S]*?<\/section>/)?.[0] || "";
+  const available = home.indexOf('data-ar="الفحوص المتاحة"');
+  const youtube = home.indexOf('data-go="youtube"');
+  const media = home.indexOf('data-ar="مراجعة الصور والفيديو"');
+  const report = home.indexOf('id="homeReportButton"');
+  assert.ok(available >= 0 && youtube > available && media > youtube && report > media,
+    "available checks, YouTube and image/video cards must appear above the latest report button");
+});
+
+test("home screen omits the large limitations note and exposes limitations under About", () => {
+  const home = html.match(/<section class="screen" id="home"[\s\S]*?<\/section>/)?.[0] || "";
+  const about = html.match(/<section class="screen" id="about"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.doesNotMatch(home, /Important limits: VIRIFIXO|حدود مهمة/);
+  assert.match(html, /data-go="about"[^>]*data-en="About VIRIFIXO"/);
+  assert.match(about, /does not currently scan the device for viruses/);
+  assert.match(about, /لا يفحص VIRIFIXO الجهاز حالياً/);
+});

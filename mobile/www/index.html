@@ -46,7 +46,7 @@ input[type=url],input[type=file]{width:100%;padding:12px;border-radius:10px;bord
 .evidence-disclosure>summary{cursor:pointer;font-weight:750;color:var(--cyan);padding:3px}
 .evidence-disclosure[open]>summary{margin-bottom:12px}
 @media(max-width:360px){.safety-status-grid{gap:6px}.safety-status-card{padding:10px 5px}.safety-status-card strong{font-size:12px}.safety-status-value{font-size:10px}}
-.risk-review{border:1px solid #d6a33d;background:#392e18;color:#ffedc2}.risk-review p{color:#ffedc2}.risk-review strong{color:#fff0c2}
+#reportSummary{padding:8px 10px;margin-top:8px;font-size:13px;line-height:1.4;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}#reportSummary p{margin:3px 0;font-size:12px;line-height:1.4;color:var(--muted)}#reportSummary strong{font-size:13px;color:var(--text)}
 .preview{max-width:100%;max-height:270px;display:block;margin:12px auto;border-radius:10px}
 .youtube-player-shell{width:100%;aspect-ratio:16/9;background:#050b14;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
 .youtube-player-shell iframe{width:100%;height:100%;border:0;display:block}
@@ -70,7 +70,6 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="eyebrow" data-en="VIRIFIXO SAFETY CENTER" data-ar="مركز مراجعة الأمان في VIRIFIXO">VIRIFIXO SAFETY CENTER</div>
  <h1 data-en="Check before you trust." data-ar="تحقّق قبل أن تثق.">Check before you trust.</h1>
  <p data-en="Choose what you want to review. Each result shows what was checked and what was not." data-ar="اختر ما تريد مراجعته. كل نتيجة توضّح ما تم فحصه وما لم يتم فحصه.">Choose what you want to review. Each result shows what was checked and what was not.</p>
- <button class="primary home-report-button" id="homeReportButton" data-go="report" type="button" data-en="Open latest evidence report" data-ar="فتح أحدث تقرير أدلة">Open latest evidence report</button>
  <div class="eyebrow" style="margin-top:18px" data-en="AVAILABLE CHECKS" data-ar="الفحوص المتاحة">AVAILABLE CHECKS</div>
  <div class="actions">
   <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube verification" data-ar="فحص YouTube">YouTube verification</strong><small data-en="Public video / channel metadata" data-ar="بيانات الفيديو أو القناة العامة">Public video / channel metadata</small></button>
@@ -78,8 +77,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
   <button class="action" data-go="safelink"><span class="ico">⌕</span><strong data-en="Link safety &amp; scam indicators" data-ar="أمن الروابط ومؤشرات الاحتيال">Link safety &amp; scam indicators</strong><small data-en="URL-text patterns only; no page scan" data-ar="مؤشرات نص الرابط فقط؛ دون فحص الصفحة">URL-text patterns only; no page scan</small></button>
   <button class="action" data-go="security"><span class="ico">♙</span><strong data-en="Account security / hacking" data-ar="أمان الحساب / الاشتباه بالاختراق">Account security / hacking</strong><small data-en="Guided manual review; no account scan" data-ar="إرشادات مراجعة يدوية؛ لا يوجد فحص للحساب">Guided manual review; no account scan</small></button>
  </div>
+ <button class="primary home-report-button" id="homeReportButton" data-go="report" type="button" data-en="Open latest evidence report" data-ar="فتح أحدث تقرير أدلة">Open latest evidence report</button>
  <div class="card"><h2 data-en="QR Shield" data-ar="QR Shield">QR Shield</h2><p data-en="Review QR text or decode a QR image locally. The destination is never opened automatically." data-ar="راجع نص QR أو فك صورة الرمز محلياً. لا يتم فتح الوجهة تلقائياً.">Review QR text or decode a QR image locally.</p><button type="button" data-go="qr" data-en="Open QR Shield" data-ar="فتح QR Shield">Open QR Shield</button></div>
- <div class="note" data-en="Important limits: VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation. Link checks are limited local URL indicators; media checks inspect selected file data only." data-ar="حدود مهمة: لا يفحص VIRIFIXO الجهاز حالياً بحثاً عن الفيروسات، ولا يكتشف اختراق الحسابات، ولا يحلل التزييف العميق أو التلاعب بالذكاء الاصطناعي. فحص الروابط مؤشرات محلية محدودة، وفحص الوسائط يراجع بيانات الملف المحدد فقط.">Important limits: VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation.</div>
 </section>
 <section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
@@ -115,6 +114,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <label class="field" for="mediaFile" data-en="Select a file" data-ar="اختر ملفاً">Select a file</label><input id="mediaFile" type="file" accept="image/*,video/*">
  <button class="primary" id="analyzeMedia" type="button" disabled data-en="Analyze selected media" data-ar="تحليل الملف المحدد">Analyze selected media</button>
  <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div><div id="videoFrames" class="card" hidden><h2 data-en="Video frame samples" data-ar="عينات إطارات الفيديو">Video frame samples</h2><p data-en="Five frames sampled locally at evenly spaced points." data-ar="استخراج خمسة إطارات محلياً عند نقاط زمنية متباعدة بالتساوي.">Five frames sampled locally at evenly spaced points.</p><div id="frameGrid" class="actions"></div></div>
+  <button class="primary" id="mediaEvidenceReportButton" type="button" data-go="report" hidden data-en="Open evidence report" data-ar="فتح تقرير الأدلة">Open evidence report</button>
  <div class="note" data-en="Local prototype: JPEG EXIF fields and five video-frame samples are read on-device only. Results are indicative and do not prove authenticity." data-ar="يقرأ النموذج بعض حقول EXIF لصور JPEG ويستخرج محلياً خمس عينات من إطارات الفيديو. النتائج مؤشرات مساعدة ولا تثبت أصالة المحتوى.">JPEG EXIF fields and five evenly spaced video-frame samples are read locally on this device. Results are indicative only and do not prove authenticity.</div>
 
 </section>
@@ -168,7 +168,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
  <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
- <div id="reportSummary" class="status risk-review" aria-live="polite">No checks have been completed yet.</div>
+ <div id="reportSummary" class="status report-summary" aria-live="polite">No checks have been completed yet.</div>
  <div id="safetyStatusCards" class="safety-status-grid" aria-label="Safety status categories">
   <article class="safety-status-card safety-status-unknown" data-category="safe"><strong>SAFETY</strong><span class="safety-status-value">NOT CHECKED</span><small>Virus scan not performed; account compromise not checked.</small></article>
   <article class="safety-status-card safety-status-unknown" data-category="authenticity"><strong>AUTHENTICITY</strong><span class="safety-status-value">NOT CHECKED</span><small>No AI, deepfake or forensic manipulation detector is connected.</small></article>
@@ -190,6 +190,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  </details>
  <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
+  <button class="primary" id="startNewCheckButton" type="button" data-en="Start a new check" data-ar="بدء فحص جديد">Start a new check</button>
 </section>
 <section class="screen" id="settings" hidden>
  <div class="eyebrow" data-en="APP CONTROL CENTER" data-ar="مركز التحكم في التطبيق">APP CONTROL CENTER</div>
@@ -212,6 +213,19 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
   <div id="settingsStatus" class="status" aria-live="polite" data-en="Settings apply to this app on this device." data-ar="تُطبق الإعدادات على هذا التطبيق في هذا الجهاز.">Settings apply to this app on this device.</div>
  </div>
  <div class="note" data-en="VIRIFIXO is an independent product and is not affiliated with or endorsed by Google or YouTube. Security indicators are not a guarantee that content or a device is safe." data-ar="VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما. مؤشرات الأمان لا تضمن خلو المحتوى أو الجهاز من المخاطر.">VIRIFIXO is an independent product and is not affiliated with or endorsed by Google or YouTube. Security indicators are not a guarantee that content or a device is safe.</div>
+ <div class="card"><h2 data-en="About" data-ar="حول VIRIFIXO">About</h2><p data-en="Product information, current capabilities and important limitations." data-ar="معلومات المنتج والإمكانات الحالية والحدود المهمة.">Product information, current capabilities and important limitations.</p><button class="secondary" type="button" data-go="about" data-en="About VIRIFIXO" data-ar="حول VIRIFIXO">About VIRIFIXO</button></div>
+</section>
+<section class="screen" id="about" hidden>
+ <div class="eyebrow" data-en="ABOUT THE PRODUCT" data-ar="عن المنتج">ABOUT THE PRODUCT</div>
+ <h1 data-en="About VIRIFIXO" data-ar="حول VIRIFIXO">About VIRIFIXO</h1>
+ <p data-en="VIRIFIXO is an independent evidence-review tool. It reports which checks were performed, what they found, and what remains unverified." data-ar="VIRIFIXO أداة مستقلة لمراجعة الأدلة. توضح الفحوص التي نُفذت ونتائجها وما لم يتم التحقق منه.">VIRIFIXO is an independent evidence-review tool.</p>
+ <div class="card">
+  <h2 data-en="Important capabilities &amp; limitations" data-ar="الإمكانات والحدود المهمة">Important capabilities &amp; limitations</h2>
+  <p data-en="VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation." data-ar="لا يفحص VIRIFIXO الجهاز حالياً بحثاً عن الفيروسات، ولا يكتشف اختراق الحسابات، ولا يحلل التزييف العميق أو التلاعب بالذكاء الاصطناعي.">VIRIFIXO does not currently scan the device for viruses, detect account compromise, or analyze AI/deepfake manipulation.</p>
+  <p data-en="Link checks are limited to local URL-text indicators; they do not scan websites, follow redirects, or query threat reputation services. Media review reads selected file data, supported EXIF fields and SHA-256; these do not prove safety or authenticity." data-ar="يقتصر فحص الروابط على مؤشرات نص الرابط محلياً؛ ولا يفحص المواقع أو يتتبع التحويلات أو يستعلم من خدمات سمعة التهديدات. تراجع الوسائط بيانات الملف وحقول EXIF المدعومة وبصمة SHA-256؛ وهذه لا تثبت السلامة أو الأصالة.">Link checks are limited to local URL-text indicators; media review reads selected file data, supported EXIF fields and SHA-256; these do not prove safety or authenticity.</p>
+  <p data-en="YouTube checks retrieve public metadata only. They do not establish video authenticity or detect malware, hacked accounts, AI-generated media, or deception." data-ar="تسترجع فحوص YouTube البيانات العامة فقط. ولا تثبت أصالة الفيديو أو تكشف البرمجيات الضارة أو الحسابات المخترقة أو الوسائط المولدة بالذكاء الاصطناعي أو الخداع.">YouTube checks retrieve public metadata only.</p>
+ </div>
+ <div class="note" data-en="Evidence, not assumptions. Every report must distinguish completed checks from checks that were not performed." data-ar="الأدلة لا الافتراضات. يجب أن يميز كل تقرير بين الفحوص المنفذة والفحوص التي لم تُنفذ.">Evidence, not assumptions.</div>
 </section>
 <section class="screen" id="account" hidden>
  <div class="eyebrow" data-en="ACCOUNT & PLANS" data-ar="الحساب والباقات">ACCOUNT & PLANS</div><h1 data-en="Plans under consideration" data-ar="الباقات قيد الدراسة">Plans under consideration</h1>

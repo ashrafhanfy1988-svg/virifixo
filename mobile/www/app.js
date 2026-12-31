@@ -6,6 +6,9 @@ const tr=(en,ar)=>lang==="ar"?ar:en;
 const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
+ for(const key of ["youtube","youtubeError","media","safeLink","qr","qrImage"])reportData[key]=null;
+ lastYoutubeResult=null;
+ try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}
  const now=new Date(),stamp=now.toISOString().replace(/[-:TZ.]/g,"").slice(0,14);
  const suffix=Math.random().toString(36).slice(2,8).toUpperCase();
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
@@ -41,7 +44,7 @@ function renderReport(){
  const verdictLines=[reportData.safeLink,reportData.qr].filter(Array.isArray).flat().filter(line=>String(line).toLowerCase().startsWith("verdict:"));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return value==="REVIEW"||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE";});
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
- const outcome=document.createElement("strong"),next=document.createElement("p"),meta=document.createElement("small");
+ const outcome=document.createElement("strong"),next=document.createElement("p");
  outcome.textContent=!hasChecks?tr("INSUFFICIENT CHECKS — no completed analysis is available.","فحوص غير مكتملة — لا توجد نتيجة تحليل مكتملة.")
   :onlyError?tr("CHECK ERROR — no conclusion is available.","خطأ في الفحص — لا تتوفر نتيجة يمكن الاعتماد عليها.")
   :hasRisk?tr("REVIEW RECOMMENDED — one or more local indicators need attention.","يوصى بالمراجعة — توجد مؤشرات محلية تستدعي الانتباه.")
@@ -80,9 +83,8 @@ function renderReport(){
    card.append(label,state,detail);safetyCards.appendChild(card);
   }
  }
- if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
- summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
+  const mediaReportButton=document.getElementById("mediaEvidenceReportButton");if(mediaReportButton)mediaReportButton.hidden=!reportData.media;
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
@@ -155,6 +157,12 @@ function renderReport(){
   tr("Fake / not-real media: NOT ESTABLISHED.","الوسائط المزيفة أو غير الحقيقية: لم يتم إثباتها."),
   tr("Independent fact-checking: NOT PERFORMED.","التدقيق المستقل للوقائع: لم يُنفذ.")
  ]);
+ if(reportData.meta){
+  add(tr("Report metadata","بيانات التقرير"),tr("Reference details","تفاصيل المرجع"),[
+   tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id,
+   tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt
+  ]);
+ }
  add(tr("Evidence limitations","حدود الأدلة"),tr("Evidence, not assumptions.","أدلة، لا افتراضات."),[
   tr("YouTube metadata describes public platform fields; it does not prove video authenticity, publisher identity, or account security.","بيانات YouTube تصف الحقول العامة للمنصة؛ ولا تثبت أصالة الفيديو أو هوية الناشر أو أمان الحساب."),
   tr("SafeLink and QR Shield provide local indicators only; they do not contact destinations or provide antivirus protection.","يقدم SafeLink وQR Shield مؤشرات محلية فقط؛ ولا يتصلان بوجهات الروابط ولا يوفران حماية مضاد فيروسات."),
@@ -344,10 +352,9 @@ function buildCheckReportText(){
   "Report ID:",
   meta.id,
   "Generated:",
-  meta.createdAt,
-  "",
-  "YOUTUBE"
+  meta.createdAt
  ];
+ if(reportData.youtube||reportData.youtubeError)lines.push("","YOUTUBE");
  if(reportData.youtube){const y=reportData.youtube,s=y.statistics||{};lines.push("Status: PUBLIC METADATA RETRIEVED","Type: "+(y.type||"NOT AVAILABLE"),"Title: "+(y.title||"NOT RETURNED"),"Channel / page name: "+(y.channelTitle||"NOT RETURNED"),"Channel ID: "+(y.channelId||"NOT RETURNED"),"Source: "+(y.source||"YouTube Data API v3"),"Checked at: "+(y.checkedAt||"NOT RECORDED"));if(y.type==="video")lines.push("Video URL: "+(y.videoUrl||"NOT AVAILABLE"),"Published: "+(s.publishDate||"NOT RETURNED"),"Views: "+(s.views??"NOT RETURNED"),"Likes: "+(s.likes??"NOT RETURNED"),"Comments: "+(s.comments??"NOT RETURNED"));else lines.push("Subscribers: "+(s.subscribers??"NOT RETURNED"),"Video count: "+(s.videoCount??"NOT RETURNED"),"Total views: "+(s.totalViews??"NOT RETURNED"),"Channel created: "+(s.joinedDate??"NOT RETURNED"));if(y.description)lines.push("Description: "+y.description);}
  else if(reportData.youtubeError)lines.push("Status: ERROR","Error: "+reportData.youtubeError.message,"Checked at: "+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("","LOCAL MEDIA",...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]));
@@ -488,8 +495,24 @@ let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
+document.getElementById("startNewCheckButton").addEventListener("click",()=>{
+ beginReport();resetYoutubePlayer();
+ document.getElementById("youtubeResults").textContent=tr("Verification results will appear here.","ستظهر نتائج الفحص هنا.");
+ document.getElementById("youtubeStatus").textContent=tr("Ready. No request has been sent.","جاهز. لم يتم إرسال أي طلب.");
+ document.getElementById("safeLinkResult").replaceChildren();document.getElementById("safeLinkResult").hidden=true;
+ document.getElementById("qrResult").replaceChildren();document.getElementById("qrResult").hidden=true;
+ mediaPicker.value="";selectedMediaFile=null;analyzeButton.disabled=true;
+ mediaInfo.textContent=tr("No file selected.","لم يتم اختيار ملف.");
+ document.getElementById("mediaPreview").replaceChildren();
+ const exif=document.getElementById("exifInfo");exif.replaceChildren();exif.hidden=true;
+ document.getElementById("videoFrames").hidden=true;document.getElementById("frameGrid").replaceChildren();
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ document.getElementById("youtubeUrl").value="";document.getElementById("safeLinkUrl").value="";
+ document.getElementById("qrPayload").value="";document.getElementById("qrImage").value="";
+ renderReport();go("home");
+});
 mediaPicker.addEventListener("change",()=>{
- selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;renderReport();
+ selectedMediaFile=mediaPicker.files?.[0]||null;beginReport();renderReport();
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
  preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
@@ -559,7 +582,12 @@ analyzeButton.addEventListener("click",async()=>{
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
- beginReport();renderReport();go("report");
+ const source=event.detail&&event.detail.source;
+ const keys={"SafeLink":"safeLink","QR Shield":"qr","QR image":"qrImage"};
+ const key=keys[source],latest=key?reportData[key]:null;
+ beginReport();
+ if(key&&latest)reportData[key]=latest;
+ renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
  const shared=window.VIRIFIXOSharedLink;
@@ -641,7 +669,7 @@ document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  }
  try{
   window.VIRIFIXOAndroid.printReport("VIRIFIXO Evidence Report",reportHtmlDocument(text));
-  status.textContent=tr("Android print dialog opened. Choose Save as PDF to create a real PDF file.","تم فتح نافذة الطباعة في Android. اختر حفظ كملف PDF لإنشاء ملف PDF فعلي.");
+  status.textContent=tr("Android print screen opened. Choose Save as PDF and select a destination.","تم فتح شاشة الطباعة في Android. اختر حفظ كملف PDF ثم حدد مكان الحفظ.");
  }catch(error){status.textContent=tr("PDF export failed: ","فشل تصدير PDF: ")+(error.message||"");}
 });
 
