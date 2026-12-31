@@ -492,7 +492,16 @@ function buildCheckReportText(){
  if(reportData.safeLink)lines.push("","SAFELINK",...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]));
  if(reportData.qr)lines.push("","QR SHIELD",...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]));
  if(reportData.qrImage)lines.push("","QR IMAGE",...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]));
- lines.push("","NOT PERFORMED / NOT TESTED","Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED","","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.","SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
+ const localImageOnly=!!reportData.media&&reportData.mediaKind==="image"&&!reportData.youtube&&!reportData.youtubeError&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
+ const localVideoOnly=!!reportData.media&&reportData.mediaKind==="video"&&!reportData.youtube&&!reportData.youtubeError&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
+ const notPerformed=localImageOnly
+  ?["Virus / malware scan: NOT PERFORMED","AI-generated image detection: NOT ANALYZED","Composite image / visual manipulation analysis: NOT ANALYZED","Image authenticity and original authorship: NOT ESTABLISHED"]
+  :localVideoOnly
+   ?["Virus / malware scan: NOT PERFORMED","Audio / synthetic speech analysis: NOT PERFORMED","AI-generated video / visual manipulation detection: NOT ANALYZED","Video authenticity and original authorship: NOT ESTABLISHED"]
+   :["Virus / malware scan: NOT PERFORMED","Hacker / channel-account compromise: NOT CHECKED","Video authenticity: NOT ESTABLISHED","AI-generated video / image: NOT ANALYZED","Composite images / visual manipulation: NOT ANALYZED","Fraud / impersonation / deception: NOT DETERMINED","False or fabricated event: NOT VERIFIED","Third-party social video content: NOT FETCHED / NOT ANALYZED","Misleading content / scam: NOT DETERMINED","Fake / not-real media: NOT ESTABLISHED","Independent fact-checking: NOT PERFORMED"];
+ lines.push("","NOT PERFORMED / NOT TESTED",...notPerformed);
+ if(!localImageOnly&&!localVideoOnly)lines.push("","Shared Reels/social links are reviewed as URL text only; hosted video content is not fetched or analyzed.");
+ lines.push("SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.");
  return lines.join("\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",()=>{
@@ -660,7 +669,8 @@ analyzeButton.addEventListener("click",async()=>{
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
-    "EXIF observations: "+exifLines.join(" | "),
+     "EXIF observations (unverified metadata; embedded dates do not prove capture date): "+exifLines.join(" | "),
+     "EXIF date/time is device-supplied metadata and was not independently verified as the original capture date.",
     "Malware scan: NOT PERFORMED.",
     "AI-generation / manipulation analysis: NOT TESTED.",
     "Authenticity: NOT ESTABLISHED."
