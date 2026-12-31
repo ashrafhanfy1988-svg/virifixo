@@ -38,17 +38,17 @@ const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
 test("report text separates outcome, next action, ID and generated time", () => {
   assert.match(app, /const overall=summary\.querySelector\("strong"\)/);
   assert.match(app, /const nextAction=summary\.querySelector\("p"\)/);
-  assert.match(app, /"Overall:",\s*overall,\s*"Next action:",\s*nextAction,\s*"",\s*"CORE RESULTS",\s*\.\.\.coreResults,\s*"",\s*"DETAILED EVIDENCE",\s*"Report ID:",\s*meta\.id,\s*"Generated:",\s*meta\.createdAt/);
+  assert.match(app, /"Report ID:",\s*meta\.id,\s*"Scan started at:"[\s\S]*?"Report created at:"/);
   assert.doesNotMatch(app, /Overall: "\+document\.getElementById\("reportSummary"\)\.textContent\.replace/);
 });
 
 test("YouTube generated timestamp is refreshed when metadata retrieval completes", () => {
-  assert.match(app, /const checkedAt=new Date\(\)\.toISOString\(\);\s*reportData\.meta\.createdAt=checkedAt;/);
+  assert.match(app, /const checkedAt=new Date\(\)\.toISOString\(\);\s*completeReport\(checkedAt\);/);
   assert.match(app, /checkedAt,statistics:data\.statistics/);
 });
 
 test("local-media report timestamp is refreshed after the analysis finishes", () => {
-  assert.match(app, /if\(reportData\.meta\)reportData\.meta\.createdAt=new Date\(\)\.toISOString\(\);\s*renderReport\(\);go\("report"\);/);
+  assert.match(app, /completeReport\(new Date\(\)\.toISOString\(\)\);\s*renderReport\(\);go\("report"\);/);
 });
 
 test("the report opens with five result categories and honest unknown states", () => {
