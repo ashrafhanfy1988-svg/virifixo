@@ -147,7 +147,7 @@ test("local-media-only evidence reports omit the empty YouTube section heading",
 });
 
 test("home screen places available checks and media review cards before the latest evidence report button", () => {
-  const home = html.match(/<section class="screen" id="home"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  const home = html.match(/<section class="screen" id="home"[\s\S]*?<\/section>/)?.[0] || "";
   const available = home.indexOf('data-ar="الفحوص المتاحة"');
   const youtube = home.indexOf('data-go="youtube"');
   const media = home.indexOf('data-ar="مراجعة الصور والفيديو"');
