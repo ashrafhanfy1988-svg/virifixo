@@ -113,3 +113,21 @@ test("report copy share save and PDF actions remain visible outside collapsed ev
   assert.match(app, /window\.VIRIFIXOAndroid\.printReport/);
   assert.match(app, /window\.virifixoNativeReportResult/);
 });
+
+
+test("home stays compact and extended product limits are available in About", () => {
+  assert.doesNotMatch(home, /Important limits:/);
+  const about = html.match(/<section class="screen" id="about"[\s\S]*?<\/section>/)?.[0] || "";
+  assert.ok(about, "About screen should exist");
+  assert.match(html, /data-go="about"/);
+  assert.match(about, /independent evidence layer/i);
+  assert.match(about, /AI-generated or manipulated image, video and audio detection/);
+  assert.match(about, /NOT TESTED/);
+  assert.match(about, /does not need to invent every detection engine/i);
+});
+
+test("video preview does not extract or display frame thumbnails", () => {
+  assert.doesNotMatch(html, /videoFrames|frameGrid|Video frame samples/);
+  assert.doesNotMatch(app, /sampleVideoFrames|waitForVideoEvent|drawImage\(video/);
+  assert.match(app, /Video preview completed/);
+});
