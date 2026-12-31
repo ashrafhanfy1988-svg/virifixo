@@ -48,7 +48,7 @@
     addLine(qrResult,"SafeLink local summary | ملخص SafeLink المحلي",linkReview.safeLink.message);
     for(const flag of linkReview.safeLink.flags)addLine(qrResult,"SafeLink indicator · "+flag.code,flag.detail);
     for(const limitation of linkReview.safeLink.limitations)addLine(qrResult,"SafeLink limitation",limitation);
-   }
+   }else addLine(qrResult,"SafeLink local status | حالة SafeLink المحلية","NOT COMPLETED — "+(linkReview&&linkReview.safeLinkError||"analyzer unavailable")+" | لم يكتمل التحليل المحلي.");
   }
   for(const indicator of Array.isArray(data.indicators)?data.indicators:[])addLine(qrResult,"Indicator | مؤشر",indicator);
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
@@ -67,7 +67,8 @@
    const lines=["Type: "+(result.type||"UNKNOWN"),"Verdict: "+(result.verdict||"REVIEW"),"Checked at: "+new Date().toISOString()];
    if(result.type==="WEB_URL"){
     lines.push("Extracted URL domain: "+(review.extractedUrlDomain||result.host||"NOT AVAILABLE"));
-    lines.push("SafeLink local verdict: "+(review.safeLink?review.safeLink.verdict:"NOT AVAILABLE"));
+    lines.push("SafeLink local verdict: "+(review.safeLink?review.safeLink.verdict:"NOT COMPLETED"));
+    if(review.safeLinkError)lines.push("SafeLink local status: ERROR — "+review.safeLinkError);
     lines.push("Combined QR/SafeLink verdict: "+(review.combinedVerdict||"REVIEW"));
     if(review.safeLink){lines.push("SafeLink local indicator score (not probability): "+review.safeLink.score+"/100");for(const flag of review.safeLink.flags)lines.push("SafeLink indicator: "+flag.code+" — "+flag.detail);for(const limitation of review.safeLink.limitations)lines.push("SafeLink limitation: "+limitation);}
     lines.push("External reputation: NOT CONNECTED — no external provider request was made.");
