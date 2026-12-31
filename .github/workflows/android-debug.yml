@@ -20,6 +20,7 @@ on:
       - fix/android-direct-pdf-export-2026-12-30
       - fix/android-compact-report-summary-2026-12-30
       - fix/android-result-first-rebased-2026-12-30
+      - fix/android-about-no-frames-2026-12-31
     paths:
       - "mobile/**"
       - "server.js"
