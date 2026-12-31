@@ -59,7 +59,7 @@ test("combined report includes a separate publisher accountability section", () 
   const report = script.slice(reportStart, reportEnd);
   assert.match(report, /reportData\.creator/);
   assert.match(report, /Publisher accountability & public evidence/);
-  assert.match(report, /No private data lookup or external account verification was performed/);
+  assert.match(report, /No antivirus scan, malware execution analysis, external URL reputation lookup, private data lookup, or external account verification is performed/);
 });
 
 test("Creator navigation and Arabic RTL labels are present", () => {
