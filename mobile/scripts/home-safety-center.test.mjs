@@ -38,24 +38,23 @@ const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
 test("report text separates outcome, next action, ID and generated time", () => {
   assert.match(app, /const overall=summary\.querySelector\("strong"\)/);
   assert.match(app, /const nextAction=summary\.querySelector\("p"\)/);
-  assert.match(app, /"Overall:",\s*overall,\s*"Next action:",\s*nextAction,\s*"Report ID:",\s*meta\.id,\s*"Generated:",\s*meta\.createdAt/);
+  assert.match(app, /"Report ID:",\s*meta\.id,\s*"Scan started at: "[\s\S]*?"Report created at: "/);
   assert.doesNotMatch(app, /Overall: "\+document\.getElementById\("reportSummary"\)\.textContent\.replace/);
 });
 
 test("YouTube generated timestamp is refreshed when metadata retrieval completes", () => {
-  assert.match(app, /const checkedAt=new Date\(\)\.toISOString\(\);\s*reportData\.meta\.createdAt=checkedAt;/);
+  assert.match(app, /const checkedAt=new Date\(\)\.toISOString\(\);\s*completeReport\(checkedAt\);/);
   assert.match(app, /checkedAt,statistics:data\.statistics/);
 });
 
 test("local-media report timestamp is refreshed after the analysis finishes", () => {
-  assert.match(app, /if\(reportData\.meta\)reportData\.meta\.createdAt=new Date\(\)\.toISOString\(\);\s*renderReport\(\);go\("report"\);/);
+  assert.match(app, /completeReport\(new Date\(\)\.toISOString\(\)\);\s*renderReport\(\);go\("report"\);/);
 });
 
-test("the report opens as a three-category safety center with honest unknown states", () => {
+test("the report opens with five result categories and honest unknown states", () => {
   const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /id="safetyStatusCards"/);
-  assert.match(report, /data-category="safe"/);
-  assert.match(report, /data-category="authenticity"/);
+  for (const category of ["audio", "visual", "malware", "link", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
   assert.doesNotMatch(report, /data-category="hacker"/);
   assert.doesNotMatch(report, /data-category="virus"/);
   assert.match(report, /id="evidenceDisclosure" class="evidence-disclosure"/);
@@ -63,7 +62,7 @@ test("the report opens as a three-category safety center with honest unknown sta
   assert.match(app, /NOT ESTABLISHED/);
   assert.match(app, /NOT CHECKED/);
   assert.match(app, /NOT PERFORMED/);
-  assert.match(app, /Account compromise: NOT CHECKED/);
+  assert.match(app, /channel-account compromise: NOT CHECKED/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
@@ -74,7 +73,7 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /YouTube publication date \(not original creation date\)/);
   assert.match(app, /Public official contact:/);
   assert.match(app, /Not retrieved or independently verified by this check/);
-  assert.match(app, /No AI, deepfake or forensic manipulation detector is connected/);
+  assert.match(app, /AI-generation and visual-manipulation detection was not performed/);
 });
 
 test("report status cards use result-driven colors and keep unperformed checks neutral", () => {
@@ -82,17 +81,19 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(html, /safety-status-danger/);
   assert.match(html, /safety-status-warning/);
   assert.match(html, /data-category="source"/);
-  assert.match(app, /NO FLAGS IN LIMITED CHECK/);
+  assert.match(app, /NO OBVIOUS FLAGS — LIMITED CHECK/);
   assert.match(app, /HIGH-RISK INDICATOR/);
-  assert.match(app, /NOT CHECKED FOR MALWARE/);
-  assert.match(app, /PUBLISHER IDENTIFIED/);
+  assert.match(app, /NOT SCANNED/);
+  assert.match(app, /PUBLIC DETAILS FOUND/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
-test("the first report view is limited to three summary categories", () => {
-  assert.equal((html.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 3);
-  assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
-  assert.match(app, /Account compromise: NOT CHECKED/);
+test("the first report view shows five distinct result categories", () => {
+  const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
+  for (const category of ["audio", "visual", "malware", "link", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
+  assert.equal((report.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 5);
+  assert.match(app, /CORE RESULTS/);
+  assert.match(app, /NOT SCANNED/);
 });
 
 test("report copy share save and PDF actions remain visible outside collapsed evidence details", () => {
