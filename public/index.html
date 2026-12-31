@@ -192,6 +192,23 @@ input[type="file"] { cursor:pointer; }
 .local-quick-card p { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
 .local-quick-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .local-quick-actions button { flex:1 1 220px; }
+
+.certificate-banner{border:1px solid #9b7432;border-radius:13px;padding:17px;margin:14px 0;background:linear-gradient(145deg,#352d1c,#1e2430)}
+.certificate-kicker{font-size:11px;font-weight:800;letter-spacing:1px;color:#f4d48a}
+.certificate-banner h3{margin:8px 0;color:#ffe09a;font-size:clamp(17px,2.4vw,22px);line-height:1.5}
+.certificate-banner p{margin:7px 0 0;color:#e2d8bd;line-height:1.8}
+.certificate-banner .certificate-meta{font-size:12px;color:#c5d1e0;overflow-wrap:anywhere}
+.certificate-card{min-width:0}
+.certificate-card .certificate-state{display:block;font-weight:800;margin-top:5px}
+.certificate-card.warning .certificate-state{color:#ffd166}
+.certificate-card.neutral .certificate-state{color:#9db8d8}
+.certificate-card.info .certificate-state{color:#80dfb1}
+@media print{
+ .certificate-banner{background:#fff8e8!important;border:1px solid #b78b3d!important;color:#222!important;break-inside:avoid}
+ .certificate-banner h3,.certificate-banner p,.certificate-kicker,.certificate-banner .certificate-meta{color:#3c321e!important}
+ .certificate-card{break-inside:avoid;background:#fff!important;border:1px solid #ccc!important}
+ .certificate-card strong,.certificate-card p{color:#222!important}
+}
 @media print { .local-quick-actions { display:none !important; } }
 .report-evidence-heading { margin:18px 0 8px; color:var(--light); }
 
@@ -549,9 +566,15 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel result" id="result">
-  <h2>🛡️ Your First Result | النتيجة الأولية</h2>
-  <p class="muted">A concise summary of the YouTube source check. Video safety and authenticity are not confirmed by public metadata. | ملخص موجز لفحص مصدر YouTube. لا تثبت البيانات العامة سلامة الفيديو أو أصالته.</p>
+<section class="panel result" id="result" aria-labelledby="youtubeCertificateTitle">
+  <h2 id="youtubeCertificateTitle">🛡️ VIRIFIXO Video Review Certificate | شهادة مراجعة فيديو VIRIFIXO</h2>
+  <div class="certificate-banner" role="status" aria-live="polite">
+    <div class="certificate-kicker">VIRIFIXO REVIEW CERTIFICATE | شهادة مراجعة VIRIFIXO</div>
+    <h3 id="youtubeCertificateVerdict">WARNING — VIDEO SAFETY NOT VERIFIED | تحذير — لم يتم التحقق من سلامة الفيديو</h3>
+    <p id="youtubeCertificateExplanation">Public YouTube metadata is not a malware, account-security, or AI-manipulation scan. | بيانات YouTube العامة ليست فحصاً للفيروسات أو أمان الحساب أو التلاعب بالذكاء الاصطناعي.</p>
+    <p class="certificate-meta" id="youtubeCertificateMeta"></p>
+  </div>
+  <p class="muted">The certificate records the checks actually performed and clearly identifies checks that were not run. | تسجل الشهادة الفحوص المنفذة فعلياً وتوضح الفحوص التي لم تُنفذ.</p>
   <div class="local-quick-grid" id="youtubeQuickGrid"></div>
   <p class="muted">The source status refers to public platform metadata only; it is not independent verification of the publisher or the video itself. | تشير حالة المصدر إلى بيانات المنصة العامة فقط، ولا تمثل تحققاً مستقلاً من الناشر أو الفيديو نفسه.</p>
   <div class="local-quick-actions">
@@ -669,20 +692,48 @@ function report(title, data, thumbnailUrl) {
   $("youtubeQuickGrid").replaceChildren();
   $("report").replaceChildren();
 
+  const isVideoCheck = String(data["Check Type"] || "").toLowerCase().includes("video");
+  const certificateId = "VF-YT-" + Date.now().toString(36).toUpperCase();
+  const issuedAtText = new Date().toLocaleString("en-GB");
+  $("youtubeCertificateVerdict").textContent = isVideoCheck
+    ? "WARNING — VIDEO SAFETY NOT VERIFIED | تحذير — لم يتم التحقق من سلامة الفيديو"
+    : "SOURCE REVIEW ONLY — ACCOUNT SECURITY NOT VERIFIED | مراجعة المصدر فقط — لم يتم التحقق من أمان الحساب";
+  $("youtubeCertificateExplanation").textContent = isVideoCheck
+    ? "Only public YouTube metadata was retrieved. The video itself was not scanned for malware, account compromise, or AI-generated/manipulated content. | تم جلب بيانات YouTube العامة فقط. لم يُفحص الفيديو نفسه بحثاً عن الفيروسات أو اختراق الحساب أو المحتوى المصنوع أو المعدّل بالذكاء الاصطناعي."
+    : "Only public channel metadata was retrieved. This does not verify account ownership, account security, or the safety/authenticity of any video. | تم جلب بيانات القناة العامة فقط. هذا لا يثبت ملكية الحساب أو أمانه أو سلامة أي فيديو أو أصالته.";
+  $("youtubeCertificateMeta").textContent =
+    "Certificate ID | رقم الشهادة: " + certificateId + " · Issued | تاريخ الإصدار: " + issuedAtText;
+
   const quickChecks = [
-    ["Safety", "السلامة", "Not checked", "لم يتم التحقق", "The video itself was not scanned for malware or security risks.", "لم يتم فحص الفيديو نفسه بحثاً عن برمجيات ضارة أو مخاطر أمنية."],
-    ["Authenticity", "الأصالة", "Not analyzed", "لم يتم التحليل", "No AI, manipulation, or forensic authenticity analysis was performed.", "لم يتم إجراء تحليل للذكاء الاصطناعي أو التلاعب أو الأصالة الجنائية الرقمية."],
-    ["Source", "المصدر", "Public metadata", "بيانات عامة من المنصة", "YouTube public metadata was retrieved; publisher identity is not independently verified.", "تم جلب بيانات YouTube العامة؛ ولم يتم التحقق المستقل من هوية الناشر."]
+    ["SAFETY", "السلامة", isVideoCheck ? "WARNING — NOT VERIFIED" : "NOT ASSESSED", isVideoCheck ? "تحذير — لم يتم التحقق" : "لم يتم التقييم",
+      "The video itself was not scanned. Do not treat this metadata review as a safety clearance.",
+      "لم يُفحص الفيديو نفسه. لا تعتبر مراجعة البيانات الوصفية تصريحاً بسلامته.", "warning"],
+    ["VIRUS / MALWARE", "الفيروسات والبرمجيات الضارة", "NOT SCANNED", "لم يتم الفحص",
+      "No antivirus or malware-scanning engine checked the video or its destination.",
+      "لم يفحص أي محرك مضاد فيروسات أو برمجيات ضارة الفيديو أو وجهته.", "neutral"],
+    ["HACKER / ACCOUNT COMPROMISE", "الهاكر / اختراق الحساب", "NOT CHECKED", "لم يتم التحقق",
+      "Public video/channel metadata cannot determine whether an account or device was compromised.",
+      "لا تستطيع بيانات الفيديو أو القناة العامة تحديد ما إذا كان حساب أو جهاز قد تعرض للاختراق.", "neutral"],
+    ["AI-MADE / MANIPULATED", "مصنوع أو معدّل بالذكاء الاصطناعي", isVideoCheck ? "NOT ANALYZED" : "NOT APPLICABLE", isVideoCheck ? "لم يتم التحليل" : "لا ينطبق",
+      "No validated AI-generation, deepfake, or visual-manipulation detector was run.",
+      "لم يتم تشغيل محرك موثوق لكشف التوليد بالذكاء الاصطناعي أو التزييف العميق أو التلاعب المرئي.", "neutral"],
+    ["LINK / PHISHING", "الرابط / التصيد", "FORMAT CHECK ONLY", "فحص الصيغة فقط",
+      "The YouTube URL format and host were validated; no phishing reputation, DNS, destination, or malware scan was performed.",
+      "تم التحقق من صيغة رابط YouTube والنطاق فقط؛ ولم تُفحص سمعة التصيد أو DNS أو الوجهة أو البرمجيات الضارة.", "warning"],
+    ["SOURCE / PUBLISHER", "المصدر / الناشر", "PUBLIC METADATA", "بيانات عامة من المنصة",
+      "Public YouTube details were retrieved; publisher identity and original authorship were not independently verified.",
+      "تم جلب بيانات YouTube العامة؛ ولم يتم التحقق المستقل من هوية الناشر أو المؤلف الأصلي.", "info"]
   ];
   quickChecks.forEach(row => {
     const card = document.createElement("article");
-    card.className = "local-quick-card";
+    card.className = "local-quick-card certificate-card " + row[6];
     const titleEn = document.createElement("strong");
     titleEn.textContent = row[0];
     const titleAr = document.createElement("strong");
     titleAr.dir = "rtl";
     titleAr.textContent = row[1];
     const state = document.createElement("span");
+    state.className = "certificate-state";
     state.textContent = row[2] + " | " + row[3];
     const noteEn = document.createElement("p");
     noteEn.textContent = row[4];
@@ -707,7 +758,21 @@ function report(title, data, thumbnailUrl) {
   }
   header.appendChild(heading);
 
-  Object.entries(data).forEach(([key, value]) => {
+  const evidenceData = {
+    ...data,
+    "VIRIFIXO Certificate ID | رقم شهادة VIRIFIXO": certificateId,
+    "Overall result | النتيجة العامة": isVideoCheck
+      ? "WARNING — Video safety was not verified by this metadata-only check. | تحذير — لم يتم التحقق من سلامة الفيديو في هذا الفحص القائم على البيانات الوصفية فقط."
+      : "Public channel metadata review only; account security and ownership are not verified. | مراجعة بيانات القناة العامة فقط؛ لم يتم التحقق من أمان الحساب أو ملكيته.",
+    "Virus / malware scan | فحص الفيروسات والبرمجيات الضارة": "NOT PERFORMED. No antivirus or malware engine scanned the video or destination. | لم يتم التنفيذ. لم يفحص أي محرك مضاد للفيروسات الفيديو أو وجهته.",
+    "Hacker / account compromise | الهاكر / اختراق الحساب": "NOT CHECKED. Public metadata cannot establish whether an account or device is compromised. | لم يتم التحقق. لا تثبت البيانات العامة ما إذا كان حساب أو جهاز مخترقاً.",
+    "AI-made / manipulated media detection | كشف المحتوى المصنوع أو المعدّل": isVideoCheck
+      ? "NOT PERFORMED. No validated AI-generation, deepfake, or manipulation detector analyzed the video. | لم يتم التنفيذ. لم يحلل الفيديو أي محرك موثوق لكشف التوليد أو التزييف أو التلاعب."
+      : "NOT APPLICABLE to a channel metadata check. | لا ينطبق على فحص بيانات القناة.",
+    "Link / phishing reputation | سمعة الرابط والتصيد": "URL format and YouTube host validation only. No reputation, DNS, destination-page, or antivirus scan was performed. | تم التحقق من صيغة الرابط ونطاق YouTube فقط. لم يتم فحص السمعة أو DNS أو صفحة الوجهة أو الفيروسات.",
+    "Certificate issued | تاريخ إصدار الشهادة": issuedAtText
+  };
+  Object.entries(evidenceData).forEach(([key, value]) => {
     const item = document.createElement("div");
     item.className = "item";
     const strong = document.createElement("strong");
@@ -719,7 +784,7 @@ function report(title, data, thumbnailUrl) {
   });
 
   $("reportTime").textContent =
-    "Report date | تاريخ التقرير: " + new Date().toLocaleString("en-GB");
+    "Certificate issued | تاريخ إصدار الشهادة: " + issuedAtText;
   $("result").scrollIntoView({behavior:"smooth"});
 }
 
@@ -755,6 +820,13 @@ function openVerificationReport() {
   .muted{color:#586579}
   .channel-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
+  .certificate-banner{padding:15px;margin:14px 0;border:1px solid #b78b3d;border-radius:10px;background:#fff8e8;color:#332b1d}
+  .certificate-banner h3{color:#5c4210;line-height:1.5}
+  .certificate-banner p{color:#4b4335}
+  .certificate-kicker{font-size:11px;font-weight:800;color:#7a5b18}
+  .certificate-meta{font-size:12px;overflow-wrap:anywhere}
+  .certificate-card{break-inside:avoid}
+  .certificate-card .certificate-state{font-weight:800;color:#705400}
 </style>
 </head>
 <body><main id="standaloneReport"></main></body>
