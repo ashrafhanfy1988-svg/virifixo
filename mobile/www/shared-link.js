@@ -31,15 +31,16 @@
   let parsed;
   try{parsed=new URL(String(input||""));}catch{return null;}
   if(parsed.protocol!=="https:"||parsed.username||parsed.password)return null;
-  const host=parsed.hostname.toLowerCase().replace(/^www\\./,"");
+  const rawHost=parsed.hostname.toLowerCase();
+  const host=rawHost.startsWith("www.")?rawHost.slice(4):rawHost;
   if(FACEBOOK_HOSTS.has(host)){
    const segments=parsed.pathname.split("/").filter(Boolean).map(part=>{try{return decodeURIComponent(part);}catch{return part;}});
    let identifier=null,kind="none";
-   if(segments[0]==="pages"&&segments[1]&&segments[2]){
+   if(host!=="fb.watch"&&segments[0]==="pages"&&segments[1]&&segments[2]){
     identifier=segments[1];kind="page-path-name";
-   }else if(segments[0]==="people"&&segments[1]){
+   }else if(host!=="fb.watch"&&segments[0]==="people"&&segments[1]){
     identifier=segments[1];kind="people-path-name";
-   }else if(segments[0]&&!FACEBOOK_RESERVED.has(segments[0].toLowerCase())&&/^[A-Za-z0-9._-]{2,100}$/.test(segments[0])&&segments.length>=1){
+   }else if(host!=="fb.watch"&&segments[0]&&!FACEBOOK_RESERVED.has(segments[0].toLowerCase())&&/^[A-Za-z0-9._-]{2,100}$/.test(segments[0])&&segments.length>=1){
     identifier=segments[0];kind="account-path-identifier";
    }
    return {platform:"Facebook",identifier:identifier||null,identifierType:identifier?kind:"none",status:"UNVERIFIED",evidence:"Provided public URL path only",meaning:identifier?"This text is an identifier in the supplied Facebook URL, not a verified display name, account owner, or proof that the account uploaded the media.":"The supplied Facebook URL does not expose a usable account name in its path.",privacy:"No face matching, private phone lookup, sender identification, or location tracking was performed."};
