@@ -124,6 +124,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <input id="creatorWhatsapp" type="url" placeholder="https://wa.me/966...">
  <label class="field" for="creatorPhone" data-en="Public business phone (optional)" data-ar="رقم هاتف أعمال معلن (اختياري)">Public business phone (optional)</label>
  <input id="creatorPhone" type="tel" maxlength="32" autocomplete="off" placeholder="+966...">
+ <label class="field" for="creatorPublicLocation" data-en="Publicly listed business location (optional)" data-ar="موقع النشاط التجاري المعلن علناً (اختياري)">Publicly listed business location (optional)</label>
+ <input id="creatorPublicLocation" type="text" maxlength="180" autocomplete="off" placeholder="Public business address or city only">
  <label class="field" for="creatorEmail" data-en="Public business email (optional)" data-ar="بريد أعمال معلن (اختياري)">Public business email (optional)</label>
  <input id="creatorEmail" type="email" maxlength="254" autocomplete="off" placeholder="contact@example.com">
  <label style="display:flex;gap:9px;align-items:flex-start;margin:15px 0"><input id="creatorConsent" type="checkbox" style="margin-top:6px"><span data-en="I confirm these contact details were publicly published by the creator/business or provided with their permission." data-ar="أؤكد أن بيانات التواصل منشورة علناً بواسطة صاحب القناة/النشاط أو قُدمت بموافقته.">I confirm these contact details were publicly published by the creator/business or provided with their permission.</span></label>
@@ -314,7 +316,7 @@ document.getElementById("reviewCreator").addEventListener("click",()=>{
  const publishedAt=document.getElementById("creatorPublishedAt").value.trim(),evidence=document.getElementById("creatorEvidence").value.trim();
  const channel=document.getElementById("creatorChannel").value.trim(),consent=document.getElementById("creatorConsent").checked;
  const fields=[["Website",document.getElementById("creatorWebsite").value.trim(),/^https:\/\//i],["Facebook",document.getElementById("creatorFacebook").value.trim(),/^https:\/\/(?:www\.)?(?:facebook\.com|m\.facebook\.com|fb\.com)\//i],["WhatsApp Business",document.getElementById("creatorWhatsapp").value.trim(),/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i]];
- const phone=document.getElementById("creatorPhone").value.trim(),email=document.getElementById("creatorEmail").value.trim();
+ const phone=document.getElementById("creatorPhone").value.trim(),email=document.getElementById("creatorEmail").value.trim(),publicLocation=document.getElementById("creatorPublicLocation").value.trim();
  if(!consent){out.textContent=lang==="ar"?"يرجى تأكيد أن البيانات المقدمة منشورة علناً أو قُدمت بموافقة صاحبها.":"Confirm the submitted details are public or owner-authorized.";return;}
  const validPublicUrl=value=>{try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}};
  for(const [label,value] of [["Public profile URL",profileUrl],["Public profile image URL",avatarUrl],["Exact public post URL",postUrl]])if(value&&!validPublicUrl(value)){out.textContent=(lang==="ar"?"رابط HTTPS عام غير صالح: ":"Invalid public HTTPS URL: ")+label;return;}
@@ -330,6 +332,7 @@ document.getElementById("reviewCreator").addEventListener("click",()=>{
  if(channel)rows.push("YouTube URL — user-provided; channel ownership not independently verified: "+channel);
  for(const [label,value,pattern] of fields){if(!value)continue;try{const u=new URL(value);if(!pattern.test(value)||u.username||u.password)throw new Error();rows.push(label+" — user-provided; destination/ownership not independently verified: "+value);}catch{out.textContent=(lang==="ar"?"رابط غير صالح أو غير مدعوم: ":"Invalid or unsupported link: ")+label;return;}}
  if(phone){if(!/^\+?[0-9 ()-]{7,32}$/.test(phone)){out.textContent=lang==="ar"?"صيغة رقم هاتف الأعمال غير صالحة.":"Invalid business phone format.";return;}rows.push("Public business phone — user-provided; publication/ownership NOT independently verified: "+phone);}
+ if(publicLocation)rows.push("Publicly listed business location — user-provided; current physical presence NOT VERIFIED: "+publicLocation);
  if(email){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){out.textContent=lang==="ar"?"صيغة بريد الأعمال غير صالحة.":"Invalid business email format.";return;}rows.push("Public business email — user-provided; publication/ownership NOT independently verified: "+email);}
  if(!rows.length){out.textContent=lang==="ar"?"أدخل بيانات حساب عامة أو رابط منشور عام أولاً.":"Enter public account details or a public post URL first.";return;}
  rows.push("ACCOUNTABILITY STATUS: USER-SUPPLIED PUBLIC CLAIMS ONLY — NOT INDEPENDENTLY VERIFIED.");
