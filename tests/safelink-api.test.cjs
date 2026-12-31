@@ -158,9 +158,11 @@ test("SafeLink API test server", { concurrency: false }, async (t) => {
     for (const source of inlineScripts) new vm.Script(source);
   });
 
-  await t.test("local SafeLink analyzer parses without executing", () => {
-    const source = fs.readFileSync("mobile/www/safelink-analyzer.js", "utf8");
-    new vm.Script(source);
+  await t.test("web and Android local SafeLink analyzers parse without executing", () => {
+    const webSource = fs.readFileSync("public/safelink-analyzer.js", "utf8");
+    const androidSource = fs.readFileSync("mobile/www/safelink-analyzer.js", "utf8");
+    new vm.Script(webSource);
+    new vm.Script(androidSource);
   });
 });
 
