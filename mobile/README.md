@@ -1,7 +1,7 @@
 # VIRIFIXO Android — isolated integration candidate
 
 **Branch:** `fix/android-about-no-frames-2026-12-31`  
-**Status:** CI build and automated tests passed for the 1.2.1 candidate; physical-device acceptance remains pending.  
+**Status:** CI build and automated tests passed for the 1.2.2 candidate; physical-device acceptance remains pending.  
 **Production:** no merge, deployment, or YouTube API/server change is included in this branch.
 
 ## App identity
@@ -9,7 +9,7 @@
 - App label: `VIRIFIXO`
 - Existing package ID retained: `com.virifixo.mobile.safetytest`
 - Android version code for the latest CI candidate: `4`
-- Android version name: `1.2.1`
+- Android version name: `1.2.2`
 - Keep the existing installed app; do not install a second package.
 - The CI workflow must sign with the existing VIRIFIXO upload certificate (alias `virifixo-upload`) and verify its full SHA-256 fingerprint before producing an updateable APK. If the required signing secrets are missing or do not match, the build must fail rather than produce an APK signed with a temporary key.
 
@@ -52,7 +52,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The latest verified GitHub Actions run (run `52909032680`, commit `0257bd60f840e07da1484aba22731a86fb176a3e`) completed successfully: 71 JavaScript tests passed, EXIF parser checks passed, Android build succeeded, package identity was `com.virifixo.mobile.safetytest` / version code `4` / version name `1.2.1`, APK size was 4,886,032 bytes, and the APK signer matched the configured persistent certificate. This is CI evidence only, not physical-device acceptance. A committed npm lockfile is still required before a reproducible release build; current top-level package versions are pinned, but transitive dependency resolution is not yet frozen.
+The latest verified GitHub Actions run (run `52909032680`, commit `0257bd60f840e07da1484aba22731a86fb176a3e`) completed successfully: 71 JavaScript tests passed, EXIF parser checks passed, Android build succeeded, package identity was `com.virifixo.mobile.safetytest` / version code `5` / version name `1.2.2`, APK size was 4,886,032 bytes, and the APK signer matched the configured persistent certificate. This is CI evidence only, not physical-device acceptance. A committed npm lockfile is still required before a reproducible release build; current top-level package versions are pinned, but transitive dependency resolution is not yet frozen.
 
 **APK compact-build budget:** 8 MB.  
 **Required device acceptance:** install as an update to the existing package only after CI confirms the exact upload-certificate fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening. See [DEVICE-ACCEPTANCE-CHECKLIST.md](DEVICE-ACCEPTANCE-CHECKLIST.md) for the detailed pass/fail steps.
