@@ -38,7 +38,7 @@ const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
 test("report text separates outcome, next action, ID and generated time", () => {
   assert.match(app, /const overall=summary\.querySelector\("strong"\)/);
   assert.match(app, /const nextAction=summary\.querySelector\("p"\)/);
-  assert.match(app, /"Report ID:",\s*meta\.id,\s*"Scan started at:"[\s\S]*?"Report created at:"/);
+  assert.match(app, /"Report ID:",\s*meta\.id,\s*"Scan started at: "[\s\S]*?"Report created at: "/);
   assert.doesNotMatch(app, /Overall: "\+document\.getElementById\("reportSummary"\)\.textContent\.replace/);
 });
 
