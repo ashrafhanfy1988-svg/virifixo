@@ -67,6 +67,49 @@ app.post("/api/verify",verifyRateLimit,async(q,s)=>{
  try{const r=parse(b.type,b.url);return s.json(b.type==="video"?await video(r.id):await channel(r));}
  catch(e){console.error("VIRIFIXO verification error:",e.message);return s.status(e.status||(/timeout|aborted/i.test(e.message)?504:400)).json({ok:false,error:e.message||"تعذر إتمام الفحص."});}
 });
+
+const PHISHTANK_APP_KEY=process.env.PHISHTANK_APP_KEY||"";
+function parseSafeLink(value){
+ if(typeof value!=="string"||value.length>4096)throw Error("أدخل رابطاً لا يتجاوز 4096 حرفاً.");
+ const raw=value.trim();let u;try{u=new URL(raw)}catch{throw Error("صيغة الرابط غير صحيحة.");}
+ if(!["http:","https:"].includes(u.protocol)||u.username||u.password||!u.hostname||u.hostname==="localhost"||u.hostname.endsWith(".local"))throw Error("يسمح فقط بروابط HTTP أو HTTPS العامة دون بيانات دخول أو عناوين محلية.");
+ u.hash="";return u.toString();
+}
+app.post("/api/safelink",verifyRateLimit,async(q,s)=>{
+ const b=q.body;
+ if(!b||typeof b!=="object"||Array.isArray(b))return s.status(400).json({ok:false,status:"NOT_CHECKED",error:"أرسل طلب JSON صحيحاً."});
+ if(b.consent!==true)return s.status(400).json({ok:false,status:"NOT_CHECKED",error:"يلزم تأكيد موافقتك على إرسال الرابط إلى PhishTank لإجراء فحص السمعة."});
+ let submittedUrl;try{submittedUrl=parseSafeLink(b.url);}catch(e){return s.status(400).json({ok:false,status:"NOT_CHECKED",error:e.message});}
+ try{
+  const form=new URLSearchParams({url:submittedUrl,format:"json"});
+  if(PHISHTANK_APP_KEY)form.set("app_key",PHISHTANK_APP_KEY);
+  const response=await fetch("https://checkurl.phishtank.com/checkurl/",{
+   method:"POST",
+   headers:{"Content-Type":"application/x-www-form-urlencoded; charset=UTF-8","Accept":"application/json","User-Agent":"VIRIFIXO/6.0 SafeLink reputation check"},
+   body:form.toString(),
+   signal:AbortSignal.timeout(12000)
+  });
+  const data=await response.json().catch(()=>null);
+  if(!response.ok||!data||Number(data.meta?.status_code||response.status)!==200){
+   const e=Error("لم يتمكن PhishTank من إكمال الاستعلام حالياً.");e.status=502;throw e;
+  }
+  const result=data.results||{},inDatabase=result.in_database===true;
+  const verified=inDatabase&&(result.verified===true||String(result.verified).toLowerCase()==="yes");
+  const status=verified?"PHISH_CONFIRMED":inDatabase?"MATCH_UNVERIFIED":"NO_MATCH";
+  return s.json({
+   ok:true,status,provider:"PhishTank",
+   inDatabase,verified,
+   detailUrl:typeof result.phish_detail_url==="string"?result.phish_detail_url:null,
+   checkedAt:new Date().toISOString(),
+   message:verified?"تم العثور على الرابط في قاعدة PhishTank مع حالة تصيد مؤكدة.":inDatabase?"عُثر على الرابط في قاعدة PhishTank لكن لم يتم تأكيده.":"لم يتم العثور على مطابقة لهذا الرابط في قاعدة PhishTank.",
+   disclaimer:"عدم وجود مطابقة لا يثبت أن الرابط آمن؛ النتيجة تعتمد على تغطية قاعدة PhishTank ووقت تحديثها. لم يتم فتح الرابط أو تنزيل محتواه."
+  });
+ }catch(e){
+  console.error("VIRIFIXO SafeLink reputation check failed:",e.message);
+  return s.status(e.status||502).json({ok:false,status:"NOT_CHECKED",provider:"PhishTank",error:e.message||"تعذر إجراء فحص سمعة الرابط."});
+ }
+});
+
 app.use((q,s)=>s.status(404).json({ok:false,error:"المسار المطلوب غير موجود."}));
 app.use((e,q,s,n)=>{if(s.headersSent)return n(e);if(e instanceof SyntaxError&&e.status===400&&"body"in e)return s.status(400).json({ok:false,error:"صيغة JSON غير صحيحة."});console.error("VIRIFIXO API error:",e.message);return s.status(500).json({ok:false,error:"حدث خطأ داخلي في الخادم."});});
 app.listen(PORT,"0.0.0.0",()=>console.log("VIRIFIXO API "+VERSION+" listening on port "+PORT));
