@@ -64,8 +64,10 @@ test("SafeLink API test server", { concurrency: false }, async (t) => {
         meta: { status_code: 200 },
         results: {
           in_database: true,
-          verified: "yes",
-          phish_detail_url: "https://phishtank.org/phish_detail.php?phish_id=123"
+          verified: "y",
+          valid: "y",
+          verified_at: "2026-12-31T10:00:00+00:00",
+          phish_detail_page: "/phish_detail.php?phish_id=123"
         }
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     };
@@ -81,6 +83,8 @@ test("SafeLink API test server", { concurrency: false }, async (t) => {
       assert.equal(postedUrl, "https://example.com/login");
       assert.equal(data.status, "PHISH_CONFIRMED");
       assert.equal(data.verified, true);
+      assert.equal(data.valid, true);
+      assert.equal(data.verifiedAt, "2026-12-31T10:00:00+00:00");
       assert.match(data.detailUrl, /^https:\/\/phishtank\.org\//);
       assert.match(data.disclaimer, /does not prove/i);
     } finally {
@@ -91,7 +95,7 @@ test("SafeLink API test server", { concurrency: false }, async (t) => {
   await t.test("does not treat an unverified database match as confirmed phishing", async () => {
     global.fetch = async () => new Response(JSON.stringify({
       meta: { status_code: 200 },
-      results: { in_database: true, verified: "no", phish_detail_url: null }
+      results: { in_database: true, verified: "n", valid: "n", phish_detail_page: null }
     }), { status: 200, headers: { "Content-Type": "application/json" } });
     try {
       const response = await nativeFetch(baseUrl + "/api/safelink", {
