@@ -70,7 +70,6 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <div class="eyebrow" data-en="VIRIFIXO SAFETY CENTER" data-ar="مركز مراجعة الأمان في VIRIFIXO">VIRIFIXO SAFETY CENTER</div>
  <h1 data-en="Check before you trust." data-ar="تحقّق قبل أن تثق.">Check before you trust.</h1>
  <p data-en="Choose what you want to review. Each result shows what was checked and what was not." data-ar="اختر ما تريد مراجعته. كل نتيجة توضّح ما تم فحصه وما لم يتم فحصه.">Choose what you want to review. Each result shows what was checked and what was not.</p>
- <button class="primary home-report-button" id="homeReportButton" data-go="report" type="button" data-en="Open latest evidence report" data-ar="فتح أحدث تقرير أدلة">Open latest evidence report</button>
  <div class="eyebrow" style="margin-top:18px" data-en="AVAILABLE CHECKS" data-ar="الفحوص المتاحة">AVAILABLE CHECKS</div>
  <div class="actions">
   <button class="action" data-go="youtube"><span class="ico">▶</span><strong data-en="YouTube verification" data-ar="فحص YouTube">YouTube verification</strong><small data-en="Public video / channel metadata" data-ar="بيانات الفيديو أو القناة العامة">Public video / channel metadata</small></button>
@@ -79,6 +78,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
   <button class="action" data-go="security"><span class="ico">♙</span><strong data-en="Account security / hacking" data-ar="أمان الحساب / الاشتباه بالاختراق">Account security / hacking</strong><small data-en="Guided manual review; no account scan" data-ar="إرشادات مراجعة يدوية؛ لا يوجد فحص للحساب">Guided manual review; no account scan</small></button>
  </div>
  <div class="card"><h2 data-en="QR Shield" data-ar="QR Shield">QR Shield</h2><p data-en="Review QR text or decode a QR image locally. The destination is never opened automatically." data-ar="راجع نص QR أو فك صورة الرمز محلياً. لا يتم فتح الوجهة تلقائياً.">Review QR text or decode a QR image locally.</p><button type="button" data-go="qr" data-en="Open QR Shield" data-ar="فتح QR Shield">Open QR Shield</button></div>
+ <button class="primary home-report-button" id="homeReportButton" data-go="report" type="button" data-en="Open latest evidence report" data-ar="فتح أحدث تقرير أدلة">Open latest evidence report</button>
 </section>
 <section class="screen" id="youtube" hidden>
  <div class="eyebrow" data-en="SOURCE REVIEW" data-ar="مراجعة المصدر">SOURCE REVIEW</div><h1 data-en="YouTube check" data-ar="فحص YouTube">YouTube check</h1>
@@ -189,8 +189,9 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
   <summary data-en="View detailed evidence &amp; limitations" data-ar="عرض التفاصيل والأدلة والحدود">View detailed evidence &amp; limitations</summary>
   <div id="reportDetails"></div>
  </details>
- <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media review covers the selected file and available metadata only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. تقتصر مراجعة الوسائط المحلية على الملف المحدد والبيانات المتاحة. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
+ <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media review covers the selected file and available metadata only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. تقتصر مراجعة الوسائط المحلية على الملف المحدد والبيانات المتاحة. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media review covers the selected file and available metadata only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
+ <button type="button" id="newCheckFromReport" data-en="Start a new check" data-ar="بدء فحص جديد">Start a new check</button>
 </section>
 <section class="screen" id="settings" hidden>
  <div class="eyebrow" data-en="APP CONTROL CENTER" data-ar="مركز التحكم في التطبيق">APP CONTROL CENTER</div>
