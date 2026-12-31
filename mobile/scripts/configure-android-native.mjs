@@ -313,16 +313,16 @@ export function patchMainActivity(source) {
 export function patchGradle(source) {
   let output = source;
   if (/versionCode\s+\d+/.test(output)) {
-    output = output.replace(/versionCode\s+\d+/, "versionCode 4");
+    output = output.replace(/versionCode\s+\d+/, "versionCode 5");
   } else if (/versionCode\s*=\s*\d+/.test(output)) {
-    output = output.replace(/versionCode\s*=\s*\d+/, "versionCode = 4");
+    output = output.replace(/versionCode\s*=\s*\d+/, "versionCode = 5");
   } else {
     throw new Error("Android versionCode declaration was not found");
   }
   if (/versionName\s+["'][^"']+["']/.test(output)) {
-    output = output.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.2.1"');
+    output = output.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.2.2"');
   } else if (/versionName\s*=\s*["'][^"']+["']/.test(output)) {
-    output = output.replace(/versionName\s*=\s*["'][^"']+["']/, 'versionName = "1.2.1"');
+    output = output.replace(/versionName\s*=\s*["'][^"']+["']/, 'versionName = "1.2.2"');
   } else {
     throw new Error("Android versionName declaration was not found");
   }
