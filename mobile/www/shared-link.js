@@ -29,7 +29,12 @@
  const FACEBOOK_RESERVED=new Set(["watch","reel","reels","story.php","photo.php","permalink.php","share","sharer","events","groups","marketplace","pages","gaming","login","checkpoint","recover","profile.php","friends","settings","help","policies","about","business","ads","messages","notifications","search","hashtag","plugins","dialog"]);
  function inspectPublisherUrl(input){
   let parsed;
-  try{parsed=new URL(String(input||""));}catch{return null;}
+  const raw=String(input||"").trim();
+  try{parsed=new URL(raw);}catch{
+   const extracted=extractSharedUrl(raw);
+   if(!extracted)return null;
+   try{parsed=new URL(extracted);}catch{return null;}
+  }
   if(parsed.protocol!=="https:"||parsed.username||parsed.password)return null;
   const rawHost=parsed.hostname.toLowerCase();
   const host=rawHost.startsWith("www.")?rawHost.slice(4):rawHost;
