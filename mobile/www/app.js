@@ -509,7 +509,7 @@ document.getElementById("startNewCheckButton").addEventListener("click",()=>{
  renderReport();go("home");
 });
 mediaPicker.addEventListener("change",()=>{
- selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;renderReport();
+ selectedMediaFile=mediaPicker.files?.[0]||null;beginReport();renderReport();
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
  preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
