@@ -8,18 +8,24 @@
  function analyze(payload,qrAnalyzer,safeLinkAnalyzer){
   if(!qrAnalyzer||typeof qrAnalyzer.analyzePayload!=="function")throw new Error("QR Shield analyzer is unavailable.");
   const qr=qrAnalyzer.analyzePayload(payload);
-  const isWebUrl=qr&&qr.ok&&qr.type==="WEB_URL";
+  const isWebUrl=!!(qr&&qr.ok&&qr.type==="WEB_URL");
   let safeLink=null,safeLinkError=null,combinedVerdict=qr&&qr.verdict||"REVIEW";
   if(isWebUrl){
    if(!safeLinkAnalyzer||typeof safeLinkAnalyzer.analyze!=="function"){
+    safeLinkError="SafeLink local analyzer is unavailable.";
     combinedVerdict="REVIEW";
    }else{
-    safeLink=safeLinkAnalyzer.analyze(payload);
+    try{safeLink=safeLinkAnalyzer.analyze(payload);}
+    catch(error){safeLinkError=error&&error.message||"SafeLink rejected the extracted URL.";}
     const qrIndicators=Array.isArray(qr.indicators)?qr.indicators:[];
     const genericOnly=qrIndicators.length===1&&/^A web URL was identified\./i.test(qrIndicators[0]);
     const qrVerdict=genericOnly&&qr.verdict==="REVIEW"?"NO_OBVIOUS_FLAGS":qr.verdict;
-    combinedVerdict=(RANK[qrVerdict]||0)>=(RANK[safeLink.verdict]||0)?qrVerdict:safeLink.verdict;
-    if(qrVerdict==="NO_OBVIOUS_FLAGS"&&safeLink.flags.length>0&&combinedVerdict==="NO_OBVIOUS_FLAGS")combinedVerdict="REVIEW";
+    if(safeLink){
+     combinedVerdict=(RANK[qrVerdict]||0)>=(RANK[safeLink.verdict]||0)?qrVerdict:safeLink.verdict;
+     if(qrVerdict==="NO_OBVIOUS_FLAGS"&&safeLink.flags.length>0&&combinedVerdict==="NO_OBVIOUS_FLAGS")combinedVerdict="REVIEW";
+    }else{
+     combinedVerdict=qrVerdict||"REVIEW";
+    }
    }
   }
   return {
