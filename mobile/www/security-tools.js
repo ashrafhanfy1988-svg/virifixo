@@ -32,24 +32,51 @@
   }catch(e){setText(safeStatus,"URL rejected: "+(e.message||"invalid URL")+" | تم رفض الرابط.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["URL rejected: "+(e.message||"invalid URL")];notifyReport("SafeLink");}
  });
  const qrStatus=$("qrStatus"), qrResult=$("qrResult");
- function renderQr(data){
+ function renderQr(data,linkReview){
   qrResult.replaceChildren();qrResult.hidden=false;
-  qrResult.className=Array.isArray(data.indicators)&&data.indicators.length?"status risk-review":"status";
+  qrResult.className=(Array.isArray(data.indicators)&&data.indicators.length)||(linkReview&&linkReview.safeLink&&linkReview.safeLink.flags&&linkReview.safeLink.flags.length)?"status risk-review":"status";
   addLine(qrResult,"Interpretation | التفسير","Local QR indicators only; not a confirmed threat or antivirus verdict. | مؤشرات محلية فقط؛ وليست تأكيداً لتهديد أو نتيجة مضاد فيروسات.");
   addLine(qrResult,"Type | النوع",data.type||"UNKNOWN");
   addLine(qrResult,"Verdict | التقييم",data.verdict||"REVIEW");
   if(data.host)addLine(qrResult,"Host | النطاق",data.host);
+  if(data.type==="WEB_URL"){
+   addLine(qrResult,"Extracted URL domain | اسم نطاق الرابط المستخرج",linkReview&&linkReview.extractedUrlDomain||data.host||"NOT AVAILABLE");
+   addLine(qrResult,"SafeLink local verdict | نتيجة SafeLink المحلية",linkReview&&linkReview.safeLink?linkReview.safeLink.verdict:"NOT COMPLETED");
+   addLine(qrResult,"Combined QR / SafeLink verdict | النتيجة المجمعة",linkReview&&linkReview.combinedVerdict||"REVIEW");
+   addLine(qrResult,"External reputation | سمعة الرابط الخارجية","NOT CONNECTED — no external provider request was made. | غير متصلة — لم يتم إرسال طلب إلى أي مزود خارجي.");
+   if(linkReview&&linkReview.safeLink){
+    addLine(qrResult,"SafeLink local summary | ملخص SafeLink المحلي",linkReview.safeLink.message);
+    for(const flag of linkReview.safeLink.flags)addLine(qrResult,"SafeLink indicator · "+flag.code,flag.detail);
+    for(const limitation of linkReview.safeLink.limitations)addLine(qrResult,"SafeLink limitation",limitation);
+   }else addLine(qrResult,"SafeLink local status | حالة SafeLink المحلية","NOT COMPLETED — "+(linkReview&&linkReview.safeLinkError||"analyzer unavailable")+" | لم يكتمل التحليل المحلي.");
+  }
   for(const indicator of Array.isArray(data.indicators)?data.indicators:[])addLine(qrResult,"Indicator | مؤشر",indicator);
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
  }
  $("qrAnalyze").addEventListener("click",()=>{
-  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;
+  qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.qr=null;window.VIRIFIXOReportData.safeLink=null;}
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
   if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
-  const result=analyzer.analyzePayload(payload);renderQr(result);
-  if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=["Type: "+(result.type||"UNKNOWN"),"Verdict: "+(result.verdict||"REVIEW"),"Checked at: "+new Date().toISOString(),...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened."];
-  setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");notifyReport("QR Shield");
+  const bridge=window.VIRIFIXOQrSafeLinkBridge;
+  let review;
+  try{review=bridge?bridge.analyze(payload,analyzer,window.VIRIFIXOSafeLinkAnalyzer):{qr:analyzer.analyzePayload(payload),safeLink:null,combinedVerdict:"REVIEW",extractedUrlDomain:null,externalReputation:{status:"NOT_CONNECTED",performed:false}};}
+  catch(e){setText(qrStatus,"Local QR / SafeLink review failed: "+(e.message||"analysis unavailable")+" | تعذر إكمال المراجعة المحلية.");return;}
+  const result=review.qr;renderQr(result,review);
+  if(window.VIRIFIXOReportData){
+   const lines=["Type: "+(result.type||"UNKNOWN"),"Verdict: "+(result.verdict||"REVIEW"),"Checked at: "+new Date().toISOString()];
+   if(result.type==="WEB_URL"){
+    lines.push("Extracted URL domain: "+(review.extractedUrlDomain||result.host||"NOT AVAILABLE"));
+    lines.push("SafeLink local verdict: "+(review.safeLink?review.safeLink.verdict:"NOT COMPLETED"));
+    if(review.safeLinkError)lines.push("SafeLink local status: ERROR — "+review.safeLinkError);
+    lines.push("Combined QR/SafeLink verdict: "+(review.combinedVerdict||"REVIEW"));
+    if(review.safeLink){lines.push("SafeLink local indicator score (not probability): "+review.safeLink.score+"/100");for(const flag of review.safeLink.flags)lines.push("SafeLink indicator: "+flag.code+" — "+flag.detail);for(const limitation of review.safeLink.limitations)lines.push("SafeLink limitation: "+limitation);}
+    lines.push("External reputation: NOT CONNECTED — no external provider request was made.");
+   }
+   lines.push(...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened.");
+   window.VIRIFIXOReportData.qr=lines;
+  }
+  const statusMessage=result.type==="WEB_URL"&&!review.safeLink?"QR Shield completed locally, but SafeLink did not complete. The combined result remains at least REVIEW; no URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR محلياً لكن SafeLink لم يكتمل؛ تظل النتيجة المجمعة REVIEW على الأقل. لم يُرسل الرابط ولم يُفتح.":result.type==="WEB_URL"?"QR Shield and SafeLink URL-text analysis completed locally. No URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR وSafeLink محلياً دون إرسال الرابط أو فتحه.":"QR Shield completed locally. SafeLink is not applicable to this QR content. No data was uploaded or action launched. | اكتمل تحليل QR محلياً؛ لا ينطبق SafeLink على هذا المحتوى. لم يتم رفع البيانات أو تنفيذ أي إجراء.";setText(qrStatus,statusMessage);notifyReport("QR Shield");
  });
  $("qrScanImage").addEventListener("click",async()=>{
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
