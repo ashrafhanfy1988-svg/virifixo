@@ -21,6 +21,11 @@ test("QR block verdict is preserved",()=>{
  const result=collect(null,["Verdict: BLOCK","Combined QR/SafeLink verdict: BLOCK"]);
  assert.deepEqual(result,["BLOCK"]);
 });
+test("unsupported QR text does not escalate the overall report to a threat warning",()=>{
+ const result=collect(null,["Type: UNKNOWN_TEXT","Verdict: REVIEW","Checked at: 2026-12-31T09:41:24.542Z"]);
+ assert.deepEqual(result,[]);
+});
+
 test("non-web QR keeps its own verdict when no combined result exists",()=>{
  const result=collect(null,["Verdict: SENSITIVE","Privacy: decoded content is not uploaded"]);
  assert.deepEqual(result,["SENSITIVE"]);
