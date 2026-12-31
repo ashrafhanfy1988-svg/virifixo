@@ -1,4 +1,6 @@
 "use strict";
+import { createRequire } from "node:module";
+const require=createRequire(import.meta.url);
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {analyze}=require("../www/qr-safelink-bridge.js");
