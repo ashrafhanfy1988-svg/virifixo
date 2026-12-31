@@ -147,7 +147,7 @@ test("SafeLink API test server", { concurrency: false }, async (t) => {
 
   await t.test("preview inline JavaScript parses without executing", () => {
     const html = fs.readFileSync("public/index.html", "utf8");
-    const inlineScripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+    const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
       .map(match => match[1])
       .filter(source => source.trim().length > 0);
     assert.ok(inlineScripts.length > 0, "expected at least one inline script");
