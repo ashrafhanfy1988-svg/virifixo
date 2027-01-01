@@ -805,9 +805,14 @@ function openVerificationReport() {
  function processAttributes(){
   document.querySelectorAll("input,button,a,img,textarea,select,[title],[aria-label]").forEach(el=>{
    ["placeholder","aria-label","title","alt","value"].forEach(name=>{
-    const value=el.getAttribute(name);
-    if(!value||!value.includes(" | "))return;
-    const parts=value.split(" | ");
+    const storage="data-i18n-"+name;
+    let original=el.getAttribute(storage);
+    if(original===null){
+     const current=el.getAttribute(name);
+     if(!current||!current.includes(" | "))return;
+     original=current;el.setAttribute(storage,original);
+    }
+    const parts=original.split(" | ");
     el.setAttribute(name,language==="ar"?parts.slice(1).join(" | "):parts[0]);
    });
   });
