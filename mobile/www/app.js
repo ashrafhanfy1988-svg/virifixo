@@ -11,6 +11,27 @@ function beginReport(){
  reportData.meta={id:"VF-"+stamp+"-"+suffix,createdAt:now.toISOString()};
  return reportData.meta;
 }
+function hasReportData(){
+ return [reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].some(Boolean);
+}
+function syncReportActions(){
+ const enabled=hasReportData();
+ ["copyUnifiedReport","shareUnifiedReport","saveUnifiedReport","printUnifiedReport"].forEach(id=>{
+  const button=document.getElementById(id);if(button)button.disabled=!enabled;
+ });
+}
+function startNewReport(preserve=[]){
+ const keep=new Set(preserve);
+ ["youtube","youtubeError","media","safeLink","qr","qrImage"].forEach(key=>{if(!keep.has(key))reportData[key]=null;});
+ if(!keep.has("youtube")){try{localStorage.removeItem(REPORT_STORAGE_KEY);}catch{}}
+ reportData.meta=null;beginReport();
+ lastYoutubeResult=null;
+ if(typeof lastPreplayReport!=="undefined")lastPreplayReport=null;
+ const oldActions=document.getElementById("checkReportActions");if(oldActions)oldActions.hidden=true;
+ const oldText=document.getElementById("checkReportText");if(oldText)oldText.value="";
+ renderReport();
+}
+window.VIRIFIXOStartNewReport=startNewReport;
 async function sha256File(file){
  if(!window.crypto||!window.crypto.subtle)return {ok:false,reason:"Web Crypto is unavailable on this device."};
  if(!Number.isFinite(file.size)||file.size>MAX_SHA256_BYTES)return {ok:false,reason:"File exceeds the 64 MB on-device hashing limit; no hash was calculated."};
@@ -83,6 +104,7 @@ function renderReport(){
  if(hasChecks&&reportData.meta){meta.textContent=tr("Report ID: ","معرّف التقرير: ")+reportData.meta.id+" · "+tr("Generated: ","تاريخ الإنشاء: ")+reportData.meta.createdAt;summary.append(meta);}
  summary.style.borderColor="#d6a33d";summary.style.background="#392e18";summary.style.color="#ffedc2";
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
+ syncReportActions();
  function add(title,lead,lines){
   const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
   card.className="card";head.textContent=title+" — "+lead;body.textContent=(lines||[]).join("\n");body.style.whiteSpace="pre-line";
@@ -302,7 +324,7 @@ document.getElementById("youtubeType").addEventListener("change",()=>{
 });
 document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  const raw=document.getElementById("youtubeUrl").value.trim(),type=document.getElementById("youtubeType").value;
- beginReport();reportData.youtubeError=null;
+ startNewReport();reportData.youtubeError=null;
  const status=document.getElementById("youtubeStatus"),button=document.getElementById("verifyYoutube");
  cancelYoutubeRequest();lastYoutubeResult=null;reportData.youtube=null;reportData.youtubeError=null;persistYoutubeReport();lastVerifiedType=null;verifiedYoutubeVideoId=null;lastPreplayReport=null;const reportBox=document.getElementById("preplaySafetyReport");reportBox.replaceChildren();reportBox.hidden=true;document.getElementById("createCheckReport").hidden=true;document.getElementById("checkReportActions").hidden=true;document.getElementById("checkReportText").value="";refreshYoutubePlayerAvailability();
  document.getElementById("youtubeResults").textContent=tr("No verification result yet.","لا توجد نتيجة فحص حتى الآن.");
@@ -330,7 +352,7 @@ document.getElementById("verifyYoutube").addEventListener("click",async()=>{
  }
 });
 function buildCheckReportText(){
- const hasData=[reportData.youtube,reportData.youtubeError,reportData.media,reportData.safeLink,reportData.qr,reportData.qrImage].some(Boolean);
+ const hasData=hasReportData();
  if(!hasData)return null;
  const meta=reportData.meta||beginReport(),summary=document.getElementById("reportSummary");
  const overall=summary.querySelector("strong")?.textContent.trim()||"NOT AVAILABLE";
@@ -482,7 +504,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- beginReport();reportData.media=null;
+ startNewReport();reportData.media=null;
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
@@ -542,7 +564,7 @@ analyzeButton.addEventListener("click",async()=>{
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
- beginReport();renderReport();go("report");
+ if(!reportData.meta)beginReport();renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
  const shared=window.VIRIFIXOSharedLink;
@@ -586,9 +608,19 @@ document.getElementById("shareUnifiedReport").addEventListener("click",async()=>
  catch(error){if(error.name!=="AbortError")status.textContent=tr("Sharing failed. Use Copy or Save instead.","تعذرت المشاركة. استخدم النسخ أو الحفظ.");}
 });
 document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
+ if(!hasReportData())return;
  const text=getUnifiedReportText(),meta=reportData.meta||beginReport(),blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="VIRIFIXO-"+meta.id+".txt";a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("unifiedReportStatus").textContent=tr("Save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير. راجع التنزيلات أو منتقي الملفات في جهازك.");
+ document.getElementById("unifiedReportStatus").textContent=tr("Text report save requested. Check your device's Downloads or file picker.","تم طلب حفظ التقرير النصي. راجع التنزيلات أو منتقي الملفات في جهازك.");
+});
+document.getElementById("printUnifiedReport").addEventListener("click",()=>{
+ if(!hasReportData())return;
+ const status=document.getElementById("unifiedReportStatus");
+ try{
+  if(typeof window.print!=="function")throw new Error("Print is not supported in this WebView.");
+  status.textContent=tr("Print dialog requested. Choose Save as PDF if your device offers that option.","تم طلب نافذة الطباعة. اختر حفظ بصيغة PDF إذا كان جهازك يوفر هذا الخيار.");
+  window.print();
+ }catch(error){status.textContent=tr("PDF printing is unavailable in this app view. Save the text report instead.","الطباعة إلى PDF غير متاحة في عرض التطبيق الحالي. احفظ التقرير النصي بدلاً من ذلك.");}
 });
 
 window.addEventListener("pagehide",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
