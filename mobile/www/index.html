@@ -167,13 +167,15 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 <section class="screen" id="report" hidden>
  <div class="eyebrow" data-en="VIRIFIXO FINDINGS" data-ar="نتائج فحص VIRIFIXO">VIRIFIXO FINDINGS</div>
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
- <p data-en="A combined report from the latest YouTube, media, SafeLink and QR checks." data-ar="تقرير موحد لآخر نتائج فحص YouTube والوسائط والروابط ورموز QR.">A combined report from the latest YouTube, media, SafeLink and QR checks.</p>
+ <p data-en="This report belongs to the latest check only. Each category shows what was checked and what remains unverified." data-ar="هذا التقرير خاص بآخر عملية فحص فقط. يوضح كل قسم ما تم فحصه وما لم يتم التحقق منه.">This report belongs to the latest check only. Each category shows what was checked and what remains unverified.</p>
  <div id="reportSummary" class="report-summary" aria-live="polite">No checks have been completed yet.</div>
- <div id="safetyStatusCards" class="safety-status-grid" aria-label="Five core report result categories">
+ <div id="safetyStatusCards" class="safety-status-grid" aria-label="Seven evidence and verification categories">
   <article class="safety-status-card safety-status-unknown" data-category="audio"><strong>AUDIO</strong><span class="safety-status-value">NOT CHECKED</span></article>
-  <article class="safety-status-card safety-status-unknown" data-category="visual"><strong>IMAGE / VIDEO</strong><span class="safety-status-value">NOT CHECKED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="visual"><strong>IMAGE / VIDEO CONTENT</strong><span class="safety-status-value">NOT ANALYZED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="ai"><strong>AI / DEEPFAKE / MANIPULATION</strong><span class="safety-status-value">NOT VERIFIED</span></article>
   <article class="safety-status-card safety-status-unknown" data-category="malware"><strong>VIRUSES / MALWARE</strong><span class="safety-status-value">NOT SCANNED</span></article>
   <article class="safety-status-card safety-status-unknown" data-category="link"><strong>LINK / PHISHING</strong><span class="safety-status-value">NOT CHECKED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="intrusion"><strong>ACCOUNT / DEVICE INTRUSION</strong><span class="safety-status-value">NOT CHECKED</span></article>
   <article class="safety-status-card safety-status-unknown" data-category="source"><strong>SOURCE / PUBLISHER</strong><span class="safety-status-value">NOT IDENTIFIED</span></article>
  </div>
  <div class="card" id="reportActions">
