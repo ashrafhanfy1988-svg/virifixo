@@ -246,3 +246,56 @@ test("A global Report shortcut is available from every Android screen",()=>{
  assert.ok(html.includes('id="report"'));
  assert.ok(app.includes('document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)))'));
 });
+
+test("QR Shield sends extracted web URLs through the local SafeLink analyzer without external reputation requests",()=>{
+ const bridge=require("../www/qr-safelink-bridge.js");
+ const microsoft=bridge.analyze("https://www.microsoft.com/",qr,analyzer);
+ assert.equal(microsoft.qr.type,"WEB_URL");
+ assert.equal(microsoft.extractedUrlDomain,"www.microsoft.com");
+ assert.equal(microsoft.safeLink.verdict,"NO_OBVIOUS_FLAGS");
+ assert.equal(microsoft.combinedVerdict,"NO_OBVIOUS_FLAGS");
+ assert.deepEqual(microsoft.externalReputation,{status:"NOT_CONNECTED",performed:false,provider:null,message:"External reputation checking is not connected. No external reputation request was made."});
+ const warning=bridge.analyze("https://microsoft.com/login",qr,analyzer);
+ assert.ok(["REVIEW","CAUTION","HIGH_RISK","BLOCK"].includes(warning.combinedVerdict));
+ assert.notEqual(warning.combinedVerdict,"NO_OBVIOUS_FLAGS");
+ assert.ok(warning.safeLink.flags.length>0);
+ const lookalike=bridge.analyze("https://micr0soft-login.com/verify",qr,analyzer);
+ assert.equal(lookalike.combinedVerdict,"HIGH_RISK");
+ assert.notEqual(lookalike.combinedVerdict,"NO_OBVIOUS_FLAGS");
+ const privateDestination=bridge.analyze("http://127.0.0.1/",qr,analyzer);
+ assert.equal(privateDestination.qr.verdict,"BLOCK");
+ assert.equal(privateDestination.safeLink,null);
+ assert.ok(privateDestination.safeLinkError);
+ assert.equal(privateDestination.combinedVerdict,"BLOCK");
+});
+test("QR/SafeLink bridge never reports clear when local SafeLink analysis fails",()=>{
+ const bridge=require("../www/qr-safelink-bridge.js");
+ const longUrl="https://example.com/"+ "a".repeat(2050);
+ const incomplete=bridge.analyze(longUrl,qr,analyzer);
+ assert.equal(incomplete.qr.type,"WEB_URL");
+ assert.equal(incomplete.safeLink,null);
+ assert.match(incomplete.safeLinkError,/2048 characters/);
+ assert.equal(incomplete.combinedVerdict,"REVIEW");
+ assert.notEqual(incomplete.combinedVerdict,"NO_OBVIOUS_FLAGS");
+
+ const strongQrWarning=bridge.analyze("https://user:pass@example.com/",qr,analyzer);
+ assert.equal(strongQrWarning.qr.verdict,"HIGH_RISK");
+ assert.equal(strongQrWarning.safeLink,null);
+ assert.ok(strongQrWarning.safeLinkError);
+ assert.equal(strongQrWarning.combinedVerdict,"HIGH_RISK");
+});
+test("SafeLink never returns a clear verdict when any local warning indicator exists",()=>{
+ for(const url of ["https://example.com/login","https://example.com:8443/","https://bit.ly/short"]){
+  const result=analyzer.analyze(url);
+  assert.ok(result.flags.length>0,url+" must have a local indicator");
+  assert.notEqual(result.verdict,"NO_OBVIOUS_FLAGS",url+" must not be classified as clear");
+ }
+});
+test("QR/SafeLink bridge result is represented in the unified report and disconnected reputation stays explicit",()=>{
+ const app=fs.readFileSync(path.join(root,"app.js"),"utf8");
+ const js=fs.readFileSync(path.join(root,"security-tools.js"),"utf8");
+ assert.match(js,/Combined QR\/SafeLink verdict:/);
+ assert.match(js,/External reputation: NOT CONNECTED/);
+ assert.match(app,/if\(reportData\.qr\)lines\.push\("","QR SHIELD"/);
+ assert.match(app,/reportData\.qr/);
+});
