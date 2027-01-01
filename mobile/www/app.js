@@ -132,14 +132,16 @@ function renderReport(){
   ].filter(Boolean).join(" · "):"";
   const audioItem=audioRelevant
    ?{state:tr("NOT ANALYZED","لم يتم تحليل الصوت"),detail:tr("The audio track was not analyzed for synthetic speech, voice cloning, edits, or authenticity.","لم يتم تحليل المسار الصوتي لاكتشاف الصوت الاصطناعي أو استنساخ الصوت أو التعديلات أو الأصالة.")}
-   :localKind==="image"||channel
-    ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("No audio track is part of this image or channel-metadata check.","لا يوجد مسار صوتي ضمن فحص الصورة أو بيانات القناة.")}
+   :!hasLocalMedia
+    ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not include an audio or video media file.","لم يتضمن هذا الفحص ملفاً صوتياً أو مرئياً.")}
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No audio analysis has been performed.","لم يتم إجراء تحليل للصوت.")};
   const imageVideoItem=imageVideoRelevant
    ?{state:tr("CONTENT NOT ANALYZED","لم يتم تحليل المحتوى المرئي"),detail:localKind==="image"?tr("The selected image was previewed and its supported metadata may have been inspected; its visual content was not analyzed for authenticity or manipulation.","تمت معاينة الصورة المحددة وربما فحص بياناتها الوصفية المدعومة، لكن لم يتم تحليل محتواها المرئي للتحقق من الأصالة أو التلاعب."):tr("The selected video was previewed or sampled only. Its full visual content was not analyzed for authenticity or manipulation.","تمت معاينة الفيديو المحدد أو أخذ عينات منه فقط. لم يتم تحليل محتواه المرئي بالكامل للتحقق من الأصالة أو التلاعب.")}
-   :channel?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check retrieved channel metadata, not an image or video file.","استرجع هذا الفحص بيانات القناة، وليس ملف صورة أو فيديو.")}
+   :!hasLocalMedia?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check reviewed public metadata or a URL/QR payload, not visual media content.","راجع هذا الفحص بيانات عامة أو نص رابط أو QR، وليس محتوى مرئياً.")}
     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
-  const aiItem={state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No validated AI-media detector ran. AI-generated content, deepfakes, compositing, and visual edits were not assessed.","لم يعمل أي كاشف معتمد لمحتوى الذكاء الاصطناعي. لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق أو تركيب المشاهد أو التعديلات البصرية.")};
+  const aiItem=!imageVideoRelevant
+   ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
+   :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No validated AI-media detector ran. AI-generated content, deepfakes, compositing, and visual edits were not assessed.","لم يعمل أي كاشف معتمد لمحتوى الذكاء الاصطناعي. لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق أو تركيب المشاهد أو التعديلات البصرية.")};
   const intrusionItem={state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("VIRIFIXO did not inspect your device, accounts, sessions, or network for intrusion, and cannot identify a hacker from a YouTube video URL.","لم يفحص VIRIFIXO جهازك أو حساباتك أو جلسات الدخول أو شبكتك لاكتشاف الاختراق، ولا يمكنه تحديد هوية مخترق من رابط فيديو YouTube.")};
   const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:mediaOnly?tr("No antivirus or malware engine scanned this selected file.","لم يفحص أي محرك مضاد للفيروسات أو البرمجيات الضارة هذا الملف المحدد."):tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
   const linkItem=hasUrlReview
@@ -566,7 +568,9 @@ function buildCheckReportText(){
  const localImageOnly=!!reportData.media&&reportData.mediaKind==="image"&&!reportData.youtube&&!reportData.youtubeError&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const localVideoOnly=!!reportData.media&&reportData.mediaKind==="video"&&!reportData.youtube&&!reportData.youtubeError&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const youtubeOnly=!!(reportData.youtube||reportData.youtubeError)&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
- const urlOnly=!!(reportData.safeLink||reportData.qr)&&!reportData.youtube&&!reportData.youtubeError&&!reportData.media&&!reportData.qrImage;
+ const qrWebPayload=Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*WEB_URL$/i.test(String(line)));
+ const urlOnly=!!reportData.safeLink||qrWebPayload;
+ const qrPayloadOnly=!!reportData.qr&&!qrWebPayload&&!reportData.youtube&&!reportData.youtubeError&&!reportData.media&&!reportData.safeLink&&!reportData.qrImage;
  const qrImageOnly=!!reportData.qrImage&&!reportData.youtube&&!reportData.youtubeError&&!reportData.media&&!reportData.safeLink&&!reportData.qr;
  const notPerformed=localImageOnly
   ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("AI-generated image detection: NOT ANALYZED","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل"),tr("Composite image / visual manipulation analysis: NOT ANALYZED","تحليل الصور المركبة أو التلاعب البصري: لم يتم التحليل"),tr("Image authenticity and original authorship: NOT ESTABLISHED","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما")]
@@ -580,6 +584,8 @@ function buildCheckReportText(){
      :[tr("Video and audio streams were not scanned for malware.","لم يتم فحص مساري الفيديو والصوت بحثاً عن برمجيات ضارة."),tr("AI-generation, deepfake, compositing, and visual manipulation detection: NOT PERFORMED.","كشف التوليد بالذكاء الاصطناعي والتزييف العميق وتركيب المشاهد والتلاعب البصري: لم يُنفذ."),tr("Linked destination reputation and page content: NOT CHECKED.","سمعة الوجهات المرتبطة ومحتوى صفحاتها: لم يتم فحصهما."),tr("Device and account intrusion monitoring: NOT PERFORMED.","مراقبة اختراق الجهاز أو الحساب: لم تُنفذ."),tr("Original creator and video authenticity: NOT VERIFIED.","صانع المحتوى الأصلي وأصالة الفيديو: لم يتم التحقق.")]
     :urlOnly
      ?[tr("Only local URL-text indicators were reviewed; no DNS, reputation, redirect, certificate, page-content, or malware scan was performed.","تمت مراجعة مؤشرات نص الرابط محلياً فقط؛ ولم يتم فحص DNS أو السمعة أو إعادة التوجيه أو الشهادة أو محتوى الصفحة أو البرمجيات الضارة."),tr("Device and account intrusion monitoring: NOT PERFORMED.","مراقبة اختراق الجهاز أو الحساب: لم تُنفذ."),tr("AI-media and deepfake analysis is not applicable to URL text alone.","تحليل الوسائط والتزييف العميق لا ينطبق على نص الرابط وحده.")]
+     :qrPayloadOnly
+      ?[tr("The QR payload was decoded locally; its type and indicators are shown above.","تم فك محتوى QR محلياً؛ ويظهر نوعه ومؤشراته أعلاه."),tr("No antivirus or malware engine scanned the QR payload or any destination.","لم يفحص أي محرك مضاد للفيروسات محتوى QR أو أي وجهة."),tr("Device and account intrusion monitoring was not performed.","لم يتم فحص اختراق الجهاز أو الحساب.")]
      :qrImageOnly
       ?[tr("The QR image was decoded locally; destination checking is shown separately when SafeLink was run.","تم فك صورة QR محلياً؛ ويُعرض فحص الوجهة بشكل مستقل عند تشغيل SafeLink."),tr("No antivirus or malware engine scanned the QR image or its destination.","لم يفحص أي محرك مضاد للفيروسات صورة QR أو وجهتها.")]
       :[tr("Antivirus / malware scanning: NOT PERFORMED.","فحص مضاد الفيروسات والبرمجيات الضارة: لم يُنفذ."),tr("AI-media detection: NOT VERIFIED.","كشف محتوى الذكاء الاصطناعي: لم يتم التحقق."),tr("Device/account intrusion monitoring: NOT PERFORMED.","مراقبة اختراق الجهاز أو الحساب: لم تُنفذ.")];
