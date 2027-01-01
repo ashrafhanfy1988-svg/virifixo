@@ -487,7 +487,15 @@ function localizeEvidenceLine(value){
   [/^Hash scope: exact selected file bytes\.$/,"نطاق البصمة: بايتات الملف المحدد بدقة."],[/^Malware scan: NOT PERFORMED\.$/,"فحص البرمجيات الضارة: لم يُنفذ."],
   [/^AI-generation \/ manipulation analysis: NOT TESTED\.$/,"تحليل التوليد أو التلاعب بالذكاء الاصطناعي: لم يُختبر."],[/^Authenticity: NOT ESTABLISHED\.$/,"الأصالة: لم يتم إثباتها."],
   [/^Audio analysis: NOT PERFORMED\.$/,"تحليل الصوت: لم يُنفذ."],[/^Video frame samples: /,"عينات إطارات الفيديو: "],
-  [/^EXIF date\/time/,"تاريخ ووقت EXIF"],[/^Malware scan: /,"فحص البرمجيات الضارة: "],[/^AI-generation \/ manipulation analysis: /,"تحليل التوليد أو التلاعب بالذكاء الاصطناعي: "],
+  [/^Hash scope: exact selected image bytes\\.$/,"نطاق البصمة: بايتات صورة QR المحددة بدقة."],
+  [/^Decoded QR codes: /,"عدد رموز QR التي تم فكها: "],[/^Selected code must be reviewed in QR Shield before a content verdict\\.$/,"يجب فحص الرمز المحدد في درع QR قبل إصدار نتيجة عن محتواه."],
+  [/^Image bytes and decoded values were not uploaded\\.$/,"لم يتم رفع بايتات الصورة أو القيم التي تم فكها."],
+  [/^No QR codes found in the selected image\\.$/,"لم يتم العثور على رموز QR في الصورة المحددة."],
+  [/^Image scan unavailable or failed: /,"فحص الصورة غير متاح أو فشل: "],[/^Local image decoder unavailable\\.$/,"قارئ الصور المحلي غير متاح."],
+  [/^Local image decoding failed\\.$/,"فشل فك الصورة محلياً."],[/^Image rejected: /,"تم رفض الصورة: "],
+  [/^External reputation: NOT CONNECTED — no external provider request was made\\.$/,"السمعة الخارجية: غير متصلة — لم يتم إرسال طلب إلى أي مزود خارجي."],
+  [/^Privacy: decoded content is not uploaded or automatically opened\\.$/,"الخصوصية: لا يتم رفع المحتوى المفكوك أو فتحه تلقائياً."],
+    [/^EXIF date\/time/,"تاريخ ووقت EXIF"],[/^Malware scan: /,"فحص البرمجيات الضارة: "],[/^AI-generation \/ manipulation analysis: /,"تحليل التوليد أو التلاعب بالذكاء الاصطناعي: "],
   [/^Audio analysis: /,"تحليل الصوت: "],[/^Authenticity: /,"الأصالة: "],[/^Video frame samples: /,"عينات إطارات الفيديو: "],
   [/^Indicator score \(not probability\): /,"درجة المؤشرات (ليست احتمالاً): "],[/^Host: /,"النطاق: "],[/^Summary: /,"الملخص: "],[/^Limit: /,"حدود الفحص: "],
   [/^Extracted URL domain: /,"نطاق الرابط المستخرج: "],[/^SafeLink local verdict: /,"تقييم SafeLink المحلي: "],[/^SafeLink local status: /,"حالة SafeLink المحلية: "],
@@ -511,7 +519,9 @@ function localizeEvidenceLine(value){
   [/^VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube\.$/,"VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما."],
   [/^SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity\.$/,"تحدد بصمة SHA-256 بايتات الملف فقط؛ ولا تثبت هوية المؤلف أو الأصالة."]
  ];
- const verdictMatch=line.match(/^(Verdict: |SafeLink local verdict: |Combined QR\/SafeLink verdict: )(.*)$/);
+ const typeMatch=line.match(/^Type: (.*)$/);
+ if(typeMatch){const types={WEB_URL:"رابط ويب",WIFI_CONFIGURATION:"إعدادات اتصال Wi-Fi",CONTACT_CARD:"بطاقة جهة اتصال",UNKNOWN_TEXT:"نص غير معروف",EMPTY:"فارغ",OVERSIZED:"يتجاوز الحد",INVALID:"غير صالح",REJECTED:"مرفوض"};return "النوع: "+(types[typeMatch[1]]||typeMatch[1]);}
+  const verdictMatch=line.match(/^(Verdict: |SafeLink local verdict: |Combined QR\/SafeLink verdict: )(.*)$/);
  if(verdictMatch)return (verdictMatch[1].startsWith("Verdict")?"التقييم: ":verdictMatch[1].startsWith("SafeLink")?"تقييم SafeLink المحلي: ":"التقييم المشترك لـ QR وSafeLink: ")+(verdicts[verdictMatch[2]]||verdictMatch[2]);
  for(const [pattern,arabic] of rules){if(pattern.test(line))return line.replace(pattern,arabic);}
  return line;
