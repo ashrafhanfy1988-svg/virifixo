@@ -534,7 +534,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
     Select an image to enable analysis | اختر صورة لتفعيل التحليل
   </button>
-  <p class="muted" id="fileSelectionHelp">Choose one image to enable EXIF analysis, or a video to preview it and extract sample frames. | اختر صورة لتفعيل تحليل EXIF، أو فيديو لمعاينته واستخراج إطارات منه.</p>
+  <p class="muted" id="fileSelectionHelp">Choose an image to review supported EXIF metadata and create a local report, or a video to create a local metadata report and preview it. | اختر صورة لمراجعة بيانات EXIF المدعومة وإنشاء تقرير محلي، أو فيديو لإنشاء تقرير بيانات محلي ومعاينته.</p>
 
   <p class="muted">
     Files are previewed and their basic information is analyzed locally in your browser. | تتم معاينة الملفات وتحليل بياناتها الأساسية محلياً داخل المتصفح.
@@ -574,8 +574,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </section>
 
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
-  <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
-  <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
+  <h2 id="imageReportTitle">🖼️ Media Verification Report | تقرير التحقق من الوسائط</h2>
+  <p class="muted">This report summarizes the selected local image or video and the checks actually performed by this browser. | يلخص هذا التقرير الصورة أو الفيديو المحدد محلياً والفحوص التي نفذها المتصفح فعلياً.</p>
   <div id="imageSecuritySummary" class="safety-status-grid" aria-label="Security and authenticity summary | ملخص الأمان والأصالة"></div>
   <div id="imageReportPreview"></div>
   <div id="imageReportFields"></div>
@@ -584,7 +584,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
   <p class="muted" id="imageReportTime"></p>
   <div class="actions no-print">
-    <button class="secondary" id="printImageReport" type="button">🖨️ Print Image Report | طباعة تقرير الصورة</button>
+    <button class="secondary" id="printImageReport" type="button">🖨️ Print Media Report | طباعة تقرير الوسائط</button>
     <button class="secondary" id="saveImagePdf" type="button">📄 Save as PDF | حفظ PDF</button>
   </div>
 </section>
@@ -645,6 +645,8 @@ let youtubeReportCreatedAt = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let selectedImageFile = null;
+let selectedVideoFile = null;
+let selectedVideoMetadata = null;
 let selectedImageDimensions = null;
 let imageExifData = null;
 let extractedFrames = [];
@@ -718,23 +720,38 @@ function renderSecuritySummary(containerId, kind, isChannel = false) {
   const notVerified = "NOT VERIFIED | لم يتم التحقق";
   const notScanned = "NOT SCANNED | لم يتم الفحص";
   const notChecked = "NOT CHECKED | لم يتم الفحص";
-  const rows = kind === "image" ? [
-    ["IMAGE CONTENT | محتوى الصورة", notAnalyzed, "The image was previewed and supported metadata was reviewed; visual authenticity was not analyzed. | تمت معاينة الصورة ومراجعة البيانات المدعومة، دون تحليل أصالتها بصرياً."],
-    ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", notVerified, "No validated AI or manipulation detector ran. | لم يعمل كاشف معتمد للذكاء الاصطناعي أو التلاعب."],
-    ["VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة", notScanned, "No antivirus engine scanned this file. | لم يفحص أي محرك مضاد للفيروسات هذا الملف."],
-    ["HACKER / INTRUSION | الهاكر والاختراق", notChecked, "The device, accounts, sessions and network were not inspected. | لم يتم فحص الجهاز أو الحسابات أو جلسات الدخول أو الشبكة."],
-    ["AUDIO | الصوت", notApplicable, "This is an image file. | هذا ملف صورة."],
-    ["LINK / PHISHING | الرابط والتصيد", notApplicable, "No link was part of this local image check. | لم يتضمن فحص الصورة رابطاً."],
-    ["SOURCE / PUBLISHER | المصدر والناشر", "SOURCE UNKNOWN | المصدر غير معروف", "No original publisher or source was established. | لم يتم تحديد الناشر أو المصدر الأصلي."]
-  ] : [
-    ["AUDIO | الصوت", isChannel ? notApplicable : notAnalyzed, isChannel ? "No media file was part of this channel metadata check. | لم يتضمن فحص بيانات القناة ملفاً صوتياً أو مرئياً." : "The video audio track was not retrieved or analyzed. | لم يتم جلب المسار الصوتي للفيديو أو تحليله."],
-    ["VISUAL CONTENT | المحتوى المرئي", isChannel ? notApplicable : notAnalyzed, isChannel ? "No video content was analyzed. | لم يتم تحليل محتوى فيديو." : "The YouTube video itself was not downloaded or visually analyzed. | لم يتم تنزيل فيديو YouTube نفسه أو تحليله بصرياً."],
-    ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", isChannel ? notApplicable : notVerified, "No validated AI or manipulation detector ran. | لم يعمل كاشف معتمد للذكاء الاصطناعي أو التلاعب."],
-    ["VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة", notScanned, "No antivirus engine scanned the video or destination. | لم يفحص أي محرك مضاد للفيروسات الفيديو أو وجهته."],
-    ["LINK / PHISHING | الرابط والتصيد", notChecked, "YouTube URL format validation is not a destination security scan. | التحقق من صيغة رابط YouTube ليس فحصاً أمنياً لوجهته."],
-    ["HACKER / INTRUSION | الهاكر والاختراق", notChecked, "The device, accounts, sessions and network were not inspected; no hacker identity can be inferred. | لم يتم فحص الجهاز أو الحسابات أو جلسات الدخول أو الشبكة، ولا يمكن استنتاج هوية مخترق."],
-    ["SOURCE / PUBLISHER | المصدر والناشر", "PUBLIC METADATA ONLY | بيانات عامة فقط", "Public platform details do not prove account ownership or original authorship. | بيانات المنصة العامة لا تثبت ملكية الحساب أو التأليف الأصلي."]
-  ];
+  let rows;
+  if (kind === "image") {
+    rows = [
+      ["IMAGE CONTENT | محتوى الصورة", notAnalyzed, "The image was previewed and supported metadata was reviewed; visual authenticity was not analyzed. | تمت معاينة الصورة ومراجعة البيانات المدعومة، دون تحليل أصالتها بصرياً."],
+      ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", notVerified, "No validated AI or manipulation detector ran. | لم يعمل كاشف معتمد للذكاء الاصطناعي أو التلاعب."],
+      ["VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة", notScanned, "No antivirus engine scanned this file. | لم يفحص أي محرك مضاد للفيروسات هذا الملف."],
+      ["HACKER / INTRUSION | الهاكر والاختراق", notChecked, "The device, accounts, sessions and network were not inspected. | لم يتم فحص الجهاز أو الحسابات أو جلسات الدخول أو الشبكة."],
+      ["AUDIO | الصوت", notApplicable, "This is an image file. | هذا ملف صورة."],
+      ["LINK / PHISHING | الرابط والتصيد", notApplicable, "No link was part of this local image check. | لم يتضمن فحص الصورة رابطاً."],
+      ["SOURCE / PUBLISHER | المصدر والناشر", "SOURCE UNKNOWN | المصدر غير معروف", "No original publisher or source was established. | لم يتم تحديد الناشر أو المصدر الأصلي."]
+    ];
+  } else if (kind === "video") {
+    rows = [
+      ["AUDIO | الصوت", notAnalyzed, "The selected video's audio track was not analyzed. | لم يتم تحليل المسار الصوتي للفيديو المحدد."],
+      ["VIDEO CONTENT | محتوى الفيديو", notAnalyzed, "The video was previewed locally; its full visual content was not analyzed for authenticity. | تمت معاينة الفيديو محلياً، دون تحليل محتواه المرئي بالكامل للتحقق من الأصالة."],
+      ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", notVerified, "No validated AI or manipulation detector ran. | لم يعمل كاشف معتمد للذكاء الاصطناعي أو التلاعب."],
+      ["VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة", notScanned, "No antivirus engine scanned this file. | لم يفحص أي محرك مضاد للفيروسات هذا الملف."],
+      ["LINK / PHISHING | الرابط والتصيد", notApplicable, "No link was part of this local video check. | لم يتضمن فحص الفيديو رابطاً."],
+      ["HACKER / INTRUSION | الهاكر والاختراق", notChecked, "The device, accounts, sessions and network were not inspected. | لم يتم فحص الجهاز أو الحسابات أو جلسات الدخول أو الشبكة."],
+      ["SOURCE / PUBLISHER | المصدر والناشر", "SOURCE UNKNOWN | المصدر غير معروف", "No original publisher or source was established. | لم يتم تحديد الناشر أو المصدر الأصلي."]
+    ];
+  } else {
+    rows = [
+      ["AUDIO | الصوت", isChannel ? notApplicable : notAnalyzed, isChannel ? "No media file was part of this channel metadata check. | لم يتضمن فحص بيانات القناة ملفاً صوتياً أو مرئياً." : "The video audio track was not retrieved or analyzed. | لم يتم جلب المسار الصوتي للفيديو أو تحليله."],
+      ["VISUAL CONTENT | المحتوى المرئي", isChannel ? notApplicable : notAnalyzed, isChannel ? "No video content was analyzed. | لم يتم تحليل محتوى فيديو." : "The YouTube video itself was not downloaded or visually analyzed. | لم يتم تنزيل فيديو YouTube نفسه أو تحليله بصرياً."],
+      ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", isChannel ? notApplicable : notVerified, "No validated AI or manipulation detector ran. | لم يعمل كاشف معتمد للذكاء الاصطناعي أو التلاعب."],
+      ["VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة", notScanned, "No antivirus engine scanned the video or destination. | لم يفحص أي محرك مضاد للفيروسات الفيديو أو وجهته."],
+      ["LINK / PHISHING | الرابط والتصيد", notChecked, "YouTube URL format validation is not a destination security scan. | التحقق من صيغة رابط YouTube ليس فحصاً أمنياً لوجهته."],
+      ["HACKER / INTRUSION | الهاكر والاختراق", notChecked, "The device, accounts, sessions and network were not inspected; no hacker identity can be inferred. | لم يتم فحص الجهاز أو الحسابات أو جلسات الدخول أو الشبكة، ولا يمكن استنتاج هوية مخترق."],
+      ["SOURCE / PUBLISHER | المصدر والناشر", "PUBLIC METADATA ONLY | بيانات عامة فقط", "Public platform details do not prove account ownership or original authorship. | بيانات المنصة العامة لا تثبت ملكية الحساب أو التأليف الأصلي."]
+    ];
+  }
   for (const [labelText, stateText, detailText] of rows) {
     const card = document.createElement("article");
     card.className = "safety-status-card";
@@ -1039,13 +1056,16 @@ $("file").addEventListener("change", async event => {
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
   selectedImageFile = isImage ? file : null;
+  selectedVideoFile = isVideo ? file : null;
+  selectedVideoMetadata = null;
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
-  $("analyzeImage").disabled = !isImage;
-  $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
+  $("imageSecuritySummary").replaceChildren();
+  $("analyzeImage").disabled = !(isImage || isVideo);
+  $("analyzeImage").textContent = isImage ? "🔬 Analyze Image Now | تحليل الصورة الآن" : isVideo ? "🔬 Create Video Report | إنشاء تقرير الفيديو" : "Select an image or video | اختر صورة أو فيديو";
 
   $("frames").replaceChildren();
   $("frameSection").classList.toggle("hidden", !isVideo);
@@ -1079,6 +1099,7 @@ $("file").addEventListener("change", async event => {
     video.style.display = "block";
 
     video.onloadedmetadata = () => {
+      selectedVideoMetadata = {duration:video.duration,width:video.videoWidth,height:video.videoHeight};
       $("fileInfo").textContent +=
         "\nDuration | مدة الفيديو: " + video.duration.toFixed(2) + " sec | ثانية" +
         "\nWidth | العرض: " + video.videoWidth +
@@ -1086,7 +1107,7 @@ $("file").addEventListener("change", async event => {
     };
 
     $("exifInfo").textContent =
-      "Video selected. Image EXIF metadata does not apply to this file. | تم اختيار فيديو. بيانات EXIF الخاصة بالصور غير متاحة لهذا الملف.";
+      "Video selected. Image EXIF metadata does not apply; create a local video report below. | تم اختيار فيديو. لا تنطبق بيانات EXIF الخاصة بالصور؛ أنشئ تقرير الفيديو المحلي أدناه.";
   }
 });
 
@@ -1192,21 +1213,59 @@ function buildImageVerificationReport(file) {
   result.style.display = "block";
 }
 
-// زر بدء تحليل الصورة يدوياً
+function buildVideoVerificationReport(file) {
+  const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
+  preview.replaceChildren();
+  fields.replaceChildren();
+  const video = document.createElement("video");
+  video.className = "image-report-preview";
+  video.src = currentFileURL;
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.setAttribute("aria-label", "Selected video preview | معاينة الفيديو المحدد");
+  preview.appendChild(video);
+  renderSecuritySummary("imageSecuritySummary", "video");
+  const meta = selectedVideoMetadata || {};
+  const rows = {
+    "File Name | اسم الملف": file.name,
+    "File Type | نوع الملف": file.type || "Not available | غير متوفر",
+    "File Size | حجم الملف": bytes(file.size),
+    "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
+    "Video Duration | مدة الفيديو": Number.isFinite(meta.duration) ? meta.duration.toFixed(2) + " sec | ثانية" : "Not available | غير متوفر",
+    "Video Dimensions | أبعاد الفيديو": meta.width && meta.height ? meta.width + " × " + meta.height + " px | بكسل" : "Not available | غير متوفر",
+    "Local Review | المراجعة المحلية": "Preview and basic file metadata only | معاينة وبيانات الملف الأساسية فقط"
+  };
+  Object.entries(rows).forEach(([key,value])=>{
+    const item=document.createElement("div");item.className="item";
+    const strong=document.createElement("strong");strong.textContent=key+": ";
+    const span=document.createElement("span");span.textContent=String(value);
+    item.append(strong,span);fields.appendChild(item);
+  });
+  $("imageReportTitle").textContent = "Video Verification Report | تقرير التحقق من الفيديو";
+  $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
+  result.style.display = "block";
+}
+
+// Start the local image or video review.
 $("analyzeImage").addEventListener("click", async () => {
-  if (!selectedImageFile) {
-    $("exifInfo").textContent = "Select an image to enable analysis. | اختر صورة لتفعيل التحليل."; 
+  const button = $("analyzeImage");
+  if (!selectedImageFile && !selectedVideoFile) {
+    $("exifInfo").textContent = "Select an image or video first. | اختر صورة أو فيديو أولاً.";
     return;
   }
-
-  const button = $("analyzeImage");
   button.disabled = true;
-  button.textContent = "Analyzing image... | جارٍ تحليل الصورة...";
-
+  button.textContent = "Preparing local report... | جارٍ إعداد التقرير المحلي...";
   try {
+    if (selectedVideoFile) {
+      buildVideoVerificationReport(selectedVideoFile);
+      button.textContent = "Recreate Video Report | إعادة إنشاء تقرير الفيديو";
+      return;
+    }
     const ok = await analyzeExif(selectedImageFile);
     if (ok) {
       buildImageVerificationReport(selectedImageFile);
+      $("imageReportTitle").textContent = "Image Verification Report | تقرير التحقق من الصورة";
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
