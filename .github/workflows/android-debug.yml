@@ -23,6 +23,7 @@ on:
       - fix/android-compact-report-summary-2026-12-30
       - fix/android-result-first-rebased-2026-12-30
       - integration/qr-safelink-code5-2026-12-31
+      - fix/android-scan-start-qr-types-2027-01-01
     paths:
       - "mobile/**"
       - "server.js"
