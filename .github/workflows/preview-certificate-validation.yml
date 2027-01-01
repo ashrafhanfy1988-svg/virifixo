@@ -66,5 +66,6 @@ jobs:
           assert.match(review("AI-generated synthetic voice").en, /Possible AI-use disclosure wording/);
           assert.match(review("هذا الفيديو مولد بالذكاء الاصطناعي").ar, /عُثر على عبارات/);
           assert.match(review("Not available | غير متوفر").ar, /الوصف غير متاح/);
+          assert.match(review("Not publicly available | غير متاح علنياً").ar, /الوصف غير متاح/);
           console.log("Preview review source and description-disclosure validation passed.");
           NODE
