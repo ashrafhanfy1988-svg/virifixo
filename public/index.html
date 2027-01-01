@@ -708,6 +708,7 @@ function displayValue(value) {
 function reviewYoutubeDescriptionDisclosure(value) {
   const description = displayValue(value);
   if (!description || description === "Not available | غير متوفر" ||
+      description === "Not publicly available | غير متاح علنياً" ||
       description === "Source data could not be retrieved | تعذر جلب البيانات من المصدر") {
     return {
       en: "Description unavailable; no disclosure review was possible.",
