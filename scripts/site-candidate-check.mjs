@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
 import vm from "node:vm";
+import { fileURLToPath } from "node:url";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const root = dirname(fileURLToPath(import.meta.url)) + "/..";
+const html = readFileSync(resolve(root, "index.html"), "utf8");
 assert.match(html, /<title>VIRIFIXO 6\.0/);
 assert.match(html, /id="siteLanguageToggle"/);
 assert.match(html, /data-language="en"/);
@@ -13,13 +16,14 @@ assert.match(html, /localStorage\.setItem\(KEY,language\)/);
 assert.match(html, /privacy-policy\.html/);
 assert.match(html, /terms-of-service\.html/);
 assert.match(html, /review-guide\.html/);
+assert.match(html, /href="safety-center\/"/);
 assert.match(html, /https:\/\/virifixo-1\.onrender\.com/);
 assert.match(html, /fetch\(API_BASE\s*\+\s*["']\/api\/verify["']/);
 assert.doesNotMatch(html, /YOUTUBE_API_KEY\s*[:=]/);
 assert.doesNotMatch(html, /AIza[0-9A-Za-z_-]{30,}/);
 
 for (const path of ["privacy-policy.html", "terms-of-service.html", "review-guide.html"]) {
-  assert.ok(existsSync(new URL("../" + path, import.meta.url)), "Missing website document: " + path);
+  assert.ok(existsSync(resolve(root, path)), "Missing website document: " + path);
 }
 
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -29,10 +33,33 @@ assert.ok(inlineScripts.length > 0, "Expected inline website scripts to validate
 for (const { source, index } of inlineScripts) {
   new vm.Script(source, { filename: "index-inline-" + (index + 1) + ".js" });
 }
-
 assert.match(html, /\.lang-en,\.lang-ar\{display:inline\}/);
 assert.match(html, /html\[data-language="en"\] \.lang-ar\{display:none!important\}/);
 assert.match(html, /html\[data-language="ar"\] \.lang-en\{display:none!important\}/);
 assert.match(html, /let original=el\.getAttribute\(storage\)/);
 
-console.log("Website candidate static checks passed: " + inlineScripts.length + " inline script(s), language toggle, local policy links, and server-only YouTube API boundary.");
+const safetyDir = resolve(root, "safety-center");
+const safetyHtml = readFileSync(resolve(safetyDir, "index.html"), "utf8");
+const appJs = readFileSync(resolve(safetyDir, "app.js"), "utf8");
+assert.match(html, /href="safety-center\/"/);
+assert.match(safetyHtml, /connect-src[^"]*https:\/\/virifixo-1\.onrender\.com/);
+assert.match(safetyHtml, /id="report"/);
+assert.match(safetyHtml, /id="printUnifiedReport"/);
+assert.doesNotMatch(safetyHtml, /vendor\/jsQR\.js/);
+assert.match(safetyHtml, /If this WebView does not support Barcode Detection, image decoding is unavailable/);
+assert.match(appJs, /window\.VIRIFIXOAndroid\.printReport/);
+assert.match(appJs, /window\.print\(\)/);
+assert.match(appJs, /Browser print dialog opened/);
+assert.match(appJs, /The PDF is not confirmed saved until you complete that dialog/);
+
+const scripts = [...safetyHtml.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
+assert.ok(scripts.includes("app.js"), "Safety Center app.js is not referenced");
+for (const src of scripts) {
+  const file = resolve(safetyDir, src);
+  assert.ok(existsSync(file), "Missing Safety Center asset: " + src);
+  new vm.Script(readFileSync(file, "utf8"), { filename: "safety-center/" + src });
+}
+assert.doesNotMatch(appJs, /YOUTUBE_API_KEY\s*[:=]/);
+assert.doesNotMatch(appJs, /AIza[0-9A-Za-z_-]{30,}/);
+
+console.log("Website candidate checks passed: language mode, local policy links, Safety Center asset graph, JavaScript syntax, PDF print fallback, and server-only YouTube API boundary.");
