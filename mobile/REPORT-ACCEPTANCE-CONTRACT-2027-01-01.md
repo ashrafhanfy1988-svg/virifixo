@@ -11,7 +11,7 @@ The report presents seven independent categories:
 3. AI generation / manipulation
 4. Malware
 5. Link / phishing indicators
-6. Account or device intrusion
+6. Hacker / account or device intrusion (explicitly NOT CHECKED; no hacker identity claim)
 7. Public source / publisher details
 
 The first-view category count is seven. An unperformed or unsupported check must remain neutral and display an explicit unknown / not checked state. It must never be converted to “safe”, “original”, or “verified”.
