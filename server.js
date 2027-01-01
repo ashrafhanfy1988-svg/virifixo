@@ -107,7 +107,7 @@ app.post("/api/safelink",verifyRateLimit,async(q,s)=>{
    detailUrl,
    checkedAt:new Date().toISOString(),
    message:status==="PHISH_CONFIRMED"?"تم العثور على سجل تصيد موثق وسارٍ حالياً في قاعدة PhishTank.":status==="PHISH_INACTIVE"?"عُثر على سجل تصيد موثق سابقاً، لكن PhishTank تشير إلى أنه غير نشط حالياً؛ لا يُعرض كتصيد نشط.":status==="PHISH_STATUS_UNKNOWN"?"عُثر على سجل موثق في PhishTank، لكن حالة نشاطه الحالية غير معروفة.":status==="MATCH_UNVERIFIED"?"عُثر على الرابط في قاعدة PhishTank لكن لم يتم تأكيده.":"لم يتم العثور على مطابقة لهذا الرابط في قاعدة PhishTank.",
-   disclaimer:"عدم وجود مطابقة لا يثبت أن الرابط آمن؛ النتيجة تعتمد على تغطية قاعدة PhishTank ووقت تحديثها. لم يتم فتح الرابط أو تنزيل محتواه."
+   disclaimer:"A missing match does not prove a URL is safe; results depend on PhishTank coverage and update time. The destination was not opened or downloaded. | عدم وجود مطابقة لا يثبت أن الرابط آمن؛ النتيجة تعتمد على تغطية قاعدة PhishTank ووقت تحديثها. لم يتم فتح الرابط أو تنزيل محتواه."
   });
  }catch(e){
   console.error("VIRIFIXO SafeLink reputation check failed:",e.message);
