@@ -50,6 +50,9 @@ jobs:
             "NOT RETRIEVED",
             "Description disclosure review | مراجعة إفصاح الوصف",
             "Show full YouTube description | عرض وصف YouTube كاملاً",
+            'const reportLang = document.documentElement.lang === "ar" ? "ar" : "en"',
+            'const reportDir = reportLang === "ar" ? "rtl" : "ltr"',
+            'id="standaloneReport" lang="${reportLang}" dir="${reportDir}"',
             "printCertificate"
           ]) assert.ok(html.includes(text), "Missing expected review content: " + text);
           assert.match(source, /Object\.entries\(evidenceData\)/);
