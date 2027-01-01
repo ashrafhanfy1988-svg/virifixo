@@ -657,6 +657,25 @@ function status(message, type = "") {
   el.className = "status " + type;
 }
 
+function clearYoutubeReport() {
+  if (standaloneReportWindow && !standaloneReportWindow.closed) standaloneReportWindow.close();
+  standaloneReportWindow = null;
+  youtubeReportCreatedAt = null;
+  $("result").style.display = "none";
+  $("report").replaceChildren();
+  $("channelHeader").replaceChildren();
+  $("reportSecuritySummary").replaceChildren();
+  $("reportTime").textContent = "";
+}
+
+function clearLocalMediaReport() {
+  $("imageResult").style.display = "none";
+  $("imageSecuritySummary").replaceChildren();
+  $("imageReportPreview").replaceChildren();
+  $("imageReportFields").replaceChildren();
+  $("imageReportTime").textContent = "";
+}
+
 function bytes(size) {
   if (size < 1024) return size + " Bytes";
   if (size < 1048576) return (size / 1024).toFixed(2) + " KB";
@@ -703,11 +722,7 @@ function expireYoutubeReportIfNeeded() {
     return false;
   }
 
-  $("result").style.display = "none";
-  $("report").replaceChildren();
-  $("channelHeader").replaceChildren();
-  $("reportTime").textContent = "";
-  youtubeReportCreatedAt = null;
+  clearYoutubeReport();
   return true;
 }
 
@@ -914,6 +929,7 @@ $("verify").addEventListener("click", async () => {
     return;
   }
 
+  clearLocalMediaReport();
   const button = $("verify");
   button.disabled = true;
 
@@ -1051,6 +1067,7 @@ $("file").addEventListener("change", async event => {
     return;
   }
 
+  clearYoutubeReport();
   if (currentFileURL) URL.revokeObjectURL(currentFileURL);
 
   currentFileURL = URL.createObjectURL(file);
@@ -1394,26 +1411,18 @@ $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
 // بدء فحص جديد
 $("reset").addEventListener("click", () => {
-  if (standaloneReportWindow && !standaloneReportWindow.closed) {
-    standaloneReportWindow.close();
-  }
-  standaloneReportWindow = null;
-  youtubeReportCreatedAt = null;
+  clearYoutubeReport();
+  clearLocalMediaReport();
   $("channel").value = "";
   $("video").value = "";
   $("file").value = "";
   selectedImageFile = null;
+  selectedVideoFile = null;
+  selectedVideoMetadata = null;
   selectedImageDimensions = null;
   imageExifData = null;
-  $("imageResult").style.display = "none";
-  $("imageReportPreview").replaceChildren();
-  $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
-  $("analyzeImage").textContent = "Select an image to enable analysis | اختر صورة لتفعيل التحليل";
-
-  $("result").style.display = "none";
-  $("report").replaceChildren();
-  $("channelHeader").replaceChildren();
+  $("analyzeImage").textContent = "Select an image or video | اختر صورة أو فيديو";
 
   $("imagePreview").removeAttribute("src");
   $("imagePreview").style.display = "none";
