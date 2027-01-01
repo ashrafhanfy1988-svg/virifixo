@@ -170,6 +170,14 @@ input[type="file"] { cursor:pointer; }
 
 .item strong { color:var(--light); }
 
+.safety-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.safety-status-card{min-width:0;display:flex;flex-direction:column;gap:5px;padding:11px 9px;border:1px solid #52647b;border-radius:11px;background:var(--panel);text-align:center;overflow-wrap:anywhere;break-inside:avoid}
+.safety-status-card strong{font-size:13px;line-height:1.45;color:var(--text)}
+.safety-status-value{font-size:11px;font-weight:800;color:var(--gold)}
+.safety-status-card small{font-size:11px;line-height:1.5;color:var(--muted)}
+@media(min-width:760px){.safety-status-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{.safety-status-card{background:#f5f5f5;color:#111;border-color:#ccc}.safety-status-card strong,.safety-status-value,.safety-status-card small{color:#222}}
+
 .warning {
   color:var(--gold);
   background:#42371f;
@@ -568,6 +576,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
   <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
+  <div id="imageSecuritySummary" class="safety-status-grid" aria-label="Security and authenticity summary | ملخص الأمان والأصالة"></div>
   <div id="imageReportPreview"></div>
   <div id="imageReportFields"></div>
   <div class="warning">
@@ -583,6 +592,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <section class="panel result" id="result">
   <h2>📋 VIRIFIXO Verification Report | تقرير VIRIFIXO</h2>
   <p class="muted" id="reportScope">This report covers the YouTube URL check. Local image and video analysis is handled separately above. | هذا التقرير خاص بفحص رابط YouTube. تحليل الصور والفيديوهات المحلية يتم بشكل مستقل في القسمين السابقين.</p>
+  <div id="reportSecuritySummary" class="safety-status-grid" aria-label="Security and authenticity summary | ملخص الأمان والأصالة"></div>
   <div id="channelHeader" class="channel-header"></div>
   <div id="report"></div>
 
@@ -699,10 +709,53 @@ function expireYoutubeReportIfNeeded() {
   return true;
 }
 
+function renderSecuritySummary(containerId, kind, isChannel = false) {
+  const container = $(containerId);
+  if (!container) return;
+  container.replaceChildren();
+  const notApplicable = "NOT APPLICABLE | لا ينطبق";
+  const notAnalyzed = "NOT ANALYZED | لم يتم التحليل";
+  const notVerified = "NOT VERIFIED | لم يتم التحقق";
+  const notScanned = "NOT SCANNED | لم يتم الفحص";
+  const notChecked = "NOT CHECKED | لم يتم الفحص";
+  const rows = kind === "image" ? [
+    ["IMAGE CONTENT | محتوى الصورة", notAnalyzed, "The image was previewed and supported metadata was reviewed; visual authenticity was not analyzed. | تمت معاينة الصورة ومراجعة البيانات المدعومة، دون تحليل أصالتها بصرياً."],
+    ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", notVerified, "No validated AI or manipulation detector ran. | لم يعمل كاشف معتمد للذكاء الاصطناعي أو التلاعب."],
+    ["VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة", notScanned, "No antivirus engine scanned this file. | لم يفحص أي محرك مضاد للفيروسات هذا الملف."],
+    ["HACKER / INTRUSION | الهاكر والاختراق", notChecked, "The device, accounts, sessions and network were not inspected. | لم يتم فحص الجهاز أو الحسابات أو جلسات الدخول أو الشبكة."],
+    ["AUDIO | الصوت", notApplicable, "This is an image file. | هذا ملف صورة."],
+    ["LINK / PHISHING | الرابط والتصيد", notApplicable, "No link was part of this local image check. | لم يتضمن فحص الصورة رابطاً."],
+    ["SOURCE / PUBLISHER | المصدر والناشر", "SOURCE UNKNOWN | المصدر غير معروف", "No original publisher or source was established. | لم يتم تحديد الناشر أو المصدر الأصلي."]
+  ] : [
+    ["AUDIO | الصوت", isChannel ? notApplicable : notAnalyzed, isChannel ? "No media file was part of this channel metadata check. | لم يتضمن فحص بيانات القناة ملفاً صوتياً أو مرئياً." : "The video audio track was not retrieved or analyzed. | لم يتم جلب المسار الصوتي للفيديو أو تحليله."],
+    ["VISUAL CONTENT | المحتوى المرئي", isChannel ? notApplicable : notAnalyzed, isChannel ? "No video content was analyzed. | لم يتم تحليل محتوى فيديو." : "The YouTube video itself was not downloaded or visually analyzed. | لم يتم تنزيل فيديو YouTube نفسه أو تحليله بصرياً."],
+    ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", isChannel ? notApplicable : notVerified, "No validated AI or manipulation detector ran. | لم يعمل كاشف معتمد للذكاء الاصطناعي أو التلاعب."],
+    ["VIRUSES / MALWARE | الفيروسات والبرمجيات الضارة", notScanned, "No antivirus engine scanned the video or destination. | لم يفحص أي محرك مضاد للفيروسات الفيديو أو وجهته."],
+    ["LINK / PHISHING | الرابط والتصيد", notChecked, "YouTube URL format validation is not a destination security scan. | التحقق من صيغة رابط YouTube ليس فحصاً أمنياً لوجهته."],
+    ["HACKER / INTRUSION | الهاكر والاختراق", notChecked, "The device, accounts, sessions and network were not inspected; no hacker identity can be inferred. | لم يتم فحص الجهاز أو الحسابات أو جلسات الدخول أو الشبكة، ولا يمكن استنتاج هوية مخترق."],
+    ["SOURCE / PUBLISHER | المصدر والناشر", "PUBLIC METADATA ONLY | بيانات عامة فقط", "Public platform details do not prove account ownership or original authorship. | بيانات المنصة العامة لا تثبت ملكية الحساب أو التأليف الأصلي."]
+  ];
+  for (const [labelText, stateText, detailText] of rows) {
+    const card = document.createElement("article");
+    card.className = "safety-status-card";
+    const label = document.createElement("strong");
+    label.textContent = labelText;
+    const state = document.createElement("span");
+    state.className = "safety-status-value";
+    state.textContent = stateText;
+    const detail = document.createElement("small");
+    detail.textContent = detailText;
+    card.append(label, state, detail);
+    container.appendChild(card);
+  }
+}
+
 function report(title, data, thumbnailUrl) {
   youtubeReportCreatedAt = Date.now();
   $("result").style.display = "block";
   $("report").replaceChildren();
+  const checkType = String(data["Check Type"] || "").toLowerCase();
+  renderSecuritySummary("reportSecuritySummary", "youtube", checkType.includes("channel"));
 
   const heading = document.createElement("h3");
   heading.textContent = title;
@@ -1117,6 +1170,7 @@ function buildImageVerificationReport(file) {
   image.alt = "Selected image | الصورة المحددة";
   preview.appendChild(image);
 
+  renderSecuritySummary("imageSecuritySummary", "image");
   const exif = imageExifData || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
   const reportData = {
