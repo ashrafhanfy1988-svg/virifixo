@@ -169,7 +169,7 @@ function renderReport(){
    {key:"ai",label:tr("AI / DEEPFAKE / MANIPULATION","الذكاء الاصطناعي / التزييف / التركيب"),tone:"unknown",...aiItem},
    {key:"malware",label:tr("VIRUSES / MALWARE","الفيروسات / البرمجيات الضارة"),tone:"unknown",...malwareItem},
    {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
-   {key:"intrusion",label:tr("ACCOUNT / DEVICE INTRUSION","اختراق الحساب / الجهاز"),tone:"unknown",...intrusionItem},
+   {key:"intrusion",label:tr("HACKER / ACCOUNT / DEVICE INTRUSION","الهاكر / اختراق الحساب أو الجهاز"),tone:"unknown",...intrusionItem},
    {key:"source",label:tr("SOURCE / PUBLISHER","المصدر / الناشر"),tone:sourceItem.tone||"unknown",...sourceItem}
   ];
   const visibleItems=mediaOnly?items.filter(item=>item.key!=="link"&&(localKind!=="image"||item.key!=="audio")):items;
