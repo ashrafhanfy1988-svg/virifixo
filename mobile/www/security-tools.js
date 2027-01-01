@@ -2,6 +2,7 @@
 (() => {
  const $ = id => document.getElementById(id);
  const safeStatus = $("safeLinkStatus"), safeResult = $("safeLinkResult");
+ let qrImageReviewPending=false;
  function setText(el,text){el.textContent=text;}
  function addLine(parent,label,value){
   const p=document.createElement("p"),b=document.createElement("strong");
@@ -9,10 +10,11 @@
  }
  function notifyReport(source){window.dispatchEvent(new CustomEvent("virifixo:analysis-complete",{detail:{source}}));}
  $("safeLinkUrl").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;safeResult.replaceChildren();safeResult.hidden=true;});
- $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;qrResult.replaceChildren();qrResult.hidden=true;});
+ $("qrPayload").addEventListener("input",()=>{qrImageReviewPending=false;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;qrResult.replaceChildren();qrResult.hidden=true;});
  $("qrImage").addEventListener("change",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;qrResult.replaceChildren();qrResult.hidden=true;});
 
  $("safeLinkAnalyze").addEventListener("click",()=>{
+  if(typeof window.VIRIFIXOStartNewReport==="function")window.VIRIFIXOStartNewReport();
   safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
   const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
   if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");return;}
@@ -43,6 +45,9 @@
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
  }
  $("qrAnalyze").addEventListener("click",()=>{
+  const preserveQrImage=qrImageReviewPending&&!!(window.VIRIFIXOReportData&&window.VIRIFIXOReportData.qrImage);
+  qrImageReviewPending=false;
+  if(typeof window.VIRIFIXOStartNewReport==="function")window.VIRIFIXOStartNewReport(preserveQrImage?["qrImage"]:[]);
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
@@ -52,6 +57,7 @@
   setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");notifyReport("QR Shield");
  });
  $("qrScanImage").addEventListener("click",async()=>{
+  if(typeof window.VIRIFIXOStartNewReport==="function")window.VIRIFIXOStartNewReport();
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
@@ -74,7 +80,7 @@
    const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;margin-top:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px";
    decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — payload hidden for privacy | تم إخفاء المحتوى للخصوصية";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
-   review.addEventListener("click",()=>{$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
+   review.addEventListener("click",()=>{qrImageReviewPending=true;$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
    qrResult.append(select,review);
    if(decoded.oversizedCount||decoded.skippedCount||decoded.truncated){
     const note=document.createElement("p");note.textContent="Coverage note: "+(decoded.oversizedCount||0)+" oversized code(s) were excluded; "+(decoded.skippedCount||0)+" additional code(s) were skipped by the review limit. Inspect the original image again in smaller sections if needed. | ملاحظة التغطية: تم استبعاد "+(decoded.oversizedCount||0)+" رمزاً لتجاوز الحجم، وتخطي "+(decoded.skippedCount||0)+" رمز إضافي بسبب حد الفحص. افحص الصورة الأصلية على أجزاء أصغر عند الحاجة.";qrResult.appendChild(note);
