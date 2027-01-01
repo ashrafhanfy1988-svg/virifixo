@@ -49,7 +49,7 @@ test("first-view cards show category and status, with concise public publisher f
 });
 
 test("exported report begins with the same core result categories before detailed evidence", () => {
-  assert.match(app, /"CORE RESULTS",\s*\.\.\.coreResults,\s*"",\s*"DETAILED EVIDENCE"/);
+  assert.match(app, /tr\("CORE RESULTS",[\s\S]*?\),\s*\.\.\.coreResults,\s*"",\s*tr\("DETAILED EVIDENCE"/);
   assert.match(app, /document\.querySelectorAll\("#safetyStatusCards \.safety-status-card"\)/);
 });
 
@@ -70,7 +70,7 @@ test("limited URL and QR checks are not described as antivirus or destination ve
 
 
 test("local image and video reports do not contain an empty YouTube evidence section", () => {
-  assert.match(app, /if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("","YOUTUBE"\);/);
+  assert.match(app, /if\(reportData\.youtube\|\|reportData\.youtubeError\)lines\.push\("",tr\("YOUTUBE","يوتيوب"\)\);/);
   assert.doesNotMatch(app, /"Generated:",\s*meta\.createdAt,\s*"",\s*"YOUTUBE"/);
 });
 
@@ -129,7 +129,7 @@ test("report timestamps are formatted in the device local time zone", () => {
 
 test("local image reports list only image-relevant pending checks", () => {
   assert.match(app, /localImageOnly[\s\S]*?AI-generated image detection: NOT ANALYZED[\s\S]*?Image authenticity and original authorship: NOT ESTABLISHED/);
-  assert.match(app, /if\(!localImageOnly&&!localVideoOnly\)lines\.push/);
+  assert.match(app, /const notPerformed=localImageOnly\s*\?\[/);
 });
 
 test("local video reports list audio and video-relevant pending checks", () => {
