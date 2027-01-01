@@ -85,15 +85,16 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("settings.gradle.kts")
           s = p.read_text()
-          pattern = r'(?m)^plugins\\s*\\{\\s*id\\("org\\.gradle\\.toolchains\\.foojay-resolver-convention"\\)\\s*version\\s*"1\\.0\\.0"\\s*\\}\\s*'
-          updated, count = re.subn(pattern, "", s, count=1)
-          if count != 1:
-              raise SystemExit("Expected Foojay resolver plugin block was not found exactly once")
-          p.write_text(updated)
-          print("Removed optional Foojay resolver; CI uses the already-installed Temurin Java 17")
+          target = '''plugins {
+              id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+          }
+          '''
+          if target not in s:
+              raise SystemExit("Expected Foojay resolver block was not found")
+          p.write_text(s.replace(target, "", 1))
+          print("Removed optional Foojay resolver; CI uses the installed Temurin Java 17")
           PY
 
       - name: Build C2PA AAR
