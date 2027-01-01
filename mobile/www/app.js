@@ -772,7 +772,9 @@ window.virifixoNativeReportResult=(action,success,message)=>{
 };
 function reportHtmlDocument(text){
  const escaped=String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
- return "<!doctype html><html lang=\"ar\" dir=\"auto\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>VIRIFIXO Evidence Report</title><style>body{font-family:Arial,'Noto Naskh Arabic',sans-serif;color:#111;margin:24px;font-size:12pt}h1{font-size:18pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;unicode-bidi:plaintext;font-family:Arial,'Noto Naskh Arabic',sans-serif;line-height:1.6}</style></head><body><h1>VIRIFIXO — Evidence Report</h1><pre>"+escaped+"</pre></body></html>";
+ const documentLang=lang==="ar"?"ar":"en",direction=lang==="ar"?"rtl":"ltr";
+ const alignment=direction==="rtl"?"right":"left";
+ return "<!doctype html><html lang='"+documentLang+"' dir='"+direction+"'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>VIRIFIXO Evidence Report</title><style>body{font-family:Arial,'Noto Naskh Arabic',sans-serif;color:#111;margin:24px;font-size:12pt;direction:"+direction+";text-align:"+alignment+"}h1{font-size:18pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:inherit;text-align:inherit;unicode-bidi:plaintext;font-family:Arial,'Noto Naskh Arabic',sans-serif;line-height:1.6}</style></head><body><h1>VIRIFIXO — Evidence Report</h1><pre>"+escaped+"</pre></body></html>";
 }
 document.getElementById("shareUnifiedReport").addEventListener("click",async()=>{
  const text=getUnifiedReportText(),status=document.getElementById("unifiedReportStatus");
