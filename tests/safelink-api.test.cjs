@@ -92,6 +92,41 @@ test("SafeLink API test server", { concurrency: false }, async (t) => {
     }
   });
 
+  await t.test("labels a verified but currently inactive PhishTank record as inactive, not active phishing", async () => {
+    global.fetch = async () => new Response(JSON.stringify({
+      meta: { status_code: 200 },
+      results: { in_database: true, verified: "y", valid: "n", verified_at: "2026-12-30T10:00:00+00:00" }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    try {
+      const response = await nativeFetch(baseUrl + "/api/safelink", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: "https://example.org/old-phish", consent: true })
+      });
+      const data = await response.json();
+      assert.equal(response.status, 200);
+      assert.equal(data.status, "PHISH_INACTIVE");
+      assert.equal(data.verified, true);
+      assert.equal(data.valid, false);
+      assert.match(data.message, /غير نشط حالياً/);
+    } finally { global.fetch = nativeFetch; }
+  });
+
+  await t.test("does not call a verified record active when current validity is missing", async () => {
+    global.fetch = async () => new Response(JSON.stringify({
+      meta: { status_code: 200 }, results: { in_database: true, verified: "y" }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    try {
+      const response = await nativeFetch(baseUrl + "/api/safelink", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: "https://example.org/unknown-status", consent: true })
+      });
+      const data = await response.json();
+      assert.equal(response.status, 200);
+      assert.equal(data.status, "PHISH_STATUS_UNKNOWN");
+      assert.equal(data.valid, null);
+    } finally { global.fetch = nativeFetch; }
+  });
+
   await t.test("does not treat an unverified database match as confirmed phishing", async () => {
     global.fetch = async () => new Response(JSON.stringify({
       meta: { status_code: 200 },
