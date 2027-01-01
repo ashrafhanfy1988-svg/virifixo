@@ -150,7 +150,7 @@ test("website YouTube and local image reports show explicit virus, hacker, AI, a
   assert.match(website, /function renderSecuritySummary\(containerId, kind, isChannel = false\)/);
   assert.match(website, /VIRUSES \/ MALWARE \| الفيروسات والبرمجيات الضارة/);
   assert.match(website, /HACKER \/ INTRUSION \| الهاكر والاختراق/);
-  assert.match(website, /NOT SCANNED \| لا يتم الفحص/);
+  assert.match(website, /NOT SCANNED \| لم يتم الفحص/);
   assert.match(website, /NOT CHECKED \| لم يتم الفحص/);
   assert.match(website, /PUBLIC METADATA ONLY \| بيانات عامة فقط/);
   assert.match(website, /renderSecuritySummary\("reportSecuritySummary", "youtube"/);
