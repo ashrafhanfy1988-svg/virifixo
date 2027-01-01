@@ -891,16 +891,32 @@ document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
 });
 document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  const status=document.getElementById("unifiedReportStatus");
- if(!window.VIRIFIXOAndroid||typeof window.VIRIFIXOAndroid.printReport!=="function"){
-  status.textContent=tr("PDF export is available in the Android app build; this browser preview does not expose Android printing.","تصدير PDF متاح في نسخة Android؛ معاينة المتصفح هذه لا توفر طباعة Android.");
-  return;
- }
  const meta=reportData.meta||beginReport();
  meta.pdfExportStartedAt=new Date().toISOString();
  const text=getUnifiedReportText();
  try{
-  window.VIRIFIXOAndroid.printReport("VIRIFIXO Evidence Report",reportHtmlDocument(text));
-  status.textContent=tr("Android print screen opened. Choose Save as PDF and select a destination.","تم فتح شاشة الطباعة في Android. اختر حفظ كملف PDF ثم حدد مكان الحفظ.");
+  if(window.VIRIFIXOAndroid&&typeof window.VIRIFIXOAndroid.printReport==="function"){
+   window.VIRIFIXOAndroid.printReport("VIRIFIXO Evidence Report",reportHtmlDocument(text));
+   status.textContent=tr("Android print screen opened. Choose Save as PDF and select a destination.","تم فتح شاشة الطباعة في Android. اختر حفظ كملف PDF ثم حدد مكان الحفظ.");
+   return;
+  }
+  const reportScreen=document.getElementById("report");
+  const screens=[...document.querySelectorAll(".screen")];
+  const previousHidden=screens.map(screen=>[screen,screen.hidden]);
+  const details=document.getElementById("evidenceDisclosure");
+  const previousDetailsOpen=details?details.open:false;
+  screens.forEach(screen=>{screen.hidden=screen!==reportScreen;});
+  if(details)details.open=true;
+  document.body.classList.add("print-report");
+  const cleanup=()=>{
+   document.body.classList.remove("print-report");
+   previousHidden.forEach(([screen,hidden])=>{screen.hidden=hidden;});
+   if(details)details.open=previousDetailsOpen;
+  };
+  window.addEventListener("afterprint",cleanup,{once:true});
+  status.textContent=tr("Browser print dialog opened. Choose Save as PDF and select a destination. The PDF is not confirmed saved until you complete that dialog.","تم فتح نافذة الطباعة في المتصفح. اختر حفظ كملف PDF وحدد مكان الحفظ. لن نؤكد الحفظ إلا بعد إكمال النافذة.");
+  window.print();
+  setTimeout(cleanup,3000);
  }catch(error){status.textContent=tr("PDF export failed: ","فشل تصدير PDF: ")+(error.message||"");}
 });
 
