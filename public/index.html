@@ -1722,7 +1722,7 @@ setInterval(updateSiteToday, 60000);
   function renderSafeReport(data,url,localResult){
     safeReport.replaceChildren();safeReport.style.display="block";
     const title=document.createElement("h2");setSafeText(title,"VIRIFIXO SafeLink Report","تقرير فحص الروابط من VIRIFIXO");safeReport.appendChild(title);
-    const cert=document.createElement("p");cert.className="muted";cert.textContent=safeLanguageValue("Certificate: VF-SL-"+Date.now().toString(36).toUpperCase()+" | الشهادة: VF-SL-"+Date.now().toString(36).toUpperCase());safeReport.appendChild(cert);
+    const cert=document.createElement("p");cert.className="muted";const certId="VF-SL-"+Date.now().toString(36).toUpperCase();cert.textContent=safeLanguageValue("Certificate: "+certId+" | الشهادة: "+certId);safeReport.appendChild(cert);
     const status=document.createElement("h3");
     const labels={
       PHISH_CONFIRMED:["ACTIVE VERIFIED PHISHING RECORD","سجل تصيد موثق ونشط حالياً"],
