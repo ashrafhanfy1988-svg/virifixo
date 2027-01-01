@@ -4,7 +4,7 @@ This note records the intended Android report contract on the isolated report-re
 
 ## First-view categories
 
-The report presents seven independent categories:
+The report's full evidence model contains seven independent categories:
 
 1. Audio
 2. Visual content
@@ -14,7 +14,9 @@ The report presents seven independent categories:
 6. Hacker / account or device intrusion (explicitly NOT CHECKED; no hacker identity claim)
 7. Public source / publisher details
 
-The first-view category count is seven. An unperformed or unsupported check must remain neutral and display an explicit unknown / not checked state. It must never be converted to “safe”, “original”, or “verified”.
+Each report shows the categories relevant to the selected input rather than forcing unrelated checks into every report. For example, local image reports omit audio and link checks; local video reports omit link checks. Malware and hacker/account/device intrusion remain visible as explicit NOT SCANNED / NOT CHECKED states. YouTube and standalone URL/QR reports use the complete category set, with non-applicable categories identified as such.
+
+An unperformed or unsupported check must remain neutral and display an explicit unknown / not checked state. It must never be converted to “safe”, “original”, or “verified”.
 
 ## Current capability boundaries
 
