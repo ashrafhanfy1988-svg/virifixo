@@ -80,6 +80,22 @@ jobs:
           PY
           grep -A4 'val architectures' library/build.gradle.kts
 
+      - name: Use preinstalled Java without Foojay toolchain resolver
+        working-directory: c2pa-android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("settings.gradle.kts")
+          s = p.read_text()
+          pattern = r'(?m)^plugins\\s*\\{\\s*id\\("org\\.gradle\\.toolchains\\.foojay-resolver-convention"\\)\\s*version\\s*"1\\.0\\.0"\\s*\\}\\s*'
+          updated, count = re.subn(pattern, "", s, count=1)
+          if count != 1:
+              raise SystemExit("Expected Foojay resolver plugin block was not found exactly once")
+          p.write_text(updated)
+          print("Removed optional Foojay resolver; CI uses the already-installed Temurin Java 17")
+          PY
+
       - name: Build C2PA AAR
         working-directory: c2pa-android
         run: make library
