@@ -13,6 +13,7 @@
  $("qrImage").addEventListener("change",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;qrResult.replaceChildren();qrResult.hidden=true;});
 
  $("safeLinkAnalyze").addEventListener("click",()=>{
+  if(typeof window.VIRIFIXOStartNewReport==="function")window.VIRIFIXOStartNewReport();
   safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
   const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
   if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");return;}
@@ -43,6 +44,8 @@
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
  }
  $("qrAnalyze").addEventListener("click",()=>{
+  const preserveQrImage=!!(window.VIRIFIXOReportData&&window.VIRIFIXOReportData.qrImage);
+  if(typeof window.VIRIFIXOStartNewReport==="function")window.VIRIFIXOStartNewReport(preserveQrImage?["qrImage"]:[]);
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
@@ -52,6 +55,7 @@
   setText(qrStatus,"Reviewed locally. No data was sent and no link was opened. | تمت المراجعة محلياً دون إرسال بيانات أو فتح روابط.");notifyReport("QR Shield");
  });
  $("qrScanImage").addEventListener("click",async()=>{
+  if(typeof window.VIRIFIXOStartNewReport==="function")window.VIRIFIXOStartNewReport();
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
