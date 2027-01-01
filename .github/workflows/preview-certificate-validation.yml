@@ -1,0 +1,71 @@
+name: Preview certificate regression
+
+on:
+  push:
+    branches:
+      - ux/instant-trust-first-report-2026-12-26
+    paths:
+      - "public/index.html"
+      - ".github/workflows/preview-certificate-validation.yml"
+  pull_request:
+    paths:
+      - "public/index.html"
+      - ".github/workflows/preview-certificate-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-preview-certificate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse inline JavaScript and assert review safeguards
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const vm = require("node:vm");
+          const assert = require("node:assert/strict");
+          const html = fs.readFileSync("public/index.html", "utf8");
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+            .map(match => match[1])
+            .filter(script => script.trim());
+          assert.ok(scripts.length > 0, "Expected inline JavaScript");
+          const source = scripts.join("\n");
+          new vm.Script(source, { filename: "virifixo-preview-inline.js" });
+          for (const text of [
+            "YouTube Public Metadata Review",
+            "WARNING — VIDEO SAFETY NOT VERIFIED",
+            "VIRUS / MALWARE",
+            "HACKER / ACCOUNT COMPROMISE",
+            "AI-MADE / MANIPULATED",
+            "FORMAT CHECK ONLY",
+            "Review ID | رقم المراجعة",
+            "A warning certificate was created",
+            "NOT RETRIEVED",
+            "Description disclosure review | مراجعة إفصاح الوصف",
+            "Show full YouTube description | عرض وصف YouTube كاملاً",
+            'const reportLang = document.documentElement.lang === "ar" ? "ar" : "en"',
+            'const reportDir = reportLang === "ar" ? "rtl" : "ltr"',
+            'id="standaloneReport" lang="${reportLang}" dir="${reportDir}"',
+            "printCertificate"
+          ]) assert.ok(html.includes(text), "Missing expected review content: " + text);
+          assert.match(source, /Object\.entries\(evidenceData\)/);
+          assert.match(source, /previewWindow\.print\(\)/);
+          const helperMatch = source.match(/function reviewYoutubeDescriptionDisclosure\(value\) \{[\s\S]*?\n\}/);
+          assert.ok(helperMatch, "Description disclosure helper must exist");
+          const context = { displayValue: value => value };
+          vm.runInNewContext(helperMatch[0], context);
+          const review = context.reviewYoutubeDescriptionDisclosure;
+          assert.match(review("Arabic recitation by Mahmoud Khalil Al-Husary").en, /No explicit AI-use disclosure phrase/);
+          assert.match(review("AI-generated synthetic voice").en, /Possible AI-use disclosure wording/);
+          assert.match(review("هذا الفيديو مولد بالذكاء الاصطناعي").ar, /عُثر على عبارات/);
+          assert.match(review("Not available | غير متوفر").ar, /الوصف غير متاح/);
+          assert.match(review("Not publicly available | غير متاح علنياً").ar, /الوصف غير متاح/);
+          console.log("Preview review source and description-disclosure validation passed.");
+          NODE
