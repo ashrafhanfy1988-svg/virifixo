@@ -30,10 +30,10 @@ An unperformed or unsupported check must remain neutral and display an explicit 
 
 ## CI recheck — 1 January 2027
 
-The latest PR workflow run #53166770525 completed successfully against head commit `67bd3d29c80b1d25441ee9e0c01e9e09ef7d18ff`.
+The latest completed PR workflow run #53168056468 passed against head commit `1dfd81844af310a22fb834505a6de179c2e33a57`.
 
 - JavaScript syntax and backend/Android API integration validation passed.
-- `npm test --prefix mobile` passed, including the report-first-screen regression suite.
+- `npm test --prefix mobile`: 92 tests passed, 0 failed. This includes the Android report contract, website YouTube/image/video security summaries, website new-check isolation, image EXIF-failure fallback, and inline website JavaScript syntax.
 - JPEG EXIF parser tests passed.
 - `npm audit --audit-level=high` reported zero vulnerabilities.
 - Android debug APK build, package identity check, checksum generation, persistent signing check and artifact upload passed.
@@ -42,13 +42,27 @@ The latest PR workflow run #53166770525 completed successfully against head comm
 - APK size: 4,895,491 bytes (under the 8 MB build budget).
 - APK SHA-256: `6e0fc5c4d8f93f97c264cc04b4560631d9206556a71eae289ec99dae12465d30`.
 - Signing certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`, matched the configured persistent upload certificate.
-- Internal artifact: `virifixo-android-debug` (GitHub Actions artifact ID `18413155965`).
+- Internal artifact: `virifixo-android-debug` (GitHub Actions artifact ID `18412987210`).
 
-Workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53166770525
+Workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53168056468
+
+## Website report work and preview
+
+The isolated branch now adds the same explicit security-status approach to the website:
+
+- YouTube reports lead with status cards for audio, visual content, AI/deepfake, viruses/malware, link/phishing, hacker/intrusion and public source.
+- Local image reports show image, AI, malware, hacker, audio, link and source states; EXIF failure still produces a report and is not misreported as “no metadata”.
+- Local video files now have a report action and a local-only metadata report, with audio/video/AI/malware/hacker/source limits clearly stated.
+- Starting a YouTube check clears the old local-media report; selecting local media clears the old YouTube report; New Check clears both.
+
+A separate free static preview was created for this branch and is live:
+https://virifixo-report-preview-20270101.onrender.com
+
+Render service: `srv-dcrtgknlot8c738chsvg`; deployed commit: `1dfd81844af310a22fb834505a6de179c2e33a57`. The existing desktop preview and production services were not changed.
 
 ## Remaining acceptance checks
 
-CI does not replace physical-device or user-facing acceptance. Before this candidate can be considered presentation-ready, review the new 1.2.3 build on the Samsung Galaxy A16, including Arabic/English report labels, report isolation after New Check, and saving/reopening/printing the unified PDF report. Earlier device tests were performed on version 1.2.0 and do not by themselves certify this newer candidate. Confirm the live preview is not being mistaken for this branch: the Render desktop preview currently tracks `ux/instant-trust-first-report-2026-12-26`, not this report branch.
+CI and the live page fetch do not replace manual interaction testing. Before calling this candidate presentation-ready, review the website preview and the new 1.2.3 APK on the Samsung Galaxy A16, including Arabic/English labels, YouTube result display, image and video report creation, New Check isolation, and saving/reopening/printing the PDF report. Earlier device tests were performed on version 1.2.0 and do not by themselves certify this newer candidate.
 
 ## Change-control
 
