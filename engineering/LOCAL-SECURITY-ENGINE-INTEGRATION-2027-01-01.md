@@ -132,7 +132,7 @@ The official Content Authenticity Initiative Android project provides Kotlin/JNI
 
 The feature must distinguish: valid manifest/signature; invalid or tampered manifest; no manifest; unsupported format; and verification error. A valid C2PA manifest can provide signed provenance assertions, but it does not prove that every statement is truthful and does not detect AI-generated media in general. No manifest must never be treated as evidence of AI generation or manipulation.
 
-The C2PA Android project is Apache-2.0 according to its repository metadata. Do not add a remote runtime service or signing server for this read-only verification feature. Build/pin the library locally and run all parsing/validation on the selected file on-device. Signing and remote signing capabilities are out of scope.
+The C2PA Android project is dual-licensed Apache-2.0 OR MIT according to its source headers and repository license files. Do not add a remote runtime service or signing server for this read-only verification feature. Build/pin the library locally and run all parsing/validation on the selected file on-device. Signing and remote signing capabilities are out of scope.
 
 
 ## Observed build result — 2027-01-01
@@ -171,3 +171,24 @@ The Android/Bionic ARM64 build is now reproducible in the pinned Termux builder 
 - Workflow run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53155743722
 - Artifact ID: `18407728699`
 - SHA-256 of uploaded ZIP (GitHub artifact digest): `002dc55adcf2adbd1cba5b6744730a3c24a59aec8df8a9b5ef4bccf2b79e2356`
+
+
+## C2PA Android release size and integration review — 2027-01-01
+The official repository has a published immutable release `0.1.2` (2026-11-25). Its release asset `c2pa-release.aar` is 37,426,404 bytes (about 35.7 MiB). This is the AAR archive size, not the measured VIRIFIXO APK size; ABI filtering and build shrinking may change the final app delta, so a dedicated build measurement is still required.
+
+The pinned release build configuration reports:
+- `minSdk = 28` (Android 9+); the user's Android 16 device meets this minimum.
+- Native ABI filters include arm64-v8a, armeabi-v7a, x86, and x86_64.
+- Native C2PA Rust version pinned by the release: `v0.92.2`.
+- Dependencies include AndroidX core/appcompat, Material, biometric, Kotlin coroutines/serialization, OkHttp, JNA AAR, and BouncyCastle libraries.
+- The project supports manifest reading/validation as well as creation/signing. VIRIFIXO would use read-only manifest inspection only; no signing service, remote signer, or credential flow is needed.
+- Source headers and repository license files identify dual licensing under Apache-2.0 OR MIT, rather than Apache-2.0 alone.
+
+### C2PA decision
+C2PA remains the most concrete provenance candidate, but the published AAR is large and bundles multiple ABI variants plus a broad dependency set. Do not add the full AAR to the compact VIRIFIXO APK without a size-reduced arm64-only build and measured APK delta. Investigate whether a read-only/minimal arm64 native build can exclude signing, UI, biometric, and other unused layers while retaining signature/manifest validation. If that cannot be done reproducibly with acceptable size and offline behavior, keep C2PA as a later optional module rather than expanding the core APK.
+
+References:
+- https://github.com/contentauth/c2pa-android/releases/tag/0.1.2
+- https://github.com/contentauth/c2pa-android/blob/0.1.2/library/build.gradle.kts
+- https://github.com/contentauth/c2pa-android/blob/0.1.2/library/gradle.properties
+- https://github.com/contentauth/c2pa-android/blob/0.1.2/library/src/main/kotlin/org/contentauth/c2pa/C2PA.kt
