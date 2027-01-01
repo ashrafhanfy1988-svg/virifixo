@@ -1198,7 +1198,7 @@ async function analyzeExif(file) {
 }
 
 // إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file) {
+function buildImageVerificationReport(file, exifReadSucceeded = true) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1217,7 +1217,7 @@ function buildImageVerificationReport(file) {
     "File Size | حجم الملف": bytes(file.size),
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Image Dimensions | أبعاد الصورة": selectedImageDimensions ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px" : "Not available | غير متوفر",
-    "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
+    "EXIF Analysis | نتيجة تحليل EXIF": !exifReadSucceeded ? "EXIF analysis failed; no metadata conclusion was drawn | تعذر تحليل EXIF؛ لم يتم استنتاج نتيجة للبيانات الوصفية" : exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
   };
   Object.entries(reportData).concat(Object.entries(exif)).forEach(([key, value]) => {
     const item = document.createElement("div"); item.className = "item";
@@ -1280,13 +1280,13 @@ $("analyzeImage").addEventListener("click", async () => {
       return;
     }
     const ok = await analyzeExif(selectedImageFile);
+    buildImageVerificationReport(selectedImageFile, ok);
+    $("imageReportTitle").textContent = "Image Verification Report | تقرير التحقق من الصورة";
     if (ok) {
-      buildImageVerificationReport(selectedImageFile);
-      $("imageReportTitle").textContent = "Image Verification Report | تقرير التحقق من الصورة";
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
-      button.textContent = "Try Again | إعادة المحاولة";
+      button.textContent = "Report ready — retry EXIF | التقرير جاهز — أعد EXIF";
     }
   } finally {
     button.disabled = false;
