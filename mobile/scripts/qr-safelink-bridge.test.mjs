@@ -88,7 +88,7 @@ test("preserves a QR BLOCK verdict when SafeLink rejects the same private destin
 
 test("real analyzers agree on a recognized public HTTPS domain",()=>{
  const result=analyze("https://www.microsoft.com/",qrShield,safeLinkAnalyzer);
- assert.equal(result.qr.type,"WEB_URL");
+ assert.equal(result.qr.type,"HTTPS_URL");
  assert.equal(result.safeLink.verdict,"NO_OBVIOUS_FLAGS");
  assert.equal(result.combinedVerdict,"NO_OBVIOUS_FLAGS");
 });
@@ -113,4 +113,22 @@ test("preserves a QR BLOCK verdict when SafeLink is unavailable",()=>{
  const result=analyze("http://127.0.0.1",qrAnalyzer(webQr({verdict:"BLOCK"})),null);
  assert.equal(result.combinedVerdict,"BLOCK");
  assert.match(result.safeLinkError,/unavailable/i);
+});
+
+test("plain text QR payload is explicitly classified and does not invoke SafeLink",()=>{
+ const result=analyze("Meeting at 10:00",qrShield,safeLinkAnalyzer);
+ assert.equal(result.qr.type,"PLAIN_TEXT");
+ assert.equal(result.combinedVerdict,"REVIEW");
+ assert.equal(result.safeLink,null);
+});
+test("explicit HTTPS QR payload uses HTTPS_URL and is reviewed by SafeLink",()=>{
+ const result=analyze("https://example.com/",qrShield,safeLinkAnalyzer);
+ assert.equal(result.qr.type,"HTTPS_URL");
+ assert.equal(result.safeLink.hostname,"example.com");
+ assert.equal(result.combinedVerdict,"NO_OBVIOUS_FLAGS");
+});
+test("explicit HTTP QR payload is classified separately from HTTPS",()=>{
+ const result=analyze("http://example.com/",qrShield,safeLinkAnalyzer);
+ assert.equal(result.qr.type,"HTTP_URL");
+ assert.equal(result.combinedVerdict,"CAUTION");
 });

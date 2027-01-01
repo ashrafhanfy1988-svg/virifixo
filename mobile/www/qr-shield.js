@@ -199,19 +199,20 @@
     let url;
     try { url = new URL(payload); }
     catch {
-      return {ok:true,type:"UNKNOWN_TEXT",verdict:"REVIEW",indicators:["The payload is not a recognized web URL or supported QR data format. Do not open or execute it automatically. | المحتوى ليس رابط ويب معروفاً أو صيغة QR مدعومة؛ لا تفتحه أو تنفذه تلقائياً."]};
+      return {ok:true,type:"PLAIN_TEXT",verdict:"REVIEW",indicators:["Plain text was detected; it is not a recognized web URL or supported QR data format. Do not open or execute it automatically. | تم التعرف على نص عادي؛ وليس رابط ويب معروفاً أو صيغة QR مدعومة. لا تفتحه أو تنفذه تلقائياً."]};
     }
 
     const scheme = url.protocol.toLowerCase();
     if (scheme !== "https:" && scheme !== "http:") {
       return {ok:true,type:"NON_WEB_SCHEME",verdict:"BLOCK",indicators:["This QR payload uses a non-web or executable URI scheme ("+scheme+"). Do not launch it automatically. | يستخدم الرمز مخطط URI غير مخصص للويب أو قابلاً لتنفيذ إجراء؛ لا تشغله تلقائياً."]};
     }
+    const urlType = scheme === "https:" ? "HTTPS_URL" : "HTTP_URL";
     if (url.username || url.password) {
-      return {ok:true,type:"WEB_URL",verdict:"HIGH_RISK",host:url.hostname,indicators:["The URL embeds credentials before the host name. This can disguise the actual destination. | يحتوي الرابط بيانات اعتماد مضمّنة قد تخفي الوجهة الحقيقية."]};
+      return {ok:true,type:urlType,verdict:"HIGH_RISK",host:url.hostname,indicators:["The URL embeds credentials before the host name. This can disguise the actual destination. | يحتوي الرابط بيانات اعتماد مضمّنة قد تخفي الوجهة الحقيقية."]};
     }
     const host = normalizeHost(url.hostname);
     if (!host || isPrivateHost(host)) {
-      return {ok:true,type:"WEB_URL",verdict:"BLOCK",host,indicators:["The URL points to a local or private host. Do not open it unless you understand the intended local network action. | يشير الرابط إلى مضيف محلي أو خاص؛ لا تفتحه إلا إذا كنت تفهم الإجراء المقصود على الشبكة المحلية."]};
+      return {ok:true,type:urlType,verdict:"BLOCK",host,indicators:["The URL points to a local or private host. Do not open it unless you understand the intended local network action. | يشير الرابط إلى مضيف محلي أو خاص؛ لا تفتحه إلا إذا كنت تفهم الإجراء المقصود على الشبكة المحلية."]};
     }
 
     const indicators = [];
@@ -276,7 +277,7 @@
       if (verdict === "REVIEW") verdict = "SENSITIVE";
     }
     if (!indicators.length) indicators.push("A web URL was identified. Its reputation and destination content have not been checked. | تم التعرف على رابط ويب، لكن لم يتم فحص سمعته أو محتوى وجهته.");
-    return {ok:true,type:"WEB_URL",verdict,host,protocol:scheme,indicators,sensitive:sensitiveToken || verdict==="SENSITIVE"};
+    return {ok:true,type:urlType,verdict,host,protocol:scheme,indicators,sensitive:sensitiveToken || verdict==="SENSITIVE"};
   }
 
   return { analyzePayload };

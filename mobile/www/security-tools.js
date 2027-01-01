@@ -7,16 +7,19 @@
   const p=document.createElement("p"),b=document.createElement("strong");
   b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));parent.appendChild(p);
  }
- function notifyReport(source){window.dispatchEvent(new CustomEvent("virifixo:analysis-complete",{detail:{source}}));}
+ function notifyReportStart(source,extra={}){window.dispatchEvent(new CustomEvent("virifixo:analysis-start",{detail:{source,...extra}}));}
+ function notifyReport(source){window.dispatchEvent(new CustomEvent("virifixo:analysis-complete",{detail:{source,checkedAt:new Date().toISOString()}}));}
+ const isWebUrlType=type=>type==="HTTPS_URL"||type==="HTTP_URL"||type==="WEB_URL";
  $("safeLinkUrl").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;safeResult.replaceChildren();safeResult.hidden=true;});
- $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;qrResult.replaceChildren();qrResult.hidden=true;});
+ $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.qr=null;window.VIRIFIXOReportData.qrImage=null;}qrResult.replaceChildren();qrResult.hidden=true;});
  $("qrImage").addEventListener("change",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;qrResult.replaceChildren();qrResult.hidden=true;});
 
  $("safeLinkAnalyze").addEventListener("click",()=>{
+  notifyReportStart("SafeLink");
   safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
   const raw=$("safeLinkUrl").value.trim(),analyzer=window.VIRIFIXOSafeLinkAnalyzer;
-  if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");return;}
-  if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");return;}
+  if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["Result: ERROR — no URL was entered."];notifyReport("SafeLink");return;}
+  if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["Result: ERROR — local analyzer unavailable."];notifyReport("SafeLink");return;}
   try{
    const data=analyzer.analyze(raw);
    window.VIRIFIXOReportData.safeLink=["Verdict: "+data.verdict,"Checked at: "+new Date().toISOString(),"Indicator score (not probability): "+data.score+"/100","Host: "+data.hostname,"Summary: "+data.message,...data.flags.map(f=>f.code+": "+f.detail),...data.limitations.map(x=>"Limit: "+x)];
@@ -39,7 +42,7 @@
   addLine(qrResult,"Type | النوع",data.type||"UNKNOWN");
   addLine(qrResult,"Verdict | التقييم",data.verdict||"REVIEW");
   if(data.host)addLine(qrResult,"Host | النطاق",data.host);
-  if(data.type==="WEB_URL"){
+  if(isWebUrlType(data.type)){
    addLine(qrResult,"Extracted URL domain | اسم نطاق الرابط المستخرج",linkReview&&linkReview.extractedUrlDomain||data.host||"NOT AVAILABLE");
    addLine(qrResult,"SafeLink local verdict | نتيجة SafeLink المحلية",linkReview&&linkReview.safeLink?linkReview.safeLink.verdict:"NOT COMPLETED");
    addLine(qrResult,"Combined QR / SafeLink verdict | النتيجة المجمعة",linkReview&&linkReview.combinedVerdict||"REVIEW");
@@ -54,10 +57,12 @@
   if(data.sensitive)addLine(qrResult,"Privacy | الخصوصية","Sensitive content detected; values are not displayed. | تم رصد بيانات حساسة دون عرض قيمها.");
  }
  $("qrAnalyze").addEventListener("click",()=>{
+  const preserveQrImage=window.VIRIFIXOReviewingDecodedQr===true;window.VIRIFIXOReviewingDecodedQr=false;
+  notifyReportStart("QR Shield",{preserveQrImage});
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData){window.VIRIFIXOReportData.qr=null;window.VIRIFIXOReportData.safeLink=null;}
   const payload=$("qrPayload").value;
   const analyzer=window.VIRIFIXOQrShield;
-  if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");return;}
+  if(!analyzer){setText(qrStatus,"QR analyzer unavailable. | أداة تحليل QR غير متاحة.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=["Result: ERROR — QR analyzer unavailable."];notifyReport("QR Shield");return;}
   const bridge=window.VIRIFIXOQrSafeLinkBridge;
   let review;
   try{review=bridge?bridge.analyze(payload,analyzer,window.VIRIFIXOSafeLinkAnalyzer):{qr:analyzer.analyzePayload(payload),safeLink:null,combinedVerdict:"REVIEW",extractedUrlDomain:null,externalReputation:{status:"NOT_CONNECTED",performed:false}};}
@@ -65,7 +70,7 @@
   const result=review.qr;renderQr(result,review);
   if(window.VIRIFIXOReportData){
    const lines=["Type: "+(result.type||"UNKNOWN"),"Verdict: "+(result.verdict||"REVIEW"),"Checked at: "+new Date().toISOString()];
-   if(result.type==="WEB_URL"){
+   if(isWebUrlType(result.type)){
     lines.push("Extracted URL domain: "+(review.extractedUrlDomain||result.host||"NOT AVAILABLE"));
     lines.push("SafeLink local verdict: "+(review.safeLink?review.safeLink.verdict:"NOT COMPLETED"));
     if(review.safeLinkError)lines.push("SafeLink local status: ERROR — "+review.safeLinkError);
@@ -76,9 +81,10 @@
    lines.push(...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened.");
    window.VIRIFIXOReportData.qr=lines;
   }
-  const statusMessage=result.type==="WEB_URL"&&!review.safeLink?"QR Shield completed locally, but SafeLink did not complete. The combined result remains at least REVIEW; no URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR محلياً لكن SafeLink لم يكتمل؛ تظل النتيجة المجمعة REVIEW على الأقل. لم يُرسل الرابط ولم يُفتح.":result.type==="WEB_URL"?"QR Shield and SafeLink URL-text analysis completed locally. No URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR وSafeLink محلياً دون إرسال الرابط أو فتحه.":"QR Shield completed locally. SafeLink is not applicable to this QR content. No data was uploaded or action launched. | اكتمل تحليل QR محلياً؛ لا ينطبق SafeLink على هذا المحتوى. لم يتم رفع البيانات أو تنفيذ أي إجراء.";setText(qrStatus,statusMessage);notifyReport("QR Shield");
+  const statusMessage=isWebUrlType(result.type)&&!review.safeLink?"QR Shield completed locally, but SafeLink did not complete. The combined result remains at least REVIEW; no URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR محلياً لكن SafeLink لم يكتمل؛ تظل النتيجة المجمعة REVIEW على الأقل. لم يُرسل الرابط ولم يُفتح." :isWebUrlType(result.type)?"QR Shield and SafeLink URL-text analysis completed locally. No URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR وSafeLink محلياً دون إرسال الرابط أو فتحه.":"QR Shield completed locally. SafeLink is not applicable to this QR content. No data was uploaded or action launched. | اكتمل تحليل QR محلياً؛ لا ينطبق SafeLink على هذا المحتوى. لم يتم رفع البيانات أو تنفيذ أي إجراء.";setText(qrStatus,statusMessage);notifyReport("QR Shield");
  });
  $("qrScanImage").addEventListener("click",async()=>{
+  notifyReportStart("QR image");
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
@@ -101,7 +107,7 @@
    const select=document.createElement("select");select.style.cssText="width:100%;padding:12px;margin-top:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px";
    decoded.payloads.forEach((payload,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="QR "+(index+1)+" — payload hidden for privacy | تم إخفاء المحتوى للخصوصية";select.appendChild(option);});
    const review=document.createElement("button");review.type="button";review.className="primary";review.textContent="Review selected code locally | فحص الرمز المحدد محلياً";
-   review.addEventListener("click",()=>{$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
+   review.addEventListener("click",()=>{window.VIRIFIXOReviewingDecodedQr=true;$("qrPayload").value=decoded.payloads[Number(select.value)];$("qrAnalyze").click();});
    qrResult.append(select,review);
    if(decoded.oversizedCount||decoded.skippedCount||decoded.truncated){
     const note=document.createElement("p");note.textContent="Coverage note: "+(decoded.oversizedCount||0)+" oversized code(s) were excluded; "+(decoded.skippedCount||0)+" additional code(s) were skipped by the review limit. Inspect the original image again in smaller sections if needed. | ملاحظة التغطية: تم استبعاد "+(decoded.oversizedCount||0)+" رمزاً لتجاوز الحجم، وتخطي "+(decoded.skippedCount||0)+" رمز إضافي بسبب حد الفحص. افحص الصورة الأصلية على أجزاء أصغر عند الحاجة.";qrResult.appendChild(note);

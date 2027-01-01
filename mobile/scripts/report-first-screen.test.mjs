@@ -58,7 +58,9 @@ test("each new check clears stale results from other media and security sections
   assert.match(app, /function clearReportExcept\(keep\)/);
   assert.match(app, /clearReportExcept\("youtube"\);beginReport\(\)/);
   assert.match(app, /clearReportExcept\("media"\);beginReport\(\)/);
-  assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?\["qr","qrImage"\]:source==="QR image"\?"qrImage":null/);
+  assert.match(app, /addEventListener\("virifixo:analysis-start"/);
+  assert.match(app, /detail\.preserveQrImage===true\?\["qrImage"\]:\[\]/);
+  assert.match(app, /addEventListener\("virifixo:analysis-complete"/);
   assert.match(app, /Account compromise is not checked or monitored/);
 });
 

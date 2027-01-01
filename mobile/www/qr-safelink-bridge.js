@@ -11,7 +11,7 @@
   if(!qrAnalyzer||typeof qrAnalyzer.analyzePayload!=="function")throw new Error("QR Shield analyzer is unavailable.");
   const qr=qrAnalyzer.analyzePayload(payload);
   if(!qr||typeof qr!=="object")throw new Error("QR Shield returned an invalid result.");
-  const isWebUrl=!!(qr.ok&&qr.type==="WEB_URL");
+  const isWebUrl=!!(qr.ok&&["HTTPS_URL","HTTP_URL","WEB_URL"].includes(qr.type));
   let safeLink=null,safeLinkError=null,combinedVerdict=normalizedVerdict(qr.verdict);
   if(isWebUrl){
    if(!safeLinkAnalyzer||typeof safeLinkAnalyzer.analyze!=="function"){
