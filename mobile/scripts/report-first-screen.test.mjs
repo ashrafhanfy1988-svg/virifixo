@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../www/index.html", import.meta.url), "utf8");
+const website = readFileSync(new URL("../../public/index.html", import.meta.url), "utf8");
 
 test("YouTube-only report leads with the actual scope of the check", () => {
   assert.match(app, /PUBLIC VIDEO METADATA ONLY — SAFETY AND AUTHENTICITY NOT VERIFIED/);
@@ -142,4 +143,32 @@ test("local video reports list audio and video-relevant pending checks", () => {
 test("EXIF embedded dates are explicitly described as unverified", () => {
   assert.match(app, /EXIF observations \(unverified metadata; embedded dates do not prove capture date\)/);
   assert.match(app, /EXIF date\/time is device-supplied metadata and was not independently verified as the original capture date/);
+});
+
+
+test("website YouTube and local image reports show explicit virus, hacker, AI, and source statuses", () => {
+  assert.match(website, /function renderSecuritySummary\(containerId, kind, isChannel = false\)/);
+  assert.match(website, /VIRUSES \/ MALWARE \| الفيروسات والبرمجيات الضارة/);
+  assert.match(website, /HACKER \/ INTRUSION \| الهاكر والاختراق/);
+  assert.match(website, /NOT SCANNED \| لا يتم الفحص/);
+  assert.match(website, /NOT CHECKED \| لم يتم الفحص/);
+  assert.match(website, /PUBLIC METADATA ONLY \| بيانات عامة فقط/);
+  assert.match(website, /renderSecuritySummary\("reportSecuritySummary", "youtube"/);
+  assert.match(website, /renderSecuritySummary\("imageSecuritySummary", "image"\)/);
+});
+
+test("website local video can create a report with video-specific pending checks", () => {
+  assert.match(website, /function buildVideoVerificationReport\(file\)/);
+  assert.match(website, /renderSecuritySummary\("imageSecuritySummary", "video"\)/);
+  assert.match(website, /Create Video Report \| إنشاء تقرير الفيديو/);
+  assert.match(website, /selectedVideoMetadata = \{duration:video\.duration,width:video\.videoWidth,height:video\.videoHeight\}/);
+  assert.match(website, /The selected video's audio track was not analyzed/);
+  assert.match(website, /The video was previewed locally; its full visual content was not analyzed/);
+});
+
+test("website inline JavaScript parses without executing browser code", () => {
+  const scripts = [...website.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1]).filter(script => script.trim());
+  assert.ok(scripts.length > 0, "expected an inline website script");
+  assert.doesNotThrow(() => new Function(scripts[scripts.length - 1]));
 });
