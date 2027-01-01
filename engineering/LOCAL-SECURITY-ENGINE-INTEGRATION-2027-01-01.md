@@ -192,3 +192,9 @@ References:
 - https://github.com/contentauth/c2pa-android/blob/0.1.2/library/build.gradle.kts
 - https://github.com/contentauth/c2pa-android/blob/0.1.2/library/gradle.properties
 - https://github.com/contentauth/c2pa-android/blob/0.1.2/library/src/main/kotlin/org/contentauth/c2pa/C2PA.kt
+
+
+## Additional reproducibility and provenance checks
+- The downloaded ClamAV CI artifact ZIP was independently hashed in the working environment. Its SHA-256 matched the GitHub artifact digest exactly: `002dc55adcf2adbd1cba5b6744730a3c24a59aec8df8a9b5ef4bccf2b79e2356`.
+- The extracted package's dynamic library paths were inspected directly. The RUNPATH dependency on `/data/data/com.termux/files/usr/lib` confirms the need for a dedicated application-sandbox relink/rebuild rather than copying the Termux package as-is.
+- The official C2PA Android 0.1.2 release's AAR asset is 37,426,404 bytes. Its library build configuration includes four ABIs and dependencies such as JNA AAR, BouncyCastle, OkHttp, AndroidX, and Material. The published AAR size is not the final VIRIFIXO APK delta; however, it is a clear size risk against the 8 MB compact-app target. An arm64-only read-only build and measured APK delta would be required before any integration decision.
