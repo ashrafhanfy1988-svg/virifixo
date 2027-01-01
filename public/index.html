@@ -198,6 +198,9 @@ input[type="file"] { cursor:pointer; }
 .certificate-banner h3{margin:8px 0;color:#ffe09a;font-size:clamp(17px,2.4vw,22px);line-height:1.5}
 .certificate-banner p{margin:7px 0 0;color:#e2d8bd;line-height:1.8}
 .certificate-banner .certificate-meta{font-size:12px;color:#c5d1e0;overflow-wrap:anywhere}
+.youtube-description-evidence details>summary{cursor:pointer;color:var(--light);font-weight:700;padding:5px 0}
+.youtube-description-evidence .report-value{white-space:pre-wrap;line-height:1.8}
+@media print{.youtube-description-evidence details:not([open])>.report-value{display:block!important}}
 .certificate-card{min-width:0}
 .certificate-card .certificate-state{display:block;font-weight:800;margin-top:5px}
 .certificate-card.warning .certificate-state{color:#ffd166}
@@ -599,9 +602,9 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </section>
 
 <section class="panel result" id="result" aria-labelledby="youtubeCertificateTitle">
-  <h2 id="youtubeCertificateTitle">🛡️ VIRIFIXO Video Review Certificate | شهادة مراجعة فيديو VIRIFIXO</h2>
+  <h2 id="youtubeCertificateTitle">🛡️ VIRIFIXO YouTube Public Metadata Review | مراجعة بيانات YouTube العامة</h2>
   <div class="certificate-banner" role="status" aria-live="polite">
-    <div class="certificate-kicker">VIRIFIXO REVIEW CERTIFICATE | شهادة مراجعة VIRIFIXO</div>
+    <div class="certificate-kicker">YOUTUBE PUBLIC METADATA REVIEW | مراجعة بيانات YouTube العامة</div>
     <h3 id="youtubeCertificateVerdict">WARNING — VIDEO SAFETY NOT VERIFIED | تحذير — لم يتم التحقق من سلامة الفيديو</h3>
     <p id="youtubeCertificateExplanation">Public YouTube metadata is not a malware, account-security, or AI-manipulation scan. | بيانات YouTube العامة ليست فحصاً للفيروسات أو أمان الحساب أو التلاعب بالذكاء الاصطناعي.</p>
     <p class="certificate-meta" id="youtubeCertificateMeta"></p>
@@ -702,6 +705,40 @@ function displayValue(value) {
   return decodeHtmlEntities(value);
 }
 
+function reviewYoutubeDescriptionDisclosure(value) {
+  const description = displayValue(value);
+  if (!description || description === "Not available | غير متوفر" ||
+      description === "Source data could not be retrieved | تعذر جلب البيانات من المصدر") {
+    return {
+      en: "Description unavailable; no disclosure review was possible.",
+      ar: "الوصف غير متاح؛ تعذرت مراجعة الإفصاح."
+    };
+  }
+  const patterns = [
+    {
+      en: "AI-related wording",
+      ar: "عبارات مرتبطة بالذكاء الاصطناعي",
+      regex: /\b(?:ai[\s-]?generated|generated\s+(?:with|by)\s+ai|made\s+with\s+ai|artificial\s+intelligence|deepfake|synthetic\s+voice|ai\s+voice|voice\s+clon(?:e|ing)|ai[- ]assisted)\b/i
+    },
+    {
+      en: "Arabic AI-related wording",
+      ar: "عبارات عربية مرتبطة بالذكاء الاصطناعي",
+      regex: /(?:مول[ّ]?د(?:ة)?|مصنوع|تم\s+إنشاؤه|تم\s+توليده|معدل|تم\s+تعديله).{0,45}(?:بالذكاء\s+الاصطناعي|ذكاء\s+اصطناعي)|(?:صوت|صورة|فيديو).{0,25}(?:اصطناعي|مولد|مولّدة)|(?:الذكاء\s+الاصطناعي).{0,35}(?:توليد|إنشاء|تعديل)/i
+    }
+  ];
+  const found = patterns.filter(item => item.regex.test(description));
+  if (found.length) {
+    return {
+      en: "Possible AI-use disclosure wording found: " + found.map(item => item.en).join(", ") + ". This is a text-only clue; review the wording in context. It does not establish that the media is AI-generated.",
+      ar: "عُثر على عبارات قد تشير إلى الإفصاح عن استخدام الذكاء الاصطناعي: " + found.map(item => item.ar).join("، ") + ". هذه إشارة نصية فقط وتتطلب مراجعة السياق، ولا تثبت أن الوسيط مولّد بالذكاء الاصطناعي."
+    };
+  }
+  return {
+    en: "No explicit AI-use disclosure phrase was found in the supplied description. This is not an AI detector and does not establish authenticity.",
+    ar: "لم يُعثر على عبارة صريحة تفيد باستخدام الذكاء الاصطناعي في الوصف المقدم. هذه ليست أداة لكشف AI ولا تثبت أصالة المحتوى."
+  };
+}
+
 function expireYoutubeReportIfNeeded() {
   if (!youtubeReportCreatedAt ||
       Date.now() - youtubeReportCreatedAt < YOUTUBE_REPORT_MAX_AGE_MS) {
@@ -746,7 +783,7 @@ function report(title, data, thumbnailUrl) {
       ? "Only public channel metadata was retrieved. This does not verify account ownership, account security, or the safety/authenticity of any video. | تم جلب بيانات القناة العامة فقط. هذا لا يثبت ملكية الحساب أو أمانه أو سلامة أي فيديو أو أصالته."
       : "The public channel data could not be retrieved. Account ownership and security remain unverified. | تعذر جلب بيانات القناة العامة. تظل ملكية الحساب وأمنه دون تحقق.");
   $("youtubeCertificateMeta").textContent =
-    "Certificate ID | رقم الشهادة: " + certificateId + " · Issued | تاريخ الإصدار: " + issuedAtText;
+    "Review ID | رقم المراجعة: " + certificateId;
 
   const quickChecks = [
     ["SAFETY", "السلامة", isVideoCheck ? (hasPublicMetadata ? "WARNING — NOT VERIFIED" : "NOT VERIFIED — CHECK FAILED") : "NOT ASSESSED", isVideoCheck ? (hasPublicMetadata ? "تحذير — لم يتم التحقق" : "لم يتم التحقق — تعذر الفحص") : "لم يتم التقييم",
@@ -814,25 +851,43 @@ function report(title, data, thumbnailUrl) {
         : "Channel source metadata could not be retrieved. | تعذر جلب بيانات مصدر القناة."),
     "Virus / malware scan | فحص الفيروسات والبرمجيات الضارة": "NOT PERFORMED. No antivirus or malware engine scanned the video or destination. | لم يتم التنفيذ. لم يفحص أي محرك مضاد للفيروسات الفيديو أو وجهته.",
     "Hacker / account compromise | الهاكر / اختراق الحساب": "NOT CHECKED. Public metadata cannot establish whether an account or device is compromised. | لم يتم التحقق. لا تثبت البيانات العامة ما إذا كان حساب أو جهاز مخترقاً.",
+    "Description disclosure review | مراجعة إفصاح الوصف": isVideoCheck
+      ? (() => {
+          const disclosure = reviewYoutubeDescriptionDisclosure(data.description);
+          return disclosure.en + " | " + disclosure.ar;
+        })()
+      : "Not applicable to a channel metadata check. | لا ينطبق على فحص بيانات القناة.",
     "AI-made / manipulated media detection | كشف المحتوى المصنوع أو المعدّل": isVideoCheck
       ? "NOT PERFORMED. No validated AI-generation, deepfake, or manipulation detector analyzed the video. | لم يتم التنفيذ. لم يحلل الفيديو أي محرك موثوق لكشف التوليد أو التزييف أو التلاعب."
       : "NOT APPLICABLE to a channel metadata check. | لا ينطبق على فحص بيانات القناة.",
     "Link / phishing reputation | سمعة الرابط والتصيد": "URL format and YouTube host validation only. No reputation, DNS, destination-page, or antivirus scan was performed. | تم التحقق من صيغة الرابط ونطاق YouTube فقط. لم يتم فحص السمعة أو DNS أو صفحة الوجهة أو الفيروسات.",
-    "Certificate issued | تاريخ إصدار الشهادة": issuedAtText
   };
   Object.entries(evidenceData).forEach(([key, value]) => {
     const item = document.createElement("div");
     item.className = "item";
     const strong = document.createElement("strong");
     strong.textContent = key + ": ";
-    const span = document.createElement("span");
-    span.textContent = displayValue(value);
-    item.append(strong, span);
+    if (key === "Description | الوصف") {
+      const details = document.createElement("details");
+      details.className = "youtube-description-evidence";
+      const summary = document.createElement("summary");
+      summary.textContent = "Show full YouTube description | عرض وصف YouTube كاملاً";
+      const description = document.createElement("p");
+      description.className = "report-value";
+      description.dir = "auto";
+      description.textContent = displayValue(value);
+      details.append(summary, description);
+      item.append(strong, details);
+    } else {
+      const span = document.createElement("span");
+      span.textContent = displayValue(value);
+      item.append(strong, span);
+    }
     $("report").appendChild(item);
   });
 
   $("reportTime").textContent =
-    "Certificate issued | تاريخ إصدار الشهادة: " + issuedAtText;
+    "Review generated | تاريخ إنشاء المراجعة: " + issuedAtText;
   $("result").scrollIntoView({behavior:"smooth"});
 }
 
@@ -853,11 +908,11 @@ function openVerificationReport() {
   standaloneReportWindow = previewWindow;
   previewWindow.document.open();
   previewWindow.document.write(`<!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VIRIFIXO Verification Report</title>
+<title>VIRIFIXO YouTube Public Metadata Review</title>
 <style>
   body{margin:0;padding:24px;background:#f4f7fb;color:#172033;font:15px/1.7 Arial,Tahoma,sans-serif}
   main{max-width:900px;margin:0 auto;background:#fff;padding:28px;border:1px solid #d9e1ec;border-radius:12px}
@@ -875,6 +930,9 @@ function openVerificationReport() {
   .certificate-meta{font-size:12px;overflow-wrap:anywhere}
   .certificate-card{break-inside:avoid}
   .certificate-card .certificate-state{font-weight:800;color:#705400}
+  .youtube-description-evidence details>summary{cursor:pointer;color:#174b85;font-weight:700;padding:5px 0}
+  .youtube-description-evidence .report-value{white-space:pre-wrap}
+  @media print{.youtube-description-evidence details:not([open])>.report-value{display:block!important}}
   .report-actions{max-width:900px;margin:0 auto 12px;text-align:right}
   .report-actions button{padding:10px 16px;border:0;border-radius:8px;background:#245f9f;color:#fff;font-weight:700;cursor:pointer}
   @media print{.report-actions{display:none!important}body{padding:0;background:#fff}main{border:0!important;padding:0!important}}
