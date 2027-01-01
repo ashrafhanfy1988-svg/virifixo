@@ -75,7 +75,7 @@ function renderReport(){
  const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
  if(hasChecks&&reportData.meta&&!reportData.meta.reportCreatedAt)completeReport(reportData.meta.scanCompletedAt||reportData.youtube?.checkedAt||reportData.youtubeError?.checkedAt);
  const verdictLines=window.VIRIFIXOReportVerdicts.collect(reportData.safeLink,reportData.qr);
- const unsupportedQrText=!reportData.safeLink&&Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*UNKNOWN_TEXT$/i.test(String(line)));
+ const unsupportedQrText=!reportData.safeLink&&Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*(?:PLAIN_TEXT|UNKNOWN_TEXT)$/i.test(String(line)));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return (value==="REVIEW"&&!unsupportedQrText)||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";});
  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
@@ -711,11 +711,17 @@ analyzeButton.addEventListener("click",async()=>{
   renderReport();go("report");
 });
 
+window.addEventListener("virifixo:analysis-start",event=>{
+ const detail=event.detail||{},source=detail.source;
+ const preserve=source==="QR Shield"&&detail.preserveQrImage===true?["qrImage"]:[];
+ clearReportExcept(preserve);
+ beginReport();
+});
 window.addEventListener("virifixo:analysis-complete",event=>{
- const source=event.detail&&event.detail.source;
- const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?["qr","qrImage"]:source==="QR image"?"qrImage":null;
- if(keep)clearReportExcept(keep);
- beginReport();reportData.meta.scanStartedAt=null;completeReport(event.detail&&event.detail.checkedAt);renderReport();go("report");
+ const detail=event.detail||{};
+ if(!reportData.meta)beginReport();
+ completeReport(detail.checkedAt);
+ renderReport();go("report");
 });
 window.virifixoReceiveSharedText=function(sharedText){
  const shared=window.VIRIFIXOSharedLink;
