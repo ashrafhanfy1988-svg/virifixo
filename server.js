@@ -96,7 +96,7 @@ app.post("/api/safelink",verifyRateLimit,async(q,s)=>{
   const result=data.results||{};
   const asFlag=value=>value===true||["true","yes","y","1"].includes(String(value??"").toLowerCase());
   const inDatabase=asFlag(result.in_database),verified=inDatabase&&asFlag(result.verified),valid=inDatabase?(result.valid===undefined?null:asFlag(result.valid)):null;
-  const status=verified?"PHISH_CONFIRMED":inDatabase?"MATCH_UNVERIFIED":"NO_MATCH";
+  const status=verified?(valid===true?"PHISH_CONFIRMED":valid===false?"PHISH_INACTIVE":"PHISH_STATUS_UNKNOWN"):inDatabase?"MATCH_UNVERIFIED":"NO_MATCH";
   let detailUrl=null;
   const rawDetail=result.phish_detail_page||result.phish_detail_url;
   if(typeof rawDetail==="string")try{const detail=new URL(rawDetail,"https://phishtank.org");if(detail.protocol==="https:"&&["phishtank.org","www.phishtank.org"].includes(detail.hostname))detailUrl=detail.href;}catch{}
@@ -106,12 +106,13 @@ app.post("/api/safelink",verifyRateLimit,async(q,s)=>{
    verifiedAt:typeof result.verified_at==="string"?result.verified_at:null,
    detailUrl,
    checkedAt:new Date().toISOString(),
-   message:verified?(valid===false?"تم العثور على سجل تصيد موثق في PhishTank، لكن القاعدة تشير إلى أنه غير صالح حالياً.":"تم العثور على سجل تصيد موثق في قاعدة PhishTank.") :inDatabase?"عُثر على الرابط في قاعدة PhishTank لكن لم يتم تأكيده.":"لم يتم العثور على مطابقة لهذا الرابط في قاعدة PhishTank.",
+   message:status==="PHISH_CONFIRMED"?"تم العثور على سجل تصيد موثق وسارٍ حالياً في قاعدة PhishTank.":status==="PHISH_INACTIVE"?"عُثر على سجل تصيد موثق سابقاً، لكن PhishTank تشير إلى أنه غير نشط حالياً؛ لا يُعرض كتصيد نشط.":status==="PHISH_STATUS_UNKNOWN"?"عُثر على سجل موثق في PhishTank، لكن حالة نشاطه الحالية غير معروفة.":status==="MATCH_UNVERIFIED"?"عُثر على الرابط في قاعدة PhishTank لكن لم يتم تأكيده.":"لم يتم العثور على مطابقة لهذا الرابط في قاعدة PhishTank.",
    disclaimer:"عدم وجود مطابقة لا يثبت أن الرابط آمن؛ النتيجة تعتمد على تغطية قاعدة PhishTank ووقت تحديثها. لم يتم فتح الرابط أو تنزيل محتواه."
   });
  }catch(e){
   console.error("VIRIFIXO SafeLink reputation check failed:",e.message);
-  return s.status(e.status||502).json({ok:false,status:"NOT_CHECKED",provider:"PhishTank",error:e.message||"تعذر إجراء فحص سمعة الرابط."});
+  const message=e.message||"تعذر إجراء فحص سمعة الرابط.";
+  return s.status(e.status||502).json({ok:false,status:"NOT_CHECKED",provider:"PhishTank",message,error:message});
  }
 });
 
