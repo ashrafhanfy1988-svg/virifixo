@@ -124,3 +124,12 @@ The Termux package repository currently maintains a ClamAV build recipe for Andr
 Important limitation: Termux packages are built for Termux's own Bionic runtime and filesystem prefix. A successful package build alone does not prove that the engine can be loaded from VIRIFIXO's Android application sandbox. The integration experiment must prove a JNI/native-library route without root or a shell executable, and must account for every shared-library dependency and runtime path.
 
 A manual/branch-scoped GitHub Actions workflow was added at .github/workflows/clamav-android-spike.yml. It checks out the Termux package recipes at pinned commit 115b13a3f857020eefe73900c6479386e6856761, builds the aarch64 ClamAV package in the Termux builder container, and captures package metadata, ELF dependencies, and size reports. This is a feasibility artifact only; no app binary is changed. The workflow run has not yet been observed, so no build success is claimed.
+
+## C2PA Android integration candidate — provenance, not AI detection
+The official Content Authenticity Initiative Android project provides Kotlin/JNI bindings around the C2PA Rust implementation. Its README documents Android API 28+, NDK-based builds, file/stream manifest reading and validation. The repository metadata identifies Apache-2.0 licensing. This is a practical candidate for a separate on-device provenance feature, subject to pinning and verifying a stable release, native ABI coverage, APK-size impact, and offline validation tests:
+- https://github.com/contentauth/c2pa-android
+- https://contentauth.github.io/c2pa-android/
+
+The feature must distinguish: valid manifest/signature; invalid or tampered manifest; no manifest; unsupported format; and verification error. A valid C2PA manifest can provide signed provenance assertions, but it does not prove that every statement is truthful and does not detect AI-generated media in general. No manifest must never be treated as evidence of AI generation or manipulation.
+
+The C2PA Android project is Apache-2.0 according to its repository metadata. Do not add a remote runtime service or signing server for this read-only verification feature. Build/pin the library locally and run all parsing/validation on the selected file on-device. Signing and remote signing capabilities are out of scope.
