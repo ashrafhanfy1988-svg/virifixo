@@ -907,8 +907,10 @@ function openVerificationReport() {
 
   standaloneReportWindow = previewWindow;
   previewWindow.document.open();
+  const reportLang = document.documentElement.lang === "ar" ? "ar" : "en";
+  const reportDir = reportLang === "ar" ? "rtl" : "ltr";
   previewWindow.document.write(`<!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="${reportLang}" dir="${reportDir}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -938,7 +940,7 @@ function openVerificationReport() {
   @media print{.report-actions{display:none!important}body{padding:0;background:#fff}main{border:0!important;padding:0!important}}
 </style>
 </head>
-<body><div class="report-actions"><button id="printCertificate" type="button">Print / Save as PDF | طباعة / حفظ PDF</button></div><main id="standaloneReport"></main>
+<body><div class="report-actions"><button id="printCertificate" type="button">Print / Save as PDF | طباعة / حفظ PDF</button></div><main id="standaloneReport" lang="${reportLang}" dir="${reportDir}"></main>
 </body>
 </html>`);
   previewWindow.document.close();
