@@ -35,3 +35,22 @@ Read-only inspection of the repository default branch `main` and the Android can
 - Create one canonical root website release candidate with explicit English/Arabic mode, consistent policy/terms/review links, accurate current-capability statements, and no claims of unimplemented detectors.
 - Add automated static checks for language toggle, links, endpoint boundary, report disclaimers, and no exposed API key.
 - Run a review preview before any production deployment. Do not merge or deploy without separate explicit approval.
+
+
+## Candidate implementation now present on this isolated branch
+- Root `index.html` is now a candidate based on the separate 6.0 page, not the deployed 5.5 root page. It includes an English/Arabic mode button that changes document language and direction, persists the selected language locally, and separates bilingual text into language-specific spans. The mode toggle also processes dynamic text and bilingual accessibility attributes.
+- Canonical root copies of `privacy-policy.html`, `terms-of-service.html`, and `review-guide.html` were added so the 6.0 links resolve when served from the root.
+- Added a public `safety-center/` web app based on the same Safety Center source used by the Android candidate: YouTube metadata, local media review, SafeLink, QR Shield, guided account-security review, and the unified evidence report.
+- Added a browser print fallback for the web Safety Center. It opens the browser print dialog and instructs the user to choose Save as PDF; it does not claim a file is saved until the user completes that dialog. Android continues to use its native print bridge.
+- The web Safety Center intentionally does not reference the Android build-time jsQR bundle, which is generated during the Android CI build and is not committed as a source file. It uses browser BarcodeDetector when available and clearly discloses that users can paste QR text if image decoding is unavailable.
+- Added a free GitHub Actions static candidate check. Run `53164304452` completed successfully for commit `9b26aec8da183b805194c632abb1f41a1eeb6284`, validating language-mode code, JavaScript syntax, local policy links, Safety Center asset references, PDF print fallback, and the server-only YouTube API boundary.
+- This is still a source candidate, not a deployed site. No Pages deployment, Render deployment, API configuration change, or production file update occurred.
+
+## Remaining acceptance gaps
+1. Legal pages are English-first with bilingual headings and selected Arabic paragraphs; they are not yet a complete language-toggle experience. They need a reviewed complete Arabic translation or clearly separated Arabic versions.
+2. The main-site and Safety Center language behavior has static/syntax validation only. Rendered desktop/mobile layout, RTL clipping, keyboard navigation and full user journeys have not been visually/browser tested.
+3. The web QR image path depends on browser BarcodeDetector. Unsupported browsers must use the text-paste path; Android CI packages the local jsQR fallback separately.
+4. Browser and Android PDF save/reopen must still be tested with actual generated files.
+5. The exact Android 1.2.3 APK still needs physical Galaxy A16 install/runtime acceptance.
+6. Live GitHub Pages publishing configuration was not read; verify the source branch/folder and the live URL before any production deployment.
+
