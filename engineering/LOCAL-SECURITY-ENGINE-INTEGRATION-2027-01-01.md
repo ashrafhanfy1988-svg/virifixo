@@ -81,3 +81,36 @@ Potential role: optional secondary rule-based evidence layer after Android nativ
 
 ## Decision
 Proceed with a local-only ClamAV Android build feasibility spike first. Do not integrate or advertise ClamAV, YARA-X, C2PA, or an AI detector as operational until the acceptance gates above are met.
+
+## Phase 0 findings — 2027-01-01
+The official ClamAV platform documentation lists supported/tested Linux ARM64 distributions, macOS, and Windows, but does not list Android. It recommends 3 GiB+ RAM for standard signature-database use and 5 GiB free disk space for the ClamAV application. These are upstream recommendations, not measured VIRIFIXO requirements:
+- https://docs.clamav.net/Introduction.html
+- https://github.com/Cisco-Talos/clamav/issues/1179
+
+In issue #1179, an upstream maintainer explicitly stated that Android / Termux X11 is not supported or tested by the ClamAV team. This is a significant support and reliability risk, even though community packaging and ports exist.
+
+The upstream libclamav build has a substantial native dependency chain (bzip2, zlib, libxml2, PCRE2, OpenSSL, json-c, pthreads, and others). A Linux ARM64 cross-build recipe is not an Android NDK build recipe:
+- https://github.com/Cisco-Talos/clamav/blob/main/INSTALL.md
+- https://github.com/Cisco-Talos/clamav/blob/main/INSTALL-cross-linux-arm64.md
+
+A community Android project (ClamGuard) advertises an arm64-v8a ClamAV-based APK, but it is not an upstream-supported integration and its release claims are not independent validation. It may be inspected as a research reference only; do not copy binaries or code into VIRIFIXO without a full source, provenance, license, security, and reproducible-build review:
+- https://github.com/KEYTRON/ClamGuard
+
+### Revised decision
+**Do not yet commit to bundling ClamAV in VIRIFIXO.** The first phase is now a bounded feasibility comparison:
+A. Reproducibly build and run an Android arm64 ClamAV prototype (not just Linux ARM64) with a signed/current database and EICAR test.
+B. Independently inspect the ClamGuard build approach as a research reference, without importing its artifacts.
+C. Compare install size, database size/update strategy, peak RAM, CPU/time per MB, archive limits, cold-start, offline operation, and license obligations on a physical Android 16 device.
+D. If the Android native port cannot pass these gates within reasonable resource limits, stop the ClamAV path rather than ship a slow or unsupported scanner; evaluate another genuinely on-device engine with a clear license and test corpus.
+
+### Privacy-safe test protocol
+- Use the standard EICAR anti-malware test file only (not live malware), plus a benign test corpus.
+- Generate test files locally; do not upload user media.
+- Confirm positive detection of EICAR and no false positive on the benign corpus.
+- Test corrupted/oversized archives, encrypted archives, unsupported formats, interrupted scans, stale/missing database, and signature update failure.
+- Record exact engine build, signature database version, file SHA-256, scan completion state, and timestamp.
+- A no-detection result must be described as "No known signature detected by [engine/version]" and never as a guarantee that the file is safe or virus-free.
+- Do not request broad storage access. Scan only user-selected files granted through Android's Storage Access Framework.
+
+### Scope boundary
+A file scanner does not inspect the whole Android device, other apps' private data, account sessions, or network activity. It must not be presented as a hacker-detection or real-time device-protection product.
