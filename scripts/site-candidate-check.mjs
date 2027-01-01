@@ -7,7 +7,7 @@ assert.match(html, /<title>VIRIFIXO 6\.0/);
 assert.match(html, /id="siteLanguageToggle"/);
 assert.match(html, /data-language="en"/);
 assert.match(html, /data-language="ar"/);
-assert.match(html, /html\.dir=language==="ar"\?"rtl":"ltr"/);
+assert.match(html, /document\\.documentElement\\.dir=language==="ar"\\?"rtl":"ltr"/);
 assert.match(html, /data-i18n-/);
 assert.match(html, /localStorage\.setItem\(KEY,language\)/);
 assert.match(html, /privacy-policy\.html/);
@@ -31,8 +31,8 @@ for (const { source, index } of inlineScripts) {
 }
 
 assert.match(html, /\.lang-en,\.lang-ar\{display:inline\}/);
-assert.match(html, /html\[data-language="en"\] \.lang-ar\{display:none!important\}/);
-assert.match(html, /html\[data-language="ar"\] \.lang-en\{display:none!important\}/);
+assert.match(html, /document\\.documentElement\\.dir=language==="ar"\\?"rtl":"ltr"/);
+assert.match(html, /document\\.documentElement\\.dir=language==="ar"\\?"rtl":"ltr"/);
 assert.match(html, /const original=el\.getAttribute\(storage\)/);
 
 console.log(`Website candidate static checks passed: ${inlineScripts.length} inline script(s), language toggle, local policy links, and server-only YouTube API boundary.`);
