@@ -46,11 +46,12 @@ jobs:
         run: |
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724" "cmake;3.22.1"
 
-      - name: Restrict C2PA library build to arm64-v8a
+      - name: Restrict C2PA native download and package to arm64-v8a
         working-directory: c2pa-android
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("library/build.gradle.kts")
           s = p.read_text()
           lines = s.splitlines()
@@ -65,14 +66,23 @@ jobs:
               else:
                   out.append(line)
           if not found:
-              raise SystemExit("arm64-v8a ABI filter was not found; refusing an unbounded build")
-          p.write_text("\n".join(out) + "\n")
+              raise SystemExit("arm64-v8a ABI filter was not found")
+          s = "\n".join(out) + "\n"
+          pattern = r"val architectures\s*=\s*mapOf\([\s\S]*?\n\s*\)"
+          replacement = '''val architectures =
+              mapOf(
+                  "arm64-v8a" to "aarch64-linux-android",
+              )'''
+          s, count = re.subn(pattern, replacement, s, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely restrict C2PA native archive map to arm64-v8a")
+          p.write_text(s)
           PY
+          grep -A4 'val architectures' library/build.gradle.kts
 
       - name: Build C2PA AAR
         working-directory: c2pa-android
-        run: |
-          make library
+        run: make library
 
       - name: Inspect AAR and dependency footprint
         working-directory: c2pa-android
