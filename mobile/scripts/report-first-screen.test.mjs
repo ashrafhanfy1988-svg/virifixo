@@ -167,7 +167,7 @@ test("website local video can create a report with video-specific pending checks
 });
 
 test("website inline JavaScript parses without executing browser code", () => {
-  const scripts = [...website.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...website.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).filter(script => script.trim());
   assert.ok(scripts.length > 0, "expected an inline website script");
   assert.doesNotThrow(() => new Function(scripts[scripts.length - 1]));
