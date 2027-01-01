@@ -32,11 +32,11 @@ jobs:
           const vm = require("node:vm");
           const assert = require("node:assert/strict");
           const html = fs.readFileSync("public/index.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
             .map(match => match[1])
             .filter(script => script.trim());
           assert.ok(scripts.length > 0, "Expected inline JavaScript");
-          const source = scripts.join("\\n");
+          const source = scripts.join("\n");
           new vm.Script(source, { filename: "virifixo-preview-inline.js" });
           for (const text of [
             "YouTube Public Metadata Review",
@@ -52,9 +52,9 @@ jobs:
             "Show full YouTube description | عرض وصف YouTube كاملاً",
             "printCertificate"
           ]) assert.ok(html.includes(text), "Missing expected review content: " + text);
-          assert.match(source, /Object\\.entries\\(evidenceData\\)/);
-          assert.match(source, /previewWindow\\.print\\(\\)/);
-          const helperMatch = source.match(/function reviewYoutubeDescriptionDisclosure\\(value\\) \\{[\\s\\S]*?\\n\\}/);
+          assert.match(source, /Object\.entries\(evidenceData\)/);
+          assert.match(source, /previewWindow\.print\(\)/);
+          const helperMatch = source.match(/function reviewYoutubeDescriptionDisclosure\(value\) \{[\s\S]*?\n\}/);
           assert.ok(helperMatch, "Description disclosure helper must exist");
           const context = { displayValue: value => value };
           vm.runInNewContext(helperMatch[0], context);
