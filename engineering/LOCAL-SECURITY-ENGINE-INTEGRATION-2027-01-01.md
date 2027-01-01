@@ -114,3 +114,13 @@ D. If the Android native port cannot pass these gates within reasonable resource
 
 ### Scope boundary
 A file scanner does not inspect the whole Android device, other apps' private data, account sessions, or network activity. It must not be presented as a hacker-detection or real-time device-protection product.
+
+### Android/Bionic build route identified
+The Termux package repository currently maintains a ClamAV build recipe for Android/Bionic with aarch64 support. Its recipe pins a ClamAV source tarball checksum and declares the Android-side dependency packages. Termux's package documentation describes building aarch64 packages in its official builder container. This is materially more promising than trying to reuse a Linux ARM64 binary:
+- https://github.com/termux/termux-packages/blob/master/packages/clamav/build.sh
+- https://github.com/termux/termux-packages/wiki/Building-packages
+- https://github.com/termux/termux-packages/wiki/Build-environment
+
+Important limitation: Termux packages are built for Termux's own Bionic runtime and filesystem prefix. A successful package build alone does not prove that the engine can be loaded from VIRIFIXO's Android application sandbox. The integration experiment must prove a JNI/native-library route without root or a shell executable, and must account for every shared-library dependency and runtime path.
+
+A manual/branch-scoped GitHub Actions workflow was added at .github/workflows/clamav-android-spike.yml. It checks out the Termux package recipes at pinned commit 115b13a3f857020eefe73900c6479386e6856761, builds the aarch64 ClamAV package in the Termux builder container, and captures package metadata, ELF dependencies, and size reports. This is a feasibility artifact only; no app binary is changed. The workflow run has not yet been observed, so no build success is claimed.
