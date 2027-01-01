@@ -24,6 +24,8 @@ test("starting a new check clears stale results from other check categories", ()
   assert.match(app, /startNewReport\(\);reportData\.media=null/);
   assert.match(tools, /VIRIFIXOStartNewReport\(\)/);
   assert.match(tools, /preserveQrImage\?\["qrImage"\]:\[\]/);
+  assert.match(tools, /qrImageReviewPending=true/);
+  assert.match(tools, /qrImageReviewPending=false/);
 });
 
 test("PDF print action is result-gated and uses the currently selected report language and direction", () => {
