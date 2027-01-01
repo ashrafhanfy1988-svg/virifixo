@@ -38,3 +38,8 @@ test("SafeLink and QR report verdicts remain independently represented",()=>{
  const result=collect(["Verdict: REVIEW"],["Verdict: REVIEW","Combined QR/SafeLink verdict: NO_OBVIOUS_FLAGS"]);
  assert.deepEqual(result,["REVIEW","NO_OBVIOUS_FLAGS"]);
 });
+
+test("PLAIN_TEXT QR payload does not escalate the report to a threat warning",()=>{
+ const result=collect(null,["Type: PLAIN_TEXT","Verdict: REVIEW","Checked at: 2027-01-01T00:00:00.000Z"]);
+ assert.deepEqual(result,[]);
+});
