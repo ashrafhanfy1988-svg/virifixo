@@ -62,6 +62,7 @@ test("each new check clears stale results from other media and security sections
   assert.match(app, /Account compromise is not checked or monitored/);
   assert.match(app, /HACKER \/ ACCOUNT \/ DEVICE INTRUSION/);
   assert.match(app, /الهاكر \/ اختراق الحساب أو الجهاز/);
+  assert.match(html, /data-en="HACKER \/ ACCOUNT \/ DEVICE INTRUSION" data-ar="الهاكر \/ اختراق الحساب أو الجهاز"/);
 });
 
 test("limited URL and QR checks are not described as antivirus or destination verification", () => {
