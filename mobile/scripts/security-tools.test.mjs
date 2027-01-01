@@ -268,6 +268,22 @@ test("QR Shield sends extracted web URLs through the local SafeLink analyzer wit
  assert.ok(privateDestination.safeLinkError);
  assert.equal(privateDestination.combinedVerdict,"BLOCK");
 });
+test("QR/SafeLink bridge never reports clear when local SafeLink analysis fails",()=>{
+ const bridge=require("../www/qr-safelink-bridge.js");
+ const longUrl="https://example.com/"+ "a".repeat(2050);
+ const incomplete=bridge.analyze(longUrl,qr,analyzer);
+ assert.equal(incomplete.qr.type,"WEB_URL");
+ assert.equal(incomplete.safeLink,null);
+ assert.match(incomplete.safeLinkError,/2048 characters/);
+ assert.equal(incomplete.combinedVerdict,"REVIEW");
+ assert.notEqual(incomplete.combinedVerdict,"NO_OBVIOUS_FLAGS");
+
+ const strongQrWarning=bridge.analyze("https://user:pass@example.com/",qr,analyzer);
+ assert.equal(strongQrWarning.qr.verdict,"HIGH_RISK");
+ assert.equal(strongQrWarning.safeLink,null);
+ assert.ok(strongQrWarning.safeLinkError);
+ assert.equal(strongQrWarning.combinedVerdict,"HIGH_RISK");
+});
 test("SafeLink never returns a clear verdict when any local warning indicator exists",()=>{
  for(const url of ["https://example.com/login","https://example.com:8443/","https://bit.ly/short"]){
   const result=analyzer.analyze(url);

@@ -24,7 +24,9 @@
      combinedVerdict=(RANK[qrVerdict]||0)>=(RANK[safeLink.verdict]||0)?qrVerdict:safeLink.verdict;
      if(qrVerdict==="NO_OBVIOUS_FLAGS"&&safeLink.flags.length>0&&combinedVerdict==="NO_OBVIOUS_FLAGS")combinedVerdict="REVIEW";
     }else{
-     combinedVerdict=qrVerdict||"REVIEW";
+     // A QR-only result must never look clear when the required local SafeLink
+     // pass did not complete. Preserve stronger QR warnings, otherwise review.
+     combinedVerdict=(RANK[qrVerdict]||0)>RANK.REVIEW?qrVerdict:"REVIEW";
     }
    }
   }
