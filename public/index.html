@@ -1717,7 +1717,8 @@ setInterval(updateSiteToday, 60000);
   const safeReport=document.createElement("section");safeReport.id="safeLinkReport";safeReport.className="app-placeholder";safeReport.style.display="none";
   reports.appendChild(safeReport);
   const safeForm=byId("safeLinkForm"),safeUrlInput=byId("safeLinkUrl"),safeConsent=byId("safeLinkConsent"),safeStatus=byId("safeLinkStatus"),safeResult=byId("safeLinkResult"),safeAnalyze=byId("safeLinkAnalyze"),safeViewReport=byId("safeLinkViewReport");
-  function setSafeText(node,en,ar){node.textContent=en+" | "+ar;}
+  function safeLanguageValue(value){const text=String(value??"");const parts=text.split(" | ");return currentLanguage==="ar"&&parts.length>1?parts.slice(1).join(" | "):parts[0];}
+  function setSafeText(node,en,ar){node.textContent=currentLanguage==="ar"?ar:en;}
   function renderSafeReport(data,url,localResult){
     safeReport.replaceChildren();safeReport.style.display="block";
     const title=document.createElement("h2");setSafeText(title,"VIRIFIXO SafeLink Report","تقرير فحص الروابط من VIRIFIXO");safeReport.appendChild(title);
@@ -1746,9 +1747,9 @@ setInterval(updateSiteToday, 60000);
       ["Checked at | وقت الفحص",data.checkedAt||new Date().toISOString()],
       ["Limitations | حدود الفحص",data.disclaimer||"No DNS, destination-page, malware, or antivirus scan was performed. | لم يتم فحص DNS أو صفحة الوجهة أو البرمجيات الضارة أو الفيروسات."]
     ];
-    for(const [label,value] of fields){const p=document.createElement("p");p.className="report-value";const strong=document.createElement("strong");strong.textContent=label+": ";p.append(strong,document.createTextNode(String(value)));safeReport.appendChild(p);}
+    for(const [label,value] of fields){const p=document.createElement("p");p.className="report-value";const strong=document.createElement("strong");strong.textContent=safeLanguageValue(label)+": ";p.append(strong,document.createTextNode(safeLanguageValue(value)));safeReport.appendChild(p);}
     if(localResult&&localResult.flags.length){const list=document.createElement("ul");for(const flag of localResult.flags){const item=document.createElement("li");item.textContent=flag.code+": "+flag.detail;list.appendChild(item);}safeReport.appendChild(list);}
-    if(data.detailUrl){const link=document.createElement("a");link.href=data.detailUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open PhishTank evidence | افتح دليل PhishTank";safeReport.appendChild(link);}
+    if(data.detailUrl){const link=document.createElement("a");link.href=data.detailUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=safeLanguageValue("Open PhishTank evidence | افتح دليل PhishTank");safeReport.appendChild(link);}
     const note=document.createElement("p");note.className="muted";setSafeText(note,"The destination was not opened, downloaded, or scanned for malware. A no-match result is not a safety clearance.","لم يتم فتح الوجهة أو تنزيل محتواها أو فحصها بحثاً عن البرمجيات الضارة. عدم وجود مطابقة لا يعني أن الرابط آمن.");safeReport.appendChild(note);
   }
   safeForm.addEventListener("submit",async event=>{
@@ -1779,7 +1780,7 @@ setInterval(updateSiteToday, 60000);
       setSafeText(message,localResult.message,"تم تحليل بنية الرابط محلياً.");
       safeResult.append(heading,message);
       if(localResult.flags.length){const list=document.createElement("ul");for(const flag of localResult.flags){const item=document.createElement("li");item.textContent=flag.code+": "+flag.detail;list.appendChild(item);}safeResult.appendChild(list);}
-      if(data.status!=="LOCAL_ONLY"&&data.status!=="NOT_CHECKED"){const remoteLine=document.createElement("p");setSafeText(remoteLine,data.message||"PhishTank lookup completed.","اكتمل الاستعلام عبر PhishTank.");safeResult.appendChild(remoteLine);}
+      if(data.status!=="LOCAL_ONLY"&&data.status!=="NOT_CHECKED"){const remoteLine=document.createElement("p");remoteLine.textContent=safeLanguageValue(data.message||"PhishTank lookup completed. | اكتمل الاستعلام عبر PhishTank.");safeResult.appendChild(remoteLine);}
       else if(data.status==="NOT_CHECKED"){const remoteLine=document.createElement("p");setSafeText(remoteLine,"PhishTank lookup not completed: "+(data.message||"No result was returned."),"لم يكتمل استعلام PhishTank: "+(data.message||"لم ترد نتيجة."));safeResult.appendChild(remoteLine);}
       const lookupCompleted=data.status!=="NOT_CHECKED";
       setSafeText(safeStatus,safeConsent.checked?(lookupCompleted?"Local analysis and PhishTank lookup completed. Open Report Center for the certificate.":"Local analysis completed, but the PhishTank lookup was not completed. Open Report Center for details."):"Local analysis completed. No URL was sent to an external service. Open Report Center for the certificate.",safeConsent.checked?(lookupCompleted?"اكتمل التحليل المحلي واستعلام PhishTank. افتح مركز التقارير لعرض الشهادة.":"اكتمل التحليل المحلي، لكن استعلام PhishTank لم يكتمل. افتح مركز التقارير للتفاصيل."):"اكتمل التحليل المحلي. لم يتم إرسال الرابط إلى أي خدمة خارجية. افتح مركز التقارير لعرض الشهادة.");
