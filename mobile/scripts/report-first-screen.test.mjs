@@ -60,6 +60,8 @@ test("each new check clears stale results from other media and security sections
   assert.match(app, /clearReportExcept\("media"\);beginReport\(\)/);
   assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?\["qr","qrImage"\]:source==="QR image"\?"qrImage":null/);
   assert.match(app, /Account compromise is not checked or monitored/);
+  assert.match(app, /HACKER \/ ACCOUNT \/ DEVICE INTRUSION/);
+  assert.match(app, /الهاكر \/ اختراق الحساب أو الجهاز/);
 });
 
 test("limited URL and QR checks are not described as antivirus or destination verification", () => {
