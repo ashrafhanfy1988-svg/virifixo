@@ -60,6 +60,31 @@ nav button[aria-current=page]{color:var(--cyan);background:#1a304b;border-radius
 .plan:last-child{border:0}.tag{font-size:11px;color:var(--gold)}
 footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 [dir=rtl] .note{border-left:0;border-right:3px solid var(--gold)}[dir=rtl] .action{text-align:right}
+
+@media print {
+ html,body{background:#fff!important;color:#111!important}
+ body.print-report .app{max-width:100%;min-height:0;margin:0;padding:0}
+ body.print-report .app>header,
+ body.print-report nav,
+ body.print-report main>.screen:not(#report){display:none!important}
+ body.print-report #report{display:block!important;margin:0;padding:0}
+ body.print-report #report .eyebrow,
+ body.print-report #report #reportActions,
+ body.print-report #report>.primary{display:none!important}
+ body.print-report #report h1,
+ body.print-report #report h2,
+ body.print-report #report p,
+ body.print-report #report strong,
+ body.print-report #report #reportDetails{color:#111!important}
+ body.print-report #report .card,
+ body.print-report #report .note,
+ body.print-report #report .evidence-disclosure,
+ body.print-report #report .safety-status-card{background:#fff!important;color:#111!important;border:1px solid #bbb!important;box-shadow:none!important}
+ body.print-report #report .safety-status-card{break-inside:avoid}
+ body.print-report #report .evidence-disclosure>summary{display:none}
+ body.print-report #report .evidence-disclosure>div{display:block!important}
+}
+
 </style>
 </head>
 <body>
@@ -245,7 +270,6 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 <script src="safelink-analyzer.js" defer></script>
 <script src="qr-shield.js" defer></script>
 <script src="qr-safelink-bridge.js" defer></script>
-<script src="vendor/jsQR.js" defer></script>
 <script src="qr-image.js" defer></script>
 <script src="security-tools.js" defer></script>
 <script src="report-verdicts.js" defer></script>
