@@ -144,3 +144,30 @@ The C2PA Android project is Apache-2.0 according to its repository metadata. Do 
 - **Not yet demonstrated:** loading the native library inside the VIRIFIXO app sandbox; JNI bridge; signature database initialization/update; EICAR positive detection; benign-corpus negative results; Android 16 physical-device performance; APK size and memory impact.
 - The Termux build recipe declares dependencies including json-c, libandroid-support, libbz2, libc++, libcurl, libiconv, libxml2, ncurses, openssl, pcre2, and zlib. These dependencies and their transitive shared libraries must be resolved for any app-bundled JNI prototype.
 - Because Termux's build prefix and runtime assumptions differ from a normal Capacitor app, the next technical gate is a separate native-load/JNI proof-of-concept with no root and no shell-based scanner execution. Do not change the current app or its UI until that proof and the test protocol pass.
+
+
+## Artifact inspection result — successful run 53155743722
+Artifact: `virifixo-clamav-android-arm64-feasibility` (20,691,325-byte ZIP; expires 2027-01-08). The artifact was downloaded and its package metadata and ELF report were inspected.
+
+### Confirmed package facts
+- Main package: `clamav_1.5.5-1_aarch64.deb`, architecture `aarch64`, compressed size 7,503,576 bytes.
+- Package metadata reports `Installed-Size: 28378` (approximately 27.7 MiB) for the ClamAV package's installed files, before separately declared dependency packages and signature databases.
+- Included `libclamav.so` is 11,499,504 bytes (about 10.97 MiB).
+- Included `libfreshclam.so` is 9,728,336 bytes (about 9.28 MiB).
+- The package declares runtime dependencies: json-c, libandroid-support, libbz2, libc++, libcurl, libiconv, libxml2, ncurses, openssl, pcre2, and zlib.
+- The ELF inspection identifies ARM aarch64 binaries using Android's `/system/bin/linker64`; the Termux-built executables and `libclamav.so` carry RUNPATH `/data/data/com.termux/files/usr/lib`.
+- The package's own library dependency list includes Termux-side libraries such as `libandroid-support.so`, `libclammspack.so`, `libssl.so.4`, `libcrypto.so.4`, `libz.so.1`, `libbz2.so.1.0`, `libpcre2-8.so`, `libxml2.so.16`, `libjson-c.so`, and `libiconv.so`.
+
+### Engineering conclusion
+The Android/Bionic ARM64 build is now reproducible in the pinned Termux builder and the artifact inspection passes. However, the resulting package is **not drop-in compatible** with the VIRIFIXO Capacitor app:
+1. The Termux RUNPATH is tied to Termux's private prefix, not VIRIFIXO's app-native library directory.
+2. The package is much larger than the current 8 MB compact APK budget even before external dependencies and signature databases; `libclamav.so` alone exceeds that budget.
+3. The package is not a JNI bridge and does not prove that `libclamav` can be safely loaded from the app sandbox.
+4. The build artifact has not been executed on the user's Android 16 device and no EICAR/benign corpus test has been performed.
+
+**Decision:** Do not bundle this package into the existing compact APK and do not mark antivirus scanning as available. A separate optional-engine prototype may be investigated only if it can be rebuilt for the app sandbox with a minimal dependency closure, no root, a JNI API, a clear signature-update mechanism, and acceptable optional storage/runtime costs. Otherwise, stop this ClamAV integration path. Keep VIRIFIXO's report state at `NOT SCANNED`.
+
+### Artifact provenance
+- Workflow run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53155743722
+- Artifact ID: `18407728699`
+- SHA-256 of uploaded ZIP (GitHub artifact digest): `002dc55adcf2adbd1cba5b6744730a3c24a59aec8df8a9b5ef4bccf2b79e2356`
