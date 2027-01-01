@@ -155,6 +155,10 @@ test("website YouTube and local image reports show explicit virus, hacker, AI, a
   assert.match(website, /PUBLIC METADATA ONLY \| بيانات عامة فقط/);
   assert.match(website, /renderSecuritySummary\("reportSecuritySummary", "youtube"/);
   assert.match(website, /renderSecuritySummary\("imageSecuritySummary", "image"\)/);
+  assert.match(website, /function clearYoutubeReport\(\)/);
+  assert.match(website, /function clearLocalMediaReport\(\)/);
+  assert.match(website, /clearYoutubeReport\(\);[\s\S]*?if \(currentFileURL\) URL\.revokeObjectURL/);
+  assert.match(website, /clearLocalMediaReport\(\);[\s\S]*?const button = \$\("verify"\)/);
 });
 
 test("website local video can create a report with video-specific pending checks", () => {
