@@ -480,9 +480,14 @@ function localizeEvidenceLine(value){
   [/^Subscribers: /,"عدد المشتركين: "],[/^Video count: /,"عدد الفيديوهات: "],[/^Total views: /,"إجمالي المشاهدات: "],[/^Channel created: /,"تاريخ إنشاء القناة: "],
   [/^Description: /,"الوصف: "],[/^Error: /,"الخطأ: "],[/^NOT PERFORMED \/ NOT TESTED$/,"فحوص لم تُنفذ أو لم تُختبر"],
   [/^Result: /,"النتيجة: "],[/^SHA-256: /,"بصمة SHA-256: "],[/^Hash scope: /,"نطاق البصمة: "],[/^EXIF observations/,"ملاحظات EXIF"],
+  [/^Result: Local file metadata review completed; image content was not analyzed\.$/,"النتيجة: اكتملت مراجعة البيانات الوصفية للملف محلياً؛ ولم يتم تحليل محتوى الصورة."],
+  [/^Result: Local video preview completed\.$/,"النتيجة: اكتملت معاينة الفيديو محلياً."],[/^Result: Unsupported file type\.$/,"النتيجة: نوع الملف غير مدعوم."],[/^Result: Analysis incomplete — /,"النتيجة: التحليل غير مكتمل — "],
+  [/^Hash scope: exact selected file bytes\.$/,"نطاق البصمة: بايتات الملف المحدد بدقة."],[/^Malware scan: NOT PERFORMED\.$/,"فحص البرمجيات الضارة: لم يُنفذ."],
+  [/^AI-generation \/ manipulation analysis: NOT TESTED\.$/,"تحليل التوليد أو التلاعب بالذكاء الاصطناعي: لم يُختبر."],[/^Authenticity: NOT ESTABLISHED\.$/,"الأصالة: لم يتم إثباتها."],
+  [/^Audio analysis: NOT PERFORMED\.$/,"تحليل الصوت: لم يُنفذ."],[/^Video frame samples: /,"عينات إطارات الفيديو: "],
   [/^EXIF date\/time/,"تاريخ ووقت EXIF"],[/^Malware scan: /,"فحص البرمجيات الضارة: "],[/^AI-generation \/ manipulation analysis: /,"تحليل التوليد أو التلاعب بالذكاء الاصطناعي: "],
   [/^Audio analysis: /,"تحليل الصوت: "],[/^Authenticity: /,"الأصالة: "],[/^Video frame samples: /,"عينات إطارات الفيديو: "],
-  [/^Verdict: /,"التقييم: "],[/^Indicator score \(not probability\): /,"درجة المؤشرات (ليست احتمالاً): "],[/^Host: /,"النطاق: "],[/^Summary: /,"الملخص: "],[/^Limit: /,"حدود الفحص: "],
+  [/^Indicator score \(not probability\): /,"درجة المؤشرات (ليست احتمالاً): "],[/^Host: /,"النطاق: "],[/^Summary: /,"الملخص: "],[/^Limit: /,"حدود الفحص: "],
   [/^Extracted URL domain: /,"نطاق الرابط المستخرج: "],[/^SafeLink local verdict: /,"تقييم SafeLink المحلي: "],[/^SafeLink local status: /,"حالة SafeLink المحلية: "],
   [/^Combined QR\/SafeLink verdict: /,"التقييم المشترك لـ QR وSafeLink: "],[/^SafeLink local indicator score \(not probability\): /,"درجة مؤشرات SafeLink المحلية (ليست احتمالاً): "],
   [/^SafeLink indicator: /,"مؤشر SafeLink: "],[/^SafeLink limitation: /,"حدود SafeLink: "],[/^External reputation: /,"السمعة الخارجية: "],[/^Privacy: /,"الخصوصية: "],
@@ -504,9 +509,9 @@ function localizeEvidenceLine(value){
   [/^VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube\.$/,"VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما."],
   [/^SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity\.$/,"تحدد بصمة SHA-256 بايتات الملف فقط؛ ولا تثبت هوية المؤلف أو الأصالة."]
  ];
- for(const [pattern,arabic] of rules){if(pattern.test(line))return line.replace(pattern,arabic);}
  const verdictMatch=line.match(/^(Verdict: |SafeLink local verdict: |Combined QR\/SafeLink verdict: )(.*)$/);
  if(verdictMatch)return (verdictMatch[1].startsWith("Verdict")?"التقييم: ":verdictMatch[1].startsWith("SafeLink")?"تقييم SafeLink المحلي: ":"التقييم المشترك لـ QR وSafeLink: ")+(verdicts[verdictMatch[2]]||verdictMatch[2]);
+ for(const [pattern,arabic] of rules){if(pattern.test(line))return line.replace(pattern,arabic);}
  return line;
 }
 function buildCheckReportText(){
@@ -568,7 +573,9 @@ function buildCheckReportText(){
   :localVideoOnly
    ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("Audio / synthetic speech analysis: NOT PERFORMED","تحليل الصوت أو الكلام الاصطناعي: لم يُنفذ"),tr("AI-generated video / visual manipulation detection: NOT ANALYZED","كشف الفيديو المولد بالذكاء الاصطناعي أو التلاعب البصري: لم يتم التحليل"),tr("Video authenticity and original authorship: NOT ESTABLISHED","أصالة الفيديو وهوية منشئه الأصلي: لم يتم إثباتهما")]
    :youtubeOnly
-    ?reportData.youtube?.type==="channel"
+    ?!reportData.youtube
+     ?[tr("The YouTube request failed; no publisher metadata or security conclusion is available.","فشل طلب YouTube؛ لا تتوفر بيانات ناشر أو نتيجة أمنية.")]
+     :reportData.youtube?.type==="channel"
      ?[tr("Channel ownership and account security: NOT VERIFIED","ملكية القناة وأمان الحساب: لم يتم التحقق"),tr("No video, image, audio, or malware analysis was performed.","لم يتم تحليل أي فيديو أو صورة أو صوت أو إجراء فحص للبرمجيات الضارة.")]
      :[tr("Video and audio streams were not scanned for malware.","لم يتم فحص مساري الفيديو والصوت بحثاً عن برمجيات ضارة."),tr("AI-generation, deepfake, compositing, and visual manipulation detection: NOT PERFORMED.","كشف التوليد بالذكاء الاصطناعي والتزييف العميق وتركيب المشاهد والتلاعب البصري: لم يُنفذ."),tr("Linked destination reputation and page content: NOT CHECKED.","سمعة الوجهات المرتبطة ومحتوى صفحاتها: لم يتم فحصهما."),tr("Device and account intrusion monitoring: NOT PERFORMED.","مراقبة اختراق الجهاز أو الحساب: لم تُنفذ."),tr("Original creator and video authenticity: NOT VERIFIED.","صانع المحتوى الأصلي وأصالة الفيديو: لم يتم التحقق.")]
     :urlOnly
@@ -578,8 +585,8 @@ function buildCheckReportText(){
       :[tr("Antivirus / malware scanning: NOT PERFORMED.","فحص مضاد الفيروسات والبرمجيات الضارة: لم يُنفذ."),tr("AI-media detection: NOT VERIFIED.","كشف محتوى الذكاء الاصطناعي: لم يتم التحقق."),tr("Device/account intrusion monitoring: NOT PERFORMED.","مراقبة اختراق الجهاز أو الحساب: لم تُنفذ.")];
  lines.push("",tr("NOT PERFORMED / NOT TESTED","فحوص لم تُنفذ أو لم تُختبر"),...notPerformed);
  if(urlOnly)lines.push("",tr("Only the submitted URL text was reviewed; hosted social video content was not fetched or analyzed.","تمت مراجعة نص الرابط المرسل فقط؛ ولم يتم جلب أو تحليل محتوى الفيديو المستضاف على المنصات الاجتماعية."));
- lines.push(tr("SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","تحدد بصمة SHA-256 بايتات الملف فقط؛ ولا تثبت هوية المؤلف أو الأصالة."),
-  tr("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.","VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما."));
+ if(reportData.media)lines.push(tr("SHA-256 identifies exact file bytes only; it does not prove authorship or authenticity.","تحدد بصمة SHA-256 بايتات الملف فقط؛ ولا تثبت هوية المؤلف أو الأصالة."));
+ lines.push(tr("VIRIFIXO is independent and is not affiliated with or endorsed by Google or YouTube.","VIRIFIXO منتج مستقل وغير تابع لـ Google أو YouTube ولا يحظى بتأييدهما."));
  return lines.join("\n");
 }
 document.getElementById("createCheckReport").addEventListener("click",()=>{
