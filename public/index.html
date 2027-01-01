@@ -1724,7 +1724,9 @@ setInterval(updateSiteToday, 60000);
     const cert=document.createElement("p");cert.className="muted";cert.textContent="Certificate: VF-SL-"+Date.now().toString(36).toUpperCase();safeReport.appendChild(cert);
     const status=document.createElement("h3");
     const labels={
-      PHISH_CONFIRMED:["VERIFIED PHISHING RECORD","سجل تصيد موثق"],
+      PHISH_CONFIRMED:["ACTIVE VERIFIED PHISHING RECORD","سجل تصيد موثق ونشط حالياً"],
+      PHISH_INACTIVE:["PREVIOUSLY VERIFIED — CURRENTLY INACTIVE","سجل تصيد موثق سابقاً — غير نشط حالياً"],
+      PHISH_STATUS_UNKNOWN:["VERIFIED RECORD — CURRENT STATUS UNKNOWN","سجل موثق — حالة النشاط الحالية غير معروفة"],
       MATCH_UNVERIFIED:["UNVERIFIED DATABASE MATCH","مطابقة غير مؤكدة في قاعدة البيانات"],
       NO_MATCH:["NO MATCH IN PHISHTANK — NOT A SAFETY CLEARANCE","لا توجد مطابقة في PhishTank — ليست شهادة سلامة"],
       LOCAL_ONLY:["LOCAL URL TEXT REVIEW ONLY","مراجعة محلية لبنية الرابط فقط"],
@@ -1778,8 +1780,9 @@ setInterval(updateSiteToday, 60000);
       safeResult.append(heading,message);
       if(localResult.flags.length){const list=document.createElement("ul");for(const flag of localResult.flags){const item=document.createElement("li");item.textContent=flag.code+": "+flag.detail;list.appendChild(item);}safeResult.appendChild(list);}
       if(data.status!=="LOCAL_ONLY"&&data.status!=="NOT_CHECKED"){const remoteLine=document.createElement("p");setSafeText(remoteLine,data.message||"PhishTank lookup completed.","اكتمل الاستعلام عبر PhishTank.");safeResult.appendChild(remoteLine);}
-      else if(data.status==="NOT_CHECKED"){const remoteLine=document.createElement("p");remoteLine.textContent="PhishTank: "+data.message;safeResult.appendChild(remoteLine);}
-      setSafeText(safeStatus,safeConsent.checked?"Local analysis and PhishTank lookup completed. Open Report Center for the certificate.":"Local analysis completed. No URL was sent to an external service. Open Report Center for the certificate.",safeConsent.checked?"اكتمل التحليل المحلي واستعلام PhishTank. افتح مركز التقارير لعرض الشهادة.":"اكتمل التحليل المحلي. لم يتم إرسال الرابط إلى أي خدمة خارجية. افتح مركز التقارير لعرض الشهادة.");
+      else if(data.status==="NOT_CHECKED"){const remoteLine=document.createElement("p");setSafeText(remoteLine,"PhishTank lookup not completed: "+(data.message||"No result was returned."),"لم يكتمل استعلام PhishTank: "+(data.message||"لم ترد نتيجة."));safeResult.appendChild(remoteLine);}
+      const lookupCompleted=data.status!=="NOT_CHECKED";
+      setSafeText(safeStatus,safeConsent.checked?(lookupCompleted?"Local analysis and PhishTank lookup completed. Open Report Center for the certificate.":"Local analysis completed, but the PhishTank lookup was not completed. Open Report Center for details."):"Local analysis completed. No URL was sent to an external service. Open Report Center for the certificate.",safeConsent.checked?(lookupCompleted?"اكتمل التحليل المحلي واستعلام PhishTank. افتح مركز التقارير لعرض الشهادة.":"اكتمل التحليل المحلي، لكن استعلام PhishTank لم يكتمل. افتح مركز التقارير للتفاصيل."):"اكتمل التحليل المحلي. لم يتم إرسال الرابط إلى أي خدمة خارجية. افتح مركز التقارير لعرض الشهادة.");
       renderSafeReport(data,safeUrlInput.value,localResult);safeViewReport.hidden=false;
     }catch(error){setSafeResultMessage(error.message||"Local URL analysis failed.",safeResult);safeResult.hidden=false;setSafeText(safeStatus,"The check was not completed; no safety verdict was issued.","لم يكتمل الفحص؛ ولم يصدر حكم بالسلامة.");}
     finally{safeAnalyze.disabled=false;}
