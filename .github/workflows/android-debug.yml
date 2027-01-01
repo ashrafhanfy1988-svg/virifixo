@@ -8,6 +8,8 @@ on:
       - main
       - integration/android-api-report-unified-2026-12-26
       - fix/android-direct-pdf-export-2026-12-30
+      - integration/qr-safelink-code5-2026-12-31
+      - fix/android-scan-start-qr-types-2027-01-01
     paths:
       - "mobile/**"
       - "server.js"
