@@ -70,6 +70,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  #report .actions, #report #refreshReport, #report .note { display:none !important; }
  #report .card, #report details, #report #reportSummary, #report .safety-status-card { background:#fff !important; color:#111 !important; border-color:#bbb !important; break-inside:avoid; }
  #report p, #report small, #report strong, #report summary, #report span { color:#111 !important; }
+ #report details:not([open]) > :not(summary) { display:block !important; }
  html[dir="rtl"] #report { direction:rtl !important; text-align:right !important; }
  html[dir="ltr"] #report { direction:ltr !important; text-align:left !important; }
  a { color:#111 !important; text-decoration:none !important; }
