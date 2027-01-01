@@ -43,9 +43,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/clamav
-          mapfile -t packages < <(find termux-packages/output -type f -name '*clamav*.deb' -print)
+          mapfile -t packages < <(find termux-packages/output -type f -name 'clamav_[0-9]*_aarch64.deb' -print)
           if [ "${#packages[@]}" -ne 1 ]; then
-            printf 'Expected one ClamAV package, found %s\n' "${#packages[@]}"
+            printf 'Expected one main ClamAV package, found %s\\n' "${#packages[@]}"
             find termux-packages/output -maxdepth 2 -type f -print || true
             exit 1
           fi
@@ -53,13 +53,13 @@ jobs:
           cp "$package" artifacts/clamav/
           dpkg-deb -I "$package" | tee artifacts/clamav/package-control.txt
           dpkg-deb -x "$package" artifacts/clamav/extracted
-          find artifacts/clamav/extracted -type f \( -name 'clamscan' -o -name 'freshclam' -o -name 'libclamav.so*' \) -print
+          find artifacts/clamav/extracted -type f \\( -name 'clamscan' -o -name 'freshclam' -o -name 'libclamav.so*' \\) -print
           while IFS= read -r binary; do
             file "$binary" | tee -a artifacts/clamav/elf-inspection.txt
             if file "$binary" | grep -q ELF; then
               readelf -d "$binary" 2>/dev/null | grep -E 'NEEDED|SONAME|RPATH|RUNPATH' >> artifacts/clamav/elf-inspection.txt || true
             fi
-          done < <(find artifacts/clamav/extracted -type f \( -name 'clamscan' -o -name 'freshclam' -o -name 'libclamav.so*' \))
+          done < <(find artifacts/clamav/extracted -type f \\( -name 'clamscan' -o -name 'freshclam' -o -name 'libclamav.so*' \\))
           du -ah artifacts/clamav | sort -h | tail -n 30 | tee artifacts/clamav/size-report.txt
           cp termux-packages/packages/clamav/build.sh artifacts/clamav/termux-clamav-build-recipe.sh
 
