@@ -19,7 +19,7 @@ assert.doesNotMatch(html, /YOUTUBE_API_KEY\s*[:=]/);
 assert.doesNotMatch(html, /AIza[0-9A-Za-z_-]{30,}/);
 
 for (const path of ["privacy-policy.html", "terms-of-service.html", "review-guide.html"]) {
-  assert.ok(existsSync(new URL("../" + path, import.meta.url)), \`Missing website document: \${path}\`);
+  assert.ok(existsSync(new URL("../" + path, import.meta.url)), "Missing website document: " + path);
 }
 
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -27,7 +27,7 @@ const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g
   .map(([, , source], index) => ({ source, index }));
 assert.ok(inlineScripts.length > 0, "Expected inline website scripts to validate");
 for (const { source, index } of inlineScripts) {
-  new vm.Script(source, { filename: \`index-inline-\${index + 1}.js\` });
+  new vm.Script(source, { filename: "index-inline-" + (index + 1) + ".js" });
 }
 
 assert.match(html, /\.lang-en,\.lang-ar\{display:inline\}/);
@@ -35,4 +35,4 @@ assert.match(html, /html\[data-language="en"\] \.lang-ar\{display:none!important
 assert.match(html, /html\[data-language="ar"\] \.lang-en\{display:none!important\}/);
 assert.match(html, /let original=el\.getAttribute\(storage\)/);
 
-console.log(\`Website candidate static checks passed: \${inlineScripts.length} inline script(s), language toggle, local policy links, and server-only YouTube API boundary.\`);
+console.log("Website candidate static checks passed: " + inlineScripts.length + " inline script(s), language toggle, local policy links, and server-only YouTube API boundary.");
