@@ -6,8 +6,11 @@ on:
       - spike/local-security-engines-2027-01-01
     paths:
       - ".github/workflows/clamav-android-spike.yml"
-      - "engineering/LOCAL-SECURITY-ENGINE-INTEGRATION-2027-01-01.md"
   workflow_dispatch:
+
+concurrency:
+  group: clamav-android-arm64-feasibility
+  cancel-in-progress: true
 
 permissions:
   contents: read
