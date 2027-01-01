@@ -39,6 +39,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install pinned Android build tools
         run: |
@@ -69,8 +71,6 @@ jobs:
 
       - name: Build C2PA AAR
         working-directory: c2pa-android
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
           make library
 
