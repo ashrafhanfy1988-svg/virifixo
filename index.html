@@ -382,6 +382,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 .lang-en,.lang-ar{display:inline}
 html[data-language="en"] .lang-ar{display:none!important}
 html[data-language="ar"] .lang-en{display:none!important}
+html[data-language="en"] [lang="ar"]{display:none!important}
+html[data-language="ar"] [lang="ar"]{display:block!important}
 .lang-ar{direction:rtl;unicode-bidi:plaintext}
 .site-language-toggle{background:#172b45;border:1px solid #45678e;color:#d7ecff;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer}
 .site-language-toggle:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
@@ -784,73 +786,7 @@ function openVerificationReport() {
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
 </style>
 </head>
-<body><main id="standaloneReport"></main>
-<script>
-(function(){
- "use strict";
- const KEY="virifixo-site-language";
- let language="en";
- try{language=localStorage.getItem(KEY)==="ar"?"ar":"en";}catch(_){}
- function splitTextNode(node){
-  if(!node||node.nodeType!==Node.TEXT_NODE||!node.nodeValue||!node.nodeValue.includes(" | "))return;
-  const parent=node.parentElement;
-  if(!parent||parent.closest("script,style,textarea,option,.lang-en,.lang-ar"))return;
-  if(parent.tagName==="TITLE")return;
-  const parts=node.nodeValue.split(" | ");
-  if(parts.length<2)return;
-  const en=document.createElement("span");en.className="lang-en";en.textContent=parts.shift();
-  const ar=document.createElement("span");ar.className="lang-ar";ar.textContent=parts.join(" | ");
-  const fragment=document.createDocumentFragment();fragment.append(en,ar);parent.replaceChild(fragment,node);
- }
- function processAttributes(){
-  document.querySelectorAll("input,button,a,img,textarea,select,[title],[aria-label]").forEach(el=>{
-   ["placeholder","aria-label","title","alt","value"].forEach(name=>{
-    const storage="data-i18n-"+name;
-    let original=el.getAttribute(storage);
-    if(original===null){
-     const current=el.getAttribute(name);
-     if(!current||!current.includes(" | "))return;
-     original=current;el.setAttribute(storage,original);
-    }
-    const parts=original.split(" | ");
-    el.setAttribute(name,language==="ar"?parts.slice(1).join(" | "):parts[0]);
-   });
-  });
- }
- function applyLanguage(next){
-  language=next==="ar"?"ar":"en";
-  document.documentElement.dataset.language=language;
-  document.documentElement.lang=language;
-  document.documentElement.dir=language==="ar"?"rtl":"ltr";
-  const button=document.getElementById("siteLanguageToggle");
-  if(button){button.textContent=language==="ar"?"English":"العربية";button.setAttribute("aria-label",language==="ar"?"Switch to English":"التبديل إلى العربية");button.setAttribute("aria-pressed",language==="ar"?"true":"false");}
-  document.title=language==="ar"?"VIRIFIXO 6.0 — التحقق الإعلامي":"VIRIFIXO 6.0 — Media Verification";
-  processAttributes();
-  try{localStorage.setItem(KEY,language);}catch(_){}
- }
- const nav=document.querySelector(".site-nav nav");
- if(nav&&!document.getElementById("siteLanguageToggle")){
-  const button=document.createElement("button");button.type="button";button.id="siteLanguageToggle";button.className="site-language-toggle";
-  button.addEventListener("click",()=>applyLanguage(language==="en"?"ar":"en"));nav.appendChild(button);
- }
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(splitTextNode);
- const observer=new MutationObserver(records=>records.forEach(record=>{
-  if(record.type==="characterData")splitTextNode(record.target);
-  record.addedNodes&&record.addedNodes.forEach(node=>{
-   if(node.nodeType===Node.TEXT_NODE)splitTextNode(node);
-   else if(node.nodeType===Node.ELEMENT_NODE){
-    const walk=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),list=[];
-    while(walk.nextNode())list.push(walk.currentNode);list.forEach(splitTextNode);
-   }
-  });
- }));
- observer.observe(document.body,{childList:true,subtree:true,characterData:true});
- applyLanguage(language);
-})();
-</script>
-
-</body>
+<body><main id="standaloneReport"></main></body>
 </html>`);
   previewWindow.document.close();
   const clone = previewWindow.document.importNode(reportSection, true);
@@ -1423,6 +1359,72 @@ function updateSiteToday() {
 updateSiteToday();
 setInterval(updateSiteToday, 60000);
 
+</script>
+
+
+<script>
+(function(){
+ "use strict";
+ const KEY="virifixo-site-language";
+ let language="en";
+ try{language=localStorage.getItem(KEY)==="ar"?"ar":"en";}catch(_){}
+ function splitTextNode(node){
+  if(!node||node.nodeType!==Node.TEXT_NODE||!node.nodeValue||!node.nodeValue.includes(" | "))return;
+  const parent=node.parentElement;
+  if(!parent||parent.closest("script,style,textarea,option,.lang-en,.lang-ar"))return;
+  if(parent.tagName==="TITLE")return;
+  const parts=node.nodeValue.split(" | ");
+  if(parts.length<2)return;
+  const en=document.createElement("span");en.className="lang-en";en.textContent=parts.shift();
+  const ar=document.createElement("span");ar.className="lang-ar";ar.textContent=parts.join(" | ");
+  const fragment=document.createDocumentFragment();fragment.append(en,ar);parent.replaceChild(fragment,node);
+ }
+ function processAttributes(){
+  document.querySelectorAll("input,button,a,img,textarea,select,[title],[aria-label]").forEach(el=>{
+   ["placeholder","aria-label","title","alt","value"].forEach(name=>{
+    const storage="data-i18n-"+name;
+    let original=el.getAttribute(storage);
+    if(original===null){
+     const current=el.getAttribute(name);
+     if(!current||!current.includes(" | "))return;
+     original=current;el.setAttribute(storage,original);
+    }
+    const parts=original.split(" | ");
+    el.setAttribute(name,language==="ar"?parts.slice(1).join(" | "):parts[0]);
+   });
+  });
+ }
+ function applyLanguage(next){
+  language=next==="ar"?"ar":"en";
+  document.documentElement.dataset.language=language;
+  document.documentElement.lang=language;
+  document.documentElement.dir=language==="ar"?"rtl":"ltr";
+  const button=document.getElementById("siteLanguageToggle");
+  if(button){button.textContent=language==="ar"?"English":"العربية";button.setAttribute("aria-label",language==="ar"?"Switch to English":"التبديل إلى العربية");button.setAttribute("aria-pressed",language==="ar"?"true":"false");}
+  document.title=language==="ar"?"VIRIFIXO 6.0 — التحقق الإعلامي":"VIRIFIXO 6.0 — Media Verification";
+  processAttributes();
+  try{localStorage.setItem(KEY,language);}catch(_){}
+ }
+ const nav=document.querySelector(".site-nav nav");
+ if(nav&&!document.getElementById("siteLanguageToggle")){
+  const button=document.createElement("button");button.type="button";button.id="siteLanguageToggle";button.className="site-language-toggle";
+  button.addEventListener("click",()=>applyLanguage(language==="en"?"ar":"en"));nav.appendChild(button);
+ }
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(splitTextNode);
+ const observer=new MutationObserver(records=>records.forEach(record=>{
+  if(record.type==="characterData")splitTextNode(record.target);
+  record.addedNodes&&record.addedNodes.forEach(node=>{
+   if(node.nodeType===Node.TEXT_NODE)splitTextNode(node);
+   else if(node.nodeType===Node.ELEMENT_NODE){
+    const walk=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),list=[];
+    while(walk.nextNode())list.push(walk.currentNode);list.forEach(splitTextNode);
+   }
+  });
+ }));
+ observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ applyLanguage(language);
+})();
 </script>
 
 </body>
