@@ -11,8 +11,8 @@ test("YouTube-only report leads with the actual scope of the check", () => {
   assert.match(app, /PUBLIC CHANNEL DETAILS ONLY — ACCOUNT OWNERSHIP NOT VERIFIED/);
 });
 
-test("the first result separates the five user-facing evidence categories", () => {
-  for (const key of ["audio", "visual", "malware", "link", "source"]) {
+test("the first result separates the seven user-facing evidence categories", () => {
+  for (const key of ["audio", "visual", "ai", "malware", "link", "intrusion", "source"]) {
     assert.match(app, new RegExp(`key:"${key}"`));
     assert.match(html, new RegExp(`data-category="${key}"`));
   }
