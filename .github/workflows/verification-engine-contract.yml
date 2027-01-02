@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - engineering/real-engine-integration-2027-01-02
+      - engineering/settings-style-web-2027-01-02
   pull_request:
     branches:
       - engineering/real-engine-integration-2027-01-02
