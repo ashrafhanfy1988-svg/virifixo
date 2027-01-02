@@ -45,3 +45,21 @@ test("website HTML has no duplicate element IDs",()=>{
  const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
  assert.deepEqual([...new Set(duplicates)],[]);
 });
+
+
+test("YouTube report refreshes the unified report only after its latest fields are rendered",()=>{
+ const start=html.indexOf("function report(title, data, thumbnailUrl)");
+ const end=html.indexOf("// Open a clean, standalone view",start);
+ const body=html.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(body.indexOf('$("reportTime").textContent')<body.indexOf('updateReportCenter("result")'));
+ assert.ok(body.includes('addReportIdentity($("report")'));
+ assert.ok(html.includes('clearReportCenter();'));
+});
+
+test("QR image decoding is local and feature-detected",()=>{
+ assert.ok(html.includes('new BarcodeDetector({formats:["qr_code"]})'));
+ assert.ok(html.includes("createImageBitmap(file)"));
+ assert.ok(html.includes("QR IMAGE DECODING NOT SUPPORTED"));
+ assert.ok(html.includes('$("qrPayloadInput").value=codes[0].rawValue'));
+});
