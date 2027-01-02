@@ -90,7 +90,7 @@ try {
   await page.locator("#youtubeUrl").fill("https://www.youtube.com/watch?v=iMIl91hHp_I");
   await page.click("#verifyYoutube");
   await page.waitForSelector("#report:not([hidden])");
-  await page.click('[data-go="youtube"]');
+  await page.click('nav [data-go="youtube"]');
   const youtubePanel = await page.locator("#youtubeResults").innerText();
   assert.match(youtubePanel, /Public YouTube metadata retrieved/);
   assert.match(youtubePanel, /SC Football/);
