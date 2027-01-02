@@ -876,7 +876,7 @@ function safeTextReport(fieldsId,label,value){
     "SENSITIVE CONTENT — HANDLE PRIVATELY":"SENSITIVE CONTENT — HANDLE PRIVATELY | محتوى حساس — تعامل معه بسرية",
     "NO OBVIOUS FLAGS — NOT PROOF OF SAFETY":"NO OBVIOUS FLAGS — NOT PROOF OF SAFETY | لم تظهر مؤشرات واضحة — وهذا لا يثبت الأمان"
   };
-  const span=document.createElement("span");const textValue=String(value??"");span.textContent=values[textValue]||messages[label]||textValue;
+  const span=document.createElement("span");const textValue=String(value??"");span.textContent=values[textValue]||messages[label]||messages[textValue]||textValue;
   item.append(strong,span);target.appendChild(item);
 }
 function analyzeSafeLinkLocally(){
