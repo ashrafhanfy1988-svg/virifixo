@@ -34,6 +34,10 @@ jobs:
           node --check mobile/scripts/configure-android-native.mjs
           node --check mobile/scripts/configure-android-native.test.mjs
           python -m compileall -q mobile/python
+      - name: Compare local CV shim with desktop OpenCV
+        run: |
+          python -m pip install "numpy==2.2.6" "Pillow==11.0.0" "opencv-python-headless==4.12.0.88"
+          python mobile/scripts/test_cv2_shim.py
       - name: Run mobile regression tests
         run: npm test --prefix mobile
       - name: Bundle local QR and C2PA assets
@@ -55,7 +59,7 @@ jobs:
       - name: Build experimental APK
         working-directory: mobile/android
         run: ./gradlew --no-daemon --max-workers=2 assembleDebug
-      - name: Run Python, OpenCV, NumPy, Pillow and ONNX Runtime smoke test on emulator
+      - name: Run Python, NumPy, Pillow and ONNX Runtime smoke test on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
