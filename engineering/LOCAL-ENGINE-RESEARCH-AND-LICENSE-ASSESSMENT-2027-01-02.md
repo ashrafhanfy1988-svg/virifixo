@@ -50,6 +50,12 @@ Do not connect a detector merely because source code or a model checkpoint is pu
 - Engineering conclusion: consider a user-controlled local desktop companion or an isolated GPL-compliant scanner component first. Do not claim Android device-wide antivirus. For any local file scanner, include signature database timestamp/version, engine version, scanned byte count, archive/recursion limits, scan errors, and an explicit partial-scan status.
 - Do not upload samples to external malware submission services. ClamAV's own malware-submission documentation states submitted files are retained indefinitely; that workflow is incompatible with VIRIFIXO's current privacy default.
 
+### Android community port — research only
+- Project: https://github.com/KEYTRON/ClamGuard
+- Its README identifies it as a third-party Android frontend around ClamAV, currently version 0.2.2 / versionCode 4, with arm64-v8a as the only APK target it describes as ready for release. It uses GPL-2.0.
+- This is not an official Cisco Talos Android release. ClamAV's own documentation lists tested desktop operating systems and recommends at least 3 GiB RAM and 5 GiB disk for the standard signature database. A ClamAV maintainer also stated that Android / Termux is not a supported environment.
+- Engineering conclusion: ClamGuard may be inspected as a community proof-of-concept, but do not copy, embed, or redistribute it without a full source/dependency audit, reproducible build, APK signature review, GPL compliance plan, malware corpus testing, permission review, and device performance testing. It is not an antivirus capability in VIRIFIXO today.
+
 ## Integration gates
 - No model weights or external services were downloaded or added in this research step.
 - No user media was uploaded or transmitted.
