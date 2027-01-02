@@ -139,3 +139,27 @@ test("website inline JavaScript parses and image/video reports fail closed when 
  assert.ok(html.includes('id="videoResult"'));
  assert.ok(html.includes('body.print-video-report'));
 });
+
+
+test("website audio review is a separate local-only report with explicit untested checks",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+ for(const id of ["audioFile","audioPreview","analyzeAudio","audioResult","audioReportFields","audioReportTime","printAudioReport","saveAudioPdf"])
+  assert.ok(html.includes('id="'+id+'"'),"missing audio report element: "+id);
+ for(const phrase of ["AI-generated speech / voice cloning","Audio editing / splicing","Malware / antivirus","Speaker identity / authenticity","Source / provenance / C2PA","NOT TESTED","NOT ESTABLISHED"])
+  assert.ok(html.includes(phrase),"missing explicit audio report boundary: "+phrase);
+ assert.match(html,/body\.print-audio-report/);
+});
+test("website audio selection and report handler never upload audio or invoke C2PA",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+ const start=html.indexOf('$("audioFile").addEventListener("change"');
+ const end=html.indexOf('function printAudioVerificationReport()',start);
+ assert.ok(start>=0&&end>start,"expected the isolated audio workflow");
+ const audioFlow=html.slice(start,end);
+ assert.doesNotMatch(audioFlow,/fetch\(|FormData|XMLHttpRequest|sendBeacon|VIRIFIXOC2PA/);
+ assert.match(audioFlow,/sha256ForReport\(file\)/);
+ assert.match(audioFlow,/window\.print\(\)/);
+ assert.match(html,/selectedAudioFile=null/);
+ assert.match(html,/if \(currentAudioURL\) URL\.revokeObjectURL\(currentAudioURL\)/);
+});
