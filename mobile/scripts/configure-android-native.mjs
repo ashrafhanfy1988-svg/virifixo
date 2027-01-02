@@ -338,7 +338,7 @@ export function patchGradle(source) {
     output = output.replace(/defaultConfig\s*\{/, match => match + '\n        ndk { abiFilters "arm64-v8a", "x86_64" }');
   }
   if (!output.includes("chaquopy {")) {
-    output += "\n\nchaquopy {\n    defaultConfig {\n        version = \"3.13\"\n        pip {\n            install(\"numpy\")\n            install(\"Pillow\")\n            install(\"opencv-python\")\n        }\n    }\n}\n";
+    output += "\n\nchaquopy {\n    defaultConfig {\n        version = \"3.13\"\n        pip {\n            install(\"numpy\")\n            install(\"Pillow\")\n        }\n    }\n}\n";
   }
   return output;
 }
