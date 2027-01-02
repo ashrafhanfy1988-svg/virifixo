@@ -48,7 +48,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Select a JPEG image and run analysis; confirm preview and supported EXIF observations.
 - [ ] Select a PNG/WebP image; unsupported EXIF parsing is disclosed without failure.
-- [ ] Select a short video; confirm local preview and five local frame samples.
+- [ ] Select a short video; confirm local preview works. This candidate does not extract, sample, or display video frames; do not expect frame thumbnails.
 - [ ] SHA-256 matches a known external hash for a test file.
 - [ ] A file larger than 64 MB clearly reports that SHA-256 was not calculated.
 - [ ] Report excludes filename, MIME type, file size, dimensions, duration and frame thumbnails.
