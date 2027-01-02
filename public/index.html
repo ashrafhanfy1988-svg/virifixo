@@ -671,6 +671,7 @@ function clearYoutubeReport() {
 function clearLocalMediaReport() {
   window.VIRIFIXOC2PAResult = null;
   window.VIRIFIXODetectraResult = null;
+  window.VIRIFIXODetectraVideoResult = null;
   $("imageResult").style.display = "none";
   $("imageSecuritySummary").replaceChildren();
   $("imageReportPreview").replaceChildren();
@@ -791,6 +792,17 @@ function renderSecuritySummary(containerId, kind, isChannel = false) {
       : ai.status === "NO_STRONG_AI_SIGNAL"
        ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "NO STRONG AI SIGNAL — " + score + " | لا توجد إشارة AI قوية — " + score, "Score below threshold does not prove human origin or authenticity. | الدرجة الأقل من العتبة لا تثبت الأصل البشري أو الأصالة." + c2paNote]
        : ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "INCONCLUSIVE — " + score + " | نتيجة غير حاسمة — " + score, "The model score is in the inconclusive band; additional evidence or human review is needed. | درجة النموذج غير حاسمة؛ يلزم دليل إضافي أو مراجعة بشرية." + c2paNote];
+  }
+  if (kind === "video" && window.VIRIFIXODetectraVideoResult?.performed) {
+    const ai = window.VIRIFIXODetectraVideoResult;
+    const score = Number.isFinite(ai.meanProbability) ? (ai.meanProbability * 100).toFixed(1) + "%" : "N/A";
+    rows[1] = ai.status === "VIDEO_FRAMES_AI_SIGNAL"
+      ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "AI-LIKELY SIGNAL IN SAMPLED FRAMES — " + score, "Detectra screened " + ai.framesSampled + " frames; " + ai.framesFlagged + " reached the image-model 0.65 threshold. This is not a dedicated face-deepfake detector; thresholds are not validated for video. | فحص Detectra عدد " + ai.framesSampled + " إطاراً؛ " + ai.framesFlagged + " بلغت عتبة نموذج الصور 0.65. هذا ليس كاشفاً متخصصاً للتزييف العميق؛ العتبات غير معتمدة للفيديو."]
+      : ai.status === "VIDEO_FRAMES_NO_STRONG_SIGNAL"
+       ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "NO STRONG AI SIGNAL IN SAMPLED FRAMES — " + score, "Low average image-model score does not prove human origin or authenticity. This is not a dedicated video deepfake detector. | انخفاض متوسط درجة نموذج الصور لا يثبت الأصل البشري أو الأصالة. هذا ليس كاشف فيديو متخصصاً للتزييف العميق."]
+       : ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "VIDEO FRAME SCREENING INCONCLUSIVE — " + score, "The sampled-frame result is inconclusive; additional evidence or human review is needed. | نتيجة فحص الإطارات غير حاسمة؛ يلزم دليل إضافي أو مراجعة بشرية."];
+  } else if (kind === "video" && window.VIRIFIXODetectraVideoResult?.status === "USER_DECLINED_MODEL_DOWNLOAD") {
+    rows[1] = ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "VIDEO AI SCREENING NOT RUN — DOWNLOAD DECLINED", "The one-time 43.7 MB model download was not approved; no video-frame inference was performed. | لم تتم الموافقة على تنزيل النموذج؛ لم يتم فحص إطارات الفيديو."];
   }
   for (const [labelText, stateText, detailText] of rows) {
     const card = document.createElement("article");
@@ -1279,7 +1291,7 @@ function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = nul
   result.style.display = "block";
 }
 
-function buildVideoVerificationReport(file) {
+function buildVideoVerificationReport(file, aiVideo = null) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1300,7 +1312,16 @@ function buildVideoVerificationReport(file) {
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Video Duration | مدة الفيديو": Number.isFinite(meta.duration) ? meta.duration.toFixed(2) + " sec | ثانية" : "Not available | غير متوفر",
     "Video Dimensions | أبعاد الفيديو": meta.width && meta.height ? meta.width + " × " + meta.height + " px | بكسل" : "Not available | غير متوفر",
-    "Local Review | المراجعة المحلية": "Preview and basic file metadata only | معاينة وبيانات الملف الأساسية فقط"
+    "AI Video Frame Screening | فحص إطارات الفيديو": aiVideo?.status || "NOT PERFORMED | لم يتم الفحص",
+    "AI Screening Engine | محرك الفحص": aiVideo?.engine || "Detectra v3 (not run) | لم يعمل",
+    "Frames Sampled | الإطارات المفحوصة": aiVideo?.framesSampled ?? 0,
+    "Frames Above Image Threshold | الإطارات فوق عتبة الصور": aiVideo?.framesFlagged ?? 0,
+    "Mean Frame Score | متوسط درجة الإطارات": Number.isFinite(aiVideo?.meanProbability) ? (aiVideo.meanProbability * 100).toFixed(1) + "%" : "NOT AVAILABLE | غير متاح",
+    "Frame Scores | درجات الإطارات": (aiVideo?.frameScores || []).map(v => (v * 100).toFixed(1) + "%").join(", ") || "NOT AVAILABLE | غير متاح",
+    "AI Processing | معالجة AI": aiVideo?.processing || "NOT PERFORMED | لم يتم الفحص",
+    "AI Upload | رفع الفيديو": aiVideo?.uploadPerformed === false ? "NO — ON DEVICE ONLY | لا — على الجهاز فقط" : "NOT CONFIRMED | غير مؤكد",
+    "AI Screening Limitations | حدود فحص AI": aiVideo?.limitations || aiVideo?.error || "No video frame screening was performed. | لم يتم فحص إطارات الفيديو.",
+    "Local Review | المراجعة المحلية": "Preview, five local preview samples and optional Detectra AI screening of eight sampled frames; no frame thumbnails included. | معاينة وخمس عينات محلية وفحص اختياري لثمانية إطارات بواسطة Detectra؛ لا تُعرض صور الإطارات."
   };
   Object.entries(rows).forEach(([key,value])=>{
     const item=document.createElement("div");item.className="item";
@@ -1324,7 +1345,27 @@ $("analyzeImage").addEventListener("click", async () => {
   button.textContent = "Preparing local report... | جارٍ إعداد التقرير المحلي...";
   try {
     if (selectedVideoFile) {
-      buildVideoVerificationReport(selectedVideoFile);
+      button.textContent = "Preparing local video-frame AI screening... | جارٍ تجهيز فحص إطارات الفيديو محلياً...";
+      let aiVideoResult = {status:"NOT_PERFORMED",performed:false};
+      try {
+        const detectra = await window.VIRIFIXODetectraReady;
+        aiVideoResult = await detectra.inspectVideo(selectedVideoFile, {
+          sampleCount:8,
+          confirmDownload:() => window.confirm("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. The video stays on this device and is not uploaded. Continue? | يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج صور مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. سيبقى الفيديو على جهازك ولن يتم رفعه. هل تريد المتابعة؟"),
+          onProgress:progress => {
+            if (progress.phase === "download") {
+              const percent = progress.total ? Math.min(100, Math.round(progress.loaded / progress.total * 100)) : 0;
+              button.textContent = "Downloading AI model: " + percent + "% | تنزيل نموذج AI: " + percent + "%";
+            } else if (progress.phase === "video-frame") {
+              button.textContent = "Screening video frame " + progress.index + "/" + progress.total + " | فحص إطار الفيديو " + progress.index + "/" + progress.total;
+            }
+          }
+        });
+      } catch (videoAiError) {
+        aiVideoResult = {status:"ENGINE_UNAVAILABLE",performed:false,error:String(videoAiError?.message || "Detectra video runtime unavailable").slice(0,240)};
+      }
+      window.VIRIFIXODetectraVideoResult = aiVideoResult;
+      buildVideoVerificationReport(selectedVideoFile, aiVideoResult);
       button.textContent = "Recreate Video Report | إعادة إنشاء تقرير الفيديو";
       return;
     }
