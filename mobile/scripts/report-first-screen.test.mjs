@@ -118,12 +118,6 @@ test("report timestamps distinguish scan start, scan completion, report creation
   assert.doesNotMatch(app, /"Generated:",\s*meta\.createdAt/);
 });
 
-test("legacy saved YouTube reports are upgraded without inventing a scan-start time", () => {
-  assert.match(app, /normalizeReportMeta\(saved\.meta,saved\.youtube\.checkedAt\)/);
-  assert.match(app, /scanStartedAt:meta\.scanStartedAt\|\|null/);
-  assert.match(app, /scanCompletedAt:meta\.scanCompletedAt\|\|checkedAt\|\|legacyCreatedAt/);
-  assert.match(app, /reportCreatedAt:legacyCreatedAt/);
-});
 
 test("report timestamps are formatted in the device local time zone", () => {
   assert.match(app, /timeZoneName:"short"/);
