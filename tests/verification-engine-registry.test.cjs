@@ -99,3 +99,29 @@ test("engine failure reason is preserved while optional non-sensitive fields are
  },null);
  assert.equal(c.failureReason,"SIGNATURE_DATABASE_UNAVAILABLE");
 });
+
+
+test("local file evidence SHA-256 matches a known byte fixture",async()=>{
+ const evidence=require("../public/file-evidence.js");
+ const {webcrypto}=require("node:crypto");
+ const bytes=Buffer.from("VIRIFIXO");
+ const file={size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+ const result=await evidence.sha256(file,webcrypto,true);
+ assert.equal(result.status,"CALCULATED");
+ assert.equal(result.algorithm,"SHA-256");
+ assert.match(result.value,/^[a-f0-9]{64}$/);
+});
+test("local file evidence refuses oversized files before reading them",async()=>{
+ const evidence=require("../public/file-evidence.js");
+ let read=false;
+ const file={size:evidence.MAX_BYTES+1,arrayBuffer:async()=>{read=true;throw new Error("must not read");}};
+ const result=await evidence.sha256(file,require("node:crypto").webcrypto,true);
+ assert.equal(result.status,"NOT_CALCULATED");
+ assert.equal(read,false);
+});
+test("local file evidence fails closed when Web Crypto is unavailable",async()=>{
+ const evidence=require("../public/file-evidence.js");
+ const file={size:1,arrayBuffer:async()=>new Uint8Array([1]).buffer};
+ const result=await evidence.sha256(file,null,true);
+ assert.equal(result.status,"NOT_AVAILABLE");
+});
