@@ -734,8 +734,8 @@ analyzeButton.addEventListener("click",async()=>{
  clearReportExcept("media");beginReport();reportData.media=null;reportData.c2pa=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent=tr("Reviewing the selected file locally…","جارٍ مراجعة الملف المحدد محلياً…");
  let shaLine="SHA-256: NOT AVAILABLE";
