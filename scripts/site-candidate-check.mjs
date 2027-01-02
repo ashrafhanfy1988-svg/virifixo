@@ -45,6 +45,14 @@ assert.doesNotMatch(safetyHtml, /id="videoFrames"|frameGrid|Video frame samples|
 assert.doesNotMatch(appJs, /await\s+sampleVideoFrames\(video\)|five local frame samples|five video-frame samples/i);
 assert.match(appJs, /Video frame analysis: NOT PERFORMED/);
 assert.match(appJs, /C2PA source provenance: NOT CHECKED in this web build/);
+assert.doesNotMatch(appJs, /waitForVideoEvent|sampleVideoFrames|videoFrames|frameGrid/);
+assert.match(appJs, /const isCurrent=\(\)=>runId===mediaRunId&&reportData\.meta\?\.id===reportId/);
+assert.match(appJs, /youtubeRequestId\+\+/);
+assert.match(appJs, /VIRIFIXOCancelQrImageCheck/);
+const securityTools = readFileSync(resolve(safetyDir, "security-tools.js"), "utf8");
+assert.match(securityTools, /let qrImageRunId=0/);
+assert.match(securityTools, /runId!==qrImageRunId/);
+assert.match(securityTools, /finally\{if\(runId===qrImageRunId\)button\.disabled=false\}/);
 assert.match(html, /href="safety-center\/"/);
 assert.match(safetyHtml, /connect-src[^"]*https:\/\/virifixo-1\.onrender\.com/);
 assert.match(safetyHtml, /id="report"/);
