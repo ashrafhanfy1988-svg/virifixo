@@ -1492,9 +1492,28 @@ async function sha256ForReport(file) {
 }
 
 function appendReportItem(container, label, value) {
+  const translations={
+    "INCOMPLETE — only local file properties and metadata were reviewed.":"INCOMPLETE — only local file properties and metadata were reviewed. | غير مكتمل — تمت مراجعة خصائص الملف والبيانات الوصفية المحلية فقط.",
+    "Malware / antivirus | الفيروسات والبرمجيات الضارة":"Malware / antivirus | الفيروسات والبرمجيات الضارة",
+    "NOT TESTED — no antivirus engine ran.":"NOT TESTED — no antivirus engine ran. | لم يتم الاختبار — لم يعمل أي محرك لمكافحة الفيروسات.",
+    "NOT TESTED — no AI image detector ran in this report.":"NOT TESTED — no AI image detector ran in this report. | لم يتم الاختبار — لم يعمل كاشف صور بالذكاء الاصطناعي في هذا التقرير.",
+    "NOT TESTED — EXIF metadata is not a manipulation detector.":"NOT TESTED — EXIF metadata is not a manipulation detector. | لم يتم الاختبار — بيانات EXIF ليست كاشفاً للتلاعب.",
+    "NOT VERIFIED — no provenance or C2PA validation ran.":"NOT VERIFIED — no provenance or C2PA validation ran. | لم يتم التحقق — لم يعمل فحص المصدر أو C2PA.",
+    "NOT TESTED — no validated video detector ran.":"NOT TESTED — no validated video detector ran. | لم يتم الاختبار — لم يعمل كاشف فيديو معتمد.",
+    "NOT TESTED — no validated audio detector ran.":"NOT TESTED — no validated audio detector ran. | لم يتم الاختبار — لم يعمل كاشف صوت معتمد.",
+    "NOT TESTED — no antivirus engine ran.":"NOT TESTED — no antivirus engine ran. | لم يتم الاختبار — لم يعمل أي محرك لمكافحة الفيروسات.",
+    "NOT VERIFIED — no provenance validation ran.":"NOT VERIFIED — no provenance validation ran. | لم يتم التحقق — لم يعمل فحص لسلسلة المصدر.",
+    "NOT TESTED — no validated AI-audio detector ran.":"NOT TESTED — no validated AI-audio detector ran. | لم يتم الاختبار — لم يعمل كاشف صوت اصطناعي معتمد.",
+    "NOT TESTED — no audio manipulation detector ran.":"NOT TESTED — no audio manipulation detector ran. | لم يتم الاختبار — لم يعمل كاشف لتعديل الصوت.",
+    "NOT ESTABLISHED — no speaker identification or authenticity check ran.":"NOT ESTABLISHED — no speaker identification or authenticity check ran. | لم يتم الإثبات — لم يعمل فحص لهوية المتحدث أو أصالة الصوت.",
+    "NOT VERIFIED — no audio provenance engine ran; the current C2PA module is not used for audio.":"NOT VERIFIED — no audio provenance engine ran; the current C2PA module is not used for audio. | لم يتم التحقق — لم يعمل محرك لمصدر الصوت؛ ولا تُستخدم وحدة C2PA الحالية للصوت.",
+    "NOT TESTED":"NOT TESTED | لم يتم الاختبار","NOT VERIFIED":"NOT VERIFIED | لم يتم التحقق",
+    "NOT CALCULATED":"NOT CALCULATED | لم يتم الحساب","CALCULATED":"CALCULATED | تم الحساب",
+    "ERROR":"ERROR | خطأ","NOT AVAILABLE":"NOT AVAILABLE | غير متاح"
+  };
   const item = document.createElement("div"); item.className = "item";
   const strong = document.createElement("strong"); strong.textContent = label + ": ";
-  const span = document.createElement("span"); span.textContent = String(value);
+  const span = document.createElement("span"); const raw=String(value);span.textContent=translations[raw]||raw;
   item.append(strong, span); container.appendChild(item);
 }
 
