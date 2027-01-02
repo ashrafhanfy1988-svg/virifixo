@@ -9,7 +9,7 @@ _classifier = None
 _classifier_path = None
 
 def runtime_probe():
-    import cv2
+    from raiw_source_classify import cv2_shim
     import numpy as np
     from PIL import Image
     import onnxruntime
@@ -17,7 +17,7 @@ def runtime_probe():
     result = onnxruntime.runtime_probe()
     result.update({
         "numpy": np.__version__,
-        "opencv": cv2.__version__,
+        "opencv_compat_layer": "numpy-pillow-cv2-shim",
         "pillow": getattr(Image, "__version__", "available"),
         "raiw_package": "imported",
         "classifier": SourceClassifier.__name__,
