@@ -1048,6 +1048,7 @@ function expireYoutubeReportIfNeeded() {
   }
 
   $("result").style.display = "none";
+  clearReportCenter();
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
   $("reportTime").textContent = "";
@@ -1058,8 +1059,9 @@ function expireYoutubeReportIfNeeded() {
 function report(title, data, thumbnailUrl) {
   youtubeReportCreatedAt = Date.now();
   $("result").style.display = "block";
-  updateReportCenter("result");
+  clearReportCenter();
   $("report").replaceChildren();
+  addReportIdentity($("report"),"YOUTUBE PUBLIC METADATA REVIEW | مراجعة بيانات YouTube العامة","Verify the publisher through official public channels; this metadata check does not scan the media for malware or AI manipulation. | تحقق من الناشر عبر القنوات الرسمية العامة؛ هذا الفحص لا يكشف البرمجيات الضارة أو التلاعب بالذكاء الاصطناعي.");
 
   const heading = document.createElement("h3");
   heading.textContent = title;
@@ -1094,6 +1096,7 @@ function report(title, data, thumbnailUrl) {
 
   $("reportTime").textContent =
     "Report date | تاريخ التقرير: " + new Date().toLocaleString("en-GB");
+  updateReportCenter("result");
 
   $("result").scrollIntoView({behavior:"smooth"});
 }
