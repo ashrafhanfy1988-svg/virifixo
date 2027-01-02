@@ -23,6 +23,7 @@ on:
       - integration/qr-safelink-code5-2026-12-31
       - integration/c2pa-android-1.2.3-2027-01-02
       - engineering/android-1.2.3-engine-registry-2027-01-02
+      - engineering/android-raiw-chaquopy-poc-2027-01-02
     paths:
       - "mobile/**"
       - "server.js"
@@ -79,6 +80,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Set up Python for Chaquopy
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -193,6 +199,14 @@ jobs:
           echo "Gradle build failed after three Maven rate-limit retries."
           exit 1
 
+      - name: Run Chaquopy and ONNX Runtime smoke test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          script: cd mobile/android && ./gradlew --no-daemon connectedDebugAndroidTest
+
       - name: Verify APK package identity and record checksum
         working-directory: mobile
         shell: bash
@@ -213,8 +227,8 @@ jobs:
           printf '%s\n' "$package_report" | grep -F "versionName='1.2.3'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
-          if [ "$apk_size" -gt 9437184 ]; then
-            echo "::error::APK exceeds the 9 MiB compact-build budget including the local C2PA engine."
+          if [ "$apk_size" -gt 36700160 ]; then
+            echo "::error::POC APK exceeds the 35 MiB experimental size budget; reject this integration unless a smaller runtime is found."
             exit 1
           fi
           sha256sum "$apk"
