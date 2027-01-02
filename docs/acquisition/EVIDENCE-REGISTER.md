@@ -170,3 +170,13 @@
 - PRs #57, #63, #64, #65, and #62 remain drafts/unmerged. No public website, Render, Cloudflare, Google Cloud, YouTube API review setting, billing, or release deployment was changed.
 - Full antivirus, device-wide protection, account-compromise detection, universal deepfake detection, and live threat-intelligence coverage remain unimplemented.
 - The next physical-device acceptance step must use the side-by-side package only; do not uninstall or overwrite the existing working app.
+
+
+### Android 1.2.3 + local C2PA candidate — 2 January 2027
+
+- **Draft PR #149:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/149, branch `integration/c2pa-android-1.2.3-2027-01-02`, base `fix/report-user-questions-2027-01-01`; open/draft, not merged.
+- **Android CI run #1220:** successful. Candidate identity Android 1.2.3 / versionCode 6; APK 8,645,982 bytes; candidate APK SHA-256 `93224f77e7b0a7bb9047504587023fdbdc4ad0a0487f9da4bd6018be65444d5a`. Persistent signing-certificate comparison passed. Internal debug artifact only; artifact ID 18446445568, expires 9 January 2027.
+- **C2PA runtime validation:** four official fixtures (no manifest, valid JPEG integrity, invalid JPEG signature, valid MP4 integrity) returned expected outcomes in the separate browser-runtime workflow. Local SDK/worker/WASM bundle; remote manifest fetch, OCSP and signer-trust checks disabled. This validates selected manifest-integrity cases only; it does not prove publisher identity, scene truth, AI generation, or malware safety.
+- **Physical device:** founder reports 1.2.0 / versionCode 3 completed on Samsung Galaxy A16, including app navigation, report isolation, SafeLink, QR Shield, YouTube and local image/video tests. This is not an independent 1.2.3 device acceptance result.
+- **Still open for 1.2.3:** Galaxy A16 install and performance, C2PA on-device behavior, Arabic/English visual review, PDF save/reopen. Do not claim 1.2.3 is device-accepted or production-ready.
+- **Release boundary:** PR #149 is draft, unmerged, and no production deployment or external communication was made.
