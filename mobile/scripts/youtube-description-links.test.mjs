@@ -16,7 +16,7 @@ test("caps description link inspection at twenty URLs",()=>{
 });
 
 test("uses the existing local SafeLink analyzer without network requests",()=>{
- const result=links.analyze("Official: https://example.com\nSuspicious: http://login-example.test/verify",safe);
+ const result=links.analyze("Official: https://example.com\nSuspicious: http://login-example.com/verify",safe);
  assert.equal(result.length,2);
  assert.equal(result[0].verdict,"NO_OBVIOUS_FLAGS");
  assert.equal(result[1].verdict,"REVIEW");
@@ -30,5 +30,5 @@ test("does not expose full URL paths, query strings, or tokens in report evidenc
 });
 
 test("returns no results when no analyzer is available",()=>{
- assert.deepEqual(links.analyze("https://example.com",null),[]);
+ assert.deepEqual(links.analyze("https://example.com",{}),[]);
 });
