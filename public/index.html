@@ -862,6 +862,7 @@ function safeTextReport(fieldsId,label,value){
     "REVIEW REQUIRED":"REVIEW REQUIRED | يلزم إجراء مراجعة",
     "NO OBVIOUS URL-TEXT FLAGS — NOT PROOF OF SAFETY":"NO OBVIOUS URL-TEXT FLAGS — NOT PROOF OF SAFETY | لم تظهر مؤشرات واضحة في نص الرابط — وهذا لا يثبت الأمان",
     "NO OBVIOUS FLAGS — NOT PROOF OF SAFETY":"NO OBVIOUS FLAGS — NOT PROOF OF SAFETY | لم تظهر مؤشرات واضحة — وهذا لا يثبت الأمان",
+    "UNSUPPORTED QR TEXT — NO THREAT CONFIRMED":"UNSUPPORTED QR TEXT — NO THREAT CONFIRMED | نص QR غير مدعوم — لم يتم تأكيد وجود تهديد",
     "BLOCK — DO NOT OPEN":"BLOCK — DO NOT OPEN | محظور — لا تفتح الرابط",
     "HIGH RISK — REVIEW":"HIGH RISK — REVIEW | خطورة مرتفعة — يلزم المراجعة",
     "CAUTION — REVIEW":"CAUTION — REVIEW | تحذير — يلزم المراجعة",
@@ -927,7 +928,8 @@ function analyzeQrLocally(){
           finalVerdict=urlResult.verdict;
       }catch(error){urlResult={error};}
     }
-    const labels={INVALID:"INVALID INPUT",REJECTED:"REJECTED",BLOCK:"BLOCK — DO NOT OPEN",HIGH_RISK:"HIGH RISK — REVIEW",CAUTION:"CAUTION — REVIEW",SENSITIVE:"SENSITIVE CONTENT — HANDLE PRIVATELY",REVIEW:"REVIEW REQUIRED",NO_OBVIOUS_FLAGS:"NO OBVIOUS URL-TEXT FLAGS — NOT PROOF OF SAFETY"};
+    if(result.type==="UNKNOWN_TEXT")finalVerdict="UNSUPPORTED_TEXT";
+    const labels={INVALID:"INVALID INPUT",REJECTED:"REJECTED",BLOCK:"BLOCK — DO NOT OPEN",HIGH_RISK:"HIGH RISK — REVIEW",CAUTION:"CAUTION — REVIEW",SENSITIVE:"SENSITIVE CONTENT — HANDLE PRIVATELY",REVIEW:"REVIEW REQUIRED",NO_OBVIOUS_FLAGS:"NO OBVIOUS URL-TEXT FLAGS — NOT PROOF OF SAFETY",UNSUPPORTED_TEXT:"UNSUPPORTED QR TEXT — NO THREAT CONFIRMED"};
     safeTextReport("qrReportFields","Result",labels[finalVerdict]||"INCONCLUSIVE — REVIEW REQUIRED");
     safeTextReport("qrReportFields","Payload type",result.type||"UNKNOWN");
     safeTextReport("qrReportFields","Host",result.host||"Not established");
