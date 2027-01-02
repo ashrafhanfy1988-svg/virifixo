@@ -2,7 +2,7 @@
 "use strict";
 function c2paSummaryText(status){
  const messages={
-  NO_MANIFEST_FOUND:tr("No C2PA Content Credentials manifest was found. This does not prove the media is original or AI-free.","لم يتم العثور على بيان C2PA. وهذا لا يثبت أن الوسائط أصلية أو خالية من محتوى مولد بالذكاء الاصطناعي."),
+  NO_EMBEDDED_MANIFEST_FOUND:tr("No embedded C2PA Content Credentials manifest was found; remote manifest fetching was disabled. This does not prove the media is original or AI-free.","لم يتم العثور على بيان C2PA مضمّن؛ تم تعطيل جلب البيانات عن بُعد. وهذا لا يثبت أن الوسائط أصلية أو خالية من محتوى مولد بالذكاء الاصطناعي."),
   MANIFEST_VALID_TRUST_UNCHECKED:tr("The C2PA manifest passed cryptographic integrity checks; signer trust and revocation were not checked.","اجتاز بيان C2PA فحوص السلامة التشفيرية؛ لم يتم فحص موثوقية الموقّع أو إلغاء الشهادة."),
   MANIFEST_TRUSTED:tr("The C2PA manifest passed validation and chains to a configured trusted signer. This does not prove the depicted scene is true.","اجتاز بيان C2PA التحقق ويرتبط بموقّع موثوق ضمن الإعدادات. وهذا لا يثبت صحة المشهد المصوّر."),
   MANIFEST_PRESENT_UNTRUSTED:tr("The manifest integrity passed, but its signer is not trusted or is no longer valid.","اجتازت سلامة البيان الفحص، لكن الموقّع غير موثوق أو لم تعد صلاحيته قائمة."),
@@ -17,7 +17,7 @@ function c2paSummaryText(status){
 }
 function c2paExportStatusLabel(status){
  const labels={
-  NO_MANIFEST_FOUND:tr("NO MANIFEST FOUND","لم يتم العثور على بيان"),
+  NO_EMBEDDED_MANIFEST_FOUND:tr("NO MANIFEST FOUND","لم يتم العثور على بيان"),
   MANIFEST_VALID_TRUST_UNCHECKED:tr("VALID MANIFEST; SIGNER TRUST NOT CHECKED","بيان صالح؛ لم يتم فحص موثوقية الموقّع"),
   MANIFEST_TRUSTED:tr("VALID MANIFEST; TRUSTED SIGNER","بيان صالح؛ الموقّع موثوق"),
   MANIFEST_PRESENT_UNTRUSTED:tr("UNTRUSTED SIGNER","الموقّع غير موثوق"),
@@ -216,7 +216,7 @@ function renderReport(){
   ];
   if(hasLocalMedia){
    const status=reportData.c2pa?.status||"NOT_CHECKED";
-   const labels={NO_MANIFEST_FOUND:tr("NO C2PA MANIFEST FOUND","لم يُعثر على بيان C2PA"),MANIFEST_VALID_TRUST_UNCHECKED:tr("SIGNATURE VALID; SIGNER TRUST NOT CHECKED","التوقيع سليم؛ موثوقية الموقّع لم تُفحص"),MANIFEST_TRUSTED:tr("VALID MANIFEST; TRUSTED SIGNER","بيان صالح؛ الموقّع موثوق"),MANIFEST_PRESENT_UNTRUSTED:tr("UNTRUSTED SIGNER","الموقّع غير موثوق"),MANIFEST_PRESENT_UNVERIFIED:tr("MANIFEST FOUND; NOT VERIFIED","تم العثور على بيان؛ لم يتم التحقق"),MANIFEST_INVALID:tr("INVALID C2PA MANIFEST","بيان C2PA غير صالح"),UNSUPPORTED_FORMAT:tr("FORMAT NOT SUPPORTED","الصيغة غير مدعومة"),LIMIT_EXCEEDED:tr("SIZE LIMIT EXCEEDED","تم تجاوز حد الحجم"),ERROR:tr("C2PA CHECK ERROR","خطأ في فحص C2PA"),NOT_CHECKED:tr("NOT CHECKED","لم يتم الفحص")};
+   const labels={NO_EMBEDDED_MANIFEST_FOUND:tr("NO EMBEDDED C2PA MANIFEST FOUND","لم يُعثر على بيان C2PA مضمّن"),MANIFEST_VALID_TRUST_UNCHECKED:tr("SIGNATURE VALID; SIGNER TRUST NOT CHECKED","التوقيع سليم؛ موثوقية الموقّع لم تُفحص"),MANIFEST_TRUSTED:tr("VALID MANIFEST; TRUSTED SIGNER","بيان صالح؛ الموقّع موثوق"),MANIFEST_PRESENT_UNTRUSTED:tr("UNTRUSTED SIGNER","الموقّع غير موثوق"),MANIFEST_PRESENT_UNVERIFIED:tr("MANIFEST FOUND; NOT VERIFIED","تم العثور على بيان؛ لم يتم التحقق"),MANIFEST_INVALID:tr("INVALID C2PA MANIFEST","بيان C2PA غير صالح"),UNSUPPORTED_FORMAT:tr("FORMAT NOT SUPPORTED","الصيغة غير مدعومة"),LIMIT_EXCEEDED:tr("SIZE LIMIT EXCEEDED","تم تجاوز حد الحجم"),ERROR:tr("C2PA CHECK ERROR","خطأ في فحص C2PA"),NOT_CHECKED:tr("NOT CHECKED","لم يتم الفحص")};
    const summary=reportData.c2pa?c2paSummaryText(status):tr("The local C2PA engine was not run.","لم يتم تشغيل محرك C2PA المحلي.");
    const tone=["MANIFEST_INVALID","MANIFEST_PRESENT_UNTRUSTED"].includes(status)?"warning":"unknown";
    items.push({key:"provenance",label:tr("C2PA SOURCE PROVENANCE","بيانات مصدر C2PA"),tone,state:labels[status]||labels.ERROR,detail:summary});
