@@ -52,7 +52,7 @@ assert.match(appJs, /VIRIFIXOCancelQrImageCheck/);
 const securityTools = readFileSync(resolve(safetyDir, "security-tools.js"), "utf8");
 assert.match(securityTools, /let qrImageRunId=0/);
 assert.match(securityTools, /runId!==qrImageRunId/);
-assert.match(securityTools, /finally\{if\(runId===qrImageRunId\)button\.disabled=false\}/);
+assert.match(securityTools, /finally\{if\(runId===qrImageRunId\)button\.disabled=false;\}/);
 assert.match(html, /href="safety-center\/"/);
 assert.match(safetyHtml, /connect-src[^"]*https:\/\/virifixo-1\.onrender\.com/);
 assert.match(safetyHtml, /id="report"/);
