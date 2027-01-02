@@ -861,6 +861,44 @@ function report(title, data, thumbnailUrl) {
     $("report").appendChild(item);
   });
 
+  const publicDescription = typeof data.description === "string" ? data.description :
+    typeof data["Video Description"] === "string" ? data["Video Description"] :
+    typeof data.videoDescription === "string" ? data.videoDescription : "";
+  const linkAnalyzer = window.VIRIFIXOYouTubeDescriptionLinks;
+  const descriptionLinkResults = linkAnalyzer?.analyze(publicDescription) || [];
+  const linkReview = document.createElement("div");
+  linkReview.className = "item description-link-review";
+  const linkHeading = document.createElement("strong");
+  linkHeading.textContent = "Description Link Review | مراجعة روابط الوصف: ";
+  linkReview.appendChild(linkHeading);
+  const linkBody = document.createElement("div");
+  if (!linkAnalyzer || typeof linkAnalyzer.analyze !== "function") {
+    linkBody.textContent = "NOT PERFORMED — local link analyzer unavailable | لم يتم الفحص — محلل الروابط المحلي غير متاح";
+  } else if (!publicDescription.trim()) {
+    linkBody.textContent = "No public description was supplied; no links were reviewed | لا يوجد وصف عام؛ لم تتم مراجعة روابط";
+  } else if (!descriptionLinkResults.length) {
+    linkBody.textContent = "No HTTP(S) URLs found in the public description. This is not a safety verdict. | لم يتم العثور على روابط HTTP(S) في الوصف العام. هذه ليست نتيجة أمان.";
+  } else {
+    for (const result of descriptionLinkResults) {
+      const line = document.createElement("div");
+      const host = document.createElement("strong");
+      host.textContent = "Host | النطاق: " + result.host + " — ";
+      const verdict = document.createElement("span");
+      verdict.textContent = result.verdict;
+      line.append(host, verdict);
+      for (const flag of result.flags || []) {
+        const detail = document.createElement("small");
+        detail.textContent = (flag.code || "INDICATOR") + " — " + (flag.detail || "");
+        line.appendChild(detail);
+      }
+      linkBody.appendChild(line);
+    }
+  }
+  const linkScope = document.createElement("small");
+  linkScope.textContent = "Scope: local URL-text indicators only. No DNS, reputation, redirects, destination-page content, or antivirus check was performed. | النطاق: مؤشرات نص الرابط محلياً فقط. لم يتم فحص DNS أو السمعة أو التحويلات أو محتوى الوجهة أو الفيروسات.";
+  linkReview.append(linkBody, linkScope);
+  $("report").appendChild(linkReview);
+
   $("reportTime").textContent =
     "Report date | تاريخ التقرير: " + new Date().toLocaleString("en-GB");
 
@@ -1608,5 +1646,7 @@ setInterval(updateSiteToday, 60000);
 <script type="module" src="/c2pa-runtime.js"></script>
 <script src="/detectra-image-core.js" defer></script>
 <script src="/detectra-ai-image.js" defer></script>
+<script src="/safelink-analyzer.js" defer></script>
+<script src="/youtube-description-links.js" defer></script>
 </body>
 </html>
