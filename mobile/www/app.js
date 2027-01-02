@@ -879,7 +879,6 @@ analyzeButton.addEventListener("click",async()=>{
     "Authenticity: NOT ESTABLISHED.",
     ...c2paEvidence,
      ...aiEvidence,
-    ...aiEvidence
    ];
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
@@ -897,7 +896,6 @@ analyzeButton.addEventListener("click",async()=>{
     "Authenticity: NOT ESTABLISHED.",
     ...c2paEvidence,
      ...aiEvidence,
-     ...aiEvidence
    ];
    mediaInfo.textContent=tr("Video preview and local frame screening completed; no file was uploaded.","اكتملت معاينة الفيديو وفحص الإطارات محلياً؛ لم يتم رفع الملف.");
   }else{
