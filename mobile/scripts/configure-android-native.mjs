@@ -164,7 +164,7 @@ export function patchMainActivity(source) {
       "    }",
       "",
       "    private void openVIRIFIXOPdfSave(String title, String html, String reportId) {",
-      "        if (virifixoPdfPrintJob != null) {",
+      "        if (virifixoPdfWebView != null || virifixoPdfPrintJob != null) {",
       "            notifyVIRIFIXOReportResult(\"pdf\", false, \"A PDF export is already in progress. Please wait for it to finish.\", reportId);",
       "            return;",
       "        }",
