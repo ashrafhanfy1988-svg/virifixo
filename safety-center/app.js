@@ -285,6 +285,7 @@ document.getElementById("settingsShortcut").addEventListener("click",()=>go("set
 function resetReportSnapshot(){
  youtubeRequestId++;
  if(activeYoutubeRequest){activeYoutubeRequest.abort();activeYoutubeRequest=null;}
+ if(typeof window.VIRIFIXOCancelQrImageCheck==="function")window.VIRIFIXOCancelQrImageCheck();
  mediaRunId++;
  reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;reportData.media=null;reportData.mediaKind=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
  lastYoutubeResult=null;selectedMediaFile=null;
