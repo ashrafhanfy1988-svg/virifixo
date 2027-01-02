@@ -879,6 +879,7 @@ analyzeButton.addEventListener("click",async()=>{
 
     "Authenticity: NOT ESTABLISHED.",
     ...c2paEvidence,
+     ...aiEvidence,
     ...aiEvidence
    ];
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
@@ -890,14 +891,14 @@ analyzeButton.addEventListener("click",async()=>{
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
-    "Video frame samples: five local preview samples; not a forensic authenticity test. Thumbnails are not included in this report.",
+    "Video frame samples: five local preview samples; "+(reportData.aiVideo?.performed?"Detectra screened "+reportData.aiVideo.framesSampled+" additional frames.":"AI frame screening was not performed.")+" Thumbnails are not included in this report.",
     "Malware scan: NOT PERFORMED.",
     "Audio analysis: NOT PERFORMED.",
-    "AI-generation / manipulation analysis: NOT TESTED.",
+    "AI-generation / manipulation analysis: "+(reportData.aiVideo?.performed?"Detectra image classifier screened sampled frames only; not a dedicated face-deepfake detector.":"NOT PERFORMED."),
     "Authenticity: NOT ESTABLISHED.",
     ...c2paEvidence
    ];
-   mediaInfo.textContent=tr("Video preview and five local frame samples completed. No file was uploaded.","اكتملت معاينة الفيديو واستخراج خمس عينات محلية. لم يتم رفع الملف.");
+   mediaInfo.textContent=tr("Video preview and local frame screening completed; no file was uploaded.","اكتملت معاينة الفيديو وفحص الإطارات محلياً؛ لم يتم رفع الملف.");
   }else{
    reportData.media=["Result: Unsupported file type.","SHA-256: NOT CALCULATED — unsupported file type.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
    mediaInfo.textContent=tr("Unsupported preview type.","نوع الملف غير مدعوم.");
