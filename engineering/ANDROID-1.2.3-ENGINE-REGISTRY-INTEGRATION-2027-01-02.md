@@ -45,3 +45,13 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - Regression tests cover the generic QR REVIEW case, unsupported QR payload, private URL rejection and injected SafeLink analyzer failure.
 - Android CI on the updated branch has passed JavaScript syntax validation, backend/API integration validation, Android Node regression tests, EXIF parser tests and local C2PA adapter tests. The latest full APK build is still running at the time this note was authored: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53290544094.
 - No production release, merge or physical-device install was performed.
+
+
+## Report and C2PA trust hardening — 2 January 2027
+- C2PA summarization now distinguishes a missing/empty manifest store as `NO_MANIFEST_FOUND`, instead of implying that a manifest exists but is unverified.
+- Explicit signer credential failure codes now take precedence over a contradictory SDK summary state of `Trusted`; a reported `signingCredential.untrusted`, `.expired`, or `.revoked` cannot be shown as trusted.
+- The end-user publisher section now says public Facebook page/profile and public contact phone were **not looked up in this check**, instead of suggesting that a lookup returned no result. This avoids implying unperformed external searches.
+- Added regression coverage for empty C2PA stores, contradictory trusted-state / signer-failure output, and unqueried public-source fields.
+- Latest Android CI run for commit `8eb761edbe25b97590247d157eae5d8fe42c48c9`: JavaScript syntax, backend/API integration, Android URL parser tests, JPEG EXIF tests, and C2PA adapter tests all completed successfully. The debug APK build is still running: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53290952233.
+- A preceding build of version 1.2.3 / versionCode 6 completed successfully on commit `4e3bd4291bca03f1e896d750e07008be32b370a5`; the CI package-identity check and persistent signer match succeeded. Its APK SHA-256 was independently confirmed after downloading the CI artifact: `42f62c5ce5d97d49b68e619d1d8da07aa3f342c0030952b85a224483fc34867`. That artifact predates the C2PA trust-classification and publisher-wording fixes and is not being treated as the latest install candidate.
+- The updated artifact must complete its own build, package, signer, and checksum checks before being offered for device installation. Physical-device testing remains outstanding.
