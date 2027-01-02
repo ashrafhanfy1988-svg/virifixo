@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `eeb8647839f81c63032d94832efb91aa6e32ca22`
+- Latest implementation commit: `145d12fac8c2a59da1adad5a764a8399c36f9b38`
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -11,6 +11,7 @@
 - Added an isolated SafeLink report using the existing local URL-text analyzer. It rejects private/special destinations and embedded credentials, identifies URL-text indicators and nested redirect parameters, and never opens/follows the destination.
 - Corrected a SafeLink verdict defect: a detected low-weight URL indicator (for example sensitive wording) previously could be returned as `NO_OBVIOUS_FLAGS`; any non-zero indicator score now returns `REVIEW`.
 - Added QR Shield input for decoded QR text and progressive local image decoding using the browser `BarcodeDetector` API when supported. The browser never opens the decoded destination or executes QR actions. Wi-Fi credentials are not echoed in the report. If image decoding is unsupported, the UI clearly directs the user to paste decoded text.
+- Starting a new SafeLink or QR check clears the previous report and input; this is in addition to existing image/video/audio/YouTube isolation.
 - Connected YouTube, image, video, audio, SafeLink and QR reports to one Unified Report center. Starting a new check or editing SafeLink/QR input clears the prior unified report.
 - Unified report print uses a print-only view so the selected report can be printed / saved as PDF without printing other workspaces.
 - New report values are rendered with `textContent`, not inserted as HTML.
