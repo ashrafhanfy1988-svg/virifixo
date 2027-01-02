@@ -18,6 +18,15 @@ Do not connect a detector merely because source code or a model checkpoint is pu
 - Engineering conclusion: promising for a desktop/local workstation research prototype, but not an Android-first module. The full backbone and its separate license, download terms, footprint, hardware requirements, and preprocessing must be checked before packaging. Benchmark figures are not a guarantee on new image generators or edited images.
 - Current VIRIFIXO status: NOT INTEGRATED; report must remain NOT TESTED.
 
+### SuSy — possible controlled lab candidate, not yet approved
+- Project: https://github.com/HPAI-BSC/SuSy
+- Model card: https://huggingface.co/HPAI-BSC/SuSy
+- The model card lists Apache 2.0, 12.7 million parameters and a 51.4 MB TorchScript checkpoint. It classifies authentic images and five specific generator families / versions (two Stable Diffusion models, two Midjourney versions and DALL·E 3).
+- Its own model card explicitly excludes traditional manual edits, inpainting, and generator attribution for models absent from its training set; it also warns about training-source bias and changing generator distributions.
+- The dataset card states that source images carry multiple licenses and that the dataset is not intended for legal or forensic authenticity analysis.
+- Hugging Face's repository file scan marks the TorchScript checkpoint as suspicious due to pickle imports. This is not proof of malware, but it is a supply-chain warning.
+- Engineering conclusion: this is the most plausible compact image candidate found so far for an isolated lab evaluation, not for immediate product use. Do not load or package the checkpoint until it has been inspected and safely converted/rebuilt (prefer a non-executable tensor format), its dataset/model rights are reconciled, and it passes a current-generator plus recompression/crop benchmark. It cannot stand in for a manipulation detector.
+
 ## Deepfake video detection
 
 ### xdfdet — not suitable for commercial bundling without additional rights
