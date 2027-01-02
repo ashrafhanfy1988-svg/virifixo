@@ -205,6 +205,45 @@ try{
   }
   console.log(JSON.stringify({test:"stale native PDF callback isolation",result:"PASS",...pdfRace}));
 
+  const reportUi=await page.evaluate(()=>{
+    const data=window.VIRIFIXOReportData;
+    const meta=()=>({id:"VF-REPORT-UI-FIXTURE",scanStartedAt:new Date().toISOString(),scanCompletedAt:new Date().toISOString(),reportCreatedAt:null,pdfExportStartedAt:null,pdfExportCompletedAt:null});
+    const open=()=>document.getElementById("homeReportButton").click();
+    const card=key=>{
+      const element=document.querySelector('#safetyStatusCards [data-category="'+key+'"]');
+      return element?{label:element.querySelector("strong")?.textContent||"",status:element.querySelector(".safety-status-value")?.textContent||""}:null;
+    };
+    const summary=()=>document.getElementById("reportSummary").textContent;
+    window.VIRIFIXOClearReportExcept(null);
+    data.media={name:"sample.jpg"};data.mediaKind="image";data.meta=meta();open();
+    const image={summary:summary(),visual:card("visual"),malware:card("malware"),intrusion:card("intrusion"),ai:card("ai"),link:card("link")};
+    window.VIRIFIXOClearReportExcept(null);
+    data.safeLink=["Verdict: NO_OBVIOUS_FLAGS","Host: example.com"];data.meta=meta();open();
+    const link={summary:summary(),status:card("link"),malware:card("malware"),intrusion:card("intrusion")};
+    window.VIRIFIXOClearReportExcept(null);
+    data.qrImage={fileName:"sample-qr.png"};data.meta=meta();open();
+    const qr={summary:summary(),status:card("link"),malware:card("malware"),intrusion:card("intrusion")};
+    document.getElementById("language").click();
+    const arabic={summary:summary(),qrLabel:card("link")?.label||"",malware:card("malware")?.status||"",intrusion:card("intrusion")?.status||""};
+    document.getElementById("language").click();
+    return {image,link,qr,arabic};
+  });
+  const reportOk=
+    reportUi.image.visual?.label==="IMAGE"&&reportUi.image.visual?.status==="CONTENT NOT ANALYZED"&&
+    reportUi.image.malware?.status==="NOT SCANNED"&&reportUi.image.intrusion?.status==="NOT CHECKED"&&
+    reportUi.image.ai?.status==="NOT VERIFIED"&&reportUi.image.link===null&&
+    reportUi.link.status?.label==="LINK / PHISHING"&&reportUi.link.status?.status==="NO OBVIOUS FLAGS — LIMITED CHECK"&&
+    reportUi.link.malware?.status==="NOT SCANNED"&&reportUi.link.intrusion?.status==="NOT CHECKED"&&
+    reportUi.qr.summary.includes("QR DECODED — DESTINATION NOT CHECKED")&&
+    reportUi.qr.status?.label==="QR CODE / LINK / PHISHING"&&
+    reportUi.qr.status?.status==="QR DECODED — LINK NOT CHECKED"&&
+    reportUi.qr.malware?.status==="NOT SCANNED"&&reportUi.qr.intrusion?.status==="NOT CHECKED"&&
+    reportUi.arabic.summary.includes("تم فك رمز QR — الوجهة لم تُفحص")&&
+    reportUi.arabic.qrLabel==="رمز QR / الرابط / التصيد"&&
+    reportUi.arabic.malware==="لم يتم الفحص"&&reportUi.arabic.intrusion==="لم يتم الفحص";
+  if(!reportOk)throw new Error("First-screen report cards did not show the expected image, link, QR, malware and intrusion statuses in English/Arabic: "+JSON.stringify(reportUi));
+  console.log(JSON.stringify({test:"first-screen report statuses for image, SafeLink and QR in English and Arabic",result:"PASS",reportUi}));
+
   if(failed)throw new Error("One or more real C2PA sample results did not match the expected outcome.");
   console.log("PASS: all four official C2PA samples, including MP4 video, returned their expected outcomes using the packaged browser SDK.");
 }finally{
