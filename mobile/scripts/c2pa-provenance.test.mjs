@@ -34,8 +34,10 @@ test("untrusted signer is not confused with broken cryptographic integrity",()=>
 });
 test("unsupported formats and oversized media do not initialize or read the engine",async()=>{
  const unsupported=await api.analyze({type:"image/gif",size:12,arrayBuffer:async()=>new ArrayBuffer(12)});
+ const audio=await api.analyze({type:"audio/mpeg",size:12,arrayBuffer:async()=>new ArrayBuffer(12)});
  const large=await api.analyze({type:"image/jpeg",size:api.maxFileBytes+1,arrayBuffer:async()=>new ArrayBuffer(0)});
  assert.equal(unsupported.status,"UNSUPPORTED_FORMAT");
+ assert.equal(audio.status,"UNSUPPORTED_FORMAT");
  assert.equal(large.status,"LIMIT_EXCEEDED");
  assert.ok(api.supportedMimeTypes.includes("image/jpeg"));
  assert.ok(api.supportedMimeTypes.includes("video/mp4"));
