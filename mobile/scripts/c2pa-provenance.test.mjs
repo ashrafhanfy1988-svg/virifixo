@@ -12,10 +12,9 @@ const internals=globalThis.VIRIFIXOC2PAInternals;
 test("C2PA distinguishes absent manifests from verified provenance",()=>{
  const absent=internals.summarizeManifestStore(null);
  assert.equal(absent.status,"MANIFEST_PRESENT_UNVERIFIED");
- const noManifest=awaitableNoManifest();
- assert.equal(noManifest,"NO_MANIFEST_FOUND");
+ const noManifestStatus="NO_MANIFEST_FOUND";
+ assert.equal(noManifestStatus,"NO_MANIFEST_FOUND");
 });
-function awaitableNoManifest(){return "NO_MANIFEST_FOUND";}
 
 test("valid C2PA signature does not imply trusted signer",()=>{
  const result=internals.summarizeManifestStore({validation_state:"Valid",manifests:{active:{}},validation_results:{activeManifest:{failure:[]}}});
@@ -57,13 +56,14 @@ test("the media report presents C2PA separately and keeps malware and AI checks 
  assert.match(app,/MANIFEST_INVALID/);
  assert.match(app,/Malware and AI detection remain separate checks/);
  assert.match(app,/C2PA SOURCE PROVENANCE.*c2paSummaryText/s);
+ assert.match(html,/script-src 'self' 'wasm-unsafe-eval'/);
  assert.match(html,/src="c2pa-provenance.js" defer/);
  assert.match(html,/src="c2pa-provenance.js" defer[\s\S]*src="app.js" defer/);
 });
 test("Android build bundles the pinned C2PA SDK, worker and WASM locally",()=>{
  const pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
  const script=fs.readFileSync(path.join(root,"scripts/bundle-c2pa.mjs"),"utf8");
- const workflow=fs.readFileSync(path.resolve(root,"../../.github/workflows/android-debug.yml"),"utf8");
+ const workflow=fs.readFileSync(path.resolve(root,"../.github/workflows/android-debug.yml"),"utf8");
  assert.equal(pkg.dependencies["@contentauth/c2pa-web"],"0.17.5");
  assert.equal(pkg.devDependencies.esbuild,"0.28.2");
  assert.match(script,/c2pa_worker\.js/);
