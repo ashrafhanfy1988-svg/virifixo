@@ -6,6 +6,9 @@ const require=createRequire(import.meta.url);
 const core=require("../www/detectra-image-core.js");
 const mobileRuntime=readFileSync(new URL("../www/detectra-ai-image.js",import.meta.url),"utf8");
 const websiteRuntime=readFileSync(new URL("../../public/detectra-ai-image.js",import.meta.url),"utf8");
+const website=readFileSync(new URL("../../public/index.html",import.meta.url),"utf8");
+const mobileApp=readFileSync(new URL("../www/app.js",import.meta.url),"utf8");
+const mobileHtml=readFileSync(new URL("../www/index.html",import.meta.url),"utf8");
 
 test("pins the Detectra model revision and verifies the published SHA-256",()=>{
  assert.match(core.MODEL_URL,/d8709d3c39aa69ab862748badce0d4a06e90bf4c/);
@@ -39,4 +42,15 @@ test("model runtime fetches only the pinned public model and never uploads the s
   assert.match(runtime,/uploadPerformed:false/);
   assert.doesNotMatch(runtime,/FormData|XMLHttpRequest|navigator\.sendBeacon|fetch\(file/);
  }
+});
+
+test("Detectra is wired into both website and Android image reports",()=>{
+ assert.match(website,/<script src="\/detectra-image-core\.js" defer><\/script>/);
+ assert.match(website,/<script src="\/detectra-ai-image\.js" defer><\/script>/);
+ assert.match(website,/window\.VIRIFIXODetectraReady/);
+ assert.match(website,/AI Model Probability \| احتمال النموذج/);
+ assert.match(mobileHtml,/<script src="detectra-image-core\.js" defer><\/script>/);
+ assert.match(mobileHtml,/<script src="detectra-ai-image\.js" defer><\/script>/);
+ assert.match(mobileApp,/window\.VIRIFIXODetectraReady/);
+ assert.match(mobileApp,/reportData\.aiImage/);
 });
