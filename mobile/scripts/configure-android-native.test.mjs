@@ -113,7 +113,8 @@ test("Chaquopy and ONNX Runtime Android dependencies are added idempotently", ()
   assert.match(output, /apply plugin: 'com.chaquo.python'/);
   assert.match(output, /onnxruntime-android:1\.32\.0/);
   assert.match(output, /abiFilters "arm64-v8a", "x86_64"/);
-  assert.match(output, /install\("opencv-python"\)/);
+  assert.match(output, /install\("numpy"\)/);
+  assert.doesNotMatch(output, /opencv-python/);
   assert.equal(patchGradle(output), output);
 });
 
