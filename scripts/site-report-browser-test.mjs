@@ -143,6 +143,19 @@ try {
   assert.match(await page.locator("#reportSummary").textContent(), /NO RESULT YET|No checks have been completed yet/);
   assert.equal(await page.locator("#mediaFile").inputValue(), "");
 
+  // Video reports must use video-specific AI-analysis language, never image wording.
+  await page.click('nav [data-go="media"]');
+  await page.locator("#mediaFile").setInputFiles({ name: "local-fixture.mp4", mimeType: "video/mp4", buffer: Buffer.from("local video test fixture") });
+  await page.click("#analyzeMedia");
+  await page.waitForSelector("#report:not([hidden])");
+  const videoDetails = await page.locator("#reportDetails").textContent();
+  assert.match(videoDetails, /AI-generated video \/ visual manipulation detection: NOT ANALYZED/);
+  assert.doesNotMatch(videoDetails, /AI-generated image detection: NOT ANALYZED/);
+  const aiCardDetail = await page.locator('#safetyStatusCards [data-category="ai"]').getAttribute("data-detail");
+  assert.match(aiCardDetail, /AI-video or deepfake detector/);
+  await page.click("#newCheckFromReport");
+  await page.waitForSelector("#home:not([hidden])");
+
   // Hold SHA-256 completion, start a new check, then release the old result.
   await page.click('[data-go="media"]');
   await page.locator("#mediaFile").setInputFiles({ name: "race-fixture.png", mimeType: "image/png", buffer: png });
