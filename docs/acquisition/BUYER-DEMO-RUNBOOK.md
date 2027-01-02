@@ -8,12 +8,14 @@
 
 - Open the canonical demo: https://ashrafhanfy1988-svg.github.io/virifixo/public/ (the repository root README still points to an older 5.5 page).
 - Confirm the page loads and note the displayed version.
-- Open https://virifixo-1.onrender.com/health in a separate tab. Record the response and time. If the service is waking up or unavailable, state that clearly; do not imply the check passed.
+- Open https://virifixo-1.onrender.com/health in a separate tab. Record the response and time. **Current gate (2 January 2027): this endpoint returned HTTP 503. Do not run or advertise the live YouTube steps as a working demonstration until the endpoint returns ready and both video and channel requests succeed.**
 - Prepare one public YouTube video URL and one public channel URL.
 - Prepare a JPEG that contains EXIF metadata and a short supported video file. Use media you own or are authorized to test.
 - Do not use private customer media, personal credentials, access tokens, or sensitive QR payloads.
 
 ## Live evaluation
+
+**Current hold:** The Render API health endpoint returned HTTP 503 on 2 January 2027. Until the health gate is restored and live video/channel requests pass, use this runbook only for preparation; do not claim a successful live YouTube demo. Local-only media workflows may be evaluated separately, subject to a fresh browser/device check.
 
 ### 1. Product and scope (1 minute)
 
@@ -107,4 +109,4 @@ Never uninstall an existing working app to force an update until the signing cer
 
 - The public demo's privacy page is public/privacy-policy.html; its current policy describes in-memory YouTube response processing, page reload/close clearing, and a maximum 30-day display period for an open report.
 - The public Terms page contains a general-template disclaimer and requires legal review before a transaction or commercial launch.
-- The public presentation is version 6.0; the current demo engine/API is 5.5. State both versions explicitly.
+- The published UI source is labelled version 6.0; the backend source is labelled 5.5. State both versions explicitly and verify the deployed build. On 2 January 2027, Render reported a running process but `/health` returned 503. The Render variable name `YOUTUBE_API_KEY` exists, but its value and effective runtime configuration were not inspected.
