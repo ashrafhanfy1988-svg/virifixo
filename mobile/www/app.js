@@ -117,7 +117,7 @@ function renderReport(){
     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
   const aiImage=reportData.aiImage;
   const aiScore=Number.isFinite(aiImage?.probability)?(aiImage.probability*100).toFixed(1)+"%":"";
-  const c2paAiNote=reportData.c2pa?.aiDeclared?tr("C2PA also declares trainedAlgorithmicMedia.","كما يصرح سجل C2PA بأن المحتوى مولد بالذكاء الاصطناعي."):"";
+  const c2paAiNote=reportData.c2pa?.aiDeclared?tr("C2PA record also contains a trainedAlgorithmicMedia declaration; C2PA validation state: ","يحتوي سجل C2PA أيضاً على تصريح trainedAlgorithmicMedia؛ حالة التحقق: ")+(reportData.c2pa.status||"UNKNOWN")+".":"";
   const aiItem=!imageVideoRelevant
    ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
    :aiImage?.performed&&aiImage.status==="AI_LIKELY_MODEL_SIGNAL"
@@ -128,8 +128,10 @@ function renderReport(){
       ?{state:tr("AI SCREENING INCONCLUSIVE — ","فحص AI غير حاسم — ")+aiScore,detail:tr("The model score is between the low-signal and AI-likely bands. Human review or additional evidence is needed. ","درجة النموذج بين نطاق الإشارة المنخفضة ونطاق ترجيح AI. يلزم فحص بشري أو أدلة إضافية. ")+c2paAiNote}
       :aiImage?.status==="USER_DECLINED_MODEL_DOWNLOAD"
        ?{state:reportData.c2pa?.aiDeclared?tr("AI ORIGIN DECLARED IN C2PA — DETECTRA NOT RUN","تم التصريح بأصل AI في C2PA — لم يعمل Detectra"):tr("AI MODEL NOT RUN — DOWNLOAD DECLINED","لم يعمل نموذج AI — تم رفض التنزيل"),detail:tr("The 43.7 MB model download was not approved. No Detectra inference was performed.","لم تتم الموافقة على تنزيل النموذج بحجم 43.7 ميجابايت. لم يتم إجراء استدلال Detectra.")+" "+c2paAiNote}
-       :reportData.c2pa?.aiDeclared
-        ?{state:tr("AI ORIGIN DECLARED IN C2PA","تم التصريح بأصل مولد بالذكاء الاصطناعي في C2PA"),detail:tr("The embedded C2PA provenance record declares trainedAlgorithmicMedia. This is a provenance claim, not an independent AI detector.","يصرح سجل مصدر C2PA المضمن بأن المحتوى مولد بالذكاء الاصطناعي. هذا تصريح مصدر وليس كاشفاً مستقلاً.")}
+       :reportData.c2pa?.aiDeclared&&["VALID","TRUSTED"].includes(reportData.c2pa.status)
+        ?{state:tr("AI ORIGIN DECLARED IN C2PA RECORD","تم التصريح بأصل AI في سجل C2PA"),detail:tr("The embedded C2PA record declares trainedAlgorithmicMedia. Its integrity state is ","يصرح سجل C2PA المضمن بأن المحتوى مولد بالذكاء الاصطناعي. حالة سلامة السجل هي ")+reportData.c2pa.status+tr("; this is a provenance claim, not an independent AI detector or proof of truth.","؛ وهذا تصريح مصدر وليس كاشف AI مستقلاً أو إثباتاً لصحة المحتوى.")}
+        :reportData.c2pa?.aiDeclared
+         ?{tone:"warning",state:tr("UNVERIFIED AI DECLARATION IN C2PA","تصريح AI غير متحقق منه في C2PA"),detail:tr("The C2PA record contains an AI-origin declaration but its integrity state is not validated: ","يحتوي سجل C2PA على تصريح بأصل AI لكن سلامة السجل غير مثبتة: ")+reportData.c2pa.status}
         :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No AI screening result is available. Absence of a C2PA declaration does not prove human origin.","لا تتوفر نتيجة لفحص AI. غياب تصريح C2PA لا يثبت الأصل البشري.")};
   const intrusionItem={state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("VIRIFIXO did not inspect your device, accounts, sessions, or network for intrusion, and cannot identify a hacker from a YouTube video URL.","لم يفحص VIRIFIXO جهازك أو حساباتك أو جلسات الدخول أو شبكتك لاكتشاف الاختراق، ولا يمكنه تحديد هوية مخترق من رابط فيديو YouTube.")};
   const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:mediaOnly?tr("No antivirus or malware engine scanned this selected file.","لم يفحص أي محرك مضاد للفيروسات أو البرمجيات الضارة هذا الملف المحدد."):tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
