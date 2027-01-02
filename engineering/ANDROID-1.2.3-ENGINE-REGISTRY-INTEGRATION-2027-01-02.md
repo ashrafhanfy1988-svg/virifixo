@@ -55,3 +55,13 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - Latest Android CI run for commit `8eb761edbe25b97590247d157eae5d8fe42c48c9`: JavaScript syntax, backend/API integration, Android URL parser tests, JPEG EXIF tests, and C2PA adapter tests all completed successfully. The debug APK build is still running: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53290952233.
 - A preceding build of version 1.2.3 / versionCode 6 completed successfully on commit `4e3bd4291bca03f1e896d750e07008be32b370a5`; the CI package-identity check and persistent signer match succeeded. Its APK SHA-256 was independently confirmed after downloading the CI artifact: `42f62c5ce5d97d49b68e619d1d8da07aa3f342c0030952b85a224483fc34867`. That artifact predates the C2PA trust-classification and publisher-wording fixes and is not being treated as the latest install candidate.
 - The updated artifact must complete its own build, package, signer, and checksum checks before being offered for device installation. Physical-device testing remains outstanding.
+
+
+## Latest Android build after SafeLink fail-closed change — 2 January 2027
+- SafeLink registry verdict mapping now returns `INCONCLUSIVE` for unrecognized engine verdicts; only the explicit `NO_OBVIOUS_FLAGS` analyzer verdict maps to the limited clean-looking status.
+- Added regression tests for unknown verdicts and explicit no-obvious-flags verdicts.
+- Android CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53291162512 completed successfully for code commit `e6466471e86c91048a95885309fe52f1ca16dd4d`. JavaScript syntax, backend/API integration, Android URL parser tests, JPEG EXIF tests, C2PA tests, Gradle build, APK identity, signing and artifact upload all succeeded.
+- Latest APK package: `com.virifixo.mobile.safetytest`, versionCode `6`, versionName `1.2.3`.
+- Latest APK size: `8,649,865` bytes; SHA-256: `485a8ce1e83749b57992ace6b651518673f053920b6f7c3df6e4830ae75f5aa4`.
+- The APK contains the C2PA SDK, worker and WASM, C2PA integration, QR decoder, verification registry and DEX. CI confirmed the APK signer matches the persistent keystore certificate.
+- Artifact was downloaded from CI and its SHA-256 independently recomputed. It is available for the next controlled Samsung Galaxy A16 installation test; no device install or production release was performed.
