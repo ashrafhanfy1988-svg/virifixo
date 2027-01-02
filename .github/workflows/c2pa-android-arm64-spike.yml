@@ -1,0 +1,126 @@
+name: C2PA Android arm64-only size feasibility
+
+on:
+  push:
+    branches:
+      - spike/local-security-engines-2027-01-01
+    paths:
+      - ".github/workflows/c2pa-android-arm64-spike.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: c2pa-android-arm64-size-spike
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-c2pa:
+    name: Build read-only C2PA Android library (arm64 only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout VIRIFIXO spike
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned C2PA Android release
+        uses: actions/checkout@v4
+        with:
+          repository: contentauth/c2pa-android
+          ref: 0.1.2
+          path: c2pa-android
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install pinned Android build tools
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724" "cmake;3.22.1"
+
+      - name: Restrict C2PA native download and package to arm64-v8a
+        working-directory: c2pa-android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("library/build.gradle.kts")
+          s = p.read_text()
+          lines = s.splitlines()
+          found = False
+          out = []
+          for line in lines:
+              if 'abiFilters.add("arm64-v8a")' in line:
+                  found = True
+                  out.append(line)
+              elif 'abiFilters.add(' in line:
+                  continue
+              else:
+                  out.append(line)
+          if not found:
+              raise SystemExit("arm64-v8a ABI filter was not found")
+          s = "\n".join(out) + "\n"
+          pattern = r"val architectures\s*=\s*mapOf\([\s\S]*?\n\s*\)"
+          replacement = '''val architectures =
+              mapOf(
+                  "arm64-v8a" to "aarch64-linux-android",
+              )'''
+          s, count = re.subn(pattern, replacement, s, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely restrict C2PA native archive map to arm64-v8a")
+          p.write_text(s)
+          PY
+          grep -A4 'val architectures' library/build.gradle.kts
+
+      - name: Use preinstalled Java without Foojay toolchain resolver
+        working-directory: c2pa-android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("settings.gradle.kts")
+          s = p.read_text()
+          target = '''plugins {
+              id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+          }
+          '''
+          if target not in s:
+              raise SystemExit("Expected Foojay resolver block was not found")
+          p.write_text(s.replace(target, "", 1))
+          print("Removed optional Foojay resolver; CI uses the installed Temurin Java 17")
+          PY
+
+      - name: Build C2PA AAR
+        working-directory: c2pa-android
+        run: make library
+
+      - name: Inspect AAR and dependency footprint
+        working-directory: c2pa-android
+        run: |
+          set -euo pipefail
+          mkdir -p ../artifacts/c2pa
+          aar="library/build/outputs/aar/c2pa-release.aar"
+          test -f "$aar"
+          cp "$aar" ../artifacts/c2pa/c2pa-release-arm64-only.aar
+          stat -c 'AAR bytes: %s' "$aar" | tee ../artifacts/c2pa/aar-size.txt
+          unzip -l "$aar" | tee ../artifacts/c2pa/aar-contents.txt
+          unzip -q "$aar" -d ../artifacts/c2pa/aar-extracted
+          find ../artifacts/c2pa/aar-extracted -type f -name '*.so' -printf '%p %s bytes\n' | sort | tee ../artifacts/c2pa/native-library-sizes.txt
+          ./gradlew :library:dependencies --configuration releaseRuntimeClasspath > ../artifacts/c2pa/release-runtime-dependencies.txt
+          cp library/gradle.properties ../artifacts/c2pa/c2pa-library-gradle.properties
+          sha256sum ../artifacts/c2pa/c2pa-release-arm64-only.aar | tee ../artifacts/c2pa/aar-sha256.txt
+
+      - name: Upload C2PA feasibility artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: virifixo-c2pa-android-arm64-feasibility
+          path: artifacts/c2pa/
+          if-no-files-found: error
+          retention-days: 7
