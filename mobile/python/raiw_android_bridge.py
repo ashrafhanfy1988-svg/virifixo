@@ -13,11 +13,14 @@ def runtime_probe():
     import numpy as np
     from PIL import Image
     import onnxruntime
+    from raiw_source_classify import SourceClassifier
     result = onnxruntime.runtime_probe()
     result.update({
         "numpy": np.__version__,
         "opencv": cv2.__version__,
         "pillow": getattr(Image, "__version__", "available"),
+        "raiw_package": "imported",
+        "classifier": SourceClassifier.__name__,
     })
     return json.dumps(result, sort_keys=True)
 
