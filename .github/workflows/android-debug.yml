@@ -52,6 +52,8 @@ jobs:
           node --check www/qr-shield.js
           node --check www/report-verdicts.js
           node --check www/youtube-description-links.js
+          node --check www/c2pa-provenance.js
+          node --check scripts/c2pa-browser-entry.js
           node --check www/qr-image.js
           node --check www/security-tools.js
           node --check www/shared-link.js
@@ -83,6 +85,10 @@ jobs:
       - name: Install pinned Capacitor packages
         working-directory: mobile
         run: npm install --no-audit --no-fund
+
+      - name: Bundle local C2PA provenance verifier
+        working-directory: mobile
+        run: npm run build:c2pa
 
       - name: Bundle local QR decoder
         working-directory: mobile
