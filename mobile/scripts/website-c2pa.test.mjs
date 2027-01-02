@@ -13,7 +13,7 @@ test("website loads its local C2PA runtime without embedding media upload behavi
 });
 
 test("website image report receives and displays C2PA provenance results",()=>{
- assert.match(website,/function buildImageVerificationReport\(file, exifReadSucceeded = true, c2pa = null\)/);
+ assert.match(website,/function buildImageVerificationReport\(file, exifReadSucceeded = true, c2pa = null, aiImage = null\)/);
  assert.match(website,/"C2PA Provenance \| بيانات مصدر C2PA": c\?\.status/);
  assert.match(website,/AI Origin Declaration \| تصريح أصل الذكاء الاصطناعي/);
  assert.match(website,/window\.VIRIFIXOC2PAResult = c2paResult/);
