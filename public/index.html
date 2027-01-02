@@ -845,6 +845,21 @@ function safeTextReport(fieldsId,label,value){
     "Additional URL-text result":"Additional URL-text result | نتيجة تحليل نص الرابط الإضافية",
     "Privacy":"Privacy | الخصوصية","Scope":"Scope | نطاق الفحص"
   };
+  const messages={
+    HTTP_NOT_ENCRYPTED:"The URL uses HTTP rather than HTTPS. | الرابط يستخدم HTTP بدلاً من HTTPS.",
+    PUNYCODE_DOMAIN:"The domain contains an internationalized label; inspect its spelling carefully. | يحتوي النطاق على ترميز دولي؛ تحقق من تهجئته بعناية.",
+    URL_SHORTENER:"The URL uses a shortening service; its final destination was not expanded. | يستخدم الرابط خدمة اختصار؛ لم يتم توسيع وجهته النهائية.",
+    SENSITIVE_LANGUAGE:"The URL contains account, sign-in, payment, or verification wording often used in phishing lures. | يحتوي الرابط كلمات مرتبطة بالحساب أو تسجيل الدخول أو الدفع أو التحقق، وقد تستخدم في رسائل التصيد.",
+    IP_LITERAL_HOST:"The URL uses an IP address instead of a recognizable domain name. | يستخدم الرابط عنوان IP بدلاً من اسم نطاق معروف.",
+    UNCOMMON_PORT:"The URL uses a non-default web port. | يستخدم الرابط منفذاً غير افتراضي للويب.",
+    MANY_SUBDOMAINS:"The domain has an unusually large number of subdomains. | يحتوي النطاق عدداً غير معتاد من النطاقات الفرعية.",
+    EXTERNAL_REDIRECT_PARAMETER:"A redirect parameter contains a different web destination; no redirect was followed. | يحتوي معامل التحويل وجهة ويب مختلفة؛ ولم يتم اتباع التحويل.",
+    PRIVATE_REDIRECT_DESTINATION:"A nested redirect points to a private or special-purpose host. | يشير تحويل متداخل إلى مضيف خاص أو مخصص.",
+    "Analysis was performed locally on this device; the URL was not sent to a server.":"Analysis was performed locally on this device; the URL was not sent to a server. | تم التحليل محلياً على هذا الجهاز؛ ولم يُرسل الرابط إلى خادم.",
+    "No DNS, reputation, malware, certificate, page-content, or antivirus check was performed.":"No DNS, reputation, malware, certificate, page-content, or antivirus check was performed. | لم يتم فحص DNS أو السمعة أو البرمجيات الضارة أو الشهادة أو محتوى الصفحة أو الفيروسات.",
+    "Redirects were not followed and shortened URLs were not expanded.":"Redirects were not followed and shortened URLs were not expanded. | لم يتم اتباع التحويلات أو توسيع الروابط المختصرة.",
+    "A low indicator score does not prove a link is safe; a high score does not prove fraud.":"A low indicator score does not prove a link is safe; a high score does not prove fraud. | انخفاض المؤشرات لا يثبت أمان الرابط؛ وارتفاعها لا يثبت الاحتيال."
+  };
   const item=document.createElement("div");item.className="item";
   const numbered=String(label).match(/^(Indicator|Limitation) (\d+)$/);
   const translated=labels[label]||(numbered?(numbered[1]==="Indicator"?"Indicator":"Limitation")+" "+numbered[2]+" | "+(numbered[1]==="Indicator"?"المؤشر":"حد الفحص")+" "+numbered[2]:label);
@@ -861,7 +876,7 @@ function safeTextReport(fieldsId,label,value){
     "SENSITIVE CONTENT — HANDLE PRIVATELY":"SENSITIVE CONTENT — HANDLE PRIVATELY | محتوى حساس — تعامل معه بسرية",
     "NO OBVIOUS FLAGS — NOT PROOF OF SAFETY":"NO OBVIOUS FLAGS — NOT PROOF OF SAFETY | لم تظهر مؤشرات واضحة — وهذا لا يثبت الأمان"
   };
-  const span=document.createElement("span");const textValue=String(value??"");span.textContent=values[textValue]||textValue;
+  const span=document.createElement("span");const textValue=String(value??"");span.textContent=values[textValue]||messages[label]||textValue;
   item.append(strong,span);target.appendChild(item);
 }
 function analyzeSafeLinkLocally(){
