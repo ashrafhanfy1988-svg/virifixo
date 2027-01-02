@@ -556,18 +556,11 @@ function buildCheckReportText(){
   lines.push(tr("Status: PUBLIC METADATA RETRIEVED","الحالة: تم استرجاع البيانات العامة"),tr("Type: ","النوع: ")+(y.type||"NOT AVAILABLE"),
    tr("Title: ","العنوان: ")+(y.title||tr("NOT RETURNED","لم يتم الإرجاع")),
    tr("Channel / page name: ","اسم القناة أو الصفحة: ")+(y.channelTitle||tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Channel ID: ","معرّف القناة: ")+(y.channelId||tr("NOT RETURNED","لم يتم الإرجاع")),
    tr("Source: ","المصدر: ")+(y.source||"YouTube Data API v3"),
    tr("Checked at: ","وقت الفحص: ")+(y.checkedAt||tr("NOT RECORDED","غير مسجل")),tr("AI / deepfake analysis: NOT PERFORMED","تحليل الذكاء الاصطناعي / التزييف العميق: لم يُنفذ"),tr("AI-generated content, deepfakes, compositing, and visual edits were not assessed.","لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق أو تركيب المشاهد أو التعديلات البصرية."));
   if(y.type==="video")lines.push(tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||tr("NOT AVAILABLE","غير متاح")),
-   tr("Published: ","تاريخ النشر: ")+(s.publishDate||tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Views: ","المشاهدات: ")+(s.views??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Likes: ","الإعجابات: ")+(s.likes??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Comments: ","التعليقات: ")+(s.comments??tr("NOT RETURNED","لم يتم الإرجاع")));
-  else lines.push(tr("Subscribers: ","المشتركون: ")+(s.subscribers??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Video count: ","عدد الفيديوهات: ")+(s.videoCount??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Total views: ","إجمالي المشاهدات: ")+(s.totalViews??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Channel created: ","تاريخ إنشاء القناة: ")+(s.joinedDate??tr("NOT RETURNED","لم يتم الإرجاع")));
+   tr("Published: ","تاريخ النشر: ")+(s.publishDate||tr("NOT RETURNED","لم يتم الإرجاع")));
+
   if(y.description){
    const descriptionLinks=window.VIRIFIXOYouTubeDescriptionLinks?.analyze(y.description)||[];
    lines.push(tr("Description links: ","روابط وصف الفيديو: ")+(descriptionLinks.length?descriptionLinks.length:tr("NONE FOUND","لم يتم العثور على روابط")));
