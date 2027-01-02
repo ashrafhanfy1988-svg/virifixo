@@ -872,8 +872,7 @@ function openVerificationReport() {
   .channel-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
 </style>
 </head>
-<body><main id="standaloneReport"></main><script type="module" src="/c2pa-runtime.js"></script>
-</body>
+<body><main id="standaloneReport"></main></body>
 </html>`);
   previewWindow.document.close();
   const clone = previewWindow.document.importNode(reportSection, true);
@@ -1509,5 +1508,6 @@ setInterval(updateSiteToday, 60000);
 
 </script>
 
+<script type="module" src="/c2pa-runtime.js"></script>
 </body>
 </html>
