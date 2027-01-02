@@ -123,3 +123,10 @@ test("every report begins with a plain-language overall verdict before report me
  for(const phrase of ["PUBLIC METADATA ONLY — SAFETY NOT VERIFIED","INCOMPLETE — AI generation, manipulation","INCOMPLETE — video/audio AI detection","INCOMPLETE — AI speech","URL TEXT REVIEW ONLY — NOT PROOF OF SAFETY","QR CONTENT REVIEW — DESTINATION NOT OPENED"])
   assert.ok(html.includes(phrase),"missing first-line verdict "+phrase);
 });
+
+
+test("YouTube report headline states public metadata only and safety not verified",()=>{
+ assert.ok(html.includes("PUBLIC METADATA ONLY — SAFETY NOT VERIFIED | بيانات عامة فقط — لم يتم التحقق من الأمان"));
+ assert.ok(html.includes("This report covers public YouTube metadata only."));
+ assert.ok(html.indexOf('<div id="report"></div>')<html.indexOf('<div id="channelHeader"'));
+});
