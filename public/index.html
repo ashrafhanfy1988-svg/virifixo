@@ -421,57 +421,59 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="section-intro">
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
     <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
-    <p>VIRIFIXO combines initial review tools with an organized interface for examining source and file information, with a roadmap for more advanced media verification solutions. | يجمع VIRIFIXO بين أدوات فحص أولية وواجهة منظمة لمراجعة بيانات المصادر والملفات.</p>
+    <p>VIRIFIXO combines public-source review, local media inspection, embedded C2PA provenance checks, and optional on-device AI screening. Every result is labeled by the check actually performed and its limitations. | يجمع VIRIFIXO مراجعة المصادر العامة وفحص الوسائط محلياً وبيانات مصدر C2PA المضمنة والفحص الاختياري لمؤشرات AI على الجهاز. وتُعرض كل نتيجة مع الفحص المنفذ فعلياً وحدوده.</p>
   </div>
   <div class="feature-grid">
     <article class="feature-card"><div class="symbol">🔎</div><h3>Source Review | مراجعة المصادر</h3><p>Submit YouTube channel or video URLs and review data returned by the verification server when available. | إدخال روابط قنوات وفيديوهات YouTube واستعراض البيانات التي يعيدها خادم الفحص عند توافره.</p></article>
-    <article class="feature-card"><div class="symbol">🖼️</div><h3>File Analysis | تحليل الملفات</h3><p>Preview image and video files locally in the browser and read available image EXIF metadata. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح، وقراءة بيانات EXIF المتاحة للصور.</p></article>
-    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Frame Extraction | استخراج إطارات الفيديو</h3><p>Extract visual samples from a video to support human review and frame comparison. | استخراج عينات مرئية من الفيديو لتسهيل المراجعة البشرية ومقارنة محتوى اللقطات.</p></article>
+    <article class="feature-card"><div class="symbol">🖼️</div><h3>File Analysis | تحليل الملفات</h3><p>Inspect local JPEG/PNG EXIF and embedded C2PA provenance, with optional Detectra v3 AI-image screening. Media files are not uploaded. | فحص بيانات EXIF وسجلات C2PA المضمنة في صور JPEG/PNG، مع فحص اختياري لمؤشرات AI بواسطة Detectra v3. لا يتم رفع ملفات الوسائط.</p></article>
+    <article class="feature-card"><div class="symbol">🎞️</div><h3>Local Video Review | مراجعة الفيديو محلياً</h3><p>Optionally screen up to eight sampled video frames on-device with an image AI model. No frame thumbnails are displayed. This is not a dedicated face-deepfake detector and does not analyze audio. | فحص اختياري لما يصل إلى ثمانية إطارات فيديو محلياً بنموذج صور AI دون عرض صور مصغرة. هذا ليس كاشفاً متخصصاً للتزييف العميق ولا يحلل الصوت.</p></article>
   </div>
   <div class="section-intro" id="roadmap" style="margin-top:38px">
     <span class="eyebrow">PRODUCT STATUS & ROADMAP</span>
     <h2>From Current Demo to Future Roadmap | من النسخة التجريبية إلى الرؤية المستقبلية</h2>
-    <p>This section distinguishes currently available demo features from proposed future capabilities. | نعرض هنا ما توفره الصفحة الحالية بشكل منفصل عن الخصائص المقترحة للتطوير.</p>
+    <p>This candidate preview separates implemented checks from capabilities that still require dedicated engines and validation. | تفصل هذه النسخة المرشحة بين الفحوص المنفذة والقدرات التي لا تزال تحتاج إلى محركات متخصصة واختبارات.</p>
   </div>
   <div class="roadmap">
     <article class="roadmap-card current">
-      <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
-      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
+      <span class="tag">Available in This Candidate Preview | متاح في هذه النسخة المرشحة</span>
+      <h3>VIRIFIXO 6.0 · Candidate Verification Engine | محرك التحقق المرشح</h3>
       <ul>
         <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
-        <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
-        <li>Read available image EXIF metadata, including camera, date, and location fields when present. | قراءة بيانات EXIF المتاحة في الصور، بما فيها بيانات الكاميرا والتاريخ والموقع عند وجودها.</li>
-        <li>Extract five sample video frames for visual review. | استخراج خمس عينات إطارات من الفيديو للمراجعة البصرية.</li>
+        <li>Inspect JPEG/PNG EXIF and embedded C2PA provenance locally; a valid manifest does not by itself establish signer trust. | فحص EXIF وبيانات C2PA المضمنة محلياً؛ صلاحية البيان لا تثبت وحدها موثوقية الموقّع.</li>
+        <li>Optionally run Detectra v3 AI-image screening on-device after explicit first-use approval to download the approximately 43.7 MB model; its score is an indicator, not proof. | تشغيل فحص Detectra v3 الاختياري لمؤشرات AI على الجهاز بعد الموافقة لأول مرة على تنزيل النموذج بحجم يقارب 43.7 ميجابايت؛ الدرجة مؤشر وليست إثباتاً.</li>
+        <li>Optionally screen eight video frames with the image model; this is not a dedicated face-deepfake detector and does not analyze audio. | فحص اختياري لثمانية إطارات فيديو بنموذج الصور؛ ليس كاشفاً متخصصاً لتزييف الوجوه ولا يحلل الصوت.</li>
+        <li>Review YouTube description URLs with local text heuristics only; no DNS, reputation, destination, or antivirus scan is performed. | مراجعة روابط وصف YouTube بمؤشرات نصية محلية فقط؛ لا يتم فحص DNS أو السمعة أو الوجهة أو الفيروسات.</li>
+        <li>No full antivirus/malware engine, dedicated video deepfake engine, or AI-audio detector is included in this candidate. | لا يتضمن هذا الإصدار محركاً كاملاً لمكافحة الفيروسات أو التزييف العميق للفيديو أو كشف الصوت الاصطناعي.</li>
       </ul>
     </article>
     <article class="roadmap-card future">
       <span class="tag">Proposed Future Development | رؤية تطويرية مقترحة</span>
       <h3>VIRIFIXO · Future Roadmap</h3>
       <ul>
-        <li>Integrate AI techniques to identify potential image and video manipulation indicators. | دمج تقنيات الذكاء الاصطناعي لرصد مؤشرات التلاعب بالصور والفيديو.</li>
+        <li>Develop dedicated face-deepfake and temporal video analysis, multilingual AI-audio detection, and broader image-manipulation models with independent validation. | تطوير محركات متخصصة لتزييف الوجوه والتحليل الزمني للفيديو وكشف الصوت الاصطناعي متعدد اللغات ونماذج أوسع لتلاعب الصور مع تحقق مستقل.</li>
         <li>Conduct deeper metadata, source, temporal, and geographic-context analysis when supporting evidence is available. | تحليل أعمق للبيانات الوصفية ومؤشرات المصدر والسياق الزمني والجغرافي عند توافر الأدلة.</li>
-        <li>Analyze frames and clips and produce structured verification reports. | تحليل الإطارات والمقاطع وإنتاج تقارير تحقق منظمة.</li>
+        <li>Add privacy-preserving malware scanning, URL reputation and redirect intelligence, QR protection, and enterprise verification APIs. | إضافة فحص برمجيات ضارة يحافظ على الخصوصية وسمعة الروابط والتحويلات وحماية QR وواجهات تحقق مؤسسية.</li>
         <li>Provide APIs and tailored integrations for media organizations and professional users. | واجهات API وتكاملات مخصصة للمؤسسات الإعلامية والجهات المهنية.</li>
       </ul>
     </article>
   </div>
   <div class="section-intro" id="business-model" style="margin-top:38px">
-    <span class="eyebrow">INVESTMENT & PARTNERSHIP</span>
-    <h2>Investment & Partnership Opportunities | فرص الاستثمار والشراكة</h2>
-    <p>VIRIFIXO seeks technical, media, and investment collaboration to develop the product, test it, and expand its use. | يستهدف المشروع بناء تعاون تقني وإعلامي واستثماري لتطوير المنتج واختباره وتوسيع نطاق استخدامه.</p>
+    <span class="eyebrow">STRATEGIC PARTNERSHIP & ACQUISITION</span>
+    <h2>Strategic Partnership & Acquisition | الشراكة الاستراتيجية والاستحواذ</h2>
+    <p>VIRIFIXO is open to strategic technology partnerships, media validation, licensing, and acquisition discussions under clearly defined intellectual-property and founder-compensation terms. | يرحب VIRIFIXO بالشراكات التقنية الاستراتيجية والتحقق الإعلامي والترخيص ومناقشات الاستحواذ، وفق شروط واضحة للملكية الفكرية وتعويض المؤسس.</p>
   </div>
   <div class="feature-grid">
     <article class="feature-card"><div class="symbol">🤝</div><h3>Technology Partnership | شراكة تقنية</h3><p>Joint development of the technical infrastructure and verification services under a defined scope and IP agreement. | تطوير مشترك للبنية التقنية وخدمات التحليل والتحقق، وفق نطاق عمل وحقوق ملكية محددة.</p></article>
     <article class="feature-card"><div class="symbol">📡</div><h3>Media Partnership | شراكة إعلامية</h3><p>Testing with newsrooms and journalism teams to identify practical workflow needs. | تجربة الأدوات مع غرف الأخبار والفرق الصحفية، وجمع الملاحظات لتحديد احتياجات الاستخدام الفعلية.</p></article>
-    <article class="feature-card"><div class="symbol">📈</div><h3>Investment &amp; Growth | استثمار وتوسع</h3><p>Exploring funding and commercial growth opportunities based on product testing and market feedback. | بحث فرص التمويل والتوسع التجاري وبناء منتج مؤسسي قابل للتطوير وفق نتائج الاختبار والسوق.</p></article>
+    <article class="feature-card"><div class="symbol">📈</div><h3>Strategic Acquisition &amp; Licensing | استحواذ وترخيص استراتيجي</h3><p>Exploring strategic licensing, integration, and acquisition pathways based on verified product capability and market needs. | بحث مسارات الترخيص والتكامل والاستحواذ الاستراتيجي بناءً على قدرات المنتج المثبتة واحتياجات السوق.</p></article>
   </div>
   <div class="revenue-wrap">
     <table class="revenue">
-      <thead><tr><th>Proposed Service | الخدمة المقترحة</th><th>Revenue Model | نموذج الإيراد</th></tr></thead>
+      <thead><tr><th>Proposed Commercial Model | النموذج التجاري المقترح</th><th>Revenue Model | نموذج الإيراد</th></tr></thead>
       <tbody>
-        <tr><td>Individual Use | الاستخدام الفردي</td><td>Monthly and annual subscriptions | اشتراكات شهرية وسنوية</td></tr>
-        <tr><td>Media Organizations | المؤسسات الإعلامية</td><td>Enterprise licenses | تراخيص مؤسسية</td></tr>
-        <tr><td>Advanced Verification Services | خدمات التحقق المتقدمة</td><td>Usage-based fees | رسوم حسب الاستخدام</td></tr>
+        <tr><td>Individual Use | الاستخدام الفردي</td><td>Individual and enterprise licensing | تراخيص فردية ومؤسسية</td></tr>
+        <tr><td>Media Organizations | المؤسسات الإعلامية</td><td>Strategic integration and acquisition | تكامل واستحواذ استراتيجي</td></tr>
+        <tr><td>Advanced Verification Services | خدمات التحقق المتقدمة</td><td>Usage-based verification services | خدمات تحقق برسوم حسب الاستخدام</td></tr>
         <tr><td>API Integration | التكامل التقني API</td><td>Contracts and licenses | عقود وتراخيص</td></tr>
         <tr><td>Specialized Reports | التقارير المتخصصة</td><td>Per-service fees | رسوم مقابل الخدمة</td></tr>
         <tr><td>Custom Solutions | الحلول المخصصة</td><td>Development and operation contracts | عقود تطوير وتشغيل</td></tr>
@@ -480,7 +482,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
   <div class="ip-note"><strong>Intellectual Property &amp; Rights | الملكية الفكرية والحقوق:</strong> Project assets include the name, identity, designs, interfaces, code owned by the project, documentation, and independent developments. Rights to any joint development, license, or technical contribution must be defined in written agreements before work begins. | تشمل الأصول التي يملكها المشروع الاسم والهوية والتصميمات والواجهات والأكواد التي يملك حقوقها والوثائق والتطويرات المستقلة، وتُحدد الحقوق بعقود مكتوبة قبل بدء التعاون.</div>
   <div class="partnership">
-    <div><h3>Seeking Partners for Media Verification | نبحث عن شركاء يؤمنون بأهمية التحقق الإعلامي</h3><p>An opportunity to work with investors, technology companies, and media organizations to develop VIRIFIXO and test its applications. | فرصة للتعاون مع المستثمرين والشركات التقنية والمؤسسات الإعلامية في تطوير VIRIFIXO واختبار تطبيقاته.</p></div>
+    <div><h3>Seeking Strategic Technology &amp; Media Partners | نبحث عن شركاء تقنيين وإعلاميين استراتيجيين</h3><p>We welcome strategic partnership, licensing, and acquisition discussions with technology companies and media organizations, subject to clear intellectual-property and founder-compensation terms. | نرحب بمناقشات الشراكة الاستراتيجية والترخيص والاستحواذ مع شركات التقنية والمؤسسات الإعلامية، وفق شروط واضحة للملكية الفكرية وتعويض المؤسس.</p></div>
     <a href="#workspace">Try the Current Demo | جرّب النسخة الحالية</a>
   </div>
   <p class="muted" style="font-size:12px;margin-top:14px">Professional note: Metadata and platform information are supporting indicators, not conclusive proof that content is authentic or false. Roadmap items are proposed future capabilities and are not represented as currently available. | ملاحظة مهنية: نتائج البيانات الوصفية أو معلومات المنصة مؤشرات مساعدة وليست دليلاً قاطعاً على أصالة المحتوى أو زيفه. والخصائص الواردة في خارطة التطوير مقترحات مستقبلية وليست متاحة حالياً.</p>
@@ -534,11 +536,10 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
     Select an image to enable analysis | اختر صورة لتفعيل التحليل
   </button>
-  <p class="muted" id="fileSelectionHelp">Choose an image to review supported EXIF metadata and create a local report, or a video to create a local metadata report and preview it. | اختر صورة لمراجعة بيانات EXIF المدعومة وإنشاء تقرير محلي، أو فيديو لإنشاء تقرير بيانات محلي ومعاينته.</p>
+  <p class="muted" id="fileSelectionHelp">Choose a JPEG/PNG image for EXIF, C2PA and optional Detectra AI screening, or a video for local metadata and optional screening of eight sampled frames. The media stays on this device. | اختر صورة JPEG/PNG لفحص EXIF وC2PA وفحص Detectra الاختياري، أو فيديو للبيانات المحلية والفحص الاختياري لثمانية إطارات. تبقى الوسائط على هذا الجهاز.</p>
 
   <p class="muted">
-    Files are previewed and their basic information is analyzed locally in your browser. | تتم معاينة الملفات وتحليل بياناتها الأساسية محلياً داخل المتصفح.
-    This page does not upload the selected file to the server. | لا يتم رفع الملف إلى الخادم بواسطة هذه الصفحة.
+    Selected media is analyzed locally in your browser and is not uploaded to VIRIFIXO. The optional AI model and verifier runtime may be downloaded from public repositories; the AI model download requires first-use approval. | تُحلل الوسائط المحددة محلياً في المتصفح ولا تُرفع إلى VIRIFIXO. قد يتم تنزيل نموذج AI الاختياري وبيئة التحقق من مستودعات عامة؛ ويتطلب تنزيل نموذج AI موافقة أول مرة.
   </p>
 
   <div id="fileInfo" class="status">
@@ -553,7 +554,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div id="frameSection" class="hidden">
     <h3>🎞️ Video Frame Extraction | استخراج إطارات الفيديو</h3>
     <p class="muted">
-      Extract visual samples from the video for human review. | استخراج عينات مرئية من الفيديو للمراجعة البشرية.
+      Extract five preview frames for human review. These thumbnails are not included in the verification report; the optional AI check separately screens eight frames. | استخراج خمس لقطات للمعاينة البشرية. لا تُدرج الصور المصغرة في تقرير التحقق؛ ويفحص AI الاختياري ثمانية إطارات بصورة مستقلة.
     </p>
     <div id="frames" class="frame-grid"></div>
     <button id="captureFrames" class="secondary" type="button">
@@ -669,6 +670,9 @@ function clearYoutubeReport() {
 }
 
 function clearLocalMediaReport() {
+  window.VIRIFIXOC2PAResult = null;
+  window.VIRIFIXODetectraResult = null;
+  window.VIRIFIXODetectraVideoResult = null;
   $("imageResult").style.display = "none";
   $("imageSecuritySummary").replaceChildren();
   $("imageReportPreview").replaceChildren();
@@ -767,6 +771,40 @@ function renderSecuritySummary(containerId, kind, isChannel = false) {
       ["SOURCE / PUBLISHER | المصدر والناشر", "PUBLIC METADATA ONLY | بيانات عامة فقط", "Public platform details do not prove account ownership or original authorship. | بيانات المنصة العامة لا تثبت ملكية الحساب أو التأليف الأصلي."]
     ];
   }
+  if (kind === "image" && window.VIRIFIXOC2PAResult) {
+    const c2pa = window.VIRIFIXOC2PAResult;
+    if (c2pa.manifestFound) {
+      rows[1] = c2pa.aiDeclared && ["VALID","TRUSTED"].includes(c2pa.status)
+        ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "AI ORIGIN DECLARED IN C2PA RECORD | تم التصريح بأصل AI في سجل C2PA", "The embedded C2PA record declares trainedAlgorithmicMedia and its integrity state is " + c2pa.status + ". This is provenance evidence, not an independent AI detector. | يصرح سجل C2PA المضمن بأن المحتوى مولد بالذكاء الاصطناعي وحالة سلامته " + c2pa.status + ". هذا دليل مصدر وليس كاشفاً مستقلاً."]
+        : c2pa.aiDeclared
+         ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "UNVERIFIED AI DECLARATION IN C2PA | تصريح AI غير متحقق منه في C2PA", "The record contains an AI-origin declaration but its integrity state is not validated. | يحتوي السجل على تصريح بأصل AI لكن سلامته غير مثبتة."]
+         : ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", notVerified, "C2PA does not independently detect AI content; no AI-origin declaration was found, which does not prove human origin. | لا تكشف C2PA المحتوى الاصطناعي بصورة مستقلة؛ وغياب التصريح لا يثبت أن المحتوى بشري."];
+      rows[6] = ["SOURCE / PUBLISHER | المصدر والناشر", c2pa.status === "TRUSTED" ? "C2PA SIGNATURE TRUSTED | توقيع C2PA موثوق" : c2pa.status === "VALID" ? "C2PA INTEGRITY VALID — SIGNER NOT TRUSTED | سلامة C2PA صحيحة — الناشر غير موثوق" : "C2PA MANIFEST INVALID OR INCOMPLETE | بيان C2PA غير صالح أو غير مكتمل", "Embedded Content Credentials were parsed locally. This does not prove real-world identity or that the visible scene is truthful. | تمت قراءة بيانات اعتماد المحتوى المضمنة محلياً. هذا لا يثبت الهوية الواقعية أو صحة المشهد الظاهر."];
+    } else if (c2pa.status === "NO_EMBEDDED_CREDENTIALS") {
+      rows[6] = ["SOURCE / PUBLISHER | المصدر والناشر", "NO EMBEDDED C2PA CREDENTIALS FOUND | لم يتم العثور على بيانات C2PA مضمنة", "No embedded C2PA manifest was found. This does not prove that the image is original or human-created. | لم يتم العثور على بيان C2PA مضمن. هذا لا يثبت أن الصورة أصلية أو بشرية المصدر."];
+    }
+  }
+  if (kind === "image" && window.VIRIFIXODetectraResult?.performed) {
+    const ai = window.VIRIFIXODetectraResult;
+    const score = Number.isFinite(ai.probability) ? (ai.probability * 100).toFixed(1) + "%" : "N/A";
+    const c2paNote = window.VIRIFIXOC2PAResult?.aiDeclared ? " C2PA also declares AI origin. | كما يصرح C2PA بأصل AI." : "";
+    rows[1] = ai.status === "AI_LIKELY_MODEL_SIGNAL"
+      ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "AI-LIKELY MODEL SIGNAL — " + score + " | مؤشر نموذج يرجح AI — " + score, "Detectra v3 score at AI-likely threshold 0.65; scores <=0.35 are low-signal and the middle band is inconclusive. This is a screening signal, not proof. | درجة Detectra v3 عند عتبة ترجيح AI قدرها 0.65؛ الدرجات <=0.35 منخفضة الإشارة والمنطقة الوسطى غير حاسمة. هذه إشارة فحص وليست إثباتاً." + c2paNote]
+      : ai.status === "NO_STRONG_AI_SIGNAL"
+       ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "NO STRONG AI SIGNAL — " + score + " | لا توجد إشارة AI قوية — " + score, "Score below threshold does not prove human origin or authenticity. | الدرجة الأقل من العتبة لا تثبت الأصل البشري أو الأصالة." + c2paNote]
+       : ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "INCONCLUSIVE — " + score + " | نتيجة غير حاسمة — " + score, "The model score is in the inconclusive band; additional evidence or human review is needed. | درجة النموذج غير حاسمة؛ يلزم دليل إضافي أو مراجعة بشرية." + c2paNote];
+  }
+  if (kind === "video" && window.VIRIFIXODetectraVideoResult?.performed) {
+    const ai = window.VIRIFIXODetectraVideoResult;
+    const score = Number.isFinite(ai.meanProbability) ? (ai.meanProbability * 100).toFixed(1) + "%" : "N/A";
+    rows[1] = ai.status === "VIDEO_FRAMES_AI_SIGNAL"
+      ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "HIGH IMAGE-MODEL SCORES IN SAMPLED FRAMES — " + score, "Detectra screened " + ai.framesSampled + " frames; " + ai.framesFlagged + " reached the image-model 0.65 threshold. This is not a dedicated face-deepfake detector; thresholds are not validated for video. | فحص Detectra عدد " + ai.framesSampled + " إطاراً؛ " + ai.framesFlagged + " بلغت عتبة نموذج الصور 0.65. هذا ليس كاشفاً متخصصاً للتزييف العميق؛ العتبات غير معتمدة للفيديو."]
+      : ai.status === "VIDEO_FRAMES_NO_STRONG_SIGNAL"
+       ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "NO STRONG AI SIGNAL IN SAMPLED FRAMES — " + score, "Low average image-model score does not prove human origin or authenticity. This is not a dedicated video deepfake detector. | انخفاض متوسط درجة نموذج الصور لا يثبت الأصل البشري أو الأصالة. هذا ليس كاشف فيديو متخصصاً للتزييف العميق."]
+       : ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "VIDEO FRAME SCREENING INCONCLUSIVE — " + score, "The sampled-frame result is inconclusive; additional evidence or human review is needed. | نتيجة فحص الإطارات غير حاسمة؛ يلزم دليل إضافي أو مراجعة بشرية."];
+  } else if (kind === "video" && window.VIRIFIXODetectraVideoResult?.status === "USER_DECLINED_MODEL_DOWNLOAD") {
+    rows[1] = ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "VIDEO AI SCREENING NOT RUN — DOWNLOAD DECLINED", "The one-time 43.7 MB model download was not approved; no video-frame inference was performed. | لم تتم الموافقة على تنزيل النموذج؛ لم يتم فحص إطارات الفيديو."];
+  }
   for (const [labelText, stateText, detailText] of rows) {
     const card = document.createElement("article");
     card.className = "safety-status-card";
@@ -806,7 +844,10 @@ function report(title, data, thumbnailUrl) {
 
   header.appendChild(heading);
 
-  Object.entries(data).forEach(([key, value]) => {
+  const reportEntries = Object.entries(data).filter(([key]) =>
+    !/^(channel id|video id|duration|views?|view count|likes?|like count|comments?|comment count|subscribers?|subscriber count|video count|total views|statistics|description|video description|tags|category|thumbnail url)$/i.test(String(key).trim())
+  );
+  reportEntries.forEach(([key, value]) => {
     const item = document.createElement("div");
     item.className = "item";
 
@@ -819,6 +860,44 @@ function report(title, data, thumbnailUrl) {
     item.append(strong, span);
     $("report").appendChild(item);
   });
+
+  const publicDescription = typeof data.description === "string" ? data.description :
+    typeof data["Video Description"] === "string" ? data["Video Description"] :
+    typeof data.videoDescription === "string" ? data.videoDescription : "";
+  const linkAnalyzer = window.VIRIFIXOYouTubeDescriptionLinks;
+  const descriptionLinkResults = linkAnalyzer?.analyze(publicDescription) || [];
+  const linkReview = document.createElement("div");
+  linkReview.className = "item description-link-review";
+  const linkHeading = document.createElement("strong");
+  linkHeading.textContent = "Description Link Review | مراجعة روابط الوصف: ";
+  linkReview.appendChild(linkHeading);
+  const linkBody = document.createElement("div");
+  if (!linkAnalyzer || typeof linkAnalyzer.analyze !== "function") {
+    linkBody.textContent = "NOT PERFORMED — local link analyzer unavailable | لم يتم الفحص — محلل الروابط المحلي غير متاح";
+  } else if (!publicDescription.trim()) {
+    linkBody.textContent = "No public description was supplied; no links were reviewed | لا يوجد وصف عام؛ لم تتم مراجعة روابط";
+  } else if (!descriptionLinkResults.length) {
+    linkBody.textContent = "No HTTP(S) URLs found in the public description. This is not a safety verdict. | لم يتم العثور على روابط HTTP(S) في الوصف العام. هذه ليست نتيجة أمان.";
+  } else {
+    for (const result of descriptionLinkResults) {
+      const line = document.createElement("div");
+      const host = document.createElement("strong");
+      host.textContent = "Host | النطاق: " + result.host + " — ";
+      const verdict = document.createElement("span");
+      verdict.textContent = result.verdict;
+      line.append(host, verdict);
+      for (const flag of result.flags || []) {
+        const detail = document.createElement("small");
+        detail.textContent = (flag.code || "INDICATOR") + " — " + (flag.detail || "");
+        line.appendChild(detail);
+      }
+      linkBody.appendChild(line);
+    }
+  }
+  const linkScope = document.createElement("small");
+  linkScope.textContent = "Scope: local URL-text indicators only. No DNS, reputation, redirects, destination-page content, or antivirus check was performed. | النطاق: مؤشرات نص الرابط محلياً فقط. لم يتم فحص DNS أو السمعة أو التحويلات أو محتوى الوجهة أو الفيروسات.";
+  linkReview.append(linkBody, linkScope);
+  $("report").appendChild(linkReview);
 
   $("reportTime").textContent =
     "Report date | تاريخ التقرير: " + new Date().toLocaleString("en-GB");
@@ -1198,7 +1277,7 @@ async function analyzeExif(file) {
 }
 
 // إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file, exifReadSucceeded = true) {
+function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = null, aiImage = null) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1210,6 +1289,8 @@ function buildImageVerificationReport(file, exifReadSucceeded = true) {
 
   renderSecuritySummary("imageSecuritySummary", "image");
   const exif = imageExifData || {};
+  const c = c2pa || {};
+  const ai = aiImage || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
   const reportData = {
     "File Name | اسم الملف": file.name,
@@ -1217,7 +1298,26 @@ function buildImageVerificationReport(file, exifReadSucceeded = true) {
     "File Size | حجم الملف": bytes(file.size),
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Image Dimensions | أبعاد الصورة": selectedImageDimensions ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px" : "Not available | غير متوفر",
-    "EXIF Analysis | نتيجة تحليل EXIF": !exifReadSucceeded ? "EXIF analysis failed; no metadata conclusion was drawn | تعذر تحليل EXIF؛ لم يتم استنتاج نتيجة للبيانات الوصفية" : exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
+    "EXIF Analysis | نتيجة تحليل EXIF": !exifReadSucceeded ? "EXIF analysis failed; no metadata conclusion was drawn | تعذر تحليل EXIF؛ لم يتم استنتاج نتيجة للبيانات الوصفية" : exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة",
+    "C2PA Provenance | بيانات مصدر C2PA": c?.status || "NOT PERFORMED | لم يتم الفحص",
+    "C2PA Validation State | حالة التحقق": c?.status || "NOT AVAILABLE | غير متاح",
+    "C2PA Claim Generator | منشئ البيان": c?.claimGenerator || "NOT PROVIDED | غير متوفر",
+    "C2PA Signature Issuer | جهة إصدار التوقيع": c?.signature?.issuer || "NOT PROVIDED | غير متوفر",
+    "C2PA Signature Time | وقت التوقيع": c?.signature?.time || "NOT PROVIDED | غير متوفر",
+    "AI Origin Declaration | تصريح أصل الذكاء الاصطناعي": c?.aiDeclared ? (["VALID","TRUSTED"].includes(c.status) ? "DECLARED IN C2PA RECORD — INTEGRITY " + c.status : "DECLARED IN UNVERIFIED C2PA RECORD — " + c.status) : "NO AI SOURCE DECLARATION FOUND — NOT PROOF OF HUMAN ORIGIN | لم يوجد تصريح AI — وهذا لا يثبت الأصل البشري",
+    "C2PA Digital Source Types | أنواع المصدر الرقمي": (c?.digitalSourceTypes || []).join(", ") || "NOT PROVIDED | غير متوفر",
+    "C2PA Ingredients | المكونات المصدرية": (c?.ingredients || []).join(", ") || "NONE RETURNED | لم يتم الإرجاع",
+    "C2PA Validation Findings | نتائج التحقق": (c?.validationStatus || []).map(item => item.code + " — " + (item.success === false ? "FAILED" : item.success === true ? "PASSED" : "UNKNOWN")).join(" | ") || "NONE RETURNED | لم يتم الإرجاع",
+    "C2PA Scope | نطاق فحص C2PA": "Local embedded JPEG/PNG manifest only; remote manifests and trust lookups disabled; image not uploaded. | بيان مضمن محلياً لصور JPEG/PNG فقط؛ تم تعطيل البيانات البعيدة وفحوص الثقة؛ لم يتم رفع الصورة.",
+    "AI Image Screening | فحص الصورة بالذكاء الاصطناعي": ai.status || "NOT PERFORMED | لم يتم الفحص",
+    "AI Model | نموذج AI": ai.engine || "Detectra v3 (not run) | لم يعمل",
+    "AI Model Probability | احتمال النموذج": Number.isFinite(ai.probability) ? (ai.probability * 100).toFixed(1) + "%" : "NOT AVAILABLE | غير متاح",
+    "AI Decision Threshold | عتبة القرار": Number.isFinite(ai.threshold) ? ai.threshold : "0.65",
+    "AI Low-Signal Cutoff | حد الإشارة المنخفضة": Number.isFinite(ai.lowSignalThreshold) ? ai.lowSignalThreshold : "0.35",
+    "AI Model SHA-256 Verified | التحقق من بصمة النموذج": ai.modelSha256Verified ? "YES | نعم" : ai.performed ? "NO | لا" : "NOT RUN | لم يعمل",
+    "AI Processing | معالجة AI": ai.processing || "NOT PERFORMED | لم يتم الفحص",
+    "AI Upload | رفع الصورة": ai.uploadPerformed === false ? "NO — ON DEVICE ONLY | لا — على الجهاز فقط" : "NOT CONFIRMED | غير مؤكد",
+    "AI Screening Limitations | حدود فحص AI": ai.limitations || ai.error || "No AI image inference was performed. | لم يتم إجراء استدلال AI للصورة."
   };
   Object.entries(reportData).concat(Object.entries(exif)).forEach(([key, value]) => {
     const item = document.createElement("div"); item.className = "item";
@@ -1230,7 +1330,7 @@ function buildImageVerificationReport(file, exifReadSucceeded = true) {
   result.style.display = "block";
 }
 
-function buildVideoVerificationReport(file) {
+function buildVideoVerificationReport(file, aiVideo = null) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1251,7 +1351,18 @@ function buildVideoVerificationReport(file) {
     "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
     "Video Duration | مدة الفيديو": Number.isFinite(meta.duration) ? meta.duration.toFixed(2) + " sec | ثانية" : "Not available | غير متوفر",
     "Video Dimensions | أبعاد الفيديو": meta.width && meta.height ? meta.width + " × " + meta.height + " px | بكسل" : "Not available | غير متوفر",
-    "Local Review | المراجعة المحلية": "Preview and basic file metadata only | معاينة وبيانات الملف الأساسية فقط"
+    "AI Video Frame Screening | فحص إطارات الفيديو": aiVideo?.status || "NOT PERFORMED | لم يتم الفحص",
+    "AI Screening Engine | محرك الفحص": aiVideo?.engine || "Detectra v3 (not run) | لم يعمل",
+    "Frames Sampled | الإطارات المفحوصة": aiVideo?.framesSampled ?? 0,
+    "Frames Above Image Threshold | الإطارات فوق عتبة الصور": aiVideo?.framesFlagged ?? 0,
+    "Mean Frame Score | متوسط درجة الإطارات": Number.isFinite(aiVideo?.meanProbability) ? (aiVideo.meanProbability * 100).toFixed(1) + "%" : "NOT AVAILABLE | غير متاح",
+    "Frame Scores | درجات الإطارات": (aiVideo?.frameScores || []).map(v => (v * 100).toFixed(1) + "%").join(", ") || "NOT AVAILABLE | غير متاح",
+    "AI Processing | معالجة AI": aiVideo?.processing || "NOT PERFORMED | لم يتم الفحص",
+    "AI Model SHA-256 Verified | التحقق من بصمة نموذج AI": aiVideo?.modelSha256Verified ? "YES | نعم" : aiVideo?.performed ? "NO | لا" : "NOT RUN | لم يعمل",
+    "AI Model SHA-256 | بصمة نموذج AI": aiVideo?.modelSha256 || "NOT AVAILABLE | غير متاح",
+    "AI Upload | رفع الفيديو": aiVideo?.uploadPerformed === false ? "NO — ON DEVICE ONLY | لا — على الجهاز فقط" : "NOT CONFIRMED | غير مؤكد",
+    "AI Screening Limitations | حدود فحص AI": aiVideo?.limitations || aiVideo?.error || "No video frame screening was performed. | لم يتم فحص إطارات الفيديو.",
+    "Local Review | المراجعة المحلية": "Local video playback preview and optional Detectra AI screening of up to eight sampled frames; no frame thumbnails are generated or displayed. | معاينة تشغيل محلية للفيديو وفحص اختياري لما يصل إلى ثمانية إطارات بواسطة Detectra؛ لا يتم إنشاء أو عرض صور مصغرة للإطارات."
   };
   Object.entries(rows).forEach(([key,value])=>{
     const item=document.createElement("div");item.className="item";
@@ -1275,12 +1386,72 @@ $("analyzeImage").addEventListener("click", async () => {
   button.textContent = "Preparing local report... | جارٍ إعداد التقرير المحلي...";
   try {
     if (selectedVideoFile) {
-      buildVideoVerificationReport(selectedVideoFile);
+      button.textContent = "Preparing local video-frame AI screening... | جارٍ تجهيز فحص إطارات الفيديو محلياً...";
+      let aiVideoResult = {status:"NOT_PERFORMED",performed:false};
+      try {
+        const detectra = await window.VIRIFIXODetectraReady;
+        aiVideoResult = await detectra.inspectVideo(selectedVideoFile, {
+          sampleCount:8,
+          confirmDownload:() => window.confirm("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. The video stays on this device and is not uploaded. Continue? | يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج صور مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. سيبقى الفيديو على جهازك ولن يتم رفعه. هل تريد المتابعة؟"),
+          onProgress:progress => {
+            if (progress.phase === "download") {
+              const percent = progress.total ? Math.min(100, Math.round(progress.loaded / progress.total * 100)) : 0;
+              button.textContent = "Downloading AI model: " + percent + "% | تنزيل نموذج AI: " + percent + "%";
+            } else if (progress.phase === "video-frame") {
+              button.textContent = "Screening video frame " + progress.index + "/" + progress.total + " | فحص إطار الفيديو " + progress.index + "/" + progress.total;
+            }
+          }
+        });
+      } catch (videoAiError) {
+        aiVideoResult = {status:"ENGINE_UNAVAILABLE",performed:false,error:String(videoAiError?.message || "Detectra video runtime unavailable").slice(0,240)};
+      }
+      window.VIRIFIXODetectraVideoResult = aiVideoResult;
+      buildVideoVerificationReport(selectedVideoFile, aiVideoResult);
       button.textContent = "Recreate Video Report | إعادة إنشاء تقرير الفيديو";
       return;
     }
     const ok = await analyzeExif(selectedImageFile);
-    buildImageVerificationReport(selectedImageFile, ok);
+    let c2paResult = {status:"NOT_PERFORMED",performed:false};
+    if (["image/jpeg","image/png"].includes(String(selectedImageFile.type || "").toLowerCase())) {
+      button.textContent = "Loading C2PA verifier if needed; image stays on device... | جارٍ تحميل محرك C2PA عند الحاجة؛ الصورة تبقى على الجهاز...";
+      try {
+        const c2paRuntime = await window.VIRIFIXOC2PAReady;
+        c2paResult = await c2paRuntime.inspect(selectedImageFile);
+      } catch (c2paError) {
+        c2paResult = {status:"ENGINE_UNAVAILABLE",performed:false,error:String(c2paError?.message || "C2PA runtime unavailable").slice(0,240)};
+      }
+    } else {
+      c2paResult = {status:"UNSUPPORTED_FORMAT",performed:false};
+    }
+    window.VIRIFIXOC2PAResult = c2paResult;
+    let aiImageResult = {status:"NOT_PERFORMED",performed:false};
+    if (["image/jpeg","image/png"].includes(String(selectedImageFile.type || "").toLowerCase())) {
+      button.textContent = "Preparing on-device AI image screening... | جارٍ تجهيز فحص الصورة محلياً...";
+      try {
+        const detectra = await window.VIRIFIXODetectraReady;
+        aiImageResult = await detectra.inspect(selectedImageFile, {
+          confirmDownload: () => window.confirm("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. Your image stays on this device and is not uploaded. Continue? | يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. ستبقى الصورة على جهازك ولن يتم رفعها. هل تريد المتابعة؟"),
+          onProgress: progress => {
+            if (progress.phase === "download") {
+              const percent = progress.total ? Math.min(100, Math.round(progress.loaded / progress.total * 100)) : 0;
+              button.textContent = "Downloading AI model: " + percent + "% | تنزيل نموذج AI: " + percent + "%";
+            } else if (progress.phase === "verify") {
+              button.textContent = "Verifying AI model checksum... | التحقق من بصمة نموذج AI...";
+            } else if (progress.phase === "initialize") {
+              button.textContent = "Starting on-device AI screening... | بدء فحص AI على الجهاز...";
+            } else if (progress.phase === "preprocess") {
+              button.textContent = "Preparing image locally... | تجهيز الصورة محلياً...";
+            }
+          }
+        });
+      } catch (aiError) {
+        aiImageResult = {status:"ENGINE_UNAVAILABLE",performed:false,error:String(aiError?.message || "Detectra runtime unavailable").slice(0,240)};
+      }
+    } else {
+      aiImageResult = {status:"UNSUPPORTED_FORMAT",performed:false};
+    }
+    window.VIRIFIXODetectraResult = aiImageResult;
+    buildImageVerificationReport(selectedImageFile, ok, c2paResult, aiImageResult);
     $("imageReportTitle").textContent = "Image Verification Report | تقرير التحقق من الصورة";
     if (ok) {
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
@@ -1472,5 +1643,10 @@ setInterval(updateSiteToday, 60000);
 
 </script>
 
+<script type="module" src="/c2pa-runtime.js"></script>
+<script src="/detectra-image-core.js" defer></script>
+<script src="/detectra-ai-image.js" defer></script>
+<script src="/safelink-analyzer.js" defer></script>
+<script src="/youtube-description-links.js" defer></script>
 </body>
 </html>

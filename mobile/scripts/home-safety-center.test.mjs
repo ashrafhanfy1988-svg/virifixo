@@ -30,7 +30,9 @@ test("link and media capabilities are clearly bounded", () => {
   assert.match(html, /Link safety &amp; scam indicators/);
   assert.match(html, /URL-text patterns only; no page scan/);
   assert.match(html, /does not currently scan the device for viruses/);
-  assert.match(html, /or analyze AI\/deepfake manipulation/);
+  assert.match(html, /optional Detectra AI screening/);
+  assert.match(html, /does not provide a full antivirus scan/);
+  assert.match(html, /does not provide dedicated deepfake or audio analysis/);
 });
 
 const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
@@ -73,7 +75,7 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /YouTube publication date \(not original creation date\)/);
   assert.match(app, /Public official contact:/);
   assert.match(app, /Not retrieved or independently verified by this check/);
-  assert.match(app, /No validated AI-media detector ran/);
+  assert.match(app, /No AI screening result is available/);
   assert.match(app, /AI-generated content, deepfakes, compositing, and visual edits were not assessed/);
 });
 

@@ -3,7 +3,7 @@
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
-const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,safeLink:null,qr:null,qrImage:null,meta:null};
+const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,c2pa:null,aiImage:null,aiVideo:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
  const now=new Date(),iso=now.toISOString(),stamp=iso.replace(/[-:TZ.]/g,"").slice(0,14);
@@ -37,7 +37,7 @@ window.VIRIFIXOHashFile=sha256File;
 // Report snapshots remain in memory only and are cleared when the app page reloads or closes.
 function clearReportExcept(keep){
  const keepKeys=new Set(Array.isArray(keep)?keep:[keep]);
- for(const key of ["youtube","youtubeError","media","mediaKind","safeLink","qr","qrImage"]){
+ for(const key of ["youtube","youtubeError","media","mediaKind","c2pa","aiImage","aiVideo","safeLink","qr","qrImage"]){
   if(!keepKeys.has(key))reportData[key]=null;
  }
  reportData.meta=null;
@@ -46,14 +46,14 @@ window.VIRIFIXOClearReportExcept=clearReportExcept;
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");
  details.replaceChildren();summary.replaceChildren();
- const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
+ const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.c2pa||reportData.aiImage||reportData.aiVideo||reportData.safeLink||reportData.qr||reportData.qrImage);
  if(hasChecks&&reportData.meta&&!reportData.meta.reportCreatedAt)completeReport(reportData.meta.scanCompletedAt||reportData.youtube?.checkedAt||reportData.youtubeError?.checkedAt);
  const verdictLines=window.VIRIFIXOReportVerdicts.collect(reportData.safeLink,reportData.qr);
  const unsupportedQrText=!reportData.safeLink&&Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*UNKNOWN_TEXT$/i.test(String(line)));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return (value==="REVIEW"&&!unsupportedQrText)||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";});
  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
- const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
+ const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.c2pa&&!reportData.aiImage&&!reportData.aiVideo&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
  let coreResultDetails=[];
  const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
@@ -68,7 +68,7 @@ function renderReport(){
   :hasRisk?tr("WARNING — review the risk indicators before opening or sharing.","تحذير — راجع مؤشرات الخطر قبل الفتح أو المشاركة.")
   :youtubeVideoOnly?tr("PUBLIC VIDEO METADATA ONLY — SAFETY AND AUTHENTICITY NOT VERIFIED","بيانات فيديو عامة فقط — الأمان والأصالة غير متحقق منهما")
   :youtubeChannelOnly?tr("PUBLIC CHANNEL DETAILS ONLY — ACCOUNT OWNERSHIP NOT VERIFIED","بيانات القناة العامة فقط — ملكية الحساب غير متحقق منها")
-  :mediaOnly?tr("FILE REVIEW ONLY — VIRUS AND AI SCANS NOT PERFORMED","مراجعة ملف فقط — لم يُفحص ضد الفيروسات أو التلاعب بالذكاء الاصطناعي")
+  :mediaOnly?(reportData.mediaKind==="image"&&reportData.aiImage?.performed?tr("FILE REVIEW + AI IMAGE SCREENING — MALWARE AND FULL AUTHENTICITY NOT VERIFIED","مراجعة الملف + فحص مؤشرات AI للصورة — لم يتم التحقق من البرمجيات الضارة أو الأصالة الكاملة"):reportData.mediaKind==="video"&&reportData.aiVideo?.performed?tr("FILE REVIEW + VIDEO-FRAME AI SCREENING — MALWARE AND DEEPFAKE NOT VERIFIED","مراجعة الملف + فحص إطارات الفيديو بالذكاء الاصطناعي — لم يتم التحقق من البرمجيات الضارة أو التزييف العميق"):tr("FILE REVIEW ONLY — AI SCREENING NOT PERFORMED","مراجعة الملف فقط — لم يتم فحص AI"))
   :limitedUrlClear?tr("NO OBVIOUS URL FLAGS — LIMITED CHECK ONLY","لم تظهر مؤشرات واضحة في الرابط — فحص محدود فقط")
   :tr("LIMITED REVIEW — see the findings below","مراجعة محدودة — راجع النتائج أدناه");
  next.textContent=!hasChecks?tr("Choose the item you want to check, then run its analysis.","اختر العنصر الذي تريد فحصه ثم ابدأ التحليل.")
@@ -77,7 +77,7 @@ function renderReport(){
   :hasRisk?tr("Pause before opening or sharing. Review the exact indicators and verify the source independently.","توقف قبل الفتح أو المشاركة. راجع المؤشرات المحددة وتحقق من المصدر بشكل مستقل.")
   :youtubeVideoOnly?tr("The report identifies public publisher details only. It does not scan the video or link for malware, or detect AI edits.","يعرض التقرير بيانات الناشر العامة فقط. لا يفحص الفيديو أو الرابط ضد البرمجيات الضارة ولا يكشف تعديلات الذكاء الاصطناعي.")
   :youtubeChannelOnly?tr("Public channel fields do not verify account ownership, account security, or the identity of the original creator.","بيانات القناة العامة لا تثبت ملكية الحساب أو أمانه أو هوية صانع المحتوى الأصلي.")
-  :mediaOnly?tr("File metadata and SHA-256 do not prove a file is safe or original. No antivirus or AI-manipulation detector ran.","البيانات الوصفية وبصمة SHA-256 لا تثبتان أن الملف آمن أو أصلي. لم يعمل فحص مضاد فيروسات أو كاشف تلاعب بالذكاء الاصطناعي.")
+  :mediaOnly?(reportData.mediaKind==="image"&&reportData.aiImage?.performed?tr("Detectra screened this still image locally for AI-generation signals. This is not proof of authenticity. No antivirus scan or full forensic analysis was performed.","فحص Detectra هذه الصورة محلياً بحثاً عن مؤشرات التوليد بالذكاء الاصطناعي. هذه ليست دليلاً على الأصالة. لم يتم تشغيل مضاد فيروسات أو تحليل جنائي شامل."):reportData.mediaKind==="video"&&reportData.aiVideo?.performed?tr("Detectra screened sampled video frames only. It is not a dedicated deepfake detector and audio was not analyzed. No antivirus scan or full authenticity check was performed.","فحص Detectra إطارات مختارة من الفيديو فقط. ليس كاشفاً متخصصاً للتزييف العميق ولم يتم تحليل الصوت. لم يتم تشغيل مضاد فيروسات أو فحص الأصالة بالكامل."):tr("File metadata and SHA-256 do not prove a file is safe or original. No antivirus or AI screening was performed.","البيانات الوصفية وبصمة SHA-256 لا تثبتان أن الملف آمن أو أصلي. لم يتم تشغيل مضاد فيروسات أو فحص AI."))
   :limitedUrlClear?tr("Only limited URL/QR text patterns were reviewed. No antivirus scan or destination reputation check was performed.","تمت مراجعة أنماط نص الرابط أو QR المحدودة فقط. لم يُنفذ فحص فيروسات أو فحص لسمعة وجهة الرابط.")
   :tr("Open the findings below to see what was actually checked and what remains unknown.","افتح النتائج أدناه لمعرفة ما تم فحصه فعلياً وما لا يزال غير معروف.");
  summary.append(outcome);
@@ -109,14 +109,38 @@ function renderReport(){
    :!hasLocalMedia
     ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not include an audio or video media file.","لم يتضمن هذا الفحص ملفاً صوتياً أو مرئياً.")}
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No audio analysis has been performed.","لم يتم إجراء تحليل للصوت.")};
-  const imageVideoItem=imageVideoRelevant
-   ?{state:tr("CONTENT NOT ANALYZED","لم يتم تحليل المحتوى المرئي"),detail:localKind==="image"?tr("The selected image was previewed and its supported metadata may have been inspected; its visual content was not analyzed for authenticity or manipulation.","تمت معاينة الصورة المحددة وربما فحص بياناتها الوصفية المدعومة، لكن لم يتم تحليل محتواها المرئي للتحقق من الأصالة أو التلاعب."):tr("The selected video was previewed or sampled only. Its full visual content was not analyzed for authenticity or manipulation.","تمت معاينة الفيديو المحدد أو أخذ عينات منه فقط. لم يتم تحليل محتواه المرئي بالكامل للتحقق من الأصالة أو التلاعب.")}
-   :!hasLocalMedia?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check reviewed public metadata or a URL/QR payload, not visual media content.","راجع هذا الفحص بيانات عامة أو نص رابط أو QR، وليس محتوى مرئياً.")}
-    :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
-  const aiItem=!imageVideoRelevant
-   ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
-   :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No validated AI-media detector ran. AI-generated content, deepfakes, compositing, and visual edits were not assessed.","لم يعمل أي كاشف معتمد لمحتوى الذكاء الاصطناعي. لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق أو تركيب المشاهد أو التعديلات البصرية.")};
-  const intrusionItem={state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("VIRIFIXO did not inspect your device, accounts, sessions, or network for intrusion, and cannot identify a hacker from a YouTube video URL.","لم يفحص VIRIFIXO جهازك أو حساباتك أو جلسات الدخول أو شبكتك لاكتشاف الاختراق، ولا يمكنه تحديد هوية مخترق من رابط فيديو YouTube.")};
+  const aiImage=reportData.aiImage,aiVideo=reportData.aiVideo;
+   const aiScore=Number.isFinite(aiImage?.probability)?(aiImage.probability*100).toFixed(1)+"%":"";
+   const videoScore=Number.isFinite(aiVideo?.meanProbability)?(aiVideo.meanProbability*100).toFixed(1)+"%":"";
+   const c2paAiNote=reportData.c2pa?.aiDeclared?tr("C2PA record also contains a trainedAlgorithmicMedia declaration; C2PA validation state: ","يحتوي سجل C2PA أيضاً على تصريح trainedAlgorithmicMedia؛ حالة التحقق: ")+(reportData.c2pa.status||"UNKNOWN")+".":"";
+   const imageVideoItem=imageVideoRelevant
+    ?localKind==="image"&&aiImage?.performed
+     ?{state:tr("AI IMAGE SCREENING PERFORMED — FULL AUTHENTICITY NOT ESTABLISHED","تم فحص مؤشرات AI للصورة — لم تثبت الأصالة الكاملة"),detail:tr("Detectra evaluated this still image for AI-generation signals. It does not prove that the image is original, unedited, or factually truthful.","قيّم Detectra هذه الصورة الثابتة بحثاً عن مؤشرات التوليد بالذكاء الاصطناعي. هذا لا يثبت أن الصورة أصلية أو غير معدلة أو أن محتواها صحيح.")}
+     :localKind==="video"&&aiVideo?.performed
+      ?{state:tr("VIDEO FRAME AI SCREENING PERFORMED — DEEPFAKE NOT ESTABLISHED","تم فحص إطارات الفيديو بحثاً عن مؤشرات AI — لم يتم إثبات التزييف العميق"),detail:tr("Detectra screened ","فحص Detectra عدد ")+aiVideo.framesSampled+tr(" sampled frames. This is an image model applied to video frames, not a dedicated face-swap/deepfake detector; its image thresholds are not calibrated for video. Audio was not analyzed."," إطاراً مأخوذاً من الفيديو. هذا نموذج صور مطبق على إطارات فيديو، وليس كاشفاً متخصصاً لتبديل الوجوه أو التزييف العميق؛ عتبات الصور غير معايرة للفيديو. لم يتم تحليل الصوت.")}
+      :{state:tr("CONTENT NOT FULLY ANALYZED","لم يتم تحليل المحتوى بالكامل"),detail:localKind==="image"?tr("The selected image was previewed and its supported metadata and embedded C2PA record may have been inspected; complete visual authenticity and manipulation are not established.","تمت معاينة الصورة وربما فحص بياناتها وسجل C2PA المضمن، لكن لم يتم إثبات أصالتها المرئية أو خلوها من التلاعب.") :tr("The selected video was previewed or sampled only. Full video authenticity and face-deepfake detection were not established.","تمت معاينة الفيديو أو أخذ عينات منه فقط. لم يتم إثبات أصالة الفيديو بالكامل أو كشف التزييف العميق للوجوه.")}
+    :!hasLocalMedia?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check reviewed public metadata or a URL/QR payload, not visual media content.","راجع هذا الفحص بيانات عامة أو نص رابط أو QR، وليس محتوى مرئياً.")}
+     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
+   const aiItem=!imageVideoRelevant
+    ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
+    :localKind==="video"&&aiVideo?.performed
+     ?{tone:aiVideo.status==="VIDEO_FRAMES_AI_SIGNAL"?"warning":"neutral",state:(aiVideo.status==="VIDEO_FRAMES_AI_SIGNAL"?tr("HIGH IMAGE-MODEL SCORES IN SAMPLED FRAMES — ","درجات مرتفعة لنموذج الصور في الإطارات — "):aiVideo.status==="VIDEO_FRAMES_NO_STRONG_SIGNAL"?tr("NO STRONG AI SIGNAL IN SAMPLED FRAMES — ","لا توجد إشارة AI قوية في الإطارات — "):tr("VIDEO FRAME SCREENING INCONCLUSIVE — ","فحص إطارات الفيديو غير حاسم — "))+videoScore,detail:tr("Detectra v3 screened ","فحص Detectra v3 عدد ")+aiVideo.framesSampled+tr(" frames; "," إطاراً؛ ")+aiVideo.framesFlagged+tr(" frames reached the image-model 0.65 threshold. Mean score: "," إطارات بلغت عتبة نموذج الصور 0.65. متوسط الدرجة: ")+videoScore+tr(". This is not a dedicated video deepfake detector and its image thresholds are not validated for video. No audio analysis was performed.",". هذا ليس كاشف فيديو متخصصاً للتزييف العميق، وعتبات الصور غير معتمدة للفيديو. لم يتم تحليل الصوت.")}
+     :localKind==="video"&&aiVideo?.status==="USER_DECLINED_MODEL_DOWNLOAD"
+      ?{state:tr("VIDEO AI SCREENING NOT RUN — DOWNLOAD DECLINED","لم يتم فحص AI للفيديو — تم رفض التنزيل"),detail:tr("The one-time 43.7 MB model download was not approved; no video-frame inference was performed.","لم تتم الموافقة على تنزيل النموذج لمرة واحدة بحجم 43.7 ميجابايت؛ لم يتم فحص إطارات الفيديو.")}
+      :aiImage?.performed&&aiImage.status==="AI_LIKELY_MODEL_SIGNAL"
+       ?{tone:"warning",state:tr("AI-LIKELY MODEL SIGNAL — ","مؤشر نموذج يرجح AI — ")+aiScore,detail:tr("Detectra v3 returned a model score of ","أعاد Detectra v3 درجة نموذج قدرها ")+aiScore+tr(" at a 0.65 AI-likely threshold; scores at or below 0.35 are low-signal and the middle band is inconclusive. This is a screening signal, not proof. "," عند عتبة ترجيح 0.65؛ الدرجات 0.35 أو أقل إشارة منخفضة، والمنطقة الوسطى غير حاسمة. هذه إشارة فحص وليست إثباتاً قاطعاً. ")+c2paAiNote}
+       :aiImage?.performed&&aiImage.status==="NO_STRONG_AI_SIGNAL"
+        ?{state:tr("NO STRONG AI SIGNAL — ","لا توجد إشارة AI قوية — ")+aiScore,detail:tr("The model score is below the screening threshold. This does not prove human origin, authenticity, or absence of manipulation. ","درجة النموذج أقل من عتبة الفحص. هذا لا يثبت الأصل البشري أو الأصالة أو غياب التلاعب. ")+c2paAiNote}
+        :aiImage?.performed&&aiImage.status==="INCONCLUSIVE"
+         ?{state:tr("AI SCREENING INCONCLUSIVE — ","فحص AI غير حاسم — ")+aiScore,detail:tr("The model score is between the low-signal and AI-likely bands. Human review or additional evidence is needed. ","درجة النموذج بين نطاق الإشارة المنخفضة ونطاق ترجيح AI. يلزم فحص بشري أو أدلة إضافية. ")+c2paAiNote}
+         :aiImage?.status==="USER_DECLINED_MODEL_DOWNLOAD"
+          ?{state:reportData.c2pa?.aiDeclared?((["VALID","TRUSTED"].includes(reportData.c2pa.status))?tr("AI ORIGIN DECLARED IN C2PA — DETECTRA NOT RUN","تم التصريح بأصل AI في سجل C2PA — لم يعمل Detectra"):tr("UNVERIFIED AI DECLARATION IN C2PA — DETECTRA NOT RUN","تصريح AI غير متحقق منه في C2PA — لم يعمل Detectra")):tr("AI MODEL NOT RUN — DOWNLOAD DECLINED","لم يعمل نموذج AI — تم رفض التنزيل"),detail:tr("The 43.7 MB model download was not approved. No Detectra inference was performed.","لم تتم الموافقة على تنزيل النموذج بحجم 43.7 ميجابايت. لم يتم إجراء استدلال Detectra.")+" "+c2paAiNote}
+          :reportData.c2pa?.aiDeclared&&["VALID","TRUSTED"].includes(reportData.c2pa.status)
+           ?{state:tr("AI ORIGIN DECLARED IN C2PA RECORD","تم التصريح بأصل AI في سجل C2PA"),detail:tr("The embedded C2PA record declares trainedAlgorithmicMedia. Its integrity state is ","يصرح سجل C2PA المضمن بأن المحتوى مولد بالذكاء الاصطناعي. حالة سلامة السجل هي ")+reportData.c2pa.status+tr("; this is a provenance claim, not an independent AI detector or proof of truth.","؛ وهذا تصريح مصدر وليس كاشف AI مستقلاً أو إثباتاً لصحة المحتوى.")}
+           :reportData.c2pa?.aiDeclared
+            ?{tone:"warning",state:tr("UNVERIFIED AI DECLARATION IN C2PA","تصريح AI غير متحقق منه في C2PA"),detail:tr("The C2PA record contains an AI-origin declaration but its integrity state is not validated: ","يحتوي سجل C2PA على تصريح بأصل AI لكن سلامة السجل غير مثبتة: ")+reportData.c2pa.status}
+            :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No AI screening result is available. Absence of a C2PA declaration does not prove human origin.","لا تتوفر نتيجة لفحص AI. غياب تصريح C2PA لا يثبت الأصل البشري.")};
+   const intrusionItem={state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("VIRIFIXO did not inspect your device, accounts, sessions, or network for intrusion, and cannot identify a hacker from a YouTube video URL.","لم يفحص VIRIFIXO جهازك أو حساباتك أو جلسات الدخول أو شبكتك لاكتشاف الاختراق، ولا يمكنه تحديد هوية مخترق من رابط فيديو YouTube.")};
   const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:mediaOnly?tr("No antivirus or malware engine scanned this selected file.","لم يفحص أي محرك مضاد للفيروسات أو البرمجيات الضارة هذا الملف المحدد."):tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
   const linkItem=hasUrlReview
    ?dangerVerdict
@@ -138,10 +162,16 @@ function renderReport(){
    tr("Public business/contact phone: ","رقم هاتف التواصل المنشور علناً: ")+tr("NOT FOUND OR NOT VERIFIED","غير متاح علناً أو لم يتم التحقق منه"),
    tr("Original creator identity: ","هوية صانع المحتوى الأصلي: ")+tr("NOT VERIFIED","لم يتم التحقق منها")
   ].join(" · ");
+  const c2pa=reportData.c2pa;
+  const c2paSource=c2pa?.manifestFound
+   ?{tone:c2pa.status==="INVALID"?"warning":"unknown",state:c2pa.status==="TRUSTED"?tr("C2PA SIGNATURE TRUSTED","توقيع C2PA موثوق"):c2pa.status==="VALID"?tr("C2PA INTEGRITY VALID — SIGNER NOT TRUSTED","سلامة C2PA صحيحة — الناشر غير موثوق"):tr("C2PA MANIFEST INVALID OR INCOMPLETE","بيان C2PA غير صالح أو غير مكتمل"),summary:c2pa.claimGenerator||tr("Content Credentials present","بيانات اعتماد المحتوى موجودة"),detail:tr("C2PA manifest found in the selected image. Validation state: ","تم العثور على بيان C2PA داخل الصورة المحددة. حالة التحقق: ")+c2pa.status+" · "+tr("Claim generator: ","منشئ البيان: ")+(c2pa.claimGenerator||"NOT PROVIDED")+" · "+tr("Signature issuer: ","جهة إصدار التوقيع: ")+(c2pa.signature?.issuer||"NOT PROVIDED")+" · "+tr("Signature time: ","وقت التوقيع: ")+(c2pa.signature?.time||"NOT PROVIDED")+" · "+tr("This verifies only the embedded provenance record according to the SDK result; it does not prove real-world identity or that the visible scene is truthful.","هذا يتحقق من سجل المصدر المضمن وفق نتيجة SDK فقط؛ ولا يثبت الهوية الواقعية أو صحة المشهد الظاهر.")}
+   :null;
   const sourceItem=y
    ?{tone:"unknown",state:tr("PUBLIC PUBLISHER IDENTIFIED","تم تحديد حساب النشر العام"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+publisherDetails+" · "+sourceCaveat}
-   :hasLocalMedia
-    ?{state:tr("LOCAL FILE — PUBLISHER NOT IDENTIFIED","ملف محلي — لم يتم تحديد الناشر"),detail:tr("Only the selected file metadata was reviewed locally. Publisher name, public Facebook page, public contact phone, and original-source identity were not established.","تمت مراجعة بيانات الملف محلياً فقط. لم يتم تحديد اسم الناشر أو صفحة فيسبوك العامة أو رقم تواصل منشور أو المصدر الأصلي.")+" "+publisherDetails}
+   :c2paSource
+    ?c2paSource
+    :hasLocalMedia
+     ?{state:c2pa?.status==="NO_EMBEDDED_CREDENTIALS"?tr("NO EMBEDDED C2PA CREDENTIALS FOUND","لم يتم العثور على بيانات C2PA مضمنة"):tr("LOCAL FILE — PUBLISHER NOT IDENTIFIED","ملف محلي — لم يتم تحديد الناشر"),detail:tr("Only the selected file metadata and supported embedded provenance were reviewed locally. Publisher identity and original-source identity were not independently established.","تمت مراجعة بيانات الملف وسجل المصدر المضمن المدعوم محلياً فقط. لم يتم إثبات هوية الناشر أو المصدر الأصلي بصورة مستقلة.")+" "+publisherDetails}
     :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")+" "+publisherDetails};
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
@@ -193,22 +223,35 @@ function renderReport(){
    tr("Type: ","النوع: ")+(y.type||"NOT AVAILABLE"),
    tr("Title: ","العنوان: ")+(y.title||tr("Not returned","لم تُرجع البيانات")),
    tr("Publishing channel / account (platform metadata): ","قناة / حساب النشر (وفق بيانات المنصة): ")+(y.channelTitle||tr("Not returned","لم تُرجع البيانات")),
-   tr("Channel ID: ","معرّف القناة: ")+(y.channelId||tr("Not returned","لم يُرجع")),
+
    y.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(y.channelId)?tr("Public channel URL: ","رابط القناة العام: ")+"https://www.youtube.com/channel/"+encodeURIComponent(y.channelId):tr("Public channel URL: ","رابط القناة العام: ")+tr("Not returned","لم يُرجع"),
    video?tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||"NOT AVAILABLE"):null,
    video?tr("Original creator: ","صانع المحتوى الأصلي: ")+tr("NOT VERIFIED — publishing account is not proof of original authorship.","غير متحقق منه — حساب النشر لا يثبت هوية صانع المحتوى الأصلي."):null,
    video?tr("YouTube publication date (not original creation date): ","تاريخ النشر على YouTube (وليس تاريخ الإنشاء الأصلي): ")+(stats.publishDate||"NOT RETURNED"):null,
    video?tr("Public official contact: ","وسيلة التواصل الرسمية العلنية: ")+tr("Not retrieved or independently verified by this check.","لم يتم جلبها أو التحقق منها بشكل مستقل في هذا الفحص."):null,
-   video?tr("Views: ","المشاهدات: ")+(stats.views??"NOT RETURNED"):null,
-   video?tr("Likes: ","الإعجابات: ")+(stats.likes??"NOT RETURNED"):null,
-   video?tr("Comments: ","التعليقات: ")+(stats.comments??"NOT RETURNED"):null,
-   !video?tr("Subscribers: ","المشتركون: ")+(stats.subscribers??"NOT RETURNED"):null,
-   !video?tr("Video count: ","عدد الفيديوهات: ")+(stats.videoCount??"NOT RETURNED"):null,
-   !video?tr("Total views: ","إجمالي المشاهدات: ")+(stats.totalViews??"NOT RETURNED"):null,
-   !video?tr("Channel created: ","تاريخ إنشاء القناة: ")+(stats.joinedDate||"NOT RETURNED"):null,
+
+
+
+
+
+
+
    tr("Metadata received: ","وقت استلام البيانات: ")+(y.checkedAt||"NOT RECORDED"),
    tr("Source: ","المصدر: ")+(y.source||"YouTube Data API v3"),
-   y.description?tr("Description: ","الوصف: ")+y.description:null,
+   ...(y.description?(()=>{
+    const evidence=window.VIRIFIXOYouTubeDescriptionLinks?.toEvidence(y.description)||{characterCount:y.description.length,links:[],scope:"LOCAL_URL_TEXT_ONLY"};
+    const found=evidence.links;
+    return [
+     tr("Description text length: ","طول نص الوصف: ")+evidence.characterCount+tr(" characters; full description intentionally omitted from the report."," حرفاً؛ تم استبعاد نص الوصف الكامل من التقرير عمداً."),
+     found.length?tr("Description URL findings: ","نتائج روابط الوصف: ")+found.length:tr("Description URLs: ","روابط الوصف: ")+tr("No HTTP(S) URLs detected in the returned description text.","لم يتم العثور على روابط HTTP(S) في نص الوصف المستلم."),
+     ...found.flatMap(item=>[
+      tr("Description link host: ","نطاق رابط الوصف: ")+item.host,
+      tr("Local URL-text verdict: ","نتيجة تحليل نص الرابط المحلي: ")+item.verdict,
+      ...item.flags.map(flag=>tr("URL indicator: ","مؤشر الرابط: ")+flag.code+" — "+flag.detail)
+     ]),
+     ...(found.length?[tr("Description URL check scope: ","نطاق فحص روابط الوصف: ")+tr("Local URL text only; no DNS, reputation, redirects, page content, or antivirus scan.","تحليل محلي لنص الرابط فقط؛ دون DNS أو سمعة أو تتبع تحويلات أو محتوى الصفحة أو فحص فيروسات.")]:[])
+    ];
+   })():[]),
    tr("Limit: ","الحد: ")+(y.note||tr("Public metadata does not prove authenticity or account security.","البيانات العامة لا تثبت الأصالة أو أمان الحساب."))
   ].filter(Boolean);
   add(video?tr("YouTube video","فيديو YouTube"):tr("YouTube channel","قناة YouTube"),lead,lines);
@@ -241,11 +284,17 @@ function renderReport(){
 
  const localImageOnly=mediaOnly&&reportData.mediaKind==="image";
  const localVideoOnly=mediaOnly&&reportData.mediaKind==="video";
+ const aiScreeningSummary=reportData.aiImage?.performed
+  ?tr("Detectra v3 AI image screening: ","فحص Detectra v3 لمؤشرات AI: ")+reportData.aiImage.status+" ("+(Number.isFinite(reportData.aiImage.probability)?(reportData.aiImage.probability*100).toFixed(1)+"%":"score unavailable")+")"
+  :tr("AI-generated image detection: NOT ANALYZED.","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل.");
+ const videoAiScreeningSummary=reportData.aiVideo?.performed
+  ?tr("Detectra v3 sampled-frame screening: ","فحص Detectra v3 للإطارات المختارة: ")+reportData.aiVideo.status+" ("+(Number.isFinite(reportData.aiVideo.meanProbability)?(reportData.aiVideo.meanProbability*100).toFixed(1)+"%":"score unavailable")+") — "+tr("not a dedicated video deepfake detector.","ليس كاشفاً متخصصاً للتزييف العميق في الفيديو.")
+  :videoAiScreeningSummary;
  const notPerformedLines=localImageOnly
   ?[
    tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
-   tr("AI-generated image detection: NOT ANALYZED.","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل."),
-   tr("Composite image / visual manipulation analysis: NOT ANALYZED.","تحليل الصور المركبة أو التلاعب البصري: لم يتم التحليل."),
+   aiScreeningSummary,
+   tr("Composite image / visual manipulation analysis: NOT FULLY ANALYZED; Detectra is a single-image AI screening model.","تحليل الصور المركبة أو التلاعب البصري: لم يُحلل بالكامل؛ Detectra نموذج فحص AI للصورة الثابتة فقط."),
    tr("Image authenticity and original authorship: NOT ESTABLISHED.","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما.")
   ]
   :localVideoOnly
@@ -321,15 +370,29 @@ function renderYoutubeResult(data){
  reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt,statistics:data.statistics||{},source:data.source,note:data.note};
  const box=document.getElementById("youtubeResults");box.replaceChildren();
  const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
- add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);add(tr("Title","العنوان"),data.title||data.channelTitle);add(tr("Channel","القناة"),data.channelTitle);add(tr("Channel ID","معرّف القناة"),data.channelId);
- if(typeof data.channelId==="string"&&/^UC[A-Za-z0-9_-]{22}$/.test(data.channelId)){const row=document.createElement("p"),link=document.createElement("a");link.href="https://www.youtube.com/channel/"+encodeURIComponent(data.channelId);link.target="_blank";link.rel="noopener noreferrer";link.textContent=tr("Open public YouTube channel","فتح قناة YouTube العامة");row.appendChild(link);box.appendChild(row);}
- add(tr("Video ID","معرّف الفيديو"),data.videoId);
- if(typeof data.description==="string"&&data.description.trim()){const details=document.createElement("details"),summary=document.createElement("summary"),description=document.createElement("p");summary.textContent=tr("Show video description","عرض وصف الفيديو");description.textContent=data.description;details.append(summary,description);box.appendChild(details);}
- const s=data.statistics||{};
- if(data.type==="video"){add(tr("Views","المشاهدات"),s.views);add(tr("Likes","الإعجابات"),s.likes);add(tr("Comments","التعليقات"),s.comments);add(tr("Duration (seconds)","المدة (بالثواني)"),s.durationSeconds);add(tr("Published","تاريخ النشر"),s.publishDate);}
- else{add(tr("Subscribers","المشتركون"),s.subscribers);add(tr("Videos","الفيديوهات"),s.videoCount);add(tr("Total views","إجمالي المشاهدات"),s.totalViews);add(tr("Created","تاريخ الإنشاء"),s.joinedDate);}
- add(tr("Source","المصدر"),data.source);add(tr("Important note","ملاحظة مهمة"),data.note);
- if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
+ add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);
+  add(tr("Title","العنوان"),data.title||data.channelTitle);
+  add(tr("Publishing channel / account","قناة / حساب النشر"),data.channelTitle);
+  if(typeof data.channelId==="string"&&/^UC[A-Za-z0-9_-]{22}$/.test(data.channelId)){
+   const row=document.createElement("p"),link=document.createElement("a");
+   link.href="https://www.youtube.com/channel/"+encodeURIComponent(data.channelId);
+   link.target="_blank";link.rel="noopener noreferrer";
+   link.textContent=tr("Open public YouTube channel","فتح قناة YouTube العامة");
+   row.appendChild(link);box.appendChild(row);
+  }
+  if(data.type==="video"&&data.videoId)add(tr("Public video URL","رابط الفيديو العام"),"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId));
+  const s=data.statistics||{};
+  if(data.type==="video")add(tr("YouTube publication date (not original creation date)","تاريخ النشر على YouTube (وليس تاريخ الإنشاء الأصلي)"),s.publishDate);
+  add(tr("Source","المصدر"),data.source);
+  add(tr("Important note","ملاحظة مهمة"),data.note);
+  const descriptionLinks=window.VIRIFIXOYouTubeDescriptionLinks?.analyze(data.description||"")||[];
+  add(tr("Description links reviewed","روابط الوصف التي تمت مراجعتها"),descriptionLinks.length?descriptionLinks.length:tr("No HTTP(S) URLs found","لم يتم العثور على روابط HTTP(S)"));
+  for(const item of descriptionLinks){
+   add(tr("Link host / local verdict","نطاق الرابط / النتيجة المحلية"),item.host+" — "+item.verdict);
+   for(const flag of item.flags||[])add(tr("Local URL indicator","مؤشر رابط محلي"),(flag.code||"INDICATOR")+" — "+(flag.detail||""));
+  }
+  if(descriptionLinks.length)add(tr("Link review scope","نطاق مراجعة الروابط"),tr("Local URL-text heuristics only; no DNS, reputation, redirects, destination-page content, or antivirus scan.","مؤشرات نص الرابط محلياً فقط؛ دون فحص DNS أو السمعة أو التحويلات أو محتوى الوجهة أو الفيروسات."));
+  if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
 }
 // No provider is trusted by default. A provider may be added only after its terms,
 // provenance, false-positive handling, privacy, and server-side verification are reviewed.
@@ -535,19 +598,21 @@ function buildCheckReportText(){
   lines.push(tr("Status: PUBLIC METADATA RETRIEVED","الحالة: تم استرجاع البيانات العامة"),tr("Type: ","النوع: ")+(y.type||"NOT AVAILABLE"),
    tr("Title: ","العنوان: ")+(y.title||tr("NOT RETURNED","لم يتم الإرجاع")),
    tr("Channel / page name: ","اسم القناة أو الصفحة: ")+(y.channelTitle||tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Channel ID: ","معرّف القناة: ")+(y.channelId||tr("NOT RETURNED","لم يتم الإرجاع")),
    tr("Source: ","المصدر: ")+(y.source||"YouTube Data API v3"),
-   tr("Checked at: ","وقت الفحص: ")+(y.checkedAt||tr("NOT RECORDED","غير مسجل")));
+   tr("Checked at: ","وقت الفحص: ")+(y.checkedAt||tr("NOT RECORDED","غير مسجل")),tr("AI / deepfake analysis: NOT PERFORMED","تحليل الذكاء الاصطناعي / التزييف العميق: لم يُنفذ"),tr("AI-generated content, deepfakes, compositing, and visual edits were not assessed.","لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق أو تركيب المشاهد أو التعديلات البصرية."));
   if(y.type==="video")lines.push(tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||tr("NOT AVAILABLE","غير متاح")),
-   tr("Published: ","تاريخ النشر: ")+(s.publishDate||tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Views: ","المشاهدات: ")+(s.views??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Likes: ","الإعجابات: ")+(s.likes??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Comments: ","التعليقات: ")+(s.comments??tr("NOT RETURNED","لم يتم الإرجاع")));
-  else lines.push(tr("Subscribers: ","المشتركون: ")+(s.subscribers??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Video count: ","عدد الفيديوهات: ")+(s.videoCount??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Total views: ","إجمالي المشاهدات: ")+(s.totalViews??tr("NOT RETURNED","لم يتم الإرجاع")),
-   tr("Channel created: ","تاريخ إنشاء القناة: ")+(s.joinedDate??tr("NOT RETURNED","لم يتم الإرجاع")));
-  if(y.description)lines.push(tr("Description: ","الوصف: ")+y.description);
+   tr("Published: ","تاريخ النشر: ")+(s.publishDate||tr("NOT RETURNED","لم يتم الإرجاع")));
+
+  if(y.description){
+   const descriptionLinks=window.VIRIFIXOYouTubeDescriptionLinks?.analyze(y.description)||[];
+   lines.push(tr("Description links: ","روابط وصف الفيديو: ")+(descriptionLinks.length?descriptionLinks.length:tr("NONE FOUND","لم يتم العثور على روابط")));
+   for(const item of descriptionLinks){
+    lines.push(tr("Link host: ","نطاق الرابط: ")+item.host,
+     tr("Local URL indicators: ","مؤشرات الرابط المحلية: ")+item.verdict,
+     ...item.flags.map(flag=>tr("Indicator: ","مؤشر: ")+flag.code+" — "+flag.detail));
+   }
+   if(descriptionLinks.length)lines.push(tr("Description-link scope: URL text only; no DNS, reputation, redirect, page-content, or antivirus check was performed.","نطاق فحص روابط الوصف: نص الرابط فقط؛ لم يتم فحص DNS أو السمعة أو التحويل أو محتوى الصفحة أو مضاد الفيروسات."));
+  }
  }else if(reportData.youtubeError)lines.push(tr("Status: ERROR","الحالة: خطأ"),tr("Error: ","الخطأ: ")+reportData.youtubeError.message,tr("Checked at: ","وقت الفحص: ")+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("",tr("LOCAL MEDIA","الوسائط المحلية"),...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]).map(localizeEvidenceLine));
  if(reportData.safeLink)lines.push("",tr("SAFELINK","فحص الرابط"),...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]).map(localizeEvidenceLine));
@@ -561,9 +626,9 @@ function buildCheckReportText(){
  const qrPayloadOnly=!!reportData.qr&&!qrWebPayload&&!reportData.youtube&&!reportData.youtubeError&&!reportData.media&&!reportData.safeLink&&!reportData.qrImage;
  const qrImageOnly=!!reportData.qrImage&&!reportData.youtube&&!reportData.youtubeError&&!reportData.media&&!reportData.safeLink&&!reportData.qr;
  const notPerformed=localImageOnly
-  ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("AI-generated image detection: NOT ANALYZED","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل"),tr("Composite image / visual manipulation analysis: NOT ANALYZED","تحليل الصور المركبة أو التلاعب البصري: لم يتم التحليل"),tr("Image authenticity and original authorship: NOT ESTABLISHED","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما")]
+  ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),aiScreeningSummary,tr("Composite image / visual manipulation analysis: NOT FULLY ANALYZED; Detectra is a single-image AI screening model","تحليل الصور المركبة أو التلاعب البصري: لم يُحلل بالكامل؛ Detectra نموذج فحص AI للصورة الثابتة فقط"),tr("Image authenticity and original authorship: NOT ESTABLISHED","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما")]
   :localVideoOnly
-   ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("Audio / synthetic speech analysis: NOT PERFORMED","تحليل الصوت أو الكلام الاصطناعي: لم يُنفذ"),tr("AI-generated video / visual manipulation detection: NOT ANALYZED","كشف الفيديو المولد بالذكاء الاصطناعي أو التلاعب البصري: لم يتم التحليل"),tr("Video authenticity and original authorship: NOT ESTABLISHED","أصالة الفيديو وهوية منشئه الأصلي: لم يتم إثباتهما")]
+   ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("Audio / synthetic speech analysis: NOT PERFORMED","تحليل الصوت أو الكلام الاصطناعي: لم يُنفذ"),videoAiScreeningSummary,tr("Video authenticity and original authorship: NOT ESTABLISHED","أصالة الفيديو وهوية منشئه الأصلي: لم يتم إثباتهما")]
    :youtubeOnly
     ?!reportData.youtube
      ?[tr("The YouTube request failed; no publisher metadata or security conclusion is available.","فشل طلب YouTube؛ لا تتوفر بيانات ناشر أو نتيجة أمنية.")]
@@ -682,42 +747,14 @@ function readJpegExif(buffer){
  }
  return ["No readable JPEG EXIF segment found."];
 }
-async function waitForVideoEvent(video,successEvent,errorMessage,timeoutMs=10000,trigger=()=>{}){
- await new Promise((resolve,reject)=>{
-  let timer;const cleanup=()=>{clearTimeout(timer);video.removeEventListener(successEvent,done);video.removeEventListener("error",fail);};
-  const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error(errorMessage));};
-  video.addEventListener(successEvent,done,{once:true});video.addEventListener("error",fail,{once:true});
-  timer=setTimeout(()=>{cleanup();reject(new Error("Video processing timed out. Try a shorter or supported video."));},timeoutMs);
-  try{trigger();}catch(error){cleanup();reject(error);}
- });
-}
-async function sampleVideoFrames(video){
- const wrap=document.getElementById("videoFrames"),grid=document.getElementById("frameGrid");grid.replaceChildren();wrap.hidden=false;
- if(video.readyState<1)await waitForVideoEvent(video,"loadedmetadata","Video metadata could not be read.");
- if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error("Video duration is unavailable.");
- if(!video.videoWidth||!video.videoHeight)throw new Error("Video dimensions are unavailable or unsupported.");
- const times=[1,2,3,4,5].map(n=>video.duration*n/6);
- try{
-  for(let i=0;i<times.length;i++){
-   await waitForVideoEvent(video,"seeked","Could not seek this video frame.",10000,()=>{video.currentTime=times[i];});
-   const canvas=document.createElement("canvas");canvas.width=Math.min(video.videoWidth,480);canvas.height=Math.max(1,Math.round(video.videoHeight*(canvas.width/video.videoWidth)));
-   const context=canvas.getContext("2d");if(!context)throw new Error("Video frame canvas is unavailable.");
-   context.drawImage(video,0,0,canvas.width,canvas.height);
-   const tile=document.createElement("div"),img=document.createElement("img");img.className="preview";img.src=canvas.toDataURL("image/jpeg",0.75);img.alt="Video frame "+(i+1);
-   const caption=document.createElement("small");caption.textContent="Frame "+(i+1)+" — "+times[i].toFixed(2)+" s";tile.append(img,caption);grid.appendChild(tile);
-  }
- }finally{
-  try{video.currentTime=0;}catch{}
- }
-}
 let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 mediaPicker.addEventListener("change",()=>{
  clearReportExcept(null);selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;reportData.mediaKind=null;renderReport();
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  analyzeButton.disabled=!selectedMediaFile;
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
@@ -725,17 +762,93 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- clearReportExcept("media");beginReport();reportData.media=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
+ clearReportExcept("media");beginReport();reportData.media=null;reportData.c2pa=null;reportData.aiImage=null;reportData.aiVideo=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent=tr("Reviewing the selected file locally…","جارٍ مراجعة الملف المحدد محلياً…");
  let shaLine="SHA-256: NOT AVAILABLE";
  try{
   const hashed=await sha256File(file);
   shaLine=hashed.ok?"SHA-256: "+hashed.hash:"SHA-256: NOT CALCULATED — "+hashed.reason;
+  let c2paEvidence=["C2PA provenance: NOT PERFORMED."];
+  if(file.type.startsWith("image/")&&["image/jpeg","image/png"].includes(file.type)){
+   mediaInfo.textContent=tr("Loading the C2PA verifier if needed and checking the embedded record locally; the image is not uploaded.","جارٍ تحميل محرك C2PA عند الحاجة وفحص السجل المضمن محلياً؛ لن يتم رفع الصورة.");
+   const c2paEngine=window.VIRIFIXOC2PA;
+   reportData.c2pa=c2paEngine?await c2paEngine.inspect(file):{status:"ENGINE_NOT_LOADED",performed:false};
+   const c=reportData.c2pa;
+   c2paEvidence=["C2PA engine: @contentauth/c2pa-web 0.17.5","C2PA status: "+(c.status||"UNKNOWN"),"C2PA scope: local embedded JPEG/PNG manifest only; no file upload; remote manifests and trust lookups disabled."];
+   if(c.manifestFound){
+    c2paEvidence.push("C2PA validation state: "+c.status,"C2PA claim generator: "+(c.claimGenerator||"NOT PROVIDED"),"C2PA signature issuer: "+(c.signature?.issuer||"NOT PROVIDED"),"C2PA signature time: "+(c.signature?.time||"NOT PROVIDED"),"C2PA AI source declaration: "+(c.aiDeclared?"TRAINED_ALGORITHMIC_MEDIA DECLARED":"NO AI SOURCE DECLARATION FOUND — THIS DOES NOT PROVE HUMAN ORIGIN"),"C2PA digital source types: "+(c.digitalSourceTypes||[]).join(", "),"C2PA actions: "+(c.actions||[]).map(a=>a.action).filter(Boolean).join(", "),"C2PA ingredients: "+(c.ingredients||[]).map(i=>i.title).filter(Boolean).join(", "));
+    for(const item of c.validationStatus||[])c2paEvidence.push("C2PA validation: "+item.code+" — "+(item.success===false?"FAILED":item.success===true?"PASSED":"STATUS UNKNOWN")+(item.explanation?" — "+item.explanation:""));
+   }else c2paEvidence.push("C2PA note: "+(c.status==="NO_EMBEDDED_CREDENTIALS"?"No embedded C2PA manifest was found; this does not prove the file is original.":c.error||"No C2PA manifest could be verified."));
+   }else if(file.type.startsWith("video/")){
+    reportData.c2pa={status:"VIDEO_NOT_SUPPORTED_IN_THIS_BUILD",performed:false};
+    c2paEvidence=["C2PA provenance: NOT PERFORMED — video C2PA parsing is not included in this build."];
+   }else{
+    reportData.c2pa={status:"UNSUPPORTED_FORMAT",performed:false};
+    c2paEvidence=["C2PA provenance: NOT PERFORMED — only JPEG and PNG are supported in this build."];
+   }
+   let aiEvidence=["AI image screening: NOT PERFORMED."];
+  if(file.type.startsWith("image/")&&["image/jpeg","image/png"].includes(file.type)){
+   try{
+    const detectra=await window.VIRIFIXODetectraReady;
+    reportData.aiImage=await detectra.inspect(file,{
+     confirmDownload:()=>window.confirm(tr("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. Your image stays on this device and is not uploaded. Continue?","يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. ستبقى صورتك على هذا الجهاز ولن يتم رفعها. هل تريد المتابعة؟")),
+     onProgress:progress=>{
+      if(progress.phase==="download"){
+       const percent=progress.total?Math.min(100,Math.round(progress.loaded/progress.total*100)):0;
+       mediaInfo.textContent=tr("Downloading AI screening model: ","جارٍ تنزيل نموذج فحص AI: ")+percent+"%";
+      }else if(progress.phase==="cache"){
+       mediaInfo.textContent=tr("Using the locally cached AI screening model...","جارٍ استخدام نموذج فحص AI المخزن محلياً...");
+      }else if(progress.phase==="verify"){
+       mediaInfo.textContent=tr("Verifying AI model SHA-256...","جارٍ التحقق من بصمة SHA-256 لنموذج AI...");
+      }else if(progress.phase==="initialize"){
+       mediaInfo.textContent=tr("Initializing on-device AI image screening...","جارٍ تهيئة فحص الصورة بالذكاء الاصطناعي على الجهاز...");
+      }else if(progress.phase==="preprocess"){
+       mediaInfo.textContent=tr("Preparing the image locally for AI screening...","جارٍ تجهيز الصورة محلياً لفحص AI...");
+      }
+     }
+    });
+   }catch(error){
+    reportData.aiImage={status:"ENGINE_UNAVAILABLE",performed:false,error:String(error?.message||"Detectra runtime unavailable").slice(0,240)};
+   }
+   const ai=reportData.aiImage||{status:"ENGINE_UNAVAILABLE",performed:false};
+   aiEvidence=["AI image screening status: "+ai.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","AI model SHA-256 verified: "+(ai.modelSha256Verified?"YES":ai.performed?"NO":"NOT RUN"),"AI screening probability: "+(Number.isFinite(ai.probability)?(ai.probability*100).toFixed(1)+"%":"NOT AVAILABLE"),"AI decision bands: <=0.35 NO_STRONG_AI_SIGNAL; 0.35-0.65 INCONCLUSIVE; >=0.65 AI_LIKELY_MODEL_SIGNAL","AI inference: on-device WASM; image upload: NO","AI screening limitation: single still-image model; not video/audio and not proof of authenticity."];
+   if(ai.error)aiEvidence.push("AI screening error: "+ai.error);
+   }else if(file.type.startsWith("video/")){
+    reportData.aiImage=null;
+    try{
+     const detectra=await window.VIRIFIXODetectraReady;
+     reportData.aiVideo=await detectra.inspectVideo(file,{
+      sampleCount:8,
+      confirmDownload:()=>window.confirm(tr("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. The video stays on this device and is not uploaded. Continue?","يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج صور مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. سيبقى الفيديو على هذا الجهاز ولن يتم رفعه. هل تريد المتابعة؟")),
+      onProgress:progress=>{
+       if(progress.phase==="download"){
+        const percent=progress.total?Math.min(100,Math.round(progress.loaded/progress.total*100)):0;
+        mediaInfo.textContent=tr("Downloading AI screening model: ","جارٍ تنزيل نموذج فحص AI: ")+percent+"%";
+       }else if(progress.phase==="verify"){
+        mediaInfo.textContent=tr("Verifying AI model SHA-256...","جارٍ التحقق من بصمة SHA-256 لنموذج AI...");
+       }else if(progress.phase==="initialize"){
+        mediaInfo.textContent=tr("Initializing on-device video-frame screening...","جارٍ تهيئة فحص إطارات الفيديو على الجهاز...");
+       }else if(progress.phase==="video-frame"){
+        mediaInfo.textContent=tr("Screening video frame ","فحص إطار الفيديو ")+progress.index+"/"+progress.total;
+       }
+      }
+     });
+    }catch(error){
+     reportData.aiVideo={status:"ENGINE_UNAVAILABLE",performed:false,error:String(error?.message||"Detectra video runtime unavailable").slice(0,240)};
+    }
+    const av=reportData.aiVideo||{status:"ENGINE_UNAVAILABLE",performed:false};
+    aiEvidence=["Video frame AI screening status: "+av.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","Video frames sampled: "+(av.framesSampled||0),"Frames at or above image threshold 0.65: "+(av.framesFlagged||0),"Mean frame AI score: "+(Number.isFinite(av.meanProbability)?(av.meanProbability*100).toFixed(1)+"%":"NOT AVAILABLE"),"Per-frame AI scores: "+(av.frameScores||[]).map(v=>(v*100).toFixed(1)+"%").join(", "),"AI model SHA-256 verified: "+(av.modelSha256Verified?"YES":"NOT VERIFIED"),"AI model SHA-256: "+(av.modelSha256||"NOT AVAILABLE"),"AI inference: on-device WASM; video upload: NO","Limitation: image classifier applied to sampled video frames; thresholds not validated for video; not a dedicated face-swap/deepfake detector; audio not analyzed."];
+    if(av.error)aiEvidence.push("Video AI screening error: "+av.error);
+   }else{
+    reportData.aiImage={status:"UNSUPPORTED_FORMAT",performed:false};
+    reportData.aiVideo=null;
+    aiEvidence=["AI screening: NOT PERFORMED — unsupported media format."];
+   }
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
@@ -744,32 +857,35 @@ analyzeButton.addEventListener("click",async()=>{
    if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
    reportData.media=[
-    "Result: Local file metadata review completed; image content was not analyzed.",
+    "Result: "+(reportData.aiImage?.performed?"Local Detectra image screening and metadata review completed; full authenticity not established.":"Local metadata/provenance review completed; AI screening was not performed."),
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
      "EXIF observations (unverified metadata; embedded dates do not prove capture date): "+exifLines.join(" | "),
      "EXIF date/time is device-supplied metadata and was not independently verified as the original capture date.",
     "Malware scan: NOT PERFORMED.",
-    "AI-generation / manipulation analysis: NOT TESTED.",
-    "Authenticity: NOT ESTABLISHED."
+
+    "Authenticity: NOT ESTABLISHED.",
+    ...c2paEvidence,
+     ...aiEvidence,
    ];
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
-   await sampleVideoFrames(video);
    reportData.media=[
     "Result: Local video preview completed.",
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
-    "Video frame samples: five local preview samples; not a forensic authenticity test. Thumbnails are not included in this report.",
+    "Video review: local playback preview only; "+(reportData.aiVideo?.performed?"Detectra screened "+reportData.aiVideo.framesSampled+" sampled frames.":"AI frame screening was not performed.")+" No frame thumbnails are generated or included.",
     "Malware scan: NOT PERFORMED.",
     "Audio analysis: NOT PERFORMED.",
-    "AI-generation / manipulation analysis: NOT TESTED.",
-    "Authenticity: NOT ESTABLISHED."
+    "AI-generation / manipulation analysis: "+(reportData.aiVideo?.performed?"Detectra image classifier screened sampled frames only; not a dedicated face-deepfake detector.":"NOT PERFORMED."),
+    "Authenticity: NOT ESTABLISHED.",
+    ...c2paEvidence,
+     ...aiEvidence,
    ];
-   mediaInfo.textContent=tr("Video preview and five local frame samples completed. No file was uploaded.","اكتملت معاينة الفيديو واستخراج خمس عينات محلية. لم يتم رفع الملف.");
+   mediaInfo.textContent=tr("Video preview and local frame screening completed; no file was uploaded.","اكتملت معاينة الفيديو وفحص الإطارات محلياً؛ لم يتم رفع الملف.");
   }else{
    reportData.media=["Result: Unsupported file type.","SHA-256: NOT CALCULATED — unsupported file type.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
    mediaInfo.textContent=tr("Unsupported preview type.","نوع الملف غير مدعوم.");

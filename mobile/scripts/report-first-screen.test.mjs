@@ -24,7 +24,7 @@ test("the first result separates the seven user-facing evidence categories", () 
 });
 
 test("local image and video reports never imply antivirus or AI analysis", () => {
-  assert.match(app, /AI-generation \/ manipulation analysis: NOT TESTED/);
+  assert.match(app, /AI-generation \/ manipulation analysis: .*Detectra image classifier screened sampled frames only; not a dedicated face-deepfake detector/);
   assert.match(app, /Malware scan: NOT PERFORMED/);
   assert.match(app, /Audio analysis: NOT PERFORMED/);
   assert.match(app, /reportData.mediaKind=file.type.startsWith\("image\/"\)/);
@@ -82,7 +82,7 @@ test("local image and video reports do not contain an empty YouTube evidence sec
 test("local image reports omit unrelated link, channel, and social-video checks", () => {
   assert.match(app, /const visibleItems=mediaOnly\?items\.filter\(item=>item\.key!==\"link\"&&\(localKind!==\"image\"\|\|item\.key!==\"audio\"\)\):items/);
   assert.match(app, /Local file metadata review completed; image content was not analyzed/);
-  assert.match(app, /Only the selected file metadata was reviewed locally/);
+  assert.match(app, /Only the selected file metadata and supported embedded provenance were reviewed locally/);
   assert.match(app, /const localImageOnly=mediaOnly&&reportData\.mediaKind===\"image\"/);
   assert.match(app, /AI-generated image detection: NOT ANALYZED/);
   assert.match(app, /Image authenticity and original authorship: NOT ESTABLISHED/);
@@ -149,9 +149,9 @@ test("website YouTube and local image reports show explicit virus, hacker, AI, a
   assert.match(website, /PUBLIC METADATA ONLY \| بيانات عامة فقط/);
   assert.match(website, /renderSecuritySummary\("reportSecuritySummary", "youtube"/);
   assert.match(website, /renderSecuritySummary\("imageSecuritySummary", "image"\)/);
-  assert.match(website, /function buildImageVerificationReport\(file, exifReadSucceeded = true\)/);
+  assert.match(website, /function buildImageVerificationReport\(file, exifReadSucceeded = true, c2pa = null, aiImage = null\)/);
   assert.match(website, /EXIF analysis failed; no metadata conclusion was drawn/);
-  assert.match(website, /buildImageVerificationReport\(selectedImageFile, ok\)/);
+  assert.match(website, /buildImageVerificationReport\(selectedImageFile, ok, c2paResult, aiImageResult\)/);
   assert.match(website, /Report ready — retry EXIF/);
   assert.match(website, /function clearYoutubeReport\(\)/);
   assert.match(website, /function clearLocalMediaReport\(\)/);
@@ -160,7 +160,7 @@ test("website YouTube and local image reports show explicit virus, hacker, AI, a
 });
 
 test("website local video can create a report with video-specific pending checks", () => {
-  assert.match(website, /function buildVideoVerificationReport\(file\)/);
+  assert.match(website, /function buildVideoVerificationReport\(file, aiVideo = null\)/);
   assert.match(website, /renderSecuritySummary\("imageSecuritySummary", "video"\)/);
   assert.match(website, /Create Video Report \| إنشاء تقرير الفيديو/);
   assert.match(website, /selectedVideoMetadata = \{duration:video\.duration,width:video\.videoWidth,height:video\.videoHeight\}/);
@@ -187,4 +187,32 @@ test("report names publisher, public Facebook page, and publicly listed phone se
   assert.match(app, /Public business\/contact phone:/);
   assert.match(app, /NOT FOUND OR NOT VERIFIED/);
   assert.match(app, /PUBLISHER \/ PUBLIC FACEBOOK \/ PHONE/);
+});
+
+test("website YouTube report suppresses raw IDs, counts, duration and full descriptions",()=>{
+ assert.match(website,/reportEntries = Object\.entries\(data\)\.filter/);
+ assert.match(website,/video description\|tags\|category\|thumbnail url/);
+ assert.doesNotMatch(website,/Object\.entries\(data\)\.forEach/);
+});
+
+test("first result distinguishes Detectra screening from antivirus and full authenticity checks", () => {
+  assert.match(app, /FILE REVIEW \+ AI IMAGE SCREENING — MALWARE AND FULL AUTHENTICITY NOT VERIFIED/);
+  assert.match(app, /FILE REVIEW \+ VIDEO-FRAME AI SCREENING — MALWARE AND DEEPFAKE NOT VERIFIED/);
+  assert.match(app, /Detectra screened this still image locally for AI-generation signals/);
+  assert.match(app, /Detectra screened sampled video frames only/);
+  assert.match(app, /No antivirus scan or full authenticity check was performed/);
+});
+
+test("video evidence details show Detectra screening when it actually ran", () => {
+  assert.match(app, /const videoAiScreeningSummary=reportData\.aiVideo\?\.performed/);
+  assert.match(app, /Detectra v3 sampled-frame screening:/);
+  assert.match(app, /not a dedicated video deepfake detector/);
+  assert.match(app, /:videoAiScreeningSummary/);
+});
+
+test("video-frame thumbnails and the old five-frame preview panel are absent", () => {
+  assert.doesNotMatch(app, /sampleVideoFrames|videoFrames|frameGrid/);
+  assert.doesNotMatch(html, /id="videoFrames"|id="frameGrid"|Video frame samples/);
+  assert.doesNotMatch(website, /Preview five video frames|five local preview samples/);
+  assert.match(website, /no frame thumbnails are generated or displayed/);
 });

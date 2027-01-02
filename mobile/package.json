@@ -9,14 +9,18 @@
     "android:open": "cap open android",
     "android:build:debug": "cd android && ./gradlew assembleDebug",
     "test": "node --test scripts/*.test.mjs",
-    "android:configure-native": "node scripts/configure-android-native.mjs"
+    "android:configure-native": "node scripts/configure-android-native.mjs",
+    "build:c2pa": "esbuild scripts/c2pa-browser-entry.js --bundle --platform=browser --format=esm --target=es2022 --minify --legal-comments=eof --outfile=www/vendor/c2pa-browser.js"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
     "@capacitor/core": "9.2.0",
-    "jsqr": "1.4.0"
+    "jsqr": "1.4.0",
+    "@contentauth/c2pa-web": "0.17.5"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.2.0"
+    "@capacitor/cli": "9.2.0",
+    "esbuild": "0.27.2",
+    "onnxruntime-web": "1.24.3"
   }
 }

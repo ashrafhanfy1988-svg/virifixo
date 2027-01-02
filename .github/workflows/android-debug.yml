@@ -1,4 +1,4 @@
-# CI rerun after Android native report share, SAF save and print bridge updates (2026-12-29)
+# CI: Android build plus local C2PA and YouTube evidence regression checks.
 name: Android debug build
 
 on:
@@ -8,6 +8,7 @@ on:
       - main
       - integration/android-api-report-unified-2026-12-26
       - fix/android-direct-pdf-export-2026-12-30
+      - fix/report-user-questions-2027-01-01
     paths:
       - "mobile/**"
       - "server.js"
@@ -21,6 +22,7 @@ on:
       - fix/android-compact-report-summary-2026-12-30
       - fix/android-result-first-rebased-2026-12-30
       - integration/qr-safelink-code5-2026-12-31
+      - feat/youtube-description-link-evidence-2027-01-02
     paths:
       - "mobile/**"
       - "server.js"
@@ -50,6 +52,15 @@ jobs:
           node --check www/safelink-privacy.js
           node --check www/qr-shield.js
           node --check www/report-verdicts.js
+          node --check www/youtube-description-links.js
+          node --check www/c2pa-provenance.js
+          node --check www/detectra-image-core.js
+          node --check www/detectra-ai-image.js
+          node --check scripts/detectra-model-smoke.mjs
+          node --check ../public/detectra-image-core.js
+          node --check ../public/detectra-ai-image.js
+          node --check scripts/c2pa-browser-entry.js
+          node --check ../public/c2pa-runtime.js
           node --check www/qr-image.js
           node --check www/security-tools.js
           node --check www/shared-link.js
@@ -81,6 +92,27 @@ jobs:
       - name: Install pinned Capacitor packages
         working-directory: mobile
         run: npm install --no-audit --no-fund
+
+      - name: Cache pinned Detectra model
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/detectra-v3/model.onnx
+          key: virifixo-detectra-v3-1414b9aafaa01a644ed706224973f09b53a1388282104409862df9893b1b962b
+
+      - name: Verify and smoke-test Detectra ONNX inference
+        working-directory: mobile
+        env:
+          DETECTRA_MODEL_PATH: ${{ runner.temp }}/detectra-v3/model.onnx
+        run: |
+          mkdir -p "$(dirname "$DETECTRA_MODEL_PATH")"
+          if [ ! -f "$DETECTRA_MODEL_PATH" ]; then
+            curl -L --fail --retry 3 --retry-delay 2 "https://huggingface.co/TensorFold/detectra-v1/resolve/d8709d3c39aa69ab862748badce0d4a06e90bf4c/model.onnx" -o "$DETECTRA_MODEL_PATH"
+          fi
+          node scripts/detectra-model-smoke.mjs "$DETECTRA_MODEL_PATH"
+
+      - name: Bundle local C2PA provenance verifier
+        working-directory: mobile
+        run: npm run build:c2pa
 
       - name: Bundle local QR decoder
         working-directory: mobile
