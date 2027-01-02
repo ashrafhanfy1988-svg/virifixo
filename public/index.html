@@ -669,6 +669,7 @@ function clearYoutubeReport() {
 }
 
 function clearLocalMediaReport() {
+  window.VIRIFIXOC2PAResult = null;
   $("imageResult").style.display = "none";
   $("imageSecuritySummary").replaceChildren();
   $("imageReportPreview").replaceChildren();
@@ -1303,7 +1304,20 @@ $("analyzeImage").addEventListener("click", async () => {
       return;
     }
     const ok = await analyzeExif(selectedImageFile);
-    buildImageVerificationReport(selectedImageFile, ok);
+    let c2paResult = {status:"NOT_PERFORMED",performed:false};
+    if (["image/jpeg","image/png"].includes(String(selectedImageFile.type || "").toLowerCase())) {
+      button.textContent = "Checking embedded C2PA credentials locally... | جارٍ فحص بيانات C2PA المضمنة محلياً...";
+      try {
+        const c2paRuntime = await window.VIRIFIXOC2PAReady;
+        c2paResult = await c2paRuntime.inspect(selectedImageFile);
+      } catch (c2paError) {
+        c2paResult = {status:"ENGINE_UNAVAILABLE",performed:false,error:String(c2paError?.message || "C2PA runtime unavailable").slice(0,240)};
+      }
+    } else {
+      c2paResult = {status:"UNSUPPORTED_FORMAT",performed:false};
+    }
+    window.VIRIFIXOC2PAResult = c2paResult;
+    buildImageVerificationReport(selectedImageFile, ok, c2paResult);
     $("imageReportTitle").textContent = "Image Verification Report | تقرير التحقق من الصورة";
     if (ok) {
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
