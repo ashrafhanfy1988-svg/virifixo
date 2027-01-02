@@ -86,3 +86,13 @@ test("language toggle updates page title and description as well as RTL/LTR",()=
  assert.ok(html.includes('description.content='));
  assert.ok(html.includes('document.documentElement.dir=currentLang==="ar"?"rtl":"ltr"'));
 });
+
+
+test("About page is positioned for strategic partnership and acquisition, not fundraising",()=>{
+ assert.ok(html.includes("Strategic Partnership, Licensing or Acquisition"));
+ assert.ok(html.includes("Strategic Acquisition"));
+ assert.ok(!html.toLowerCase().includes("funding"));
+ assert.ok(!html.toLowerCase().includes("investor"));
+ assert.ok(!html.toLowerCase().includes("monthly and annual subscriptions"));
+ assert.ok(html.includes("VIRIFIXO 6.0 · Current Engineering Preview"));
+});
