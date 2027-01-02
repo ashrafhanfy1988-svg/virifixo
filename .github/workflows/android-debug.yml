@@ -8,6 +8,7 @@ on:
       - main
       - integration/android-api-report-unified-2026-12-26
       - fix/android-direct-pdf-export-2026-12-30
+      - fix/report-user-questions-2027-01-01
     paths:
       - "mobile/**"
       - "server.js"
@@ -50,6 +51,7 @@ jobs:
           node --check www/safelink-privacy.js
           node --check www/qr-shield.js
           node --check www/report-verdicts.js
+          node --check www/youtube-description-links.js
           node --check www/qr-image.js
           node --check www/security-tools.js
           node --check www/shared-link.js
