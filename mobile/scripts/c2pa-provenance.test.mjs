@@ -179,3 +179,12 @@ test("C2PA PDF status label preserves the embedded-only limitation",()=>{
  const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
  assert.match(app,/NO_EMBEDDED_MANIFEST_FOUND:tr\("NO EMBEDDED MANIFEST FOUND"/);
 });
+
+
+test("embedded-only C2PA limitations have Arabic translations for the full RTL report",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.ok(app.includes("No embedded manifest found does not prove authenticity"));
+ assert.ok(app.includes("عدم العثور على بيان مضمّن لا يثبت الأصالة"));
+ assert.ok(app.includes("No embedded C2PA Content Credentials manifest was found"));
+ assert.ok(app.includes("لم يتم العثور على بيان Content Credentials من C2PA مضمّن"));
+});
