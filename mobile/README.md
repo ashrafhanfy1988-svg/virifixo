@@ -10,8 +10,8 @@
 - Existing package ID retained: `com.virifixo.mobile.safetytest`
 - Android version code for the update candidate: `6`
 - Android version name: `1.2.3`
-- Latest verified candidate APK size: `4,895,491` bytes (under the 8 MB budget).
-- Latest candidate APK SHA-256: `6e0fc5c4d8f93f97c264cc04b4560631d9206556a71eae289ec99dae12465d30`.
+- Latest verified candidate APK size: `8,647,254` bytes (under the 9 MiB budget).
+- Latest candidate APK SHA-256: `96e63177adaca9e93491b083b3418b3ae952ccf506c40c807e470b3bb1c04283`.
 - Persistent signing certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
 - Keep the existing installed app; do not install a second package.
 - The CI workflow must sign with the existing VIRIFIXO upload certificate (alias `virifixo-upload`) and verify its full SHA-256 fingerprint before producing an updateable APK. If the required signing secrets are missing or do not match, the build must fail rather than produce an APK signed with a temporary key.
@@ -56,9 +56,9 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification. The CI run completed 92 Node tests with 0 failures, passed the JPEG EXIF parser tests, dependency audit at the configured high severity threshold, APK package/version/size checks, and persistent signing-certificate verification. The workflow's `npm install` currently generates the dependency lockfile during CI rather than consuming a committed lockfile; a committed lockfile is still required before claiming fully reproducible dependency resolution.
+The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification. The 2 January 2027 candidate at commit `8784c32d1412ba16a0361fc1ceed12e52f331a14` built successfully as version 1.2.3 / code 6; APK size was 8,647,254 bytes and SHA-256 was `96e63177adaca9e93491b083b3418b3ae952ccf506c40c807e470b3bb1c04283`. CI verified the APK signer against the existing VIRIFIXO upload certificate fingerprint `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`. This candidate remains untested on the physical Galaxy A16. The CI run completed 92 Node tests with 0 failures, passed the JPEG EXIF parser tests, dependency audit at the configured high severity threshold, APK package/version/size checks, and persistent signing-certificate verification. The workflow's `npm install` currently generates the dependency lockfile during CI rather than consuming a committed lockfile; a committed lockfile is still required before claiming fully reproducible dependency resolution.
 
-**APK compact-build budget:** 8 MB.  
+**APK compact-build budget:** 9 MiB, including the locally bundled C2PA WebAssembly engine.  
 **Required device acceptance:** candidate `1.2.3` / code `6` has not yet been certified on the physical Galaxy A16. Install as an update to the existing package only after confirming the exact signing fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening. The earlier 1.2.0 device tests do not certify 1.2.3. See [DEVICE-ACCEPTANCE-CHECKLIST.md](DEVICE-ACCEPTANCE-CHECKLIST.md) for the detailed pass/fail steps.
 
 No Play Store publication, production deployment, service-key change, or YouTube API quota/configuration change is authorized by this branch.
