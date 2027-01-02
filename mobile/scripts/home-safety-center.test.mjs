@@ -85,7 +85,7 @@ test("report status cards use result-driven colors and keep unperformed checks n
   assert.match(app, /NO OBVIOUS FLAGS — LIMITED CHECK/);
   assert.match(app, /HIGH-RISK INDICATOR/);
   assert.match(app, /NOT SCANNED/);
-  assert.match(app, /PUBLIC DETAILS FOUND/);
+  assert.match(app, /PUBLIC PUBLISHER IDENTIFIED/);
   assert.match(app, /Virus \/ malware scan: NOT PERFORMED/);
 });
 
