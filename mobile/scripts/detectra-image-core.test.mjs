@@ -47,7 +47,7 @@ test("model runtime fetches only the pinned public model and never uploads the s
 test("Detectra is wired into both website and Android image reports",()=>{
  assert.match(website,/<script src="\/detectra-image-core\.js" defer><\/script>/);
  assert.match(website,/<script src="\/detectra-ai-image\.js" defer><\/script>/);
- assert.match(website,/window\.VIRIFIXODetectraReady/);
+ assert.match(websiteRuntime,/window\.VIRIFIXODetectraReady/);
  assert.match(website,/AI Model Probability \| احتمال النموذج/);
  assert.match(mobileHtml,/<script src="detectra-image-core\.js" defer><\/script>/);
  assert.match(mobileHtml,/<script src="detectra-ai-image\.js" defer><\/script>/);
