@@ -121,7 +121,7 @@ function renderReport(){
   const aiItem=!imageVideoRelevant
    ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
    :aiImage?.performed&&aiImage.status==="AI_LIKELY_MODEL_SIGNAL"
-    ?{tone:"warning",state:tr("AI-LIKELY MODEL SIGNAL — ","مؤشر نموذج يرجح AI — ")+aiScore,detail:tr("Detectra v3 returned a model score of ","أعاد Detectra v3 درجة نموذج قدرها ")+aiScore+tr(" at a 0.65 threshold. This is a screening signal, not proof. "," عند عتبة 0.65. هذه إشارة فحص وليست إثباتاً قاطعاً. ")+c2paAiNote}
+    ?{tone:"warning",state:tr("AI-LIKELY MODEL SIGNAL — ","مؤشر نموذج يرجح AI — ")+aiScore,detail:tr("Detectra v3 returned a model score of ","أعاد Detectra v3 درجة نموذج قدرها ")+aiScore+tr(" at a 0.65 AI-likely threshold; scores at or below 0.35 are low-signal and the middle band is inconclusive. This is a screening signal, not proof. "," عند عتبة ترجيح 0.65؛ الدرجات 0.35 أو أقل إشارة منخفضة، والمنطقة الوسطى غير حاسمة. هذه إشارة فحص وليست إثباتاً قاطعاً. ")+c2paAiNote}
     :aiImage?.performed&&aiImage.status==="NO_STRONG_AI_SIGNAL"
      ?{state:tr("NO STRONG AI SIGNAL — ","لا توجد إشارة AI قوية — ")+aiScore,detail:tr("The model score is below the screening threshold. This does not prove human origin, authenticity, or absence of manipulation. ","درجة النموذج أقل من عتبة الفحص. هذا لا يثبت الأصل البشري أو الأصالة أو غياب التلاعب. ")+c2paAiNote}
      :aiImage?.performed&&aiImage.status==="INCONCLUSIVE"
@@ -818,7 +818,7 @@ analyzeButton.addEventListener("click",async()=>{
     reportData.aiImage={status:"ENGINE_UNAVAILABLE",performed:false,error:String(error?.message||"Detectra runtime unavailable").slice(0,240)};
    }
    const ai=reportData.aiImage||{status:"ENGINE_UNAVAILABLE",performed:false};
-   aiEvidence=["AI image screening status: "+ai.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","AI model SHA-256 verified: "+(ai.modelSha256Verified?"YES":ai.performed?"NO":"NOT RUN"),"AI screening probability: "+(Number.isFinite(ai.probability)?(ai.probability*100).toFixed(1)+"%":"NOT AVAILABLE"),"AI screening threshold: 0.65","AI inference: on-device WASM; image upload: NO","AI screening limitation: single still-image model; not video/audio and not proof of authenticity."];
+   aiEvidence=["AI image screening status: "+ai.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","AI model SHA-256 verified: "+(ai.modelSha256Verified?"YES":ai.performed?"NO":"NOT RUN"),"AI screening probability: "+(Number.isFinite(ai.probability)?(ai.probability*100).toFixed(1)+"%":"NOT AVAILABLE"),"AI decision bands: <=0.35 NO_STRONG_AI_SIGNAL; 0.35-0.65 INCONCLUSIVE; >=0.65 AI_LIKELY_MODEL_SIGNAL","AI inference: on-device WASM; image upload: NO","AI screening limitation: single still-image model; not video/audio and not proof of authenticity."];
    if(ai.error)aiEvidence.push("AI screening error: "+ai.error);
   }else{
    reportData.aiImage={status:file.type.startsWith("video/")?"VIDEO_NOT_SUPPORTED_IN_THIS_BUILD":"UNSUPPORTED_FORMAT",performed:false};
