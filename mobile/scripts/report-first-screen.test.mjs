@@ -188,3 +188,9 @@ test("report names publisher, public Facebook page, and publicly listed phone se
   assert.match(app, /NOT FOUND OR NOT VERIFIED/);
   assert.match(app, /PUBLISHER \/ PUBLIC FACEBOOK \/ PHONE/);
 });
+
+test("website YouTube report suppresses raw IDs, counts, duration and full descriptions",()=>{
+ assert.match(html,/reportEntries = Object\.entries\(data\)\.filter/);
+ assert.match(html,/video description\|tags\|category\|thumbnail url/);
+ assert.doesNotMatch(html,/Object\.entries\(data\)\.forEach/);
+});
