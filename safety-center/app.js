@@ -112,7 +112,7 @@ function renderReport(){
     ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not include an audio or video media file.","لم يتضمن هذا الفحص ملفاً صوتياً أو مرئياً.")}
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No audio analysis has been performed.","لم يتم إجراء تحليل للصوت.")};
   const imageVideoItem=imageVideoRelevant
-   ?{state:tr("CONTENT NOT ANALYZED","لم يتم تحليل المحتوى المرئي"),detail:localKind==="image"?tr("The selected image was previewed and its supported metadata may have been inspected; its visual content was not analyzed for authenticity or manipulation.","تمت معاينة الصورة المحددة وربما فحص بياناتها الوصفية المدعومة، لكن لم يتم تحليل محتواها المرئي للتحقق من الأصالة أو التلاعب."):tr("The selected video was previewed or sampled only. Its full visual content was not analyzed for authenticity or manipulation.","تمت معاينة الفيديو المحدد أو أخذ عينات منه فقط. لم يتم تحليل محتواه المرئي بالكامل للتحقق من الأصالة أو التلاعب.")}
+   ?{state:tr("CONTENT NOT ANALYZED","لم يتم تحليل المحتوى المرئي"),detail:localKind==="image"?tr("The selected image was previewed and its supported metadata may have been inspected; its visual content was not analyzed for authenticity or manipulation.","تمت معاينة الصورة المحددة وربما فحص بياناتها الوصفية المدعومة، لكن لم يتم تحليل محتواها المرئي للتحقق من الأصالة أو التلاعب."):tr("The selected video file was previewed locally only. No frame extraction or visual-content authenticity analysis was performed.","تمت معاينة ملف الفيديو محلياً فقط. لم يتم استخراج إطارات أو تحليل المحتوى المرئي للتحقق من الأصالة أو التلاعب.")}
    :!hasLocalMedia?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check reviewed public metadata or a URL/QR payload, not visual media content.","راجع هذا الفحص بيانات عامة أو نص رابط أو QR، وليس محتوى مرئياً.")}
     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
   const aiDetail=localKind==="video"
@@ -155,7 +155,7 @@ function renderReport(){
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
    {key:"visual",label:tr("IMAGE / VIDEO CONTENT","محتوى الصورة / الفيديو"),tone:"unknown",...imageVideoItem},
-   {key:"ai",label:tr("AI / DEEPFAKE / MANIPULATION","الذكاء الاصطناعي / التزييف / التركيب"),tone:"unknown",...aiItem},
+   {key:"ai",label:localKind==="video"||video?tr("AI-VIDEO / DEEPFAKE / VISUAL MANIPULATION","الفيديو المولد بالذكاء الاصطناعي / التزييف العميق / التلاعب المرئي"):localKind==="image"?tr("AI-IMAGE / IMAGE MANIPULATION","الصورة المولدة بالذكاء الاصطناعي / التلاعب بالصور"):tr("AI / DEEPFAKE / MANIPULATION","الذكاء الاصطناعي / التزييف / التلاعب"),tone:"unknown",...aiItem},
    {key:"malware",label:tr("VIRUSES / MALWARE","الفيروسات / البرمجيات الضارة"),tone:"unknown",...malwareItem},
    {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
    {key:"intrusion",label:tr("ACCOUNT / DEVICE INTRUSION","اختراق الحساب / الجهاز"),tone:"unknown",...intrusionItem},
