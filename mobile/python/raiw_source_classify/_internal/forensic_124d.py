@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import cv2
+from raiw_source_classify import cv2_shim as cv2
 import numpy as np
 
 if TYPE_CHECKING:
