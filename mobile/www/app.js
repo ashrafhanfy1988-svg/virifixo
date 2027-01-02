@@ -275,11 +275,14 @@ function renderReport(){
 
  const localImageOnly=mediaOnly&&reportData.mediaKind==="image";
  const localVideoOnly=mediaOnly&&reportData.mediaKind==="video";
+ const aiScreeningSummary=reportData.aiImage?.performed
+  ?tr("Detectra v3 AI image screening: ","فحص Detectra v3 لمؤشرات AI: ")+reportData.aiImage.status+" ("+(Number.isFinite(reportData.aiImage.probability)?(reportData.aiImage.probability*100).toFixed(1)+"%":"score unavailable")+")"
+  :tr("AI-generated image detection: NOT ANALYZED.","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل.");
  const notPerformedLines=localImageOnly
   ?[
    tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
-   tr("AI-generated image detection: NOT ANALYZED.","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل."),
-   tr("Composite image / visual manipulation analysis: NOT ANALYZED.","تحليل الصور المركبة أو التلاعب البصري: لم يتم التحليل."),
+   aiScreeningSummary,
+   tr("Composite image / visual manipulation analysis: NOT FULLY ANALYZED; Detectra is a single-image AI screening model.","تحليل الصور المركبة أو التلاعب البصري: لم يُحلل بالكامل؛ Detectra نموذج فحص AI للصورة الثابتة فقط."),
    tr("Image authenticity and original authorship: NOT ESTABLISHED.","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما.")
   ]
   :localVideoOnly
@@ -597,7 +600,7 @@ function buildCheckReportText(){
  const qrPayloadOnly=!!reportData.qr&&!qrWebPayload&&!reportData.youtube&&!reportData.youtubeError&&!reportData.media&&!reportData.safeLink&&!reportData.qrImage;
  const qrImageOnly=!!reportData.qrImage&&!reportData.youtube&&!reportData.youtubeError&&!reportData.media&&!reportData.safeLink&&!reportData.qr;
  const notPerformed=localImageOnly
-  ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("AI-generated image detection: NOT ANALYZED","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل"),tr("Composite image / visual manipulation analysis: NOT ANALYZED","تحليل الصور المركبة أو التلاعب البصري: لم يتم التحليل"),tr("Image authenticity and original authorship: NOT ESTABLISHED","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما")]
+  ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),aiScreeningSummary,tr("Composite image / visual manipulation analysis: NOT FULLY ANALYZED; Detectra is a single-image AI screening model","تحليل الصور المركبة أو التلاعب البصري: لم يُحلل بالكامل؛ Detectra نموذج فحص AI للصورة الثابتة فقط"),tr("Image authenticity and original authorship: NOT ESTABLISHED","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما")]
   :localVideoOnly
    ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("Audio / synthetic speech analysis: NOT PERFORMED","تحليل الصوت أو الكلام الاصطناعي: لم يُنفذ"),tr("AI-generated video / visual manipulation detection: NOT ANALYZED","كشف الفيديو المولد بالذكاء الاصطناعي أو التلاعب البصري: لم يتم التحليل"),tr("Video authenticity and original authorship: NOT ESTABLISHED","أصالة الفيديو وهوية منشئه الأصلي: لم يتم إثباتهما")]
    :youtubeOnly
