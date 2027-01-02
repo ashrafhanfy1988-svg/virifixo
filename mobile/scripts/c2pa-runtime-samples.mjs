@@ -85,6 +85,107 @@ try{
   }
   console.log(JSON.stringify({test:"stale media report isolation",result:"PASS",...race}));
 
+  const qrHashRace=await page.evaluate(async()=>{
+    const originalHash=window.VIRIFIXOHashFile;
+    let resolveHash,signalStarted;
+    const started=new Promise(resolve=>{signalStarted=resolve;});
+    window.VIRIFIXOHashFile=()=>new Promise(resolve=>{resolveHash=resolve;signalStarted();});
+    document.querySelector('[data-go="qr"]').click();
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([new Uint8Array([1,2,3,4])],"qr-hash-race.png",{type:"image/png"}));
+    const picker=document.getElementById("qrImage");
+    picker.files=transfer.files;
+    picker.dispatchEvent(new Event("change",{bubbles:true}));
+    document.getElementById("qrScanImage").click();
+    await started;
+    const oldReportId=window.VIRIFIXOReportData.meta.id;
+    window.VIRIFIXOClearReportExcept("youtube");
+    window.VIRIFIXOReportData.youtube={type:"channel",title:"New report after QR hash"};
+    window.VIRIFIXOReportData.meta={id:"VF-NEW-AFTER-QR-HASH",scanStartedAt:new Date().toISOString()};
+    resolveHash({ok:true,hash:"fixture-hash"});
+    await new Promise(resolve=>setTimeout(resolve,100));
+    const state={
+      oldReportId,
+      currentReportId:window.VIRIFIXOReportData.meta?.id,
+      youtubePreserved:window.VIRIFIXOReportData.youtube?.title==="New report after QR hash",
+      qrImageCleared:window.VIRIFIXOReportData.qrImage===null,
+      reportScreenStayedHidden:document.getElementById("report").hidden
+    };
+    window.VIRIFIXOHashFile=originalHash;
+    return state;
+  });
+  if(qrHashRace.currentReportId!=="VF-NEW-AFTER-QR-HASH"||!qrHashRace.youtubePreserved||!qrHashRace.qrImageCleared||!qrHashRace.reportScreenStayedHidden){
+    throw new Error("A delayed QR image hash modified or navigated over a newer report: "+JSON.stringify(qrHashRace));
+  }
+  console.log(JSON.stringify({test:"stale QR hash report isolation",result:"PASS",...qrHashRace}));
+
+  const qrDecodeRace=await page.evaluate(async()=>{
+    const originalHash=window.VIRIFIXOHashFile,originalDecoder=window.VIRIFIXOQrImage;
+    let resolveDecode,signalStarted;
+    const started=new Promise(resolve=>{signalStarted=resolve;});
+    window.VIRIFIXOHashFile=async()=>({ok:true,hash:"fixture-hash"});
+    window.VIRIFIXOQrImage={validateQrImageFile:()=>null,decodeQrImageFile:()=>new Promise(resolve=>{resolveDecode=resolve;signalStarted();})};
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([new Uint8Array([5,6,7,8])],"qr-decode-race.png",{type:"image/png"}));
+    const picker=document.getElementById("qrImage");
+    picker.files=transfer.files;
+    picker.dispatchEvent(new Event("change",{bubbles:true}));
+    document.getElementById("qrScanImage").click();
+    await started;
+    const oldReportId=window.VIRIFIXOReportData.meta.id;
+    window.VIRIFIXOClearReportExcept("youtube");
+    window.VIRIFIXOReportData.youtube={type:"channel",title:"New report after QR decode"};
+    window.VIRIFIXOReportData.meta={id:"VF-NEW-AFTER-QR-DECODE",scanStartedAt:new Date().toISOString()};
+    resolveDecode({ok:true,payloads:["https://example.com"],oversizedCount:0,skippedCount:0,truncated:false});
+    await new Promise(resolve=>setTimeout(resolve,100));
+    const state={
+      oldReportId,
+      currentReportId:window.VIRIFIXOReportData.meta?.id,
+      youtubePreserved:window.VIRIFIXOReportData.youtube?.title==="New report after QR decode",
+      qrImageCleared:window.VIRIFIXOReportData.qrImage===null,
+      reportScreenStayedHidden:document.getElementById("report").hidden
+    };
+    window.VIRIFIXOHashFile=originalHash;
+    window.VIRIFIXOQrImage=originalDecoder;
+    return state;
+  });
+  if(qrDecodeRace.currentReportId!=="VF-NEW-AFTER-QR-DECODE"||!qrDecodeRace.youtubePreserved||!qrDecodeRace.qrImageCleared||!qrDecodeRace.reportScreenStayedHidden){
+    throw new Error("A delayed QR decode modified or navigated over a newer report: "+JSON.stringify(qrDecodeRace));
+  }
+  console.log(JSON.stringify({test:"stale QR decode report isolation",result:"PASS",...qrDecodeRace}));
+
+  const youtubeRace=await page.evaluate(async()=>{
+    const originalFetch=window.fetch;
+    let resolveFetch,signalStarted;
+    const started=new Promise(resolve=>{signalStarted=resolve;});
+    window.fetch=()=>new Promise(resolve=>{resolveFetch=resolve;signalStarted();});
+    document.querySelector('[data-go="youtube"]').click();
+    document.getElementById("youtubeType").value="video";
+    document.getElementById("youtubeUrl").value="https://www.youtube.com/watch?v=abcdefghijk";
+    document.getElementById("verifyYoutube").click();
+    await started;
+    const oldReportId=window.VIRIFIXOReportData.meta.id;
+    window.VIRIFIXOClearReportExcept("qr");
+    window.VIRIFIXOReportData.qr=["Type: UNKNOWN_TEXT","Verdict: REVIEW"];
+    window.VIRIFIXOReportData.meta={id:"VF-NEW-AFTER-YOUTUBE",scanStartedAt:new Date().toISOString()};
+    resolveFetch({ok:true,json:async()=>({ok:true,type:"video",videoId:"abcdefghijk",title:"Stale YouTube result",channelTitle:"Example",source:"YouTube Data API v3",note:"fixture"})});
+    await new Promise(resolve=>setTimeout(resolve,150));
+    const state={
+      oldReportId,
+      currentReportId:window.VIRIFIXOReportData.meta?.id,
+      qrPreserved:Array.isArray(window.VIRIFIXOReportData.qr)&&window.VIRIFIXOReportData.qr[0]==="Type: UNKNOWN_TEXT",
+      youtubeCleared:window.VIRIFIXOReportData.youtube===null,
+      youtubeErrorCleared:window.VIRIFIXOReportData.youtubeError===null,
+      reportScreenStayedHidden:document.getElementById("report").hidden
+    };
+    window.fetch=originalFetch;
+    return state;
+  });
+  if(youtubeRace.currentReportId!=="VF-NEW-AFTER-YOUTUBE"||!youtubeRace.qrPreserved||!youtubeRace.youtubeCleared||!youtubeRace.youtubeErrorCleared||!youtubeRace.reportScreenStayedHidden){
+    throw new Error("A delayed YouTube response modified or navigated over a newer report: "+JSON.stringify(youtubeRace));
+  }
+  console.log(JSON.stringify({test:"stale YouTube report isolation",result:"PASS",...youtubeRace}));
+
   if(failed)throw new Error("One or more real C2PA sample results did not match the expected outcome.");
   console.log("PASS: all four official C2PA samples, including MP4 video, returned their expected outcomes using the packaged browser SDK.");
 }finally{
