@@ -11,11 +11,10 @@ The user experience is intended to answer a practical question before opening or
 
 ### Demonstrable workflows
 
-**Public web demo**
-- Retrieve public YouTube video and channel metadata through the YouTube Data API v3.
-- Inspect selected image files locally and display available EXIF/metadata.
-- Preview and sample selected video files locally.
-- Present source and technical observations with clear limitations.
+**Public web demo (published UI; live API currently blocked)**
+- The published UI provides workflows for public YouTube video/channel metadata, local image/EXIF inspection, and local video preview/sampling.
+- On 2 January 2027, the configured Render API health endpoint returned HTTP 503. The Render service process was running, but the health gate failed. A live YouTube request was therefore not completed in this recheck.
+- Do not schedule a buyer demonstration of live YouTube retrieval until `/health` returns ready and both a video and channel request pass.
 
 **Separate Android preview**
 - Dedicated check flows for supported content types.
@@ -50,6 +49,6 @@ We welcome a technical evaluation and discussion of potential collaboration, pro
 - Preview used for review: https://virifixo-desktop-preview.onrender.com/
 - Source repository: https://github.com/ashrafhanfy1988-svg/virifixo
 
-**Version note:** The public presentation source has been labelled 6.0, while the public backend source has been labelled 5.5. Confirm live versions before a demonstration. There is no public Play Store listing at this time.
+**Version and readiness note (2 January 2027):** The published UI source is labelled 6.0 and the backend source is labelled 5.5. The Render process is live, but `/health` currently returns HTTP 503. The variable name `YOUTUBE_API_KEY` exists in Render configuration, but its value was not inspected; the effective runtime configuration remains unresolved. No public Play Store listing exists. Recheck all live services before any external demonstration.
 
 **No affiliation, endorsement, API approval, or existing partnership by OpenAI, Google, YouTube, Meta, TikTok, or any other company is implied.**
