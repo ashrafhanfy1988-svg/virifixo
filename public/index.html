@@ -854,7 +854,7 @@ function safeTextReport(fieldsId,label,value){
     "Privacy":"Privacy | الخصوصية","Scope":"Scope | نطاق الفحص"
   };
   const item=document.createElement("div");item.className="item";
-  const numbered=String(label).match(/^(Indicator|Limitation) (\\d+)$/);
+  const numbered=String(label).match(/^(Indicator|Limitation) (\d+)$/);
   const translated=labels[label]||(numbered?(numbered[1]==="Indicator"?"Indicator":"Limitation")+" "+numbered[2]+" | "+(numbered[1]==="Indicator"?"المؤشر":"حد الفحص")+" "+numbered[2]:label);
   const strong=document.createElement("strong");strong.textContent=translated+": ";
   const values={
