@@ -426,7 +426,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="feature-grid">
     <article class="feature-card"><div class="symbol">🔎</div><h3>Source Review | مراجعة المصادر</h3><p>Submit YouTube channel or video URLs and review data returned by the verification server when available. | إدخال روابط قنوات وفيديوهات YouTube واستعراض البيانات التي يعيدها خادم الفحص عند توافره.</p></article>
     <article class="feature-card"><div class="symbol">🖼️</div><h3>File Analysis | تحليل الملفات</h3><p>Inspect local JPEG/PNG EXIF and embedded C2PA provenance, with optional Detectra v3 AI-image screening. Media files are not uploaded. | فحص بيانات EXIF وسجلات C2PA المضمنة في صور JPEG/PNG، مع فحص اختياري لمؤشرات AI بواسطة Detectra v3. لا يتم رفع ملفات الوسائط.</p></article>
-    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Frame Extraction | استخراج إطارات الفيديو</h3><p>Preview five video frames for human review and optionally screen eight sampled frames with an image AI model. This is not a dedicated face-deepfake detector. | معاينة خمس لقطات للمراجعة البشرية، مع فحص اختياري لثمانية إطارات بنموذج صور AI. هذا ليس كاشفاً متخصصاً لتزييف الوجوه في الفيديو.</p></article>
+    <article class="feature-card"><div class="symbol">🎞️</div><h3>Local Video Review | مراجعة الفيديو محلياً</h3><p>Optionally screen up to eight sampled video frames on-device with an image AI model. No frame thumbnails are displayed. This is not a dedicated face-deepfake detector and does not analyze audio. | فحص اختياري لما يصل إلى ثمانية إطارات فيديو محلياً بنموذج صور AI دون عرض صور مصغرة. هذا ليس كاشفاً متخصصاً للتزييف العميق ولا يحلل الصوت.</p></article>
   </div>
   <div class="section-intro" id="roadmap" style="margin-top:38px">
     <span class="eyebrow">PRODUCT STATUS & ROADMAP</span>
@@ -1324,7 +1324,7 @@ function buildVideoVerificationReport(file, aiVideo = null) {
     "AI Model SHA-256 | بصمة نموذج AI": aiVideo?.modelSha256 || "NOT AVAILABLE | غير متاح",
     "AI Upload | رفع الفيديو": aiVideo?.uploadPerformed === false ? "NO — ON DEVICE ONLY | لا — على الجهاز فقط" : "NOT CONFIRMED | غير مؤكد",
     "AI Screening Limitations | حدود فحص AI": aiVideo?.limitations || aiVideo?.error || "No video frame screening was performed. | لم يتم فحص إطارات الفيديو.",
-    "Local Review | المراجعة المحلية": "Preview, five local preview samples and optional Detectra AI screening of eight sampled frames; no frame thumbnails included. | معاينة وخمس عينات محلية وفحص اختياري لثمانية إطارات بواسطة Detectra؛ لا تُعرض صور الإطارات."
+    "Local Review | المراجعة المحلية": "Local video playback preview and optional Detectra AI screening of up to eight sampled frames; no frame thumbnails are generated or displayed. | معاينة تشغيل محلية للفيديو وفحص اختياري لما يصل إلى ثمانية إطارات بواسطة Detectra؛ لا يتم إنشاء أو عرض صور مصغرة للإطارات."
   };
   Object.entries(rows).forEach(([key,value])=>{
     const item=document.createElement("div");item.className="item";
