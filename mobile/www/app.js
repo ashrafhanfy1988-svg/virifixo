@@ -197,7 +197,7 @@ function renderReport(){
    {key:"visual",label:tr("IMAGE / VIDEO CONTENT","محتوى الصورة / الفيديو"),tone:"unknown",...imageVideoItem},
    {key:"ai",label:tr("AI / DEEPFAKE / MANIPULATION","الذكاء الاصطناعي / التزييف / التركيب"),tone:"unknown",...aiItem},
    {key:"malware",label:tr("VIRUSES / MALWARE","الفيروسات / البرمجيات الضارة"),tone:"unknown",...malwareItem},
-   {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
+   {key:"link",label:reportData.qr||reportData.qrImage?tr("QR CODE / LINK / PHISHING","رمز QR / الرابط / التصيد"):tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
    {key:"intrusion",label:tr("HACKER / ACCOUNT / DEVICE INTRUSION","الهاكر / اختراق الحساب أو الجهاز"),tone:"unknown",...intrusionItem},
    {key:"source",label:tr("PUBLISHER / PUBLIC FACEBOOK / PHONE","الناشر / فيسبوك العام / رقم الهاتف"),tone:sourceItem.tone||"unknown",...sourceItem}
   ];
