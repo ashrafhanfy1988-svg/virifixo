@@ -104,3 +104,13 @@ test("Arabic reports translate common media statuses and SafeLink findings",()=>
  assert.ok(html.includes("HTTP_NOT_ENCRYPTED"));
  assert.ok(html.includes("تم التحليل محلياً على هذا الجهاز"));
 });
+
+
+test("starting any new task clears prior reports from every other task",()=>{
+ const start=html.indexOf("function showScreen(name)");
+ const end=html.indexOf("function clearReportCenter()",start);
+ const body=html.slice(start,end);
+ assert.ok(body.includes('["youtube","media","audio","safelink","qr"].includes(name)'));
+ for(const helper of ["clearYoutubeReportForNewCheck()","clearLocalMediaReportForNewCheck()","clearAudioReportForNewCheck()","resetStandaloneReport("])
+  assert.ok(body.includes(helper),"new-check reset missing "+helper);
+});
