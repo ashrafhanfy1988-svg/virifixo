@@ -58,7 +58,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;color:v
 <main>
 <section id="homeScreen" aria-labelledby="homeTitle">
   <div class="eyebrow" data-en="INDEPENDENT EVIDENCE WORKFLOW" data-ar="منصة مستقلة لتنظيم الأدلة">INDEPENDENT EVIDENCE WORKFLOW</div>
-  <h1 id="homeTitle" data-en="Evidence, not assumptions." data-ar="الأدلة، لا الافتراضات.">Evidence, not assumptions.</h1>
+  <h1 tabindex="-1" id="homeTitle" data-en="Evidence, not assumptions." data-ar="الأدلة، لا الافتراضات.">Evidence, not assumptions.</h1>
   <p data-en="Choose what you want to do. Each check reports what was examined and what remains unknown." data-ar="اختر ما تريد القيام به. يوضح كل فحص ما تم التحقق منه وما لا يزال غير معروف.">Choose what you want to do. Each check reports what was examined and what remains unknown.</p>
   <nav class="menu" aria-label="Main menu">
     <a class="menu-item" href="safety-center/">
@@ -71,17 +71,17 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;color:v
       <span class="copy"><strong data-en="About" data-ar="عن VIRIFIXO">About</strong><small data-en="Purpose, current capabilities and roadmap" data-ar="الهدف والإمكانات الحالية وخارطة التطوير">Purpose, current capabilities and roadmap</small></span>
       <span class="arrow" aria-hidden="true">›</span>
     </button>
-    <a class="menu-item" href="privacy-policy.html">
+    <a class="menu-item" id="privacyLink" href="privacy-policy.html">
       <span class="symbol" aria-hidden="true">⌑</span>
       <span class="copy"><strong data-en="Privacy" data-ar="الخصوصية">Privacy</strong><small data-en="How information is handled" data-ar="كيفية التعامل مع المعلومات">How information is handled</small></span>
       <span class="arrow" aria-hidden="true">›</span>
     </a>
-    <a class="menu-item" href="terms-of-service.html">
+    <a class="menu-item" id="termsLink" href="terms-of-service.html">
       <span class="symbol" aria-hidden="true">▤</span>
       <span class="copy"><strong data-en="Terms" data-ar="الشروط">Terms</strong><small data-en="Conditions for using VIRIFIXO" data-ar="ضوابط استخدام VIRIFIXO">Conditions for using VIRIFIXO</small></span>
       <span class="arrow" aria-hidden="true">›</span>
     </a>
-    <a class="menu-item" href="review-guide.html">
+    <a class="menu-item" id="reviewGuideLink" href="review-guide.html">
       <span class="symbol" aria-hidden="true">☷</span>
       <span class="copy"><strong data-en="Review Guide" data-ar="دليل المراجعة">Review Guide</strong><small data-en="Technical scope and evidence limits" data-ar="النطاق الفني وحدود الأدلة">Technical scope and evidence limits</small></span>
       <span class="arrow" aria-hidden="true">›</span>
@@ -94,7 +94,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;color:v
 
 <section id="aboutScreen" hidden aria-labelledby="aboutTitle">
   <div class="eyebrow" data-en="ABOUT THE PROJECT" data-ar="عن المشروع">ABOUT THE PROJECT</div>
-  <h1 id="aboutTitle" data-en="An independent evidence layer" data-ar="طبقة مستقلة لتنظيم الأدلة">An independent evidence layer</h1>
+  <h1 tabindex="-1" id="aboutTitle" data-en="An independent evidence layer" data-ar="طبقة مستقلة لتنظيم الأدلة">An independent evidence layer</h1>
   <p data-en="VIRIFIXO helps people review available source context and technical indicators before trusting or sharing digital content. It is designed to complement existing platforms and verification systems, not replace them." data-ar="يساعد VIRIFIXO المستخدمين على مراجعة سياق المصدر والمؤشرات الفنية المتاحة قبل الوثوق بالمحتوى الرقمي أو مشاركته. صُمم ليكمل المنصات وأنظمة التحقق القائمة، لا ليحل محلها.">VIRIFIXO helps people review available source context and technical indicators before trusting or sharing digital content. It is designed to complement existing platforms and verification systems, not replace them.</p>
   <div class="panel">
     <h2 data-en="Available in this preview" data-ar="المتاح في هذه النسخة التجريبية">Available in this preview</h2>
@@ -135,6 +135,9 @@ function applyLanguage(language){
   document.documentElement.dir=selected==="ar"?"rtl":"ltr";
   document.documentElement.dataset.language=selected;
   for(const element of translatable)element.textContent=element.getAttribute(selected==="ar"?"data-ar":"data-en");
+  document.getElementById("privacyLink").href=selected==="ar"?"privacy-policy-ar.html":"privacy-policy.html";
+  document.getElementById("termsLink").href=selected==="ar"?"terms-of-service-ar.html":"terms-of-service.html";
+  document.getElementById("reviewGuideLink").href=selected==="ar"?"review-guide-ar.html":"review-guide.html";
   toggle.textContent=selected==="ar"?"English":"العربية";
   toggle.setAttribute("aria-label",selected==="ar"?"Switch to English":"التبديل إلى العربية");
   try{localStorage.setItem(KEY,selected);}catch(_error){}
