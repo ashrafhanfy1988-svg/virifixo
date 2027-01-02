@@ -72,5 +72,5 @@ test("keeps the user-facing YouTube report focused on source evidence, not engag
  const summary=app.slice(summaryStart,summaryEnd);
  assert.doesNotMatch(summary,/Channel ID:|Views:|Likes:|Comments:|Subscribers:|Video count:|Total views:/);
  const website=readFileSync(new URL("../../public/index.html",import.meta.url),"utf8");
- assert.match(website,/statistics\\|description/);
+ assert.match(website,/statistics\|description/);
 });
