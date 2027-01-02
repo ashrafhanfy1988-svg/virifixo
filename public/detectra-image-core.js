@@ -20,9 +20,9 @@
  }
  function scoreToVerdict(probability){
   if(!Number.isFinite(probability)||probability<0||probability>1)return {status:"INVALID_SCORE",probability:null};
-  if(probability>=THRESHOLD)return {status:"AI_LIKELY_MODEL_SIGNAL",probability,threshold:THRESHOLD};
-  if(probability<=0.35)return {status:"NO_STRONG_AI_SIGNAL",probability,threshold:THRESHOLD};
-  return {status:"INCONCLUSIVE",probability,threshold:THRESHOLD};
+  if(probability>=THRESHOLD)return {status:"AI_LIKELY_MODEL_SIGNAL",probability,threshold:THRESHOLD,lowSignalThreshold:0.35};
+  if(probability<=0.35)return {status:"NO_STRONG_AI_SIGNAL",probability,threshold:THRESHOLD,lowSignalThreshold:0.35};
+  return {status:"INCONCLUSIVE",probability,threshold:THRESHOLD,lowSignalThreshold:0.35};
  }
  async function sha256Hex(bytes){
   const digest=await crypto.subtle.digest("SHA-256",bytes);
