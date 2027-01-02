@@ -89,3 +89,12 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 - Latest website CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293712847 passed **21/21 tests**. The report contract workflow https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293712887 also passed.
 - Android 1.2.3 engineering branch now accepts local audio, prepares an audio preview, computes bounded SHA-256 where available, and generates audio-specific NOT TESTED report outcomes. It deliberately does not invoke C2PA for audio. Latest Android build after these changes is running; physical-device acceptance remains outstanding.
 - The website and Android audio additions are preview/reporting capabilities, not AI audio detection engines.
+
+
+## Local Chromium browser acceptance — 2 January 2027
+- Downloaded the public/ website artifact from CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53294010150 and exercised the exact built static files in headless Chromium using Playwright.
+- Verified: page loaded; zero browser console errors; zero uncaught page errors; selecting audio cleared stale YouTube/image/video reports; audio preview used a local `blob:` URL; separate audio report displayed every required NOT TESTED / NOT ESTABLISHED field; print action was invoked; selecting an image cleared the audio report.
+- Captured browser requests caused by the audio/image preview flow: only local `blob:` reads were observed; no HTTP(S) requests, upload or C2PA invocation occurred.
+- Browser test context was `about:blank`, not a secure origin; therefore `crypto.subtle` was unavailable in this particular visual test. SHA-256 calculation is separately covered by the 21/21 Node tests using Web Crypto, and the deployed website must be served over HTTPS for browser Web Crypto availability.
+- The browser test used a synthetic local WAV tone and a tiny local PNG fixture; no user media or external samples were uploaded.
+- This validates local browser behavior of the artifact, not the deployed Render/production site. Hosted visual acceptance remains outstanding; no Render service was modified or deployed.
