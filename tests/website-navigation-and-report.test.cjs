@@ -6,7 +6,7 @@ const {spawnSync}=require("node:child_process");
 const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 
 test("all inline website scripts parse as JavaScript",()=>{
- const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]);
+ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
  assert.ok(scripts.length>0);
  scripts.forEach((script,index)=>{
   const result=spawnSync(process.execPath,["--check"],{input:script,encoding:"utf8"});
@@ -22,23 +22,23 @@ test("settings-style navigation exposes independent media, audio, URL and QR tas
 });
 
 test("SafeLink and QR use local analyzers and never echo secret QR payloads",()=>{
- assert.match(html,/<script src="safelink-analyzer\\.js"><\\/script>/);
- assert.match(html,/<script src="qr-shield\\.js"><\\/script>/);
- assert.match(html,/VIRIFIXOSafeLinkAnalyzer\\.analyze\\(input\\)/);
- assert.match(html,/VIRIFIXOQrShield\\.analyzePayload\\(input\\)/);
+ assert.match(html,/<script src="safelink-analyzer\.js"><\/script>/);
+ assert.match(html,/<script src="qr-shield\.js"><\/script>/);
+ assert.match(html,/VIRIFIXOSafeLinkAnalyzer\.analyze\(input\)/);
+ assert.match(html,/VIRIFIXOQrShield\.analyzePayload\(input\)/);
  assert.match(html,/Sensitive QR content is intentionally not reproduced/);
- assert.match(html,/span\\.textContent=String\\(value/);
+ assert.match(html,/span\.textContent=String\(value/);
 });
 
 test("each report is copied into one unified report and cleared on a new check",()=>{
  for(const id of ["result","imageResult","videoResult","audioResult","safeLinkResult","qrResult"])
   assert.ok(html.includes('updateReportCenter("'+id+'")'),"report not connected: "+id);
- assert.match(html,/clearReportCenter\\(\\);/);
+ assert.match(html,/clearReportCenter\(\);/);
  assert.match(html,/Print \/ Save PDF/);
 });
 
 test("website HTML has no duplicate element IDs",()=>{
- const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(x=>x[1]);
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
  const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
  assert.deepEqual([...new Set(duplicates)],[]);
 });
