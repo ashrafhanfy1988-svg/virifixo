@@ -970,7 +970,11 @@ document.getElementById("saveUnifiedReport").addEventListener("click",()=>{
 document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  const status=document.getElementById("unifiedReportStatus");
  if(!window.VIRIFIXOAndroid||typeof window.VIRIFIXOAndroid.printReport!=="function"){
-  status.textContent=tr("PDF export is available in the Android app build; this browser preview does not expose Android printing.","تصدير PDF متاح في نسخة Android؛ معاينة المتصفح هذه لا توفر طباعة Android.");
+  const restore=()=>document.body.classList.remove("print-report");
+  window.addEventListener("afterprint",restore,{once:true});
+  document.body.classList.add("print-report");
+  status.textContent=tr("Browser print dialog opened. Choose Save as PDF. The PDF is not confirmed saved until you complete that dialog.","تم فتح نافذة طباعة المتصفح. اختر حفظ كملف PDF. لن نؤكد حفظ الملف حتى تكمل خطوات النافذة.");
+  try{window.print();}catch(error){restore();status.textContent=tr("Browser print failed: ","فشلت طباعة المتصفح: ")+(error.message||"");}
   return;
  }
  const meta=reportData.meta||beginReport();
