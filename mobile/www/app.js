@@ -896,6 +896,7 @@ analyzeButton.addEventListener("click",async()=>{
     "AI-generation / manipulation analysis: "+(reportData.aiVideo?.performed?"Detectra image classifier screened sampled frames only; not a dedicated face-deepfake detector.":"NOT PERFORMED."),
     "Authenticity: NOT ESTABLISHED.",
     ...c2paEvidence,
+     ...aiEvidence,
      ...aiEvidence
    ];
    mediaInfo.textContent=tr("Video preview and local frame screening completed; no file was uploaded.","اكتملت معاينة الفيديو وفحص الإطارات محلياً؛ لم يتم رفع الملف.");
