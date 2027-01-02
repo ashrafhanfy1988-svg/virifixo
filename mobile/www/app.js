@@ -223,19 +223,19 @@ function renderReport(){
    tr("Type: ","النوع: ")+(y.type||"NOT AVAILABLE"),
    tr("Title: ","العنوان: ")+(y.title||tr("Not returned","لم تُرجع البيانات")),
    tr("Publishing channel / account (platform metadata): ","قناة / حساب النشر (وفق بيانات المنصة): ")+(y.channelTitle||tr("Not returned","لم تُرجع البيانات")),
-   tr("Channel ID: ","معرّف القناة: ")+(y.channelId||tr("Not returned","لم يُرجع")),
+
    y.channelId&&/^UC[A-Za-z0-9_-]{22}$/.test(y.channelId)?tr("Public channel URL: ","رابط القناة العام: ")+"https://www.youtube.com/channel/"+encodeURIComponent(y.channelId):tr("Public channel URL: ","رابط القناة العام: ")+tr("Not returned","لم يُرجع"),
    video?tr("Video URL: ","رابط الفيديو: ")+(y.videoUrl||"NOT AVAILABLE"):null,
    video?tr("Original creator: ","صانع المحتوى الأصلي: ")+tr("NOT VERIFIED — publishing account is not proof of original authorship.","غير متحقق منه — حساب النشر لا يثبت هوية صانع المحتوى الأصلي."):null,
    video?tr("YouTube publication date (not original creation date): ","تاريخ النشر على YouTube (وليس تاريخ الإنشاء الأصلي): ")+(stats.publishDate||"NOT RETURNED"):null,
    video?tr("Public official contact: ","وسيلة التواصل الرسمية العلنية: ")+tr("Not retrieved or independently verified by this check.","لم يتم جلبها أو التحقق منها بشكل مستقل في هذا الفحص."):null,
-   video?tr("Views: ","المشاهدات: ")+(stats.views??"NOT RETURNED"):null,
-   video?tr("Likes: ","الإعجابات: ")+(stats.likes??"NOT RETURNED"):null,
-   video?tr("Comments: ","التعليقات: ")+(stats.comments??"NOT RETURNED"):null,
-   !video?tr("Subscribers: ","المشتركون: ")+(stats.subscribers??"NOT RETURNED"):null,
-   !video?tr("Video count: ","عدد الفيديوهات: ")+(stats.videoCount??"NOT RETURNED"):null,
-   !video?tr("Total views: ","إجمالي المشاهدات: ")+(stats.totalViews??"NOT RETURNED"):null,
-   !video?tr("Channel created: ","تاريخ إنشاء القناة: ")+(stats.joinedDate||"NOT RETURNED"):null,
+
+
+
+
+
+
+
    tr("Metadata received: ","وقت استلام البيانات: ")+(y.checkedAt||"NOT RECORDED"),
    tr("Source: ","المصدر: ")+(y.source||"YouTube Data API v3"),
    ...(y.description?(()=>{
