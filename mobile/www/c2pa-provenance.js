@@ -31,7 +31,7 @@
   }
 
   function summarizeManifestStore(store){
-    if(!store)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA manifest store was returned for this file.",evidence:{manifestCount:0},limitations:["No manifest store is not proof of authenticity, originality or absence of AI manipulation."]};
+    if(!store)return {status:"NO_EMBEDDED_MANIFEST_FOUND",summary:"No embedded C2PA manifest store was returned for this file; remote manifest fetching was disabled.",evidence:{manifestCount:0},limitations:["No embedded manifest is not proof of authenticity, originality or absence of AI manipulation."]};
     const state=store.validation_state||store.validationState||null;
     const activeResults=store&&(store.validation_results||store.validationResults);
     const failures=activeResults&&activeResults.activeManifest&&Array.isArray(activeResults.activeManifest.failure)?activeResults.activeManifest.failure:[];
@@ -41,7 +41,7 @@
     const nonTrustFailure=failureCodes.some(code=>!/signingCredential\.(untrusted|expired|revoked)/i.test(code));
     const manifestCount=store.manifests&&typeof store.manifests==="object"?Object.keys(store.manifests).length:0;
     const manifestEvidence=extractManifestEvidence(store);
-    if(manifestCount===0)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA Content Credentials manifest was found in this file.",evidence:{validationState:state||"UNAVAILABLE",manifestCount},limitations:["No manifest found does not prove authenticity, originality or absence of AI manipulation."]};
+    if(manifestCount===0)return {status:"NO_EMBEDDED_MANIFEST_FOUND",summary:"No embedded C2PA Content Credentials manifest was found in this file; remote manifest fetching was disabled.",evidence:{validationState:state||"UNAVAILABLE",manifestCount},limitations:["No embedded manifest found does not prove authenticity, originality or absence of AI manipulation."]};
     if(state==="Invalid"||nonTrustFailure)return {status:"MANIFEST_INVALID",summary:"C2PA validation reported manifest or cryptographic integrity failures.",evidence:{validationState:state||"Invalid",manifestCount,failureCodes,...manifestEvidence},limitations:["A failed C2PA validation is a provenance warning; it does not by itself identify who modified the file."]};
     if(trustFailure)return {status:"MANIFEST_PRESENT_UNTRUSTED",summary:"C2PA manifest integrity checks passed, but its signing credential is not trusted or is no longer valid.",evidence:{validationState:state||"Valid",manifestCount,failureCodes,...manifestEvidence},limitations:["Signer trust depends on the configured trust list and certificate status."]};
     if(state==="Trusted")return {status:"MANIFEST_TRUSTED",summary:"C2PA manifest passed validation and chains to a configured trusted signer.",evidence:{validationState:state,manifestCount,...manifestEvidence},limitations:["A trusted provenance signature does not prove that the depicted scene is factually true or that the media contains no AI-generated elements."]};
@@ -76,7 +76,7 @@
       const {sdk,c2pa}=await loadSdk();
       const context=new sdk.Context({verify:{verifyAfterReading:true,verifyTrust:false,verifyTimestampTrust:false,remoteManifestFetch:false,ocspFetch:false}});
       reader=await sdk.Reader.fromBlob(c2pa,file.type,file,context);
-      if(!reader)return {status:"NO_MANIFEST_FOUND",checkedAt,summary:"No C2PA Content Credentials manifest was found in this file.",evidence:{mimeType:file.type,fileSizeBytes:file.size},limitations:["No manifest found does not prove authenticity, originality or absence of AI manipulation.","The original file remained on this device; remote manifest and OCSP network lookups were disabled."]};
+      if(!reader)return {status:"NO_EMBEDDED_MANIFEST_FOUND",checkedAt,summary:"No embedded C2PA Content Credentials manifest was found in this file; remote manifest fetching was disabled.",evidence:{mimeType:file.type,fileSizeBytes:file.size},limitations:["No embedded manifest found does not prove authenticity, originality or absence of AI manipulation.","The original file remained on this device; remote manifest and OCSP network lookups were disabled."]};
       const store=await reader.manifestStore();
       const result=summarizeManifestStore(store);
       result.checkedAt=checkedAt;
