@@ -196,3 +196,9 @@ test("late YouTube API responses cannot overwrite a newer check report",()=>{
  assert.match(app,/requestId!==youtubeRequestId\|\|!reportData\.meta\|\|reportData\.meta\.id!==youtubeReportId/);
  assert.match(app,/requestId===youtubeRequestId&&reportData\.meta&&reportData\.meta\.id===youtubeReportId/);
 });
+
+test("native PDF completion is bound to the report that initiated printing",()=>{
+ assert.match(app,/window\.virifixoNativeReportResult=\(action,success,message,reportId\)=>\{/);
+ assert.match(app,/if\(action==="pdf"&&\(!reportId\|\|!reportData\.meta\|\|reportData\.meta\.id!==reportId\)\)return/);
+ assert.match(app,/printReport\(tr\("VIRIFIXO Evidence Report","تقرير أدلة VIRIFIXO"\),reportHtmlDocument\(text\),meta\.id\)/);
+});
