@@ -768,6 +768,7 @@ analyzeButton.addEventListener("click",async()=>{
   shaLine=hashed.ok?"SHA-256: "+hashed.hash:"SHA-256: NOT CALCULATED — "+hashed.reason;
   let c2paEvidence=["C2PA provenance: NOT PERFORMED."];
   if(file.type.startsWith("image/")&&["image/jpeg","image/png"].includes(file.type)){
+   mediaInfo.textContent=tr("Loading the C2PA verifier if needed and checking the embedded record locally; the image is not uploaded.","جارٍ تحميل محرك C2PA عند الحاجة وفحص السجل المضمن محلياً؛ لن يتم رفع الصورة.");
    const c2paEngine=window.VIRIFIXOC2PA;
    reportData.c2pa=c2paEngine?await c2paEngine.inspect(file):{status:"ENGINE_NOT_LOADED",performed:false};
    const c=reportData.c2pa;
