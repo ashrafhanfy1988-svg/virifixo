@@ -24,7 +24,7 @@ test("the first result separates the seven user-facing evidence categories", () 
 });
 
 test("local image and video reports never imply antivirus or AI analysis", () => {
-  assert.match(app, /AI-generation \/ manipulation analysis: NOT TESTED/);
+  assert.match(app, /AI-generation \/ manipulation analysis: .*Detectra image classifier screened sampled frames only; not a dedicated face-deepfake detector/);
   assert.match(app, /Malware scan: NOT PERFORMED/);
   assert.match(app, /Audio analysis: NOT PERFORMED/);
   assert.match(app, /reportData.mediaKind=file.type.startsWith\("image\/"\)/);
@@ -160,7 +160,7 @@ test("website YouTube and local image reports show explicit virus, hacker, AI, a
 });
 
 test("website local video can create a report with video-specific pending checks", () => {
-  assert.match(website, /function buildVideoVerificationReport\(file\)/);
+  assert.match(website, /function buildVideoVerificationReport\(file, aiVideo = null\)/);
   assert.match(website, /renderSecuritySummary\("imageSecuritySummary", "video"\)/);
   assert.match(website, /Create Video Report \| إنشاء تقرير الفيديو/);
   assert.match(website, /selectedVideoMetadata = \{duration:video\.duration,width:video\.videoWidth,height:video\.videoHeight\}/);
