@@ -167,3 +167,15 @@ test("website audio selection and report handler never upload audio or invoke C2
  assert.match(html,/selectedAudioFile=null/);
  assert.match(html,/if \(currentAudioURL\) URL\.revokeObjectURL\(currentAudioURL\)/);
 });
+
+
+test("starting an audio, image/video or YouTube check clears stale reports from other sections",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+ assert.match(html,/function clearYoutubeReportForNewCheck\(\)/);
+ assert.match(html,/function clearAudioReportForNewCheck\(\)/);
+ assert.match(html,/function clearLocalMediaReportForNewCheck\(\)/);
+ assert.match(html,/audioFile"\)\.addEventListener\("change",[\s\S]*?clearYoutubeReportForNewCheck\(\);[\s\S]*?clearLocalMediaReportForNewCheck\(\)/);
+ assert.match(html,/\$\("file"\)\.addEventListener\("change",[\s\S]*?clearYoutubeReportForNewCheck\(\);[\s\S]*?clearAudioReportForNewCheck\(\)/);
+ assert.match(html,/\$\("verify"\)\.addEventListener\("click",[\s\S]*?clearLocalMediaReportForNewCheck\(\);[\s\S]*?clearAudioReportForNewCheck\(\)/);
+});
