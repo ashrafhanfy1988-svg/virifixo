@@ -1,0 +1,32 @@
+name: Android Local Engine Registry Tests
+on:
+  push:
+    branches:
+      - engineering/android-local-engine-registry-2027-01-02
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-local-engine-registry.yml"
+  pull_request:
+    branches:
+      - engineering/android-local-engine-registry-2027-01-02
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-local-engine-registry.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check Android JavaScript syntax
+        working-directory: mobile
+        run: |
+          node --check www/app.js
+          node --check www/safelink-analyzer.js
+          node --check www/qr-shield.js
+          node --check www/verification-engine-registry.js
+          node --check www/security-tools.js
+      - name: Run Android regression and evidence contract tests
+        run: npm test --prefix mobile
