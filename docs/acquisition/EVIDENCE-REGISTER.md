@@ -9,8 +9,9 @@
 - GitHub Pages public UI fetch succeeded; source is labelled 6.0. The fetched copy still contains older investment/subscription language that should be removed before strategic outreach.
 - Render desktop preview fetch succeeded and its copy more closely follows the evidence-first positioning.
 - Render service `virifixo-1` is deployed from `main`; read-only Render logs show `VIRIFIXO API 5.5 listening on port 10000` and a live deployment.
-- `https://virifixo-1.onrender.com/health` returned HTTP 503. The Render configuration contains the variable name `YOUTUBE_API_KEY`, but its value was not read. The health handler in current main returns 503 when its effective API key value is empty. Historical preview logs include both missing-key and invalid-key errors.
-- The preview API health endpoint also returned HTTP 503. No live YouTube video/channel request was run after the health failure.
+- `https://virifixo-1.onrender.com/health` initially returned HTTP 503, then later returned `ok: true`, `status: ready`, version 5.5 (observed fetch latency 272 ms). This is a health/configuration pass only.
+- The Render configuration contains the variable name `YOUTUBE_API_KEY`, but its value was not read. The health handler in current main returns 503 when its effective API key value is empty. Historical preview logs include both missing-key and invalid-key errors.
+- The preview API health endpoint returned HTTP 503 in the independent check. No live YouTube video/channel request was run in this review; these remain required before a buyer demo.
 - No Google Cloud project metadata was inspected. Project number `759531334926` is founder-supplied context only; this review does not establish that it is the sole project or the one attached to the deployed key.
 - Full details: [Live recheck 2 January 2027](LIVE-RECHECK-2027-01-02.md).
 
