@@ -54,6 +54,7 @@ jobs:
           curl --fail --location --retry 3 "$base/adobe-20220124-A.jpg" -o "$RUNNER_TEMP/c2pa-fixtures/adobe-20220124-A.jpg"
           curl --fail --location --retry 3 "$base/adobe-20220124-C.jpg" -o "$RUNNER_TEMP/c2pa-fixtures/adobe-20220124-C.jpg"
           curl --fail --location --retry 3 "$base/adobe-20220124-E-sig-CA.jpg" -o "$RUNNER_TEMP/c2pa-fixtures/adobe-20220124-E-sig-CA.jpg"
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/c2pa-org/public-testfiles/main/legacy/1.4/video/mp4/truepic-20230212-zoetrope.mp4" -o "$RUNNER_TEMP/c2pa-fixtures/truepic-20230212-zoetrope.mp4"
           sha256sum "$RUNNER_TEMP"/c2pa-fixtures/*.jpg
 
       - name: Create ephemeral local HTTPS certificate for browser worker validation
