@@ -22,6 +22,7 @@ on:
       - fix/android-result-first-rebased-2026-12-30
       - integration/qr-safelink-code5-2026-12-31
       - integration/c2pa-android-1.2.3-2027-01-02
+      - spike/detectra-local-runtime-smoke-2027-01-02
     paths:
       - "mobile/**"
       - "server.js"
@@ -274,3 +275,33 @@ jobs:
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+
+  detectra-local-runtime-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Download pinned Detectra model
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://huggingface.co/TensorFold/detectra-v1/resolve/d8709d3c39aa69ab862748badce0d4a06e90bf4c/model.onnx" \
+            --output "$RUNNER_TEMP/detectra-model.onnx"
+          echo "DETECTRA_MODEL_PATH=$RUNNER_TEMP/detectra-model.onnx" >> "$GITHUB_ENV"
+          echo "1414b9aafaa01a644ed706224973f09b53a1388282104409862df9893b1b962b  $RUNNER_TEMP/detectra-model.onnx" | sha256sum --check
+
+      - name: Install isolated ONNX Runtime Web dependency
+        working-directory: engineering/detectra-smoke
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Run local WASM inference smoke test
+        working-directory: engineering/detectra-smoke
+        run: npm run smoke
