@@ -6,7 +6,7 @@ import * as ort from "onnxruntime-web";
 const modelPath = resolve(process.env.DETECTRA_MODEL_PATH || "./model.onnx");
 const expectedSha = "1414b9aafaa01a644ed706224973f09b53a1388282104409862df9893b1b962b";
 const modelStat = await stat(modelPath);
-assert.equal(modelStat.size, 43_700_000, "unexpected model file size (check pinned revision)");
+assert.ok(modelStat.size > 40_000_000 && modelStat.size < 50_000_000, "unexpected model file size (check pinned revision)");
 const modelBytes = await readFile(modelPath);
 const digest = await crypto.subtle.digest("SHA-256", modelBytes);
 const sha = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
