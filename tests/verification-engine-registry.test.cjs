@@ -39,3 +39,40 @@ test("report recommendation remains incomplete while critical engines are absent
  assert.equal(r.recommendation,"CHECKS_INCOMPLETE");
  assert.ok(r.checks.every(c=>c.checkedAt&&c.engineName&&c.status));
 });
+
+test("validated local AI image evidence appears in its own report section",()=>{
+ const checkedAt=new Date().toISOString();
+ const r=registry.buildReport({engineResults:{ai_image_detection:{
+  engineName:"RAIW source-pipeline classifier",engineVersion:"0.13.2",status:"RISK_INDICATORS",
+  summary:"AI-generation pipeline indicators detected; this is probabilistic evidence.",
+  checkedAt,inputScope:"selected image bytes",coverage:"full image pixel source-pipeline analysis",
+  evidence:{syntheticProbability:0.94,modelSha256:"verified"},limitations:["Not proof of authorship.","Does not detect every manipulation."],privacyMode:"local-model"
+ }}});
+ const c=r.checks.find(x=>x.id==="ai_image_detection");
+ assert.equal(c.status,"RISK_INDICATORS");
+ assert.equal(c.engineName,"RAIW source-pipeline classifier");
+ assert.equal(r.recommendation,"CAUTION");
+});
+test("video, audio, manipulation, and malware remain separate and not tested without engines",()=>{
+ const r=registry.buildReport();
+ for(const id of ["image_manipulation","ai_video_detection","ai_audio_detection","malware_scan"])
+  assert.equal(r.checks.find(x=>x.id===id).status,"NOT_TESTED");
+});
+test("malformed engine evidence fails closed",()=>{
+ const r=registry.buildReport({engineResults:{ai_image_detection:{status:"NO_OBVIOUS_FLAGS",summary:"looks good"}}});
+ const c=r.checks.find(x=>x.id==="ai_image_detection");
+ assert.equal(c.status,"ERROR");
+ assert.match(c.summary,/invalid evidence/i);
+ assert.equal(r.recommendation,"CHECKS_INCOMPLETE");
+});
+test("a no-obvious-flags media result is not a global safety verdict while other checks are missing",()=>{
+ const checkedAt=new Date().toISOString();
+ const r=registry.buildReport({engineResults:{ai_image_detection:{
+  engineName:"test image engine",engineVersion:"test-1",status:"NO_OBVIOUS_FLAGS",
+  summary:"No AI-generation signal was detected by this model.",checkedAt,
+  inputScope:"selected image bytes",coverage:"full image",evidence:{score:0.02},
+  limitations:["A negative result does not prove authenticity."],privacyMode:"local-model"
+ }}});
+ assert.equal(r.checks.find(x=>x.id==="ai_image_detection").status,"NO_OBVIOUS_FLAGS");
+ assert.equal(r.recommendation,"CHECKS_INCOMPLETE");
+});
