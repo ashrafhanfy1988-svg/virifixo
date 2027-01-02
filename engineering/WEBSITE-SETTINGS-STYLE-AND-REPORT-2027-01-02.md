@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `7c6dcda127943cfdd132963ba01b3afaa0288c37`
+- Latest implementation commit: `966a9990c6d16cbf03ad6da2404efdd57e591dd8`
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -20,10 +20,11 @@
 - Unified report print uses a print-only view so the selected report can be printed / saved as PDF without printing other workspaces.
 - New report values are rendered with `textContent`, not inserted as HTML.
 - Refocused About/roadmap language on strategic partnership, product integration, licensing and acquisition; removed fundraising, investor and subscription language.
+- Added Arabic equivalents for common local media report statuses and SafeLink findings/limitations; YouTube metadata labels were already bilingual.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53307503100
-- Result: **38 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53307691433
+- Result: **39 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
 ## Explicit limitations / not yet verified
