@@ -842,7 +842,17 @@ function safeTextReport(fieldsId,label,value){
   };
   const item=document.createElement("div");item.className="item";
   const strong=document.createElement("strong");strong.textContent=(labels[label]||label)+": ";
-  const span=document.createElement("span");span.textContent=String(value??"");
+  const values={
+    "HIGH RISK — REVIEW BEFORE OPENING":"HIGH RISK — REVIEW BEFORE OPENING | خطورة مرتفعة — راجع الرابط قبل فتحه",
+    "REVIEW REQUIRED":"REVIEW REQUIRED | يلزم إجراء مراجعة",
+    "NO OBVIOUS URL-TEXT FLAGS — NOT PROOF OF SAFETY":"NO OBVIOUS URL-TEXT FLAGS — NOT PROOF OF SAFETY | لم تظهر مؤشرات واضحة في نص الرابط — وهذا لا يثبت الأمان",
+    "BLOCK — DO NOT OPEN":"BLOCK — DO NOT OPEN | محظور — لا تفتح الرابط",
+    "HIGH RISK — REVIEW":"HIGH RISK — REVIEW | خطورة مرتفعة — يلزم المراجعة",
+    "CAUTION — REVIEW":"CAUTION — REVIEW | تحذير — يلزم المراجعة",
+    "SENSITIVE CONTENT — HANDLE PRIVATELY":"SENSITIVE CONTENT — HANDLE PRIVATELY | محتوى حساس — تعامل معه بسرية",
+    "NO OBVIOUS FLAGS — NOT PROOF OF SAFETY":"NO OBVIOUS FLAGS — NOT PROOF OF SAFETY | لم تظهر مؤشرات واضحة — وهذا لا يثبت الأمان"
+  };
+  const span=document.createElement("span");const textValue=String(value??"");span.textContent=values[textValue]||textValue;
   item.append(strong,span);target.appendChild(item);
 }
 function analyzeSafeLinkLocally(){
