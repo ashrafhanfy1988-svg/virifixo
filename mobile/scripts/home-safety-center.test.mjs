@@ -30,7 +30,9 @@ test("link and media capabilities are clearly bounded", () => {
   assert.match(html, /Link safety &amp; scam indicators/);
   assert.match(html, /URL-text patterns only; no page scan/);
   assert.match(html, /does not currently scan the device for viruses/);
-  assert.match(html, /or analyze AI\/deepfake manipulation/);
+  assert.match(html, /optional Detectra AI screening/);
+  assert.match(html, /does not provide a full antivirus scan/);
+  assert.match(html, /does not provide dedicated deepfake or audio analysis/);
 });
 
 const app = fs.readFileSync(new URL("../www/app.js", import.meta.url), "utf8");
