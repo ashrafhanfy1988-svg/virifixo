@@ -5,7 +5,17 @@ No AI detector is approved for user-facing claims yet. This review identifies ca
 
 ## Image candidates
 
-### Candidate A — Abacus.AI Smaug-AI-Image-Detector
+### Candidate A — RAIW multi-provider source-pipeline classifier (preferred first benchmark)
+- Model card: https://huggingface.co/wiltodelta/ai-image-detector
+- Package: https://pypi.org/project/raiw-source-classify/
+- License shown by the model card/package: Apache-2.0.
+- The standalone package uses NumPy and ONNX Runtime on CPU; the offline model bundle is about 61.3 MB. The package supports offline use when weights are pre-downloaded and `RAIW_SOURCE_CLASSIFY_WEIGHTS` points to the local bundle.
+- Its published 578-image benchmark reports 84.9% AI recall (96.0% on native AI exports), 0.0% false positives on 200 selected non-AI traps, and about 354 ms CPU inference. These are maintainer-reported results on a small benchmark, not independently verified VIRIFIXO results.
+- It can return a synthetic score and an abstaining provider label among ten families; it explicitly cannot authenticate metadata, prove authorship, or decode/verify SynthID or other cryptographic/invisible watermarks.
+- The model's own documentation warns that resized/recompressed images and new processing pipelines may reduce confidence or cause abstention. A negative result can miss AI images.
+- Preliminary fit: best first candidate for a local desktop/CPU benchmark due to compact weights, Apache-2.0 and ONNX CPU inference. Android integration is not yet established; feature extraction, ONNX Runtime Android compatibility, APK size, CPU/RAM and offline packaging need a separate engineering proof.
+
+### Candidate B — Abacus.AI Smaug-AI-Image-Detector
 - Model card: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
 - License shown by the model card: Apache-2.0.
 - 439M parameters; vision-only EmbeddingGemma-2 derivative.
@@ -14,7 +24,7 @@ No AI detector is approved for user-facing claims yet. This review identifies ca
 - Limitations explicitly include evasion by new generators and missed small AI-edited regions. The card says a score is evidence, not proof.
 - Preliminary fit: best candidate for a first desktop/local image benchmark; 439M parameters and bfloat16 weights make direct Android APK bundling inappropriate until actual memory, storage, CPU and compatibility measurements exist.
 
-### Candidate B — oscaritocyber/is-it-ai
+### Candidate C — oscaritocyber/is-it-ai
 - Model card: https://huggingface.co/oscaritocyber/is-it-ai
 - 22.6M parameters; ONNX/browser-oriented and claims roughly one second per image on a laptop CPU.
 - Model card describes the project as non-commercial and says it is intended only as a hint for personal, non-commercial and research use. The model is based on DINOv3 and inherits that license.
