@@ -80,7 +80,7 @@ test("local image and video reports do not contain an empty YouTube evidence sec
 
 
 test("local image reports omit unrelated link, channel, and social-video checks", () => {
-  assert.match(app, /const visibleItems=mediaOnly\?items\.filter\(item=>item\.key!==\"link\"&&\(localKind!==\"image\"\|\|item\.key!==\"audio\"\)\):items/);
+  assert.match(app, /const visibleItems=mediaOnly\?items\.filter\(item=>item\.key!==\"link\"&&\(localKind!==\"image\"\|\|item\.key!==\"audio\"\)&&\(localKind!==\"audio\"\|\|item\.key!==\"visual\"\)\):items/);
   assert.match(app, /Local file metadata review completed; image content was not analyzed/);
   assert.match(app, /Only the selected file metadata was reviewed locally/);
   assert.match(app, /const localImageOnly=mediaOnly&&reportData\.mediaKind===\"image\"/);
@@ -195,4 +195,25 @@ test("report names publisher, public Facebook page, and publicly listed phone se
 test("only the explicit limited local analyzer verdict can produce the no-obvious-flags headline",()=>{
  assert.match(app,/const limitedClear=parsedVerdicts\.includes\("NO_OBVIOUS_FLAGS"\);/);
  assert.doesNotMatch(app,/parsedVerdicts\.includes\("SAFE"\)/);
+});
+
+
+test("local audio files can be previewed without implying AI voice or malware analysis",()=>{
+ assert.match(html,/accept="image\/\*,video\/\*,audio\/\*"/);
+ assert.match(html,/Choose an image, video or audio file/);
+ assert.match(app,/file\.type\.startsWith\("audio\/"\)\?"audio"/);
+ assert.match(app,/const audio=document\.createElement\("audio"\)/);
+ assert.match(app,/audio\.controls=true/);
+ assert.match(app,/Audio \/ synthetic speech analysis: NOT PERFORMED/);
+ assert.match(app,/AI voice cloning \/ synthetic speech detection: NOT TESTED/);
+ assert.match(app,/Audio editing \/ splicing analysis: NOT TESTED/);
+ assert.match(app,/Speaker identity and audio authenticity: NOT ESTABLISHED/);
+});
+test("audio-only report includes audio and AI categories but excludes visual and C2PA checks",()=>{
+ assert.match(app,/const audioRelevant=video\|\|localKind==="video"\|\|localKind==="audio"/);
+ assert.match(app,/const imageVideoRelevant=video\|\|\(hasLocalMedia&&\(localKind==="image"\|\|localKind==="video"\)\)/);
+ assert.match(app,/const aiMediaRelevant=imageVideoRelevant\|\|\(hasLocalMedia&&localKind==="audio"\)/);
+ assert.match(app,/localKind!=="audio"\|\|item\.key!=="visual"/);
+ assert.match(app,/const localAudioOnly=mediaOnly&&reportData\.mediaKind==="audio"/);
+ assert.match(app,/const localAudioOnly=!!reportData\.media&&reportData\.mediaKind==="audio"/);
 });
