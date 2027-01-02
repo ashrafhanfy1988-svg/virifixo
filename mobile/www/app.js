@@ -370,15 +370,29 @@ function renderYoutubeResult(data){
  reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt,statistics:data.statistics||{},source:data.source,note:data.note};
  const box=document.getElementById("youtubeResults");box.replaceChildren();
  const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
- add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);add(tr("Title","العنوان"),data.title||data.channelTitle);add(tr("Channel","القناة"),data.channelTitle);add(tr("Channel ID","معرّف القناة"),data.channelId);
- if(typeof data.channelId==="string"&&/^UC[A-Za-z0-9_-]{22}$/.test(data.channelId)){const row=document.createElement("p"),link=document.createElement("a");link.href="https://www.youtube.com/channel/"+encodeURIComponent(data.channelId);link.target="_blank";link.rel="noopener noreferrer";link.textContent=tr("Open public YouTube channel","فتح قناة YouTube العامة");row.appendChild(link);box.appendChild(row);}
- add(tr("Video ID","معرّف الفيديو"),data.videoId);
- if(typeof data.description==="string"&&data.description.trim()){const details=document.createElement("details"),summary=document.createElement("summary"),description=document.createElement("p");summary.textContent=tr("Show video description","عرض وصف الفيديو");description.textContent=data.description;details.append(summary,description);box.appendChild(details);}
- const s=data.statistics||{};
- if(data.type==="video"){add(tr("Views","المشاهدات"),s.views);add(tr("Likes","الإعجابات"),s.likes);add(tr("Comments","التعليقات"),s.comments);add(tr("Duration (seconds)","المدة (بالثواني)"),s.durationSeconds);add(tr("Published","تاريخ النشر"),s.publishDate);}
- else{add(tr("Subscribers","المشتركون"),s.subscribers);add(tr("Videos","الفيديوهات"),s.videoCount);add(tr("Total views","إجمالي المشاهدات"),s.totalViews);add(tr("Created","تاريخ الإنشاء"),s.joinedDate);}
- add(tr("Source","المصدر"),data.source);add(tr("Important note","ملاحظة مهمة"),data.note);
- if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
+ add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);
+  add(tr("Title","العنوان"),data.title||data.channelTitle);
+  add(tr("Publishing channel / account","قناة / حساب النشر"),data.channelTitle);
+  if(typeof data.channelId==="string"&&/^UC[A-Za-z0-9_-]{22}$/.test(data.channelId)){
+   const row=document.createElement("p"),link=document.createElement("a");
+   link.href="https://www.youtube.com/channel/"+encodeURIComponent(data.channelId);
+   link.target="_blank";link.rel="noopener noreferrer";
+   link.textContent=tr("Open public YouTube channel","فتح قناة YouTube العامة");
+   row.appendChild(link);box.appendChild(row);
+  }
+  if(data.type==="video"&&data.videoId)add(tr("Public video URL","رابط الفيديو العام"),"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId));
+  const s=data.statistics||{};
+  if(data.type==="video")add(tr("YouTube publication date (not original creation date)","تاريخ النشر على YouTube (وليس تاريخ الإنشاء الأصلي)"),s.publishDate);
+  add(tr("Source","المصدر"),data.source);
+  add(tr("Important note","ملاحظة مهمة"),data.note);
+  const descriptionLinks=window.VIRIFIXOYouTubeDescriptionLinks?.analyze(data.description||"")||[];
+  add(tr("Description links reviewed","روابط الوصف التي تمت مراجعتها"),descriptionLinks.length?descriptionLinks.length:tr("No HTTP(S) URLs found","لم يتم العثور على روابط HTTP(S)"));
+  for(const item of descriptionLinks){
+   add(tr("Link host / local verdict","نطاق الرابط / النتيجة المحلية"),item.host+" — "+item.verdict);
+   for(const flag of item.flags||[])add(tr("Local URL indicator","مؤشر رابط محلي"),(flag.code||"INDICATOR")+" — "+(flag.detail||""));
+  }
+  if(descriptionLinks.length)add(tr("Link review scope","نطاق مراجعة الروابط"),tr("Local URL-text heuristics only; no DNS, reputation, redirects, destination-page content, or antivirus scan.","مؤشرات نص الرابط محلياً فقط؛ دون فحص DNS أو السمعة أو التحويلات أو محتوى الوجهة أو الفيروسات."));
+  if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
 }
 // No provider is trusted by default. A provider may be added only after its terms,
 // provenance, false-positive handling, privacy, and server-side verification are reviewed.
