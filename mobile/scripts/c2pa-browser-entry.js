@@ -1,9 +1,9 @@
-import { createC2pa, Reader, Context } from "@contentauth/c2pa-web/inline";
+import { createC2pa, Reader, Context } from "@contentauth/c2pa-web";
 import { summarizeManifestStore } from "../www/c2pa-provenance.js";
 
 let runtimePromise;
 async function runtime(){
- if(!runtimePromise)runtimePromise=createC2pa();
+ if(!runtimePromise)runtimePromise=createC2pa({wasmSrc:"https://cdn.jsdelivr.net/npm/@contentauth/c2pa-web@0.17.5/dist/resources/c2pa_bg.wasm"});
  return runtimePromise;
 }
 async function inspect(file){
