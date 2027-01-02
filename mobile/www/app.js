@@ -83,6 +83,7 @@ function renderReport(){
   :hasRisk?tr("WARNING — review the risk indicators before opening or sharing.","تحذير — راجع مؤشرات الخطر قبل الفتح أو المشاركة.")
   :youtubeVideoOnly?tr("PUBLIC VIDEO METADATA ONLY — SAFETY AND AUTHENTICITY NOT VERIFIED","بيانات فيديو عامة فقط — الأمان والأصالة غير متحقق منهما")
   :youtubeChannelOnly?tr("PUBLIC CHANNEL DETAILS ONLY — ACCOUNT OWNERSHIP NOT VERIFIED","بيانات القناة العامة فقط — ملكية الحساب غير متحقق منها")
+  :mediaOnly&&reportData.c2pa?tr("LOCAL FILE REVIEW + C2PA CHECK ATTEMPTED — VIRUS AND AI SCANS NOT PERFORMED","مراجعة ملف محلي + محاولة فحص C2PA — لم يتم فحص الفيروسات أو الذكاء الاصطناعي")
   :mediaOnly?tr("FILE REVIEW ONLY — VIRUS AND AI SCANS NOT PERFORMED","مراجعة ملف فقط — لم يُفحص ضد الفيروسات أو التلاعب بالذكاء الاصطناعي")
   :limitedUrlClear?tr("NO OBVIOUS URL FLAGS — LIMITED CHECK ONLY","لم تظهر مؤشرات واضحة في الرابط — فحص محدود فقط")
   :tr("LIMITED REVIEW — see the findings below","مراجعة محدودة — راجع النتائج أدناه");
@@ -92,6 +93,7 @@ function renderReport(){
   :hasRisk?tr("Pause before opening or sharing. Review the exact indicators and verify the source independently.","توقف قبل الفتح أو المشاركة. راجع المؤشرات المحددة وتحقق من المصدر بشكل مستقل.")
   :youtubeVideoOnly?tr("The report identifies public publisher details only. It does not scan the video or link for malware, or detect AI edits.","يعرض التقرير بيانات الناشر العامة فقط. لا يفحص الفيديو أو الرابط ضد البرمجيات الضارة ولا يكشف تعديلات الذكاء الاصطناعي.")
   :youtubeChannelOnly?tr("Public channel fields do not verify account ownership, account security, or the identity of the original creator.","بيانات القناة العامة لا تثبت ملكية الحساب أو أمانه أو هوية صانع المحتوى الأصلي.")
+  :mediaOnly&&reportData.c2pa?tr("The C2PA provenance result is shown below. It can validate a signed provenance manifest, but it does not prove that the depicted scene is true or detect AI manipulation. No antivirus scan ran.","تظهر نتيجة مصدر C2PA أدناه. يمكنها التحقق من بيان مصدر موقّع، لكنها لا تثبت صحة المشهد المصوّر ولا تكشف التلاعب بالذكاء الاصطناعي. لم يتم فحص الفيروسات.")
   :mediaOnly?tr("File metadata and SHA-256 do not prove a file is safe or original. No antivirus or AI-manipulation detector ran.","البيانات الوصفية وبصمة SHA-256 لا تثبتان أن الملف آمن أو أصلي. لم يعمل فحص مضاد فيروسات أو كاشف تلاعب بالذكاء الاصطناعي.")
   :limitedUrlClear?tr("Only limited URL/QR text patterns were reviewed. No antivirus scan or destination reputation check was performed.","تمت مراجعة أنماط نص الرابط أو QR المحدودة فقط. لم يُنفذ فحص فيروسات أو فحص لسمعة وجهة الرابط.")
   :tr("Open the findings below to see what was actually checked and what remains unknown.","افتح النتائج أدناه لمعرفة ما تم فحصه فعلياً وما لا يزال غير معروف.");
