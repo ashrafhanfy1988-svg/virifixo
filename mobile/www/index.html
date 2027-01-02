@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://virifixo-1.onrender.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://virifixo-1.onrender.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#0b1220">
 <title>VIRIFIXO Android — API Preview</title>
 <style>
@@ -114,8 +114,8 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <p data-en="Choose an image or video. The prototype previews it locally and does not upload it." data-ar="اختر صورة أو فيديو. يعرض النموذج الملف محلياً ولا يرفعه إلى أي خادم.">Choose an image or video. The prototype previews it locally and does not upload it.</p>
  <label class="field" for="mediaFile" data-en="Select a file" data-ar="اختر ملفاً">Select a file</label><input id="mediaFile" type="file" accept="image/*,video/*">
  <button class="primary" id="analyzeMedia" type="button" disabled data-en="Analyze selected media" data-ar="تحليل الملف المحدد">Analyze selected media</button>
- <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div><div id="videoFrames" class="card" hidden><h2 data-en="Video frame samples" data-ar="عينات إطارات الفيديو">Video frame samples</h2><p data-en="Five frames sampled locally at evenly spaced points." data-ar="استخراج خمسة إطارات محلياً عند نقاط زمنية متباعدة بالتساوي.">Five frames sampled locally at evenly spaced points.</p><div id="frameGrid" class="actions"></div></div>
- <div class="note" data-en="Local prototype: JPEG EXIF fields and five video-frame samples are read on-device only. Results are indicative and do not prove authenticity." data-ar="يقرأ النموذج بعض حقول EXIF لصور JPEG ويستخرج محلياً خمس عينات من إطارات الفيديو. النتائج مؤشرات مساعدة ولا تثبت أصالة المحتوى.">JPEG EXIF fields and five evenly spaced video-frame samples are read locally on this device. Results are indicative only and do not prove authenticity.</div>
+ <div class="status" id="mediaInfo" aria-live="polite">No file selected.</div><div id="mediaPreview"></div><div class="status" id="exifInfo" aria-live="polite" hidden></div>
+ <div class="note" data-en="Local review: supported JPEG EXIF metadata and C2PA provenance are checked on-device. Video frames are not extracted; malware and AI detection are not performed." data-ar="مراجعة محلية: يتم فحص بيانات EXIF المدعومة لصور JPEG ومصدر C2PA على الجهاز. لا يتم استخراج إطارات الفيديو ولا فحص البرمجيات الضارة أو كشف الذكاء الاصطناعي.">Supported JPEG EXIF fields and C2PA provenance are reviewed locally. No video frames are extracted; malware and AI detection are not performed.</div>
 
 </section>
 <section class="screen" id="safelink" hidden>
@@ -169,10 +169,11 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
  <h1 data-en="Security & media report" data-ar="تقرير حالة المحتوى والأمان">Security & media report</h1>
  <p data-en="This report belongs to the latest check only. Each category shows what was checked and what remains unverified." data-ar="هذا التقرير خاص بآخر عملية فحص فقط. يوضح كل قسم ما تم فحصه وما لم يتم التحقق منه.">This report belongs to the latest check only. Each category shows what was checked and what remains unverified.</p>
  <div id="reportSummary" class="report-summary" aria-live="polite">No checks have been completed yet.</div>
- <div id="safetyStatusCards" class="safety-status-grid" aria-label="Seven evidence and verification categories">
+ <div id="safetyStatusCards" class="safety-status-grid" aria-label="Eight evidence and verification categories">
   <article class="safety-status-card safety-status-unknown" data-category="audio"><strong>AUDIO</strong><span class="safety-status-value">NOT CHECKED</span></article>
   <article class="safety-status-card safety-status-unknown" data-category="visual"><strong>IMAGE / VIDEO CONTENT</strong><span class="safety-status-value">NOT ANALYZED</span></article>
-  <article class="safety-status-card safety-status-unknown" data-category="ai"><strong>AI / DEEPFAKE / MANIPULATION</strong><span class="safety-status-value">NOT VERIFIED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="ai"><strong>AI-GENERATED / DEEPFAKE</strong><span class="safety-status-value">NOT VERIFIED</span></article>
+  <article class="safety-status-card safety-status-unknown" data-category="manipulation"><strong>IMAGE / VIDEO TAMPERING</strong><span class="safety-status-value">NOT VERIFIED</span></article>
   <article class="safety-status-card safety-status-unknown" data-category="malware"><strong>VIRUSES / MALWARE</strong><span class="safety-status-value">NOT SCANNED</span></article>
   <article class="safety-status-card safety-status-unknown" data-category="link"><strong>LINK / PHISHING</strong><span class="safety-status-value">NOT CHECKED</span></article>
   <article class="safety-status-card safety-status-unknown" data-category="intrusion"><strong data-en="HACKER / ACCOUNT / DEVICE INTRUSION" data-ar="الهاكر / اختراق الحساب أو الجهاز">HACKER / ACCOUNT / DEVICE INTRUSION</strong><span class="safety-status-value">NOT CHECKED</span></article>
@@ -192,7 +193,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
   <summary data-en="View detailed evidence &amp; limitations" data-ar="عرض التفاصيل والأدلة والحدود">View detailed evidence &amp; limitations</summary>
   <div id="reportDetails"></div>
  </details>
- <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. فحص الوسائط المحلية يراجع البيانات الوصفية وعينات الإطارات فقط. يقدم SafeLink وQR Shield مؤشرات ولا يمثلان مضاد فيروسات أو ضماناً للسلامة.">Important: YouTube metadata does not detect hackers or malware. Local media inspection samples metadata and frames only. SafeLink and QR Shield provide indicators, not antivirus protection or a guarantee of safety.</div>
+ <div class="note" data-en="Important: YouTube metadata does not detect hackers or malware. Local media review reads supported file metadata and previews selected media; it does not analyze visual or audio content. SafeLink and QR Shield provide limited local indicators, not antivirus protection or destination reputation checks." data-ar="مهم: بيانات YouTube لا تكشف المخترقين أو الفيروسات. تراجع الوسائط المحلية البيانات الوصفية المدعومة وتعرض معاينة للملف المحدد، لكنها لا تحلل المحتوى المرئي أو الصوتي. يقدم SafeLink وQR Shield مؤشرات محلية محدودة، وليسا مضاد فيروسات أو فحصاً لسمعة وجهة الرابط.">Important: YouTube metadata does not detect hackers or malware. Local media review reads supported file metadata and previews selected media; it does not analyze visual or audio content. SafeLink and QR Shield provide limited local indicators, not antivirus protection or destination reputation checks.</div>
  <button class="primary" id="refreshReport" type="button" data-en="Refresh report" data-ar="تحديث التقرير">Refresh report</button>
 </section>
 <section class="screen" id="settings" hidden>
@@ -249,6 +250,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 8px}
 <script src="qr-image.js" defer></script>
 <script src="security-tools.js" defer></script>
 <script src="report-verdicts.js" defer></script>
+<script src="c2pa-provenance.js" defer></script>
 <script src="shared-link.js" defer></script>
 <script src="app.js" defer></script>
 </body></html>

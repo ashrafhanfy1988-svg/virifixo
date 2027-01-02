@@ -7,6 +7,8 @@ on:
     branches:
       - main
       - integration/android-api-report-unified-2026-12-26
+      - integration/c2pa-android-1.2.3-2027-01-02
+      - fix/report-user-questions-2027-01-01
       - fix/android-direct-pdf-export-2026-12-30
     paths:
       - "mobile/**"
@@ -21,6 +23,7 @@ on:
       - fix/android-compact-report-summary-2026-12-30
       - fix/android-result-first-rebased-2026-12-30
       - integration/qr-safelink-code5-2026-12-31
+      - integration/c2pa-android-1.2.3-2027-01-02
     paths:
       - "mobile/**"
       - "server.js"
@@ -46,6 +49,8 @@ jobs:
         working-directory: mobile
         run: |
           node --check www/app.js
+          node --check www/c2pa-provenance.js
+          node --check scripts/bundle-c2pa.mjs
           node --check www/safelink-analyzer.js
           node --check www/safelink-privacy.js
           node --check www/qr-shield.js
@@ -66,6 +71,9 @@ jobs:
       - name: Test JPEG EXIF sub-IFD parser
         run: node mobile/tests/exif-parser.test.js
 
+      - name: Test local C2PA provenance adapter
+        run: node --test mobile/scripts/c2pa-provenance.test.mjs
+
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:
@@ -78,9 +86,9 @@ jobs:
       - name: Install Android SDK Platform 36
         run: sdkmanager "platform-tools" "platforms;android-36"
 
-      - name: Install pinned Capacitor packages
+      - name: Install locked mobile dependencies
         working-directory: mobile
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Bundle local QR decoder
         working-directory: mobile
@@ -88,6 +96,10 @@ jobs:
           mkdir -p www/vendor
           cp node_modules/jsqr/dist/jsQR.js www/vendor/jsQR.js
           cp node_modules/jsqr/LICENSE www/vendor/jsQR-LICENSE.txt
+
+      - name: Bundle local C2PA reader, worker and WebAssembly
+        working-directory: mobile
+        run: node scripts/bundle-c2pa.mjs
 
       - name: Audit mobile dependencies
         working-directory: mobile
@@ -201,8 +213,8 @@ jobs:
           printf '%s\n' "$package_report" | grep -F "versionName='1.2.3'"
           apk_size="$(stat -c%s "$apk")"
           echo "APK size: ${apk_size} bytes"
-          if [ "$apk_size" -gt 8388608 ]; then
-            echo "::error::APK exceeds the 8 MB compact-build budget."
+          if [ "$apk_size" -gt 9437184 ]; then
+            echo "::error::APK exceeds the 9 MiB compact-build budget including the local C2PA engine."
             exit 1
           fi
           sha256sum "$apk"

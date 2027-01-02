@@ -21,6 +21,10 @@ test("the first result separates the seven user-facing evidence categories", () 
   assert.match(app, /NOT SCANNED/);
   assert.match(app, /NO OBVIOUS FLAGS — LIMITED CHECK/);
   assert.match(app, /QR DECODED — LINK NOT CHECKED/);
+  assert.match(app, /QR DECODED — DESTINATION NOT CHECKED/);
+  assert.match(app, /its destination was not checked\. Run SafeLink review before opening it/);
+  assert.doesNotMatch(html, /samples metadata and frames only/);
+  assert.match(app, /label:reportData\.qr\|\|reportData\.qrImage\?tr\("QR CODE \/ LINK \/ PHISHING"/);
 });
 
 test("local image and video reports never imply antivirus or AI analysis", () => {
@@ -57,8 +61,8 @@ test("exported report begins with the same core result categories before detaile
 
 test("each new check clears stale results from other media and security sections", () => {
   assert.match(app, /function clearReportExcept\(keep\)/);
-  assert.match(app, /clearReportExcept\("youtube"\);beginReport\(\)/);
-  assert.match(app, /clearReportExcept\("media"\);beginReport\(\)/);
+  assert.match(app, /clearReportExcept\("youtube"\);const youtubeReportId=beginReport\(\)\.id/);
+  assert.match(app, /clearReportExcept\("media"\);const mediaReportId=beginReport\(\)\.id/);
   assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?\["qr","qrImage"\]:source==="QR image"\?"qrImage":null/);
   assert.match(app, /Account compromise is not checked or monitored/);
   assert.match(app, /HACKER \/ ACCOUNT \/ DEVICE INTRUSION/);
@@ -131,6 +135,8 @@ test("local image reports list only image-relevant pending checks", () => {
 });
 
 test("local video reports list audio and video-relevant pending checks", () => {
+  assert.match(app, /The selected video was previewed only\. No frame extraction or sampling was performed/);
+  assert.doesNotMatch(app, /The selected video was previewed or sampled only/);
   assert.match(app, /localVideoOnly[\s\S]*?Audio \/ synthetic speech analysis: NOT PERFORMED[\s\S]*?Video authenticity and original authorship: NOT ESTABLISHED/);
 });
 
@@ -187,4 +193,16 @@ test("report names publisher, public Facebook page, and publicly listed phone se
   assert.match(app, /Public business\/contact phone:/);
   assert.match(app, /NOT FOUND OR NOT VERIFIED/);
   assert.match(app, /PUBLISHER \/ PUBLIC FACEBOOK \/ PHONE/);
+});
+
+test("late YouTube API responses cannot overwrite a newer check report",()=>{
+ assert.match(app,/clearReportExcept\("youtube"\);const youtubeReportId=beginReport\(\)\.id/);
+ assert.match(app,/requestId!==youtubeRequestId\|\|!reportData\.meta\|\|reportData\.meta\.id!==youtubeReportId/);
+ assert.match(app,/requestId===youtubeRequestId&&reportData\.meta&&reportData\.meta\.id===youtubeReportId/);
+});
+
+test("native PDF completion is bound to the report that initiated printing",()=>{
+ assert.match(app,/window\.virifixoNativeReportResult=\(action,success,message,reportId\)=>\{/);
+ assert.match(app,/if\(action==="pdf"&&\(!reportId\|\|!reportData\.meta\|\|reportData\.meta\.id!==reportId\)\)return/);
+ assert.match(app,/printReport\(tr\("VIRIFIXO Evidence Report","تقرير أدلة VIRIFIXO"\),reportHtmlDocument\(text\),meta\.id\)/);
 });

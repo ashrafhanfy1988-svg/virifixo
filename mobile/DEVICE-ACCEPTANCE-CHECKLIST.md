@@ -40,6 +40,9 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 - [ ] The first lines show the outcome and next action before technical details.
 - [ ] Report ID, generation time and per-check time are visible.
 - [ ] The report clearly says metadata does not prove authenticity or account security.
+- [ ] The first-screen status cards include image/video, AI/deepfake, viruses/malware, link/QR/phishing, hacker/account/device intrusion, and source/publisher.
+- [ ] YouTube video reports state that public metadata was retrieved only; video authenticity, malware status, AI manipulation and account/device intrusion are not verified by that metadata.
+- [ ] No status uses SAFE / VIRUS-FREE / NO HACKER unless an actual corresponding validated check ran.
 - [ ] An offline or server error is shown as ERROR, never as a safe result.
 - [ ] The report button remains available after a completed check.
 - [ ] Embedded playback occurs only after the user explicitly taps the player action.
@@ -48,20 +51,25 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 
 - [ ] Select a JPEG image and run analysis; confirm preview and supported EXIF observations.
 - [ ] Select a PNG/WebP image; unsupported EXIF parsing is disclosed without failure.
-- [ ] Select a short video; confirm local preview and five local frame samples.
+- [ ] Select a short video; confirm local preview works. This candidate does not extract, sample, or display video frames; do not expect frame thumbnails.
 - [ ] SHA-256 matches a known external hash for a test file.
 - [ ] A file larger than 64 MB clearly reports that SHA-256 was not calculated.
-- [ ] Report excludes filename, MIME type, file size, dimensions, duration and frame thumbnails.
+- [ ] The first-screen report prioritizes findings and status cards; technical file metadata, if present, stays in detailed evidence and is not presented as a safety verdict.
+- [ ] Image report visibly shows image content NOT ANALYZED, AI/deepfake NOT VERIFIED, viruses/malware NOT SCANNED, and hacker/account/device intrusion NOT CHECKED.
+- [ ] Video report visibly distinguishes video content and audio as NOT ANALYZED, AI/deepfake NOT VERIFIED, viruses/malware NOT SCANNED, and hacker/account/device intrusion NOT CHECKED.
 - [ ] Report says malware scanning and AI/manipulation analysis were not performed.
 - [ ] Airplane-mode testing confirms local media analysis does not require upload or network access.
 
 ## 5. SafeLink and QR Shield
 
-- [ ] A normal HTTPS URL is reported as having no known local indicators, not as guaranteed safe.
+- [ ] A normal HTTPS URL is reported as NO OBVIOUS FLAGS — LIMITED CHECK, not as guaranteed safe.
+- [ ] The link/phishing card is visible and says malware is NOT SCANNED and hacker/account/device intrusion is NOT CHECKED.
 - [ ] HTTP, shortened, punycode and suspicious brand-like host indicators are displayed accurately.
 - [ ] Sensitive URL parameters are redacted from displayed evidence.
 - [ ] QR text is analyzed locally; decoded destinations are not opened.
 - [ ] A QR image is decoded locally by BarcodeDetector or the bundled jsQR fallback.
+- [ ] A QR decode-only report clearly says QR DECODED — DESTINATION NOT CHECKED and instructs the user to run SafeLink before opening the destination.
+- [ ] The report labels the category QR CODE / LINK / PHISHING, and does not imply QR decoding is malware scanning or destination reputation checking.
 - [ ] QR image report includes SHA-256 and the exact-byte scope.
 - [ ] Malformed/unsupported images show ERROR or NOT TESTED, not a safe result.
 
@@ -71,7 +79,7 @@ For each item, record PASS / FAIL and the observed result. A screen appearing is
 - [ ] Share report opens the Android share sheet when supported.
 - [ ] PDF export opens Android's Save As document picker with `application/pdf` and a `.pdf` filename.
 - [ ] Saving to Downloads creates a non-empty PDF that opens in a PDF reader.
-- [ ] PDF includes the report heading, full report text, Arabic/English characters and multiple pages when needed.
+- [ ] PDF includes the report heading, all first-screen status cards and limitations, Arabic/English characters and multiple pages when needed.
 - [ ] Cancelling the PDF picker creates no file and does not report success.
 - [ ] Plain-text Save and Share actions remain available and work independently.
 - [ ] Arabic and English labels, alignment and direction remain readable.
