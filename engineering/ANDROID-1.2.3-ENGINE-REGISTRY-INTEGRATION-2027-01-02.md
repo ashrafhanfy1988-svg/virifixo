@@ -93,7 +93,7 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 ## Latest Android 1.2.3 build after audio / C2PA report changes — 2 January 2027
 - CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293791833 completed successfully for code commit `022ef637f9a2ee23236050c8c9d36cc4ceea0391`.
 - JavaScript syntax, backend/API integration, Android URL parser tests, JPEG EXIF parser, C2PA provenance adapter, Gradle build, APK identity, signing, checksum and artifact upload all passed.
-- The Android `npm test` suite passed **132/132 tests**; the dedicated C2PA adapter suite passed **21/21 tests**; the separate JPEG EXIF parser test step also passed.
+- The Android `npm test` suite passed **136/136 tests**; the dedicated C2PA adapter suite passed **21/21 tests**; the separate JPEG EXIF parser test step also passed.
 - APK identity: `com.virifixo.mobile.safetytest`, versionName `1.2.3`, versionCode `6`.
 - APK size: `8,652,125` bytes.
 - APK SHA-256 independently recomputed after downloading the CI artifact: `39f294bea95aabda947908ca7d7ccc54fcfb3bb757f956192d57b6d83882f47f`.
@@ -114,3 +114,10 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - No non-local network requests were observed during audio selection and analysis. C2PA was not called for the audio file.
 - The test used an `about:blank` harness, which is not a secure origin; Web Crypto was unavailable, so the report correctly showed SHA-256 NOT CALCULATED. Real Capacitor WebView secure-origin hashing and codec playback remain to be confirmed on the physical Samsung Galaxy A16.
 - Native Android share/save/print bridge and actual PDF output were not exercised by this browser harness. Physical-device acceptance remains outstanding.
+
+
+## Latest Android CI regression run — 2 January 2027
+- Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53295383182
+- Tested code commit: `1334344538c7107565e6cfe95bd01275268cabc3`
+- Android `npm test`: **136 passed, 0 failed**.
+- JavaScript syntax, backend/API integration, Android URL parser regression, JPEG EXIF parser, C2PA adapter, SDK setup, Gradle APK build, package identity, checksum, persistent signer match and artifact upload all succeeded.
