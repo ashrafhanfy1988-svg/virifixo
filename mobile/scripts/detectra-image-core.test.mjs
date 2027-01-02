@@ -63,3 +63,48 @@ test("Detectra is wired into both website and Android image reports",()=>{
  assert.match(mobileApp,/inspectVideo\(file/);
  assert.match(mobileApp,/not a dedicated face-deepfake detector/);
 });
+
+test("samples eight local video frames, aggregates scores, and never uploads the video",async()=>{
+ const previousWindow=globalThis.window,previousDocument=globalThis.document;
+ globalThis.window=globalThis;
+ globalThis.VIRIFIXODetectraCore=core;
+ class FakeVideo{
+  constructor(){this.listeners={};this.duration=12;this.videoWidth=1280;this.videoHeight=720;this.src="";this._currentTime=0;}
+  addEventListener(name,callback,options={}){(this.listeners[name]??=[]).push({callback,once:!!options.once});}
+  fire(name){const entries=this.listeners[name]||[];this.listeners[name]=entries.filter(x=>!x.once);for(const entry of entries)entry.callback();}
+  load(){if(this.src)queueMicrotask(()=>this.fire("loadedmetadata"));}
+  pause(){}
+  removeAttribute(name){if(name==="src")this.src="";}
+  set currentTime(value){this._currentTime=value;queueMicrotask(()=>this.fire("seeked"));}
+  get currentTime(){return this._currentTime;}
+ }
+ let canvas;
+ globalThis.document={createElement(name){
+  if(name==="video")return new FakeVideo();
+  canvas={width:0,height:0,getContext(){return {clearRect(){},drawImage(){}};},toBlob(callback,type){callback(new Blob(["frame"],{type}));}};
+  return canvas;
+ }};
+ const runtimePath=new URL("../www/detectra-ai-image.js",import.meta.url);
+ delete require.cache[require.resolve(runtimePath)];
+ require(runtimePath);
+ const runtime=await globalThis.VIRIFIXODetectraReady;
+ const scores=[0.7,0.8,0.6,0.7,0.1,0.4,0.9,0.3];
+ let index=0,progressCount=0;
+ const videoFile=new Blob(["local-video"],{type:"video/mp4"});
+ const result=await runtime.inspectVideo.call({inspect:async(blob,options)=>{
+  assert.equal(blob.type,"image/jpeg");
+  assert.equal(options.confirmDownload,undefined);
+  return {performed:true,probability:scores[index++],modelSha256Verified:true};
+ }},videoFile,{sampleCount:8,onProgress:event=>{if(event.phase==="video-frame")progressCount++;}});
+ assert.equal(result.performed,true);
+ assert.equal(result.framesSampled,8);
+ assert.equal(result.framesFlagged,4);
+ assert.equal(result.status,"VIDEO_FRAMES_INCONCLUSIVE");
+ assert.equal(result.modelSha256Verified,true);
+ assert.equal(result.uploadPerformed,false);
+ assert.equal(progressCount,8);
+ assert.equal(canvas.height,440);
+ assert.equal(canvas.width,782);
+ if(previousWindow===undefined)delete globalThis.window;else globalThis.window=previousWindow;
+ if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;
+});
