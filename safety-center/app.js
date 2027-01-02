@@ -1,7 +1,7 @@
 
 "use strict";
 const screens=[...document.querySelectorAll(".screen")];
-let lang="en",objectUrl=null,lastYoutubeResult=null;
+let lang="en",objectUrl=null,lastYoutubeResult=null,selectedMediaFile=null,mediaRunId=0;
 const tr=(en,ar)=>lang==="ar"?ar:en;
 const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
@@ -37,6 +37,8 @@ window.VIRIFIXOHashFile=sha256File;
 // Report snapshots remain in memory only and are cleared when the page reloads or closes.
 function clearReportExcept(keep){
  const keepKeys=new Set(Array.isArray(keep)?keep:[keep]);
+ if(!keepKeys.has("media"))mediaRunId++;
+ if(!keepKeys.has("qrImage")&&typeof window.VIRIFIXOCancelQrImageCheck==="function")window.VIRIFIXOCancelQrImageCheck();
  for(const key of ["youtube","youtubeError","media","mediaKind","safeLink","qr","qrImage"]){
   if(!keepKeys.has(key))reportData[key]=null;
  }
@@ -700,7 +702,6 @@ function readJpegExif(buffer){
  }
  return ["No readable JPEG EXIF segment found."];
 }
-let selectedMediaFile=null,mediaRunId=0;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
@@ -715,8 +716,8 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- const runId=++mediaRunId;
- clearReportExcept("media");const reportMeta=beginReport(),reportId=reportMeta.id;
+ clearReportExcept("media");const runId=++mediaRunId;
+ const reportMeta=beginReport(),reportId=reportMeta.id;
  const isCurrent=()=>runId===mediaRunId&&reportData.meta?.id===reportId;
  reportData.media=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
@@ -789,7 +790,7 @@ analyzeButton.addEventListener("click",async()=>{
 
 window.addEventListener("virifixo:analysis-complete",event=>{
  const source=event.detail&&event.detail.source;
- const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?["qr","qrImage"]:source==="QR image"?"qrImage":null;
+ const keep=source==="SafeLink"?"safeLink":source==="QR Shield"?"qr":source==="QR image"?"qrImage":null;
  if(keep)clearReportExcept(keep);
  beginReport();reportData.meta.scanStartedAt=null;completeReport(event.detail&&event.detail.checkedAt);renderReport();go("report");
 });
