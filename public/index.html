@@ -1319,6 +1319,8 @@ function buildVideoVerificationReport(file, aiVideo = null) {
     "Mean Frame Score | متوسط درجة الإطارات": Number.isFinite(aiVideo?.meanProbability) ? (aiVideo.meanProbability * 100).toFixed(1) + "%" : "NOT AVAILABLE | غير متاح",
     "Frame Scores | درجات الإطارات": (aiVideo?.frameScores || []).map(v => (v * 100).toFixed(1) + "%").join(", ") || "NOT AVAILABLE | غير متاح",
     "AI Processing | معالجة AI": aiVideo?.processing || "NOT PERFORMED | لم يتم الفحص",
+    "AI Model SHA-256 Verified | التحقق من بصمة نموذج AI": aiVideo?.modelSha256Verified ? "YES | نعم" : aiVideo?.performed ? "NO | لا" : "NOT RUN | لم يعمل",
+    "AI Model SHA-256 | بصمة نموذج AI": aiVideo?.modelSha256 || "NOT AVAILABLE | غير متاح",
     "AI Upload | رفع الفيديو": aiVideo?.uploadPerformed === false ? "NO — ON DEVICE ONLY | لا — على الجهاز فقط" : "NOT CONFIRMED | غير مؤكد",
     "AI Screening Limitations | حدود فحص AI": aiVideo?.limitations || aiVideo?.error || "No video frame screening was performed. | لم يتم فحص إطارات الفيديو.",
     "Local Review | المراجعة المحلية": "Preview, five local preview samples and optional Detectra AI screening of eight sampled frames; no frame thumbnails included. | معاينة وخمس عينات محلية وفحص اختياري لثمانية إطارات بواسطة Detectra؛ لا تُعرض صور الإطارات."
