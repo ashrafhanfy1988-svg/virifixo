@@ -29,13 +29,13 @@
 - App label: `VIRIFIXO`
 - Engineering version: `1.2.3`
 - Version code: `6`
-- The latest successful build at code commit `e6466471e86c91048a95885309fe52f1ca16dd4d` measured 8,649,865 bytes and included the local C2PA SDK, worker, WASM, QR decoder, verification registry and DEX.
-- APK SHA-256: `485a8ce1e83749b57992ace6b651518673f053920b6f7c3df6e4830ae75f5aa4`.
+- The latest successful build at code commit `022ef637f9a2ee23236050c8c9d36cc4ceea0391` measured 8,652,125 bytes and includes the local C2PA SDK, worker, WASM, QR decoder, verification registry, local audio preview/report and DEX.
+- APK SHA-256: `39f294bea95aabda947908ca7d7ccc54fcfb3bb757f956192d57b6d83882f47f`.
 - CI verified package identity, versionCode 6 / versionName 1.2.3, and that the APK signer certificate matched the configured persistent keystore certificate.
-- The latest artifact includes fail-closed SafeLink mapping for unknown verdicts. Subsequent branch changes add C2PA embedded provenance evidence/timestamps and audio-only preview/report; a new APK build is pending. Physical-device installation and acceptance remain outstanding.
+- The latest artifact includes fail-closed SafeLink mapping for unknown verdicts, C2PA embedded provenance evidence/timestamps, and audio-only preview/report. CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293791833 completed successfully; physical-device installation and acceptance remain outstanding.
 
 ## Release gates still open
-1. Build and verify an APK from the latest engineering branch commit after C2PA evidence, local audio preview/report and report-isolation changes.
+1. Install and test the latest engineering APK on the Samsung Galaxy A16, including C2PA sample files, QR, SafeLink, audio playback/report, report isolation, Arabic/English and PDF output.
 2. Install and exercise that APK on the Samsung Galaxy A16; check C2PA sample files, QR, SafeLink, report isolation, Arabic/English and PDF output.
 3. Run the latest website branch in a real browser and inspect image/video report, print/PDF and report isolation. Android audio preview/report still needs physical-device codec and PDF acceptance.
 4. Add validated, locally runnable antivirus and AI image/video/audio engines only when their provenance, model licensing, privacy and accuracy can be substantiated.
