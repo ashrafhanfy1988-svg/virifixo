@@ -86,6 +86,6 @@ test("Android build bundles the pinned C2PA SDK, worker and WASM locally",()=>{
 
 test("empty C2PA store is not misreported as a manifest being present",()=>{
  const result=internals.summarizeManifestStore({});
- assert.equal(result.status,"MANIFEST_PRESENT_UNVERIFIED");
+ assert.equal(result.status,"NO_MANIFEST_FOUND");
  assert.equal(result.evidence.manifestCount,0);
 });
