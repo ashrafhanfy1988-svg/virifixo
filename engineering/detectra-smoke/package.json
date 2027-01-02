@@ -1,0 +1,12 @@
+{
+  "name": "virifixo-detectra-runtime-smoke",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "smoke": "node ./smoke.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.21.0"
+  }
+}
