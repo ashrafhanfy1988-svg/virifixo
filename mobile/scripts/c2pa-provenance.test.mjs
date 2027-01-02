@@ -39,7 +39,16 @@ test("unsupported formats and oversized media do not initialize or read the engi
  assert.ok(api.supportedMimeTypes.includes("image/jpeg"));
  assert.ok(api.supportedMimeTypes.includes("video/mp4"));
 });
-test("C2PA records selected-file size as input metadata, not an independent manifest measurement",()=>{\n const source=fs.readFileSync(path.join(root,"www/c2pa-provenance.js"),"utf8");\n const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");\n assert.match(source,/selectedFileSizeBytes:file.size/);\n assert.doesNotMatch(source,/fileSizeBytes:file.size/);\n assert.match(app,/Selected file size \\(bytes\\)/);\n assert.doesNotMatch(app,/C2PA evidence size did not match/);\n});\n\ntest("C2PA validation is local-only and does not perform trust or remote manifest requests",()=>{
+test("C2PA records selected-file size as input metadata, not an independent manifest measurement",()=>{
+ const source=fs.readFileSync(path.join(root,"www/c2pa-provenance.js"),"utf8");
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.match(source,/selectedFileSizeBytes:file.size/);
+ assert.doesNotMatch(source,/fileSizeBytes:file.size/);
+ assert.match(app,/Selected file size \(bytes\)/);
+ assert.doesNotMatch(app,/C2PA evidence size did not match/);
+});
+
+test("C2PA validation is local-only and does not perform trust or remote manifest requests",()=>{
  const source=fs.readFileSync(path.join(root,"www/c2pa-provenance.js"),"utf8");
  assert.match(source,/remoteManifestFetch:false/);
  assert.match(source,/ocspFetch:false/);
