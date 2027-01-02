@@ -57,7 +57,7 @@ test("exported report begins with the same core result categories before detaile
 
 test("each new check clears stale results from other media and security sections", () => {
   assert.match(app, /function clearReportExcept\(keep\)/);
-  assert.match(app, /clearReportExcept\("youtube"\);beginReport\(\)/);
+  assert.match(app, /clearReportExcept\("youtube"\);const youtubeReportId=beginReport\(\)\.id/);
   assert.match(app, /clearReportExcept\("media"\);const mediaReportId=beginReport\(\)\.id/);
   assert.match(app, /source==="SafeLink"\?"safeLink":source==="QR Shield"\?\["qr","qrImage"\]:source==="QR image"\?"qrImage":null/);
   assert.match(app, /Account compromise is not checked or monitored/);
@@ -192,7 +192,6 @@ test("report names publisher, public Facebook page, and publicly listed phone se
 });
 
 test("late YouTube API responses cannot overwrite a newer check report",()=>{
- const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
  assert.match(app,/clearReportExcept\("youtube"\);const youtubeReportId=beginReport\(\)\.id/);
  assert.match(app,/requestId!==youtubeRequestId\|\|!reportData\.meta\|\|reportData\.meta\.id!==youtubeReportId/);
  assert.match(app,/requestId===youtubeRequestId&&reportData\.meta&&reportData\.meta\.id===youtubeReportId/);
