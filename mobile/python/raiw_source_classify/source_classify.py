@@ -845,11 +845,11 @@ _LoadedSourceModel: TypeAlias = (
 
 def is_available() -> bool:
     """Return True if optional source-classifier dependencies are installed."""
-    return module_available("numpy", "cv2", "huggingface_hub", "onnxruntime")
+    return module_available("numpy", "onnxruntime")
 
 
 def _require_dependencies(*, need_hub: bool = True, need_onnx: bool = False) -> None:
-    missing_core = not module_available("numpy", "cv2")
+    missing_core = not module_available("numpy")
     missing_hub = need_hub and not module_available("huggingface_hub")
     missing_ort = need_onnx and not module_available("onnxruntime")
     if missing_core or missing_hub or missing_ort:
