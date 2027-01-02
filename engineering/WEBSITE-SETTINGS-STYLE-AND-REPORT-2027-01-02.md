@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `fa0f401bd3d6dfb4227db44939a3962f612ab58a` (followed by report-order/test-only commits)
+- Latest implementation commit: `58a6b90b01a0e082a07ad949072acb4a96d605ef`
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -20,7 +20,7 @@
 - New report values are rendered with `textContent`, not inserted as HTML.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53306568414
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53306693409
 - Result: **34 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
