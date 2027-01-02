@@ -173,3 +173,7 @@ test("absence of an embedded C2PA manifest does not imply remote manifests were 
  assert.match(result.summary,/remote manifest fetching was disabled/i);
  assert.match(result.limitations.join(" "),/not proof of authenticity/i);
 });
+test("C2PA PDF status label preserves the embedded-only limitation",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.match(app,/NO_EMBEDDED_MANIFEST_FOUND:tr\("NO EMBEDDED MANIFEST FOUND"/);
+});
