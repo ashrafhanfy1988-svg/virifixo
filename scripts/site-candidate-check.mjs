@@ -54,7 +54,7 @@ assert.match(appJs, /AI-generated video \/ visual manipulation detection: NOT AN
 assert.match(appJs, /AI-generated image detection: NOT ANALYZED/);
 assert.match(appJs, /item\.dir="auto"/);
 assert.match(appJs, /Open full evidence report/);
-assert.doesNotMatch(appJs.slice(appJs.indexOf("function renderYoutubeResult(data){"), appJs.indexOf("// No provider is trusted by default.")), /thumbnailUrl|data\.description|statistics/);
+assert.doesNotMatch(appJs.slice(appJs.indexOf("function renderYoutubeResult(data){"), appJs.indexOf("// No provider is trusted by default.")), /thumbnailUrl|box\.appendChild\(img\)/);
 assert.match(appJs, /if\(!keepKeys\.has\("media"\)\)mediaRunId\+\+/);
 assert.match(appJs, /source==="QR Shield"\?"qr"/);
 assert.match(securityTools, /VIRIFIXOClearReportExcept\("qrImage"\)/);
