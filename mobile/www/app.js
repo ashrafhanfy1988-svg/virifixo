@@ -208,7 +208,19 @@ function renderReport(){
    !video?tr("Channel created: ","تاريخ إنشاء القناة: ")+(stats.joinedDate||"NOT RETURNED"):null,
    tr("Metadata received: ","وقت استلام البيانات: ")+(y.checkedAt||"NOT RECORDED"),
    tr("Source: ","المصدر: ")+(y.source||"YouTube Data API v3"),
-   y.description?tr("Description: ","الوصف: ")+y.description:null,
+   y.description?tr("Description text length: ","طول نص الوصف: ")+y.description.length+tr(" characters; full description intentionally omitted from the report."," حرفاً؛ تم استبعاد نص الوصف الكامل من التقرير عمداً."):null,
+   ...(y.description?(()=>{
+    const found=window.VIRIFIXOYouTubeDescriptionLinks?.analyze(y.description)||[];
+    return found.length?[
+     tr("Description URL findings: ","نتائج روابط الوصف: ")+found.length,
+     ...found.flatMap(item=>[
+      tr("Description link host: ","نطاق رابط الوصف: ")+item.host,
+      tr("Local URL-text verdict: ","نتيجة تحليل نص الرابط المحلي: ")+item.verdict,
+      ...item.flags.map(flag=>tr("URL indicator: ","مؤشر الرابط: ")+flag.code+" — "+flag.detail)
+     ]),
+     tr("Description URL check scope: ","نطاق فحص روابط الوصف: ")+tr("Local URL text only; no DNS, reputation, redirects, page content, or antivirus scan.","تحليل محلي لنص الرابط فقط؛ دون DNS أو سمعة أو تتبع تحويلات أو محتوى الصفحة أو فحص فيروسات.")
+    ]:[tr("Description URLs: ","روابط الوصف: ")+tr("No HTTP(S) URLs detected in the returned description text.","لم يتم العثور على روابط HTTP(S) في نص الوصف المستلم.")]
+   })():[]),
    tr("Limit: ","الحد: ")+(y.note||tr("Public metadata does not prove authenticity or account security.","البيانات العامة لا تثبت الأصالة أو أمان الحساب."))
   ].filter(Boolean);
   add(video?tr("YouTube video","فيديو YouTube"):tr("YouTube channel","قناة YouTube"),lead,lines);
