@@ -67,23 +67,25 @@
   }
 
   async function analyze(file){
-    if(!file||typeof file.arrayBuffer!=="function")return {status:"ERROR",summary:"No readable local file was supplied.",limitations:["No C2PA check was performed."]};
-    if(!SUPPORTED_MIME_TYPES.has(String(file.type||"").toLowerCase()))return {status:"UNSUPPORTED_FORMAT",summary:"This file format is not enabled for the local C2PA prototype.",evidence:{mimeType:file.type||"unknown"},limitations:["C2PA support is currently limited to JPEG, PNG, WebP, MP4 and QuickTime files."]};
-    if(!Number.isFinite(file.size)||file.size>MAX_FILE_BYTES)return {status:"LIMIT_EXCEEDED",summary:"The file exceeds the local C2PA analysis size limit.",evidence:{maxBytes:MAX_FILE_BYTES},limitations:["The file was not read by the C2PA engine."]};
+    const checkedAt=new Date().toISOString();
+    if(!file||typeof file.arrayBuffer!=="function")return {status:"ERROR",checkedAt,summary:"No readable local file was supplied.",limitations:["No C2PA check was performed."]};
+    if(!SUPPORTED_MIME_TYPES.has(String(file.type||"").toLowerCase()))return {status:"UNSUPPORTED_FORMAT",checkedAt,summary:"This file format is not enabled for the local C2PA prototype.",evidence:{mimeType:file.type||"unknown"},limitations:["C2PA support is currently limited to JPEG, PNG, WebP, MP4 and QuickTime files."]};
+    if(!Number.isFinite(file.size)||file.size>MAX_FILE_BYTES)return {status:"LIMIT_EXCEEDED",checkedAt,summary:"The file exceeds the local C2PA analysis size limit.",evidence:{maxBytes:MAX_FILE_BYTES},limitations:["The file was not read by the C2PA engine."]};
     let reader=null;
     try{
       const {sdk,c2pa}=await loadSdk();
       const context=new sdk.Context({verify:{verifyAfterReading:true,verifyTrust:false,verifyTimestampTrust:false,remoteManifestFetch:false,ocspFetch:false}});
       reader=await sdk.Reader.fromBlob(c2pa,file.type,file,context);
-      if(!reader)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA Content Credentials manifest was found in this file.",evidence:{mimeType:file.type,fileSizeBytes:file.size},limitations:["No manifest found does not prove authenticity, originality or absence of AI manipulation.","The original file remained on this device; remote manifest and OCSP network lookups were disabled."]};
+      if(!reader)return {status:"NO_MANIFEST_FOUND",checkedAt,summary:"No C2PA Content Credentials manifest was found in this file.",evidence:{mimeType:file.type,fileSizeBytes:file.size},limitations:["No manifest found does not prove authenticity, originality or absence of AI manipulation.","The original file remained on this device; remote manifest and OCSP network lookups were disabled."]};
       const store=await reader.manifestStore();
       const result=summarizeManifestStore(store);
+      result.checkedAt=checkedAt;
       result.evidence={...(result.evidence||{}),mimeType:file.type,fileSizeBytes:file.size,processing:"local WebAssembly worker"};
       result.limitations=[...(result.limitations||[]),"The original media file was not uploaded. Remote manifest fetching and OCSP lookups were disabled."];
       return result;
     }catch(error){
       const message=String(error&&error.message||error||"C2PA error");
-      return {status:"ERROR",summary:"C2PA validation could not be completed.",evidence:{error:message.slice(0,240),mimeType:file.type,fileSizeBytes:file.size},limitations:["The file's provenance remains unverified; an SDK or format error is not a clean result.","No media upload was performed."]};
+      return {status:"ERROR",checkedAt,summary:"C2PA validation could not be completed.",evidence:{error:message.slice(0,240),mimeType:file.type,fileSizeBytes:file.size},limitations:["The file's provenance remains unverified; an SDK or format error is not a clean result.","No media upload was performed."]};
     }finally{
       if(reader){try{await reader.free();}catch{}}
     }
