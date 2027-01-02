@@ -804,8 +804,17 @@ function showScreen(name){
   if(name==="youtube"){ $("workspace").hidden=false;$("result").hidden=false; }
   if(name==="media"){ ["mediaWorkspace","exifWorkspace","imageResult","videoReportPanel"].forEach(id=>$(id).hidden=false); }
   if(name==="audio"){ $("audioWorkspace").hidden=false;$("audioResult").hidden=false; }
-  if(name==="safelink"){ $("safeLinkWorkspace").hidden=false;$("safeLinkResult").hidden=false; }
-  if(name==="qr"){ $("qrWorkspace").hidden=false;$("qrResult").hidden=false; }
+  if(name==="safelink"){
+    resetStandaloneReport("safeLinkResult","safeLinkReportFields","safeLinkReportTime");
+    $("safeLinkInput").value="";
+    $("safeLinkWorkspace").hidden=false;
+  }
+  if(name==="qr"){
+    resetStandaloneReport("qrResult","qrReportFields","qrReportTime");
+    $("qrPayloadInput").value="";$("qrImageFile").value="";
+    $("qrDecodeStatus").textContent="Image decoding depends on browser BarcodeDetector support. | يعتمد فك الصورة على دعم المتصفح لميزة BarcodeDetector.";
+    $("qrWorkspace").hidden=false;
+  }
   if(name==="report")$("reportScreen").hidden=false;
   document.body.dataset.screen=name;
   document.querySelectorAll(".app-navigation button[data-open-screen]").forEach(button=>button.setAttribute("aria-current",button.dataset.openScreen===name?"page":"false"));
