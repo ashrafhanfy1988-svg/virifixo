@@ -5,12 +5,15 @@ on:
   push:
     branches:
       - integration/c2pa-android-1.2.3-2027-01-02
+      - fix/mobile-lockfile-candidate-current-run-2027-01-02
     paths:
       - "mobile/scripts/c2pa-runtime-samples.mjs"
       - "mobile/scripts/bundle-c2pa.mjs"
       - "mobile/www/c2pa-provenance.js"
       - "mobile/www/index.html"
       - "mobile/scripts/c2pa-provenance.test.mjs"
+      - "mobile/package.json"
+      - "mobile/package-lock.json"
       - ".github/workflows/c2pa-runtime-samples.yml"
 
 permissions:
@@ -31,7 +34,7 @@ jobs:
 
       - name: Install pinned mobile dependencies
         working-directory: mobile
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Bundle the exact local C2PA SDK used by the app
         working-directory: mobile
