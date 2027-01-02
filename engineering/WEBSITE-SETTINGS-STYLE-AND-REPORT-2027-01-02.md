@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `4fb300a1bc46f4e4142a2cbad3dbb2a7b27e1367`
+- Latest implementation commit: `b0bdb01506c7d10cc023aa887baa6add877a6184`
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -10,6 +10,7 @@
 - Added full-page language direction switching (English LTR / Arabic RTL) for bilingual static labels and content; report field labels and key SafeLink/QR verdicts include Arabic equivalents.
 - Added an isolated SafeLink report using the existing local URL-text analyzer. It rejects private/special destinations and embedded credentials, identifies URL-text indicators and nested redirect parameters, and never opens/follows the destination.
 - Corrected a SafeLink verdict defect: a detected low-weight URL indicator (for example sensitive wording) previously could be returned as `NO_OBVIOUS_FLAGS`; any non-zero indicator score now returns `REVIEW`.
+- Aligned QR web URL reports with the SafeLink result: the QR decoder's generic `REVIEW` (a URL was found) no longer overrides a more meaningful URL-text verdict. Unsupported QR text is labelled as unsupported, not as a confirmed threat.
 - Added QR Shield input for decoded QR text and progressive local image decoding using the browser `BarcodeDetector` API when supported. The browser never opens the decoded destination or executes QR actions. Wi-Fi credentials are not echoed in the report. If image decoding is unsupported, the UI clearly directs the user to paste decoded text.
 - Starting a new SafeLink or QR check clears the previous report and input; this is in addition to existing image/video/audio/YouTube isolation.
 - Connected YouTube, image, video, audio, SafeLink and QR reports to one Unified Report center. Starting a new check or editing SafeLink/QR input clears the prior unified report.
@@ -20,8 +21,8 @@
 - New report values are rendered with `textContent`, not inserted as HTML.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53306793286
-- Result: **35 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53306998060
+- Result: **36 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
 ## Explicit limitations / not yet verified
