@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from java import jarray, jclass, jfloat, jlong
-from java.nio import ByteOrder, FloatBuffer
+from java.nio import ByteOrder, ByteBuffer
 from java.util import HashMap, HashSet
 
 OrtEnvironment = jclass("ai.onnxruntime.OrtEnvironment")
@@ -102,8 +102,11 @@ class InferenceSession:
             for name, value in inputs.items():
                 arr = np.ascontiguousarray(value, dtype=np.float32)
                 data = jarray(jfloat)(arr.reshape(-1).tolist())
-                buffer = FloatBuffer.wrap(data)
-                buffer.order(ByteOrder.nativeOrder())
+                byte_buffer = ByteBuffer.allocateDirect(len(data) * 4)
+                byte_buffer.order(ByteOrder.nativeOrder())
+                buffer = byte_buffer.asFloatBuffer()
+                buffer.put(data)
+                buffer.rewind()
                 shape = jarray(jlong)([int(x) for x in arr.shape])
                 tensor = OnnxTensor.createTensor(self._env, buffer, shape)
                 feed.put(str(name), tensor)
