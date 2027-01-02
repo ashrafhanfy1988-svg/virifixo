@@ -31,7 +31,7 @@ test("QR Shield never reproduces Wi-Fi password in result indicators",()=>{
 });
 
 test("QR Shield flags a look-alike web destination for review",()=>{
- const result=qr.analyzePayload("https://paypa1.example/login");
+ const result=qr.analyzePayload("https://paypa1.com/login");
  assert.equal(result.type,"WEB_URL");
  assert.ok(["HIGH_RISK","CAUTION"].includes(result.verdict));
  assert.ok(result.indicators.length>0);
