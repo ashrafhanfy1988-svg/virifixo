@@ -92,3 +92,14 @@ test("late media analysis cannot overwrite or navigate away from a newer report"
  assert.match(app,/function go\(id\)\{if\(id!=="media"\)/);
  assert.match(app,/reportData\.c2pa=result;/);
 });
+
+test("late QR image decoding cannot overwrite a newer report",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ const security=fs.readFileSync(path.join(root,"www/security-tools.js"),"utf8");
+ assert.match(app,/window\.VIRIFIXOBeginReport=beginReport/);
+ assert.match(security,/const runId=\+\+qrImageRunId/);
+ assert.match(security,/const qrImageReportId=report&&report\.id/);
+ assert.match(security,/await window\.VIRIFIXOHashFile\(file\);if\(runId!==qrImageRunId/);
+ assert.match(security,/await decoder\.decodeQrImageFile\(file\);\s*if\(runId!==qrImageRunId/);
+ assert.match(security,/finally\{if\(runId===qrImageRunId\)button\.disabled=false;\}/);
+});
