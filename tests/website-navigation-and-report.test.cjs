@@ -71,3 +71,11 @@ test("video Save as PDF has one print handler and all local media reports carry 
  for(const kind of ["LOCAL IMAGE REVIEW","LOCAL VIDEO REVIEW","LOCAL AUDIO REVIEW","SAFELINK URL TEXT REVIEW","QR SHIELD CONTENT REVIEW","YOUTUBE PUBLIC METADATA REVIEW"])
   assert.ok(html.includes(kind),"missing report identity for "+kind);
 });
+
+
+test("QR web URL report uses SafeLink as authoritative verdict and unsupported text is not a threat verdict",()=>{
+ assert.ok(html.includes('if(result.verdict==="REVIEW"||'));
+ assert.ok(html.includes('finalVerdict=urlResult.verdict'));
+ assert.ok(html.includes('finalVerdict="UNSUPPORTED_TEXT"'));
+ assert.ok(html.includes("UNSUPPORTED QR TEXT — NO THREAT CONFIRMED"));
+});
