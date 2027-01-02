@@ -112,7 +112,7 @@ function renderReport(){
  const unsupportedQrText=!reportData.safeLink&&Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*UNKNOWN_TEXT$/i.test(String(line)));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return (value==="REVIEW"&&!unsupportedQrText)||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";})||["MANIFEST_INVALID","MANIFEST_PRESENT_UNTRUSTED"].includes(reportData.c2pa?.status);
  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
- const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
+ const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS");
  const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage&&!reportData.c2pa;
  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
  let coreResultDetails=[];
