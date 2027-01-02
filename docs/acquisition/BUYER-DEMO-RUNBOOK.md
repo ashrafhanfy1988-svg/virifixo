@@ -15,7 +15,7 @@
 
 ## Live evaluation
 
-**Current status:** The Render API health endpoint recovered to `ready` later on 2 January 2027. The live video/channel API requests have not yet been re-run in this review. Use this runbook for preparation, but do not claim a successful live YouTube demo until both requests pass. Local-only media workflows may be evaluated separately, subject to a fresh browser/device check.
+**Current status:** The Render API health endpoint recovered to `ready` later on 2 January 2027. The live video/channel API requests have not yet been re-run in this review; health readiness alone does not prove the full workflow. Use this runbook for preparation, but do not claim a successful live YouTube demo until both requests pass. Local-only media workflows may be evaluated separately, subject to a fresh browser/device check.
 
 ### 1. Product and scope (1 minute)
 
@@ -64,7 +64,7 @@ Use only the exact APK whose SHA-256 and signing identity have been recorded. On
 - repeat one video check and one channel check;
 - test the separate playback action;
 - switch Arabic/English;
-- test local JPEG EXIF and five-frame video sampling;
+- test local JPEG EXIF and local video preview (no frame extraction);
 - test offline behavior and permission prompts;
 - test SafeLink with `https://example.com` and a synthetic suspicious-looking URL;
 - test QR text with a benign URL and a synthetic Wi-Fi/contact payload;
@@ -109,4 +109,12 @@ Never uninstall an existing working app to force an update until the signing cer
 
 - The public demo's privacy page is public/privacy-policy.html; its current policy describes in-memory YouTube response processing, page reload/close clearing, and a maximum 30-day display period for an open report.
 - The public Terms page contains a general-template disclaimer and requires legal review before a transaction or commercial launch.
-- The published UI source is labelled version 6.0; the backend source is labelled 5.5. State both versions explicitly and verify the deployed build. On 2 January 2027, Render reported a running process but `/health` returned 503. The Render variable name `YOUTUBE_API_KEY` exists, but its value and effective runtime configuration were not inspected.
+- The published UI source is labelled version 6.0; the backend source is labelled 5.5. State both versions explicitly and verify the deployed build. On 2 January 2027, the primary API health endpoint later recovered to `ready` (HTTP 200); no actual video/channel request was made in this recheck. The Render variable name `YOUTUBE_API_KEY` exists, but its value was not inspected. The founder reports Galaxy A16 tests on 1.2.0 / Code 3 complete. Android 1.2.3 / Code 6 passed CI and signer verification, but remains a draft candidate pending device acceptance, C2PA on-device review, and PDF save/reopen.
+
+
+## Android candidate version boundary — 2 January 2027
+
+- The founder reports the installed Samsung Galaxy A16 build **1.2.0 / versionCode 3** has passed the listed device checks: app navigation, report isolation, SafeLink, QR Shield, YouTube and local image/video workflows. Record this as founder-reported acceptance; do not attribute it to another APK.
+- Android **1.2.3 / versionCode 6** is a newer draft candidate in PR #149. CI run #1220 passed build, package identity and persistent signer verification. Candidate APK SHA-256: `93224f77e7b0a7bb9047504587023fdbdc4ad0a0487f9da4bd6018be65444d5a`.
+- The candidate includes an experimental local C2PA manifest-integrity reader. Four official runtime fixtures returned expected outcomes, but remote manifest/OCSP and signer-trust checks are disabled. This is not publisher identity verification, AI detection, or malware scanning.
+- Do not install over the working app until the exact signer is matched against the installed package. 1.2.3 device acceptance, C2PA on-device behavior, PDF save/reopen, Arabic/English visual review and performance remain open.
