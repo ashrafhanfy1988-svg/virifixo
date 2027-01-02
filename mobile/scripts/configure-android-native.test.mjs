@@ -73,7 +73,7 @@ public class MainActivity extends BridgeActivity {
 });
 
 test("debug update increments Android version identity without changing package id", () => {
-  const output = patchGradle('defaultConfig { versionCode 1; versionName "1.0" }');
+  const output = patchGradle("apply plugin: 'com.android.application'\ndefaultConfig { versionCode 1; versionName \"1.0\" }\ndependencies {}");
   assert.match(output, /versionCode 6/);
   assert.match(output, /versionName "1.2.3"/);
 });
@@ -108,7 +108,7 @@ public class MainActivity extends BridgeActivity {}
 
 
 test("Chaquopy and ONNX Runtime Android dependencies are added idempotently", () => {
-  const source = "apply plugin: 'com.android.application'\nandroid { defaultConfig { applicationId \"com.example.app\" } }\ndependencies { implementation \"androidx.core:core:1.0.0\" }";
+  const source = "apply plugin: 'com.android.application'\nandroid { defaultConfig { applicationId \"com.example.app\" versionCode 1 versionName \"1.0\" } }\ndependencies { implementation \"androidx.core:core:1.0.0\" }";
   const output = patchGradle(source);
   assert.match(output, /apply plugin: 'com.chaquo.python'/);
   assert.match(output, /onnxruntime-android:1\.32\.0/);
