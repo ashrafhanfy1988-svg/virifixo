@@ -254,7 +254,7 @@ export function patchMainActivity(source) {
       "",
       "    private void notifyVIRIFIXOReportResult(String action, boolean success, String message, String reportId) {",
       "        if (getBridge() == null || getBridge().getWebView() == null) return;",
-      "        String script = \\\"window.virifixoNativeReportResult && window.virifixoNativeReportResult(\\\" + JSONObject.quote(action) + \\\",\\\" + success + \\\",\\\" + JSONObject.quote(message) + \\",\\\" + JSONObject.quote(reportId == null ? \\\"\\\" : reportId) + \\");\\\";",
+      "        String script = \"window.virifixoNativeReportResult && window.virifixoNativeReportResult(\" + JSONObject.quote(action) + \",\" + success + \",\" + JSONObject.quote(message) + \",\" + JSONObject.quote(reportId == null ? \"\" : reportId) + \");\";",
       "        getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(script, null));",
       "    }",
       "",
