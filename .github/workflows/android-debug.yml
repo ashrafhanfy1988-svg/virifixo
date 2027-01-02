@@ -22,6 +22,7 @@ on:
       - fix/android-result-first-rebased-2026-12-30
       - integration/qr-safelink-code5-2026-12-31
       - integration/c2pa-android-1.2.3-2027-01-02
+      - engineering/android-1.2.3-engine-registry-2027-01-02
     paths:
       - "mobile/**"
       - "server.js"
@@ -55,6 +56,7 @@ jobs:
           node --check www/report-verdicts.js
           node --check www/qr-image.js
           node --check www/security-tools.js
+          node --check www/verification-engine-registry.js
           node --check www/shared-link.js
           node --check scripts/configure-android-native.mjs
           node --check scripts/configure-persistent-debug-signing.mjs
