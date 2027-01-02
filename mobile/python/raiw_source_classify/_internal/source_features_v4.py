@@ -23,7 +23,7 @@ import functools
 import math
 from typing import TYPE_CHECKING, Any
 
-from raiw_source_classify import cv2_shim as cv2
+from .. import cv2_shim as cv2
 import numpy as np
 
 from raiw_source_classify._internal.image_math import dct_matrix
