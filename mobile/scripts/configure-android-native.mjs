@@ -326,17 +326,75 @@ export function patchGradle(source) {
   } else {
     throw new Error("Android versionName declaration was not found");
   }
+  if (!output.includes("apply plugin: 'com.chaquo.python'")) {
+    const anchor = "apply plugin: 'com.android.application'";
+    if (!output.includes(anchor)) throw new Error("Android application plugin declaration was not found");
+    output = output.replace(anchor, anchor + "\napply plugin: 'com.chaquo.python'");
+  }
+  if (!output.includes("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")) {
+    output = output.replace(/dependencies\s*\{/, match => match + "\n    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'");
+  }
+  if (!output.includes('abiFilters "arm64-v8a", "x86_64"')) {
+    output = output.replace(/defaultConfig\s*\{/, match => match + '\n        ndk { abiFilters "arm64-v8a", "x86_64" }');
+  }
+  if (!output.includes("chaquopy {")) {
+    output += "\n\nchaquopy {\n    defaultConfig {\n        version = \"3.13\"\n        pip {\n            install(\"numpy\")\n            install(\"Pillow\")\n            install(\"opencv-python\")\n        }\n    }\n}\n";
+  }
+  return output;
+}
+
+export function patchRootGradle(source) {
+  let output = source;
+  if (!output.includes("com.chaquo.python:gradle:17.2.0")) {
+    const anchor = /dependencies\s*\{/;
+    if (!anchor.test(output)) throw new Error("Root Gradle dependencies block was not found");
+    output = output.replace(anchor, match => match + '\n        classpath "com.chaquo.python:gradle:17.2.0"');
+  }
   return output;
 }
 
 export function configureAndroidProject(projectRoot) {
   const manifestPath = path.join(projectRoot, "app", "src", "main", "AndroidManifest.xml");
   const gradlePath = path.join(projectRoot, "app", "build.gradle");
+  const rootGradlePath = path.join(projectRoot, "build.gradle");
   const javaRoot = path.join(projectRoot, "app", "src", "main", "java");
   const manifest = patchManifest(fs.readFileSync(manifestPath, "utf8"));
   fs.writeFileSync(manifestPath, manifest);
   const gradle = patchGradle(fs.readFileSync(gradlePath, "utf8"));
   fs.writeFileSync(gradlePath, gradle);
+  if (fs.existsSync(rootGradlePath)) {
+    const rootGradle = patchRootGradle(fs.readFileSync(rootGradlePath, "utf8"));
+    fs.writeFileSync(rootGradlePath, rootGradle);
+  }
+
+  const pythonSource = path.resolve(projectRoot, "..", "python");
+  if (fs.existsSync(path.join(pythonSource, "raiw_android_bridge.py"))) {
+    const pythonTarget = path.join(projectRoot, "app", "src", "main", "python");
+    fs.mkdirSync(pythonTarget, { recursive: true });
+    fs.cpSync(pythonSource, pythonTarget, { recursive: true });
+    const testPath = path.join(projectRoot, "app", "src", "androidTest", "java", "com", "virifixo", "mobile", "safetytest", "RaiwRuntimeSmokeTest.java");
+    fs.mkdirSync(path.dirname(testPath), { recursive: true });
+    const testSource = [
+      "package com.virifixo.mobile.safetytest;",
+      "import androidx.test.ext.junit.runners.AndroidJUnit4;",
+      "import androidx.test.platform.app.InstrumentationRegistry;",
+      "import com.chaquo.python.Python;",
+      "import com.chaquo.python.android.AndroidPlatform;",
+      "import org.junit.Test;",
+      "import org.junit.runner.RunWith;",
+      "import static org.junit.Assert.assertTrue;",
+      "@RunWith(AndroidJUnit4.class)",
+      "public class RaiwRuntimeSmokeTest {",
+      "    @Test public void pythonAndOnnxRuntimeLoadOnDevice() {",
+      "        android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();",
+      "        if (!Python.isStarted()) Python.start(new AndroidPlatform(context));",
+      "        String result = Python.getInstance().getModule(\"raiw_android_bridge\").callAttr(\"runtime_probe\").toString();",
+      "        assertTrue(result, result.contains(\"ok\"));",
+      "    }",
+      "}"
+    ].join("\n");
+    fs.writeFileSync(testPath, testSource);
+  }
 
   const configPath = path.resolve(projectRoot, "..", "capacitor.config.json");
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
