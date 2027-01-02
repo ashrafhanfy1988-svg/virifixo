@@ -208,6 +208,9 @@ test("local audio files can be previewed without implying AI voice or malware an
  assert.match(app,/AI voice cloning \/ synthetic speech detection: NOT TESTED/);
  assert.match(app,/Audio editing \/ splicing analysis: NOT TESTED/);
  assert.match(app,/Speaker identity and audio authenticity: NOT ESTABLISHED/);
+ assert.match(html,/>Choose an image, video or audio file/);
+ assert.match(html,/>Local review: supported JPEG EXIF metadata and C2PA provenance are checked on-device/);
+ assert.match(app,/if\(file\.type\.startsWith\("image\/"\)\|\|file\.type\.startsWith\("video\/"\)\)\{[\s\S]*?c2pa\.analyze\(file\)/);
 });
 test("audio-only report includes audio and AI categories but excludes visual and C2PA checks",()=>{
  assert.match(app,/const audioRelevant=video\|\|localKind==="video"\|\|localKind==="audio"/);
