@@ -47,3 +47,24 @@ test("URL query secrets are never copied into local report evidence",()=>{
  assert.equal(c.privacyMode,"local");
  assert.doesNotMatch(JSON.stringify(c),/do-not-leak/);
 });
+
+
+test("generic QR web REVIEW remains inconclusive without reputation checks",()=>{
+ const c=registry.qrShield("https://example.com/");
+ assert.equal(c.status,"INCONCLUSIVE");
+ assert.match(c.limitations.join(" "),/No DNS/);
+});
+test("unsupported QR content needing review is not reported as no obvious flags",()=>{
+ const c=registry.qrShield("opaque text payload");
+ assert.equal(c.status,"INCONCLUSIVE");
+});
+test("rejected private URL input remains not checked with an explicit reason",()=>{
+ const c=registry.safeLink("http://127.0.0.1/admin");
+ assert.equal(c.status,"NOT_CHECKED");
+ assert.equal(c.failureReason,"URL_INPUT_REJECTED");
+});
+test("unconnected engines carry an explicit machine-readable failure reason",()=>{
+ const c=registry.buildReport().checks.find(x=>x.id==="malware_scan");
+ assert.equal(c.status,"NOT_TESTED");
+ assert.equal(c.failureReason,"ENGINE_NOT_CONNECTED");
+});
