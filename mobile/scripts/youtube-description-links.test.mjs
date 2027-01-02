@@ -62,3 +62,15 @@ test("website and Android use the same local URL-text analysis modules",()=>{
  assert.equal(publicSafe,mobileSafe);
  assert.equal(publicLinks,mobileLinks);
 });
+
+test("keeps the user-facing YouTube report focused on source evidence, not engagement counters",()=>{
+ const app=readFileSync(new URL("../www/app.js",import.meta.url),"utf8");
+ const start=app.indexOf("const y=reportData.youtube");
+ const summaryStart=app.indexOf("const lines=[",start);
+ const summaryEnd=app.indexOf("];",summaryStart);
+ assert.ok(start>=0&&summaryStart>start&&summaryEnd>summaryStart);
+ const summary=app.slice(summaryStart,summaryEnd);
+ assert.doesNotMatch(summary,/Channel ID:|Views:|Likes:|Comments:|Subscribers:|Video count:|Total views:/);
+ const website=readFileSync(new URL("../../public/index.html",import.meta.url),"utf8");
+ assert.match(website,/statistics\\|description/);
+});
