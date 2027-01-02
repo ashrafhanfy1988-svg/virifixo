@@ -80,3 +80,22 @@ test("unexpected SafeLink engine exceptions are errors rather than silently unte
   assert.equal(c.failureReason,"LOCAL_URL_ANALYZER_ERROR");
  }finally{analyzer.analyze=original;}
 });
+
+
+test("unknown SafeLink analyzer verdicts remain inconclusive instead of clean",()=>{
+ const analyzer=require("../www/safelink-analyzer.js");
+ const original=analyzer.analyze;
+ analyzer.analyze=()=>({verdict:"UNRECOGNIZED",message:"unknown",flags:[],limitations:[]});
+ try{
+  const result=registry.safeLink("https://example.com/");
+  assert.equal(result.status,"INCONCLUSIVE");
+ }finally{analyzer.analyze=original;}
+});
+test("SafeLink only reports no obvious flags for an explicit clean local verdict",()=>{
+ const analyzer=require("../www/safelink-analyzer.js");
+ const original=analyzer.analyze;
+ analyzer.analyze=()=>({verdict:"NO_OBVIOUS_FLAGS",message:"No obvious local text flags.",flags:[],limitations:["Text-only"]});
+ try{
+  assert.equal(registry.safeLink("https://example.com/").status,"NO_OBVIOUS_FLAGS");
+ }finally{analyzer.analyze=original;}
+});
