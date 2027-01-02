@@ -18,15 +18,24 @@ assert.match(html, /id="aboutScreen"/);
 assert.match(html, /Strategic partnership, product integration, licensing or acquisition/i);
 assert.match(html, /This is not an investment-funding solicitation/i);
 assert.match(html, /href="safety-center\/"/);
-assert.match(html, /privacy-policy\.html/);
-assert.match(html, /terms-of-service\.html/);
-assert.match(html, /review-guide\.html/);
+assert.match(html, /id="privacyLink"/);
+assert.match(html, /id="termsLink"/);
+assert.match(html, /id="reviewGuideLink"/);
+assert.match(html, /privacy-policy-ar\.html/);
+assert.match(html, /terms-of-service-ar\.html/);
+assert.match(html, /review-guide-ar\.html/);
 assert.doesNotMatch(html, /Source Review\s*\|\s*مراجعة المصادر/);
+assert.doesNotMatch(html, />[^<]*[A-Za-z][^<]*[\u0600-\u06FF][^<]*</, "Visible text nodes must not mix Arabic and English.");
 assert.doesNotMatch(html, /YOUTUBE_API_KEY\s*[:=]/);
 assert.doesNotMatch(html, /AIza[0-9A-Za-z_-]{30,}/);
 
-for (const path of ["privacy-policy.html", "terms-of-service.html", "review-guide.html"]) {
+for (const path of ["privacy-policy.html", "terms-of-service.html", "review-guide.html", "privacy-policy-ar.html", "terms-of-service-ar.html", "review-guide-ar.html"]) {
   assert.ok(existsSync(resolve(root, path)), "Missing website document: " + path);
+}
+for (const path of ["privacy-policy-ar.html", "terms-of-service-ar.html", "review-guide-ar.html"]) {
+  const arabic = readFileSync(resolve(root, path), "utf8");
+  assert.match(arabic, /<html lang="ar" dir="rtl">/, "Arabic page must use RTL document direction: " + path);
+  assert.match(arabic, /href="[^"]+\.html">English<\/a>/, "Arabic page must link to its English version: " + path);
 }
 
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -69,4 +78,4 @@ assert.match(appJs, /NOT SCANNED/);
 assert.match(appJs, /NOT VERIFIED/);
 assert.match(appJs, /NOT CHECKED/);
 
-console.log("Website candidate checks passed: compact Settings-style home, single-language RTL/LTR mode, About/partnership disclosures, policy links, Safety Center asset graph, PDF print fallback, and server-only YouTube API boundary.");
+console.log("Website candidate checks passed: compact Settings-style home, single-language RTL/LTR mode, complete Arabic policy/guide pages, About/partnership disclosures, Safety Center asset graph, PDF print fallback, and server-only YouTube API boundary.");
