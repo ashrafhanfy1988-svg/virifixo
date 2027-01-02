@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `d2595b8476c53b4d0e8d96c3607b4b566cb10774` (report-order test: `bcfee7c07006c26c3d080ef5744d08a8ccbc711b`)
+- Latest implementation commit: `d5bcfe9bea00c8f1ffb81fdec665e9d3ece2c518` (test follow-up: `ab50148e23ec88513b02936ce91c56a1977476ec`)
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -14,7 +14,7 @@
 - Added QR Shield input for decoded QR text and progressive local image decoding using the browser `BarcodeDetector` API when supported. The browser never opens the decoded destination or executes QR actions. Wi-Fi credentials are not echoed in the report. If image decoding is unsupported, the UI clearly directs the user to paste decoded text.
 - Starting any new check (YouTube, image/video, audio, SafeLink or QR) clears the previous report center and resets the prior media inputs/reports, preventing stale cross-module reports.
 - Connected YouTube, image, video, audio, SafeLink and QR reports to one Unified Report center. Starting a new check or editing SafeLink/QR input clears the prior unified report.
-- Standardized report identity and next-action fields across local image, video, audio, SafeLink and QR reports. Each report now starts with an explicit overall result before its report ID and details; the YouTube report headline states public metadata only and safety not verified.
+- Standardized report identity and next-action fields across local image, video, audio, SafeLink and QR reports. Each report now starts with an explicit overall result before its report ID and details; the YouTube report headline states public metadata only and safety not verified, with channel details moved below the headline.
 - Fixed a YouTube report synchronization defect: the unified report snapshot is now refreshed only after the newest YouTube report content is rendered, preventing the previous result from being copied into the report center.
 - QR image decoding is now progressively supported through local `BarcodeDetector` + `createImageBitmap`; no live camera stream is requested.
 - Unified report print uses a print-only view so the selected report can be printed / saved as PDF without printing other workspaces.
@@ -23,8 +23,8 @@
 - Added Arabic equivalents for common local media report statuses and SafeLink findings/limitations; YouTube metadata labels were already bilingual.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53308307170
-- Result: **41 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53308448948
+- Result: **42 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
 ## Explicit limitations / not yet verified
