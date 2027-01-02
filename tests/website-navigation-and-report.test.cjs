@@ -79,3 +79,10 @@ test("QR web URL report uses SafeLink as authoritative verdict and unsupported t
  assert.ok(html.includes('finalVerdict="UNSUPPORTED_TEXT"'));
  assert.ok(html.includes("UNSUPPORTED QR TEXT — NO THREAT CONFIRMED"));
 });
+
+
+test("language toggle updates page title and description as well as RTL/LTR",()=>{
+ assert.ok(html.includes('document.title=currentLang==="ar"'));
+ assert.ok(html.includes('description.content='));
+ assert.ok(html.includes('document.documentElement.dir=currentLang==="ar"?"rtl":"ltr"'));
+});
