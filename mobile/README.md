@@ -27,6 +27,7 @@
 - Five video-frame samples remain available in the local preview screen. Frame thumbnails and verbose file metadata are not included in the evidence report.
 - SHA-256 fingerprinting for files up to 64 MB. Larger files receive an explicit “not calculated” status to avoid excessive on-device memory use.
 - A unified evidence report with report ID, generation time, first-line outcome and next action, expandable evidence details, and explicit NOT TESTED / NOT PERFORMED disclosures.
+- Report snapshots are kept in memory only and are cleared when the app page reloads or closes; YouTube response data is not written to localStorage or sessionStorage.
 - SafeLink local URL-structure review and QR Shield payload review; no destination is opened automatically.
 - QR image decoding uses the browser BarcodeDetector when available and a bundled offline jsQR fallback otherwise; the QR image report also records a SHA-256 fingerprint.
 - Android `ACTION_SEND` text-link reception for shared links, plus explicit Paste buttons. Shared links are only prefilled; no check or link opening occurs automatically.
