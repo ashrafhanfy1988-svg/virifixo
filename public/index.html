@@ -1526,7 +1526,13 @@ function appendReportItem(container, label, value) {
     "NOT VERIFIED — no audio provenance engine ran; the current C2PA module is not used for audio.":"NOT VERIFIED — no audio provenance engine ran; the current C2PA module is not used for audio. | لم يتم التحقق — لم يعمل محرك لمصدر الصوت؛ ولا تُستخدم وحدة C2PA الحالية للصوت.",
     "NOT TESTED":"NOT TESTED | لم يتم الاختبار","NOT VERIFIED":"NOT VERIFIED | لم يتم التحقق",
     "NOT CALCULATED":"NOT CALCULATED | لم يتم الحساب","CALCULATED":"CALCULATED | تم الحساب",
-    "ERROR":"ERROR | خطأ","NOT AVAILABLE":"NOT AVAILABLE | غير متاح"
+    "ERROR":"ERROR | خطأ","NOT AVAILABLE":"NOT AVAILABLE | غير متاح",
+    "INCOMPLETE — AI generation, manipulation, malware and provenance engines were not run.":"INCOMPLETE — AI generation, manipulation, malware and provenance engines were not run. | غير مكتمل — لم تعمل محركات كشف التوليد أو التلاعب أو البرمجيات الضارة أو المصدر.",
+    "INCOMPLETE — video/audio AI detection, malware and provenance were not tested.":"INCOMPLETE — video/audio AI detection, malware and provenance were not tested. | غير مكتمل — لم يتم اختبار كشف الذكاء الاصطناعي للفيديو أو الصوت أو البرمجيات الضارة أو المصدر.",
+    "INCOMPLETE — AI speech, audio manipulation, malware and source were not tested.":"INCOMPLETE — AI speech, audio manipulation, malware and source were not tested. | غير مكتمل — لم يتم اختبار الصوت الاصطناعي أو التلاعب أو البرمجيات الضارة أو المصدر.",
+    "PUBLIC METADATA ONLY — SAFETY NOT VERIFIED":"PUBLIC METADATA ONLY — SAFETY NOT VERIFIED | بيانات عامة فقط — لم يتم التحقق من الأمان",
+    "URL TEXT REVIEW ONLY — NOT PROOF OF SAFETY":"URL TEXT REVIEW ONLY — NOT PROOF OF SAFETY | تحليل نص الرابط فقط — لا يثبت الأمان",
+    "QR CONTENT REVIEW — DESTINATION NOT OPENED":"QR CONTENT REVIEW — DESTINATION NOT OPENED | فحص محتوى QR — لم يتم فتح الوجهة"
   };
   const item = document.createElement("div"); item.className = "item";
   const strong = document.createElement("strong"); strong.textContent = label + ": ";
