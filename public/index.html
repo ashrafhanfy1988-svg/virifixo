@@ -845,7 +845,7 @@ function report(title, data, thumbnailUrl) {
   header.appendChild(heading);
 
   const reportEntries = Object.entries(data).filter(([key]) =>
-    !/^(channel id|video id|duration|views?|view count|likes?|like count|comments?|comment count|subscribers?|subscriber count|video count|total views|description|video description|tags|category|thumbnail url)$/i.test(String(key).trim())
+    !/^(channel id|video id|duration|views?|view count|likes?|like count|comments?|comment count|subscribers?|subscriber count|video count|total views|statistics|description|video description|tags|category|thumbnail url)$/i.test(String(key).trim())
   );
   reportEntries.forEach(([key, value]) => {
     const item = document.createElement("div");
