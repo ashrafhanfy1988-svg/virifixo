@@ -1,0 +1,108 @@
+name: Android Engine Registry Candidate APK
+on:
+  push:
+    branches:
+      - engineering/android-local-engine-registry-2027-01-02
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-engine-registry-build.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK Platform 36
+        run: sdkmanager "platform-tools" "platforms;android-36"
+      - name: Install pinned Capacitor packages
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+      - name: Generate native Android project
+        working-directory: mobile
+        run: npx cap add android
+      - name: Configure Android share intent, privacy defaults and update identity
+        working-directory: mobile
+        run: node scripts/configure-android-native.mjs
+      - name: Bundle local QR decoder
+        working-directory: mobile
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/jsqr/dist/jsQR.js www/vendor/jsQR.js
+          cp node_modules/jsqr/LICENSE www/vendor/jsQR-LICENSE.txt
+      - name: Sync bundled app assets
+        working-directory: mobile
+        run: npx cap sync android
+      - name: Configure persistent VIRIFIXO signing
+        working-directory: mobile
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for key in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!key:-}" ]; then echo "::error::Required persistent signing secret $key is unavailable."; exit 1; fi
+          done
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/virifixo-debug.keystore"
+          chmod 600 "$RUNNER_TEMP/virifixo-debug.keystore"
+          if ! keytool -list -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Persistent signing keystore or alias validation failed."; exit 1
+          fi
+          if ! keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore "$RUNNER_TEMP/virifixo-debug.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -file "$RUNNER_TEMP/virifixo-signing-preflight.csr" >/dev/null 2>&1; then
+            echo "::error::Persistent signing key password validation failed."; exit 1
+          fi
+          rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/virifixo-debug.keystore"
+            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          node scripts/configure-persistent-debug-signing.mjs
+          if [ "$ANDROID_KEY_ALIAS" != "virifixo-upload" ]; then echo "::error::Unexpected signing alias."; exit 1; fi
+      - name: Build candidate APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon --max-workers=2 assembleDebug
+      - name: Verify candidate identity, size and signer
+        working-directory: mobile
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -f "$apk" && test -n "$aapt" && test -n "$apksigner"
+          report="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$report" | grep -F "package: name='com.virifixo.mobile.safetytest'"
+          printf '%s\n' "$report" | grep -F "versionCode='3'"
+          printf '%s\n' "$report" | grep -F "versionName='1.2.0'"
+          size="$(stat -c%s "$apk")"
+          echo "APK size: $size bytes"
+          test "$size" -le 8388608
+          expected="$(keytool -exportcert -alias "$ANDROID_KEY_ALIAS" -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | openssl dgst -sha256 | awk '{print tolower($NF)}')"
+          actual="$("$apksigner" verify --print-certs "$apk" | sed -nE 's/.*SHA-256 digest:[[:space:]]*([[:xdigit:]:]+).*/\1/ip' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          expected="$(printf '%s' "$expected" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test "$expected" = "01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1"
+          test "$actual" = "$expected"
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virifixo-android-engine-registry-candidate
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
