@@ -46,5 +46,5 @@ The number `759531334926` was supplied by the founder in conversation. This repo
 - Read-only page fetches were performed for the public GitHub Pages demo, Render desktop preview, and Render `/health` endpoint.
 - GitHub source files were inspected on `main` and `acquisition/readiness-closeout-2027-01-01`.
 - No YouTube request was submitted because the health endpoint returned 503.
-- No phone, local APK, local ZIP, Render dashboard, Google Cloud console, or private environment variable was accessed in this check.
+- No phone, local APK, local ZIP, Google Cloud console, or private environment-variable values were accessed. Render service metadata, deployment status, environment-variable names only, and non-secret application logs were inspected read-only.
 - No production or external state was changed.
