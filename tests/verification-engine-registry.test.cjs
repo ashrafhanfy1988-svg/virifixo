@@ -154,7 +154,7 @@ test("website audio selection and report handler never upload audio or invoke C2
  const fs=require("node:fs"),path=require("node:path");
  const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
  const start=html.indexOf('$("audioFile").addEventListener("change"');
- const end=html.indexOf('function printAudioVerificationReport()',start);
+ const end=html.indexOf('$("saveAudioPdf").addEventListener',start);
  assert.ok(start>=0&&end>start,"expected the isolated audio workflow");
  const audioFlow=html.slice(start,end);
  assert.doesNotMatch(audioFlow,/fetch\(|FormData|XMLHttpRequest|sendBeacon|VIRIFIXOC2PA/);
