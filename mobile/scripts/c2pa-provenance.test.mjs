@@ -102,4 +102,5 @@ test("late QR image decoding cannot overwrite a newer report",()=>{
  assert.match(security,/await window\.VIRIFIXOHashFile\(file\);if\(runId!==qrImageRunId/);
  assert.match(security,/await decoder\.decodeQrImageFile\(file\);\s*if\(runId!==qrImageRunId/);
  assert.match(security,/finally\{if\(runId===qrImageRunId\)button\.disabled=false;\}/);
+ assert.match(security,/qrImageRunId\+\+;if\(window\.VIRIFIXOClearReportExcept\)window\.VIRIFIXOClearReportExcept\(null\)/);
 });
