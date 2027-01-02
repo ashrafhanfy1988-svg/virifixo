@@ -21,7 +21,13 @@
       const r=deps.safeLink.analyze(url);
       const status=r.verdict==="HIGH_RISK"?"RISK_INDICATORS":r.verdict==="REVIEW"?"RISK_INDICATORS":"NO_OBVIOUS_FLAGS";
       return result("url_phishing","url",status,r.message,{hostname:r.hostname||null,indicatorScore:r.score,indicators:r.flags||[]},r.limitations||[]);
-    }catch(e){return result("url_phishing","url","ERROR","The local URL analyzer failed; no security conclusion was issued.",{},["No external request was made."],"local","LOCAL_URL_ANALYZER_ERROR");}
+    }catch(e){
+      const message=String(e&&e.message||"");
+      const rejected=/no longer than|Invalid URL|Only HTTP and HTTPS|Local, private, or special-purpose|embedded credentials/i.test(message);
+      return rejected
+        ?result("url_phishing","url","NOT_CHECKED","The URL was rejected by local input validation; no destination was contacted.",{},["No external request was made."],"local","URL_INPUT_REJECTED")
+        :result("url_phishing","url","ERROR","The local URL analyzer failed; no security conclusion was issued.",{},["No external request was made."],"local","LOCAL_URL_ANALYZER_ERROR");
+    }
   }
   function qrShield(payload){
     if(typeof payload!=="string"||!payload.trim())return result("qr_payload","qr","NOT_CHECKED","No decoded QR payload was supplied.");
