@@ -68,7 +68,7 @@ function renderReport(){
   :hasRisk?tr("WARNING — review the risk indicators before opening or sharing.","تحذير — راجع مؤشرات الخطر قبل الفتح أو المشاركة.")
   :youtubeVideoOnly?tr("PUBLIC VIDEO METADATA ONLY — SAFETY AND AUTHENTICITY NOT VERIFIED","بيانات فيديو عامة فقط — الأمان والأصالة غير متحقق منهما")
   :youtubeChannelOnly?tr("PUBLIC CHANNEL DETAILS ONLY — ACCOUNT OWNERSHIP NOT VERIFIED","بيانات القناة العامة فقط — ملكية الحساب غير متحقق منها")
-  :mediaOnly?tr("FILE REVIEW ONLY — VIRUS AND AI SCANS NOT PERFORMED","مراجعة ملف فقط — لم يُفحص ضد الفيروسات أو التلاعب بالذكاء الاصطناعي")
+  :mediaOnly?(reportData.mediaKind==="image"&&reportData.aiImage?.performed?tr("FILE REVIEW + AI IMAGE SCREENING — MALWARE AND FULL AUTHENTICITY NOT VERIFIED","مراجعة الملف + فحص مؤشرات AI للصورة — لم يتم التحقق من البرمجيات الضارة أو الأصالة الكاملة"):reportData.mediaKind==="video"&&reportData.aiVideo?.performed?tr("FILE REVIEW + VIDEO-FRAME AI SCREENING — MALWARE AND DEEPFAKE NOT VERIFIED","مراجعة الملف + فحص إطارات الفيديو بالذكاء الاصطناعي — لم يتم التحقق من البرمجيات الضارة أو التزييف العميق"):tr("FILE REVIEW ONLY — AI SCREENING NOT PERFORMED","مراجعة الملف فقط — لم يتم فحص AI"))
   :limitedUrlClear?tr("NO OBVIOUS URL FLAGS — LIMITED CHECK ONLY","لم تظهر مؤشرات واضحة في الرابط — فحص محدود فقط")
   :tr("LIMITED REVIEW — see the findings below","مراجعة محدودة — راجع النتائج أدناه");
  next.textContent=!hasChecks?tr("Choose the item you want to check, then run its analysis.","اختر العنصر الذي تريد فحصه ثم ابدأ التحليل.")
@@ -77,7 +77,7 @@ function renderReport(){
   :hasRisk?tr("Pause before opening or sharing. Review the exact indicators and verify the source independently.","توقف قبل الفتح أو المشاركة. راجع المؤشرات المحددة وتحقق من المصدر بشكل مستقل.")
   :youtubeVideoOnly?tr("The report identifies public publisher details only. It does not scan the video or link for malware, or detect AI edits.","يعرض التقرير بيانات الناشر العامة فقط. لا يفحص الفيديو أو الرابط ضد البرمجيات الضارة ولا يكشف تعديلات الذكاء الاصطناعي.")
   :youtubeChannelOnly?tr("Public channel fields do not verify account ownership, account security, or the identity of the original creator.","بيانات القناة العامة لا تثبت ملكية الحساب أو أمانه أو هوية صانع المحتوى الأصلي.")
-  :mediaOnly?tr("File metadata and SHA-256 do not prove a file is safe or original. No antivirus or AI-manipulation detector ran.","البيانات الوصفية وبصمة SHA-256 لا تثبتان أن الملف آمن أو أصلي. لم يعمل فحص مضاد فيروسات أو كاشف تلاعب بالذكاء الاصطناعي.")
+  :mediaOnly?(reportData.mediaKind==="image"&&reportData.aiImage?.performed?tr("Detectra screened this still image locally for AI-generation signals. This is not proof of authenticity. No antivirus scan or full forensic analysis was performed.","فحص Detectra هذه الصورة محلياً بحثاً عن مؤشرات التوليد بالذكاء الاصطناعي. هذه ليست دليلاً على الأصالة. لم يتم تشغيل مضاد فيروسات أو تحليل جنائي شامل."):reportData.mediaKind==="video"&&reportData.aiVideo?.performed?tr("Detectra screened sampled video frames only. It is not a dedicated deepfake detector and audio was not analyzed. No antivirus scan or full authenticity check was performed.","فحص Detectra إطارات مختارة من الفيديو فقط. ليس كاشفاً متخصصاً للتزييف العميق ولم يتم تحليل الصوت. لم يتم تشغيل مضاد فيروسات أو فحص الأصالة بالكامل."):tr("File metadata and SHA-256 do not prove a file is safe or original. No antivirus or AI screening was performed.","البيانات الوصفية وبصمة SHA-256 لا تثبتان أن الملف آمن أو أصلي. لم يتم تشغيل مضاد فيروسات أو فحص AI."))
   :limitedUrlClear?tr("Only limited URL/QR text patterns were reviewed. No antivirus scan or destination reputation check was performed.","تمت مراجعة أنماط نص الرابط أو QR المحدودة فقط. لم يُنفذ فحص فيروسات أو فحص لسمعة وجهة الرابط.")
   :tr("Open the findings below to see what was actually checked and what remains unknown.","افتح النتائج أدناه لمعرفة ما تم فحصه فعلياً وما لا يزال غير معروف.");
  summary.append(outcome);
@@ -730,42 +730,14 @@ function readJpegExif(buffer){
  }
  return ["No readable JPEG EXIF segment found."];
 }
-async function waitForVideoEvent(video,successEvent,errorMessage,timeoutMs=10000,trigger=()=>{}){
- await new Promise((resolve,reject)=>{
-  let timer;const cleanup=()=>{clearTimeout(timer);video.removeEventListener(successEvent,done);video.removeEventListener("error",fail);};
-  const done=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error(errorMessage));};
-  video.addEventListener(successEvent,done,{once:true});video.addEventListener("error",fail,{once:true});
-  timer=setTimeout(()=>{cleanup();reject(new Error("Video processing timed out. Try a shorter or supported video."));},timeoutMs);
-  try{trigger();}catch(error){cleanup();reject(error);}
- });
-}
-async function sampleVideoFrames(video){
- const wrap=document.getElementById("videoFrames"),grid=document.getElementById("frameGrid");grid.replaceChildren();wrap.hidden=false;
- if(video.readyState<1)await waitForVideoEvent(video,"loadedmetadata","Video metadata could not be read.");
- if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error("Video duration is unavailable.");
- if(!video.videoWidth||!video.videoHeight)throw new Error("Video dimensions are unavailable or unsupported.");
- const times=[1,2,3,4,5].map(n=>video.duration*n/6);
- try{
-  for(let i=0;i<times.length;i++){
-   await waitForVideoEvent(video,"seeked","Could not seek this video frame.",10000,()=>{video.currentTime=times[i];});
-   const canvas=document.createElement("canvas");canvas.width=Math.min(video.videoWidth,480);canvas.height=Math.max(1,Math.round(video.videoHeight*(canvas.width/video.videoWidth)));
-   const context=canvas.getContext("2d");if(!context)throw new Error("Video frame canvas is unavailable.");
-   context.drawImage(video,0,0,canvas.width,canvas.height);
-   const tile=document.createElement("div"),img=document.createElement("img");img.className="preview";img.src=canvas.toDataURL("image/jpeg",0.75);img.alt="Video frame "+(i+1);
-   const caption=document.createElement("small");caption.textContent="Frame "+(i+1)+" — "+times[i].toFixed(2)+" s";tile.append(img,caption);grid.appendChild(tile);
-  }
- }finally{
-  try{video.currentTime=0;}catch{}
- }
-}
 let selectedMediaFile=null;
 const mediaPicker=document.getElementById("mediaFile");
 const analyzeButton=document.getElementById("analyzeMedia");
 const mediaInfo=document.getElementById("mediaInfo");
 mediaPicker.addEventListener("change",()=>{
  clearReportExcept(null);selectedMediaFile=mediaPicker.files?.[0]||null;reportData.media=null;reportData.mediaKind=null;renderReport();
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
  analyzeButton.disabled=!selectedMediaFile;
  if(!selectedMediaFile){mediaInfo.textContent="No file selected.";return;}
@@ -776,8 +748,8 @@ analyzeButton.addEventListener("click",async()=>{
  clearReportExcept("media");beginReport();reportData.media=null;reportData.c2pa=null;reportData.aiImage=null;reportData.aiVideo=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
- const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
- preview.replaceChildren();exif.hidden=true;exif.textContent="";frames.hidden=true;document.getElementById("frameGrid").replaceChildren();
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ preview.replaceChildren();exif.hidden=true;exif.textContent="";
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}objectUrl=URL.createObjectURL(file);
  mediaInfo.textContent=tr("Reviewing the selected file locally…","جارٍ مراجعة الملف المحدد محلياً…");
  let shaLine="SHA-256: NOT AVAILABLE";
@@ -883,13 +855,12 @@ analyzeButton.addEventListener("click",async()=>{
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
-   await sampleVideoFrames(video);
    reportData.media=[
     "Result: Local video preview completed.",
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
-    "Video frame samples: five local preview samples; "+(reportData.aiVideo?.performed?"Detectra screened "+reportData.aiVideo.framesSampled+" additional frames.":"AI frame screening was not performed.")+" Thumbnails are not included in this report.",
+    "Video review: local playback preview only; "+(reportData.aiVideo?.performed?"Detectra screened "+reportData.aiVideo.framesSampled+" sampled frames.":"AI frame screening was not performed.")+" No frame thumbnails are generated or included.",
     "Malware scan: NOT PERFORMED.",
     "Audio analysis: NOT PERFORMED.",
     "AI-generation / manipulation analysis: "+(reportData.aiVideo?.performed?"Detectra image classifier screened sampled frames only; not a dedicated face-deepfake detector.":"NOT PERFORMED."),
