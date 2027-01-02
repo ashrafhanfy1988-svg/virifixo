@@ -51,6 +51,8 @@ assert.match(appJs, /const isCurrent=\(\)=>runId===mediaRunId&&reportData\.meta\
 assert.match(appJs, /youtubeRequestId\+\+/);
 assert.match(appJs, /VIRIFIXOCancelQrImageCheck/);
 assert.match(appJs, /AI-generated video \/ visual manipulation detection: NOT ANALYZED/);
+assert.match(appJs, /No validated AI-video or deepfake detector ran/);
+assert.match(appJs, /No validated AI-image detector ran/);
 assert.match(appJs, /AI-generated image detection: NOT ANALYZED/);
 assert.match(appJs, /item\.dir="auto"/);
 assert.match(appJs, /Open full evidence report/);
