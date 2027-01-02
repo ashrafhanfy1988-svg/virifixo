@@ -81,7 +81,11 @@ test("YouTube result panel hides raw IDs, engagement counters, duration and full
  const end=app.indexOf("// No provider is trusted by default",start);
  assert.ok(start>=0&&end>start);
  const panel=app.slice(start,end);
- for(const forbidden of ['add(tr("Channel ID"','add(tr("Video ID"','add(tr("Views"','add(tr("Likes"','add(tr("Comments"','add(tr("Duration"','add(tr("Subscribers"','add(tr("Total views"')])assert.equal(panel.includes(forbidden),false);
+ const forbidden=[
+  'add(tr("Channel ID"','add(tr("Video ID"','add(tr("Views"','add(tr("Likes"',
+  'add(tr("Comments"','add(tr("Duration"','add(tr("Subscribers"','add(tr("Total views"'
+ ];
+ for(const entry of forbidden)assert.equal(panel.includes(entry),false);
  assert.equal(panel.includes("description.textContent=data.description"),false);
  assert.equal(panel.includes("createElement(\"details\")"),false);
  assert.match(panel,/Description links reviewed/);
