@@ -421,57 +421,59 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div class="section-intro">
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
     <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
-    <p>VIRIFIXO combines initial review tools with an organized interface for examining source and file information, with a roadmap for more advanced media verification solutions. | يجمع VIRIFIXO بين أدوات فحص أولية وواجهة منظمة لمراجعة بيانات المصادر والملفات.</p>
+    <p>VIRIFIXO combines public-source review, local media inspection, embedded C2PA provenance checks, and optional on-device AI screening. Every result is labeled by the check actually performed and its limitations. | يجمع VIRIFIXO مراجعة المصادر العامة وفحص الوسائط محلياً وبيانات مصدر C2PA المضمنة والفحص الاختياري لمؤشرات AI على الجهاز. وتُعرض كل نتيجة مع الفحص المنفذ فعلياً وحدوده.</p>
   </div>
   <div class="feature-grid">
     <article class="feature-card"><div class="symbol">🔎</div><h3>Source Review | مراجعة المصادر</h3><p>Submit YouTube channel or video URLs and review data returned by the verification server when available. | إدخال روابط قنوات وفيديوهات YouTube واستعراض البيانات التي يعيدها خادم الفحص عند توافره.</p></article>
-    <article class="feature-card"><div class="symbol">🖼️</div><h3>File Analysis | تحليل الملفات</h3><p>Preview image and video files locally in the browser and read available image EXIF metadata. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح، وقراءة بيانات EXIF المتاحة للصور.</p></article>
-    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Frame Extraction | استخراج إطارات الفيديو</h3><p>Extract visual samples from a video to support human review and frame comparison. | استخراج عينات مرئية من الفيديو لتسهيل المراجعة البشرية ومقارنة محتوى اللقطات.</p></article>
+    <article class="feature-card"><div class="symbol">🖼️</div><h3>File Analysis | تحليل الملفات</h3><p>Inspect local JPEG/PNG EXIF and embedded C2PA provenance, with optional Detectra v3 AI-image screening. Media files are not uploaded. | فحص بيانات EXIF وسجلات C2PA المضمنة في صور JPEG/PNG، مع فحص اختياري لمؤشرات AI بواسطة Detectra v3. لا يتم رفع ملفات الوسائط.</p></article>
+    <article class="feature-card"><div class="symbol">🎞️</div><h3>Video Frame Extraction | استخراج إطارات الفيديو</h3><p>Preview five video frames for human review and optionally screen eight sampled frames with an image AI model. This is not a dedicated face-deepfake detector. | معاينة خمس لقطات للمراجعة البشرية، مع فحص اختياري لثمانية إطارات بنموذج صور AI. هذا ليس كاشفاً متخصصاً لتزييف الوجوه في الفيديو.</p></article>
   </div>
   <div class="section-intro" id="roadmap" style="margin-top:38px">
     <span class="eyebrow">PRODUCT STATUS & ROADMAP</span>
     <h2>From Current Demo to Future Roadmap | من النسخة التجريبية إلى الرؤية المستقبلية</h2>
-    <p>This section distinguishes currently available demo features from proposed future capabilities. | نعرض هنا ما توفره الصفحة الحالية بشكل منفصل عن الخصائص المقترحة للتطوير.</p>
+    <p>This candidate preview separates implemented checks from capabilities that still require dedicated engines and validation. | تفصل هذه النسخة المرشحة بين الفحوص المنفذة والقدرات التي لا تزال تحتاج إلى محركات متخصصة واختبارات.</p>
   </div>
   <div class="roadmap">
     <article class="roadmap-card current">
-      <span class="tag">Available in Current Demo | متاح في النسخة التجريبية الحالية</span>
-      <h3>VIRIFIXO 5.5 · Current Demo Engine | محرك النسخة التجريبية الحالية</h3>
+      <span class="tag">Available in This Candidate Preview | متاح في هذه النسخة المرشحة</span>
+      <h3>VIRIFIXO 6.0 · Candidate Verification Engine | محرك التحقق المرشح</h3>
       <ul>
         <li>Submit a YouTube channel or video URL to <bdi>/api/verify</bdi> and receive returned data when the server is configured and available. | إرسال رابط قناة أو فيديو YouTube إلى نقطة الخدمة واستقبال البيانات إذا كان الخادم مهيأً ويعمل.</li>
-        <li>Preview image and video files locally in the browser. | معاينة ملفات الصور والفيديو محلياً داخل المتصفح.</li>
-        <li>Read available image EXIF metadata, including camera, date, and location fields when present. | قراءة بيانات EXIF المتاحة في الصور، بما فيها بيانات الكاميرا والتاريخ والموقع عند وجودها.</li>
-        <li>Extract five sample video frames for visual review. | استخراج خمس عينات إطارات من الفيديو للمراجعة البصرية.</li>
+        <li>Inspect JPEG/PNG EXIF and embedded C2PA provenance locally; a valid manifest does not by itself establish signer trust. | فحص EXIF وبيانات C2PA المضمنة محلياً؛ صلاحية البيان لا تثبت وحدها موثوقية الموقّع.</li>
+        <li>Optionally run Detectra v3 AI-image screening on-device after explicit first-use approval to download the approximately 43.7 MB model; its score is an indicator, not proof. | تشغيل فحص Detectra v3 الاختياري لمؤشرات AI على الجهاز بعد الموافقة لأول مرة على تنزيل النموذج بحجم يقارب 43.7 ميجابايت؛ الدرجة مؤشر وليست إثباتاً.</li>
+        <li>Optionally screen eight video frames with the image model; this is not a dedicated face-deepfake detector and does not analyze audio. | فحص اختياري لثمانية إطارات فيديو بنموذج الصور؛ ليس كاشفاً متخصصاً لتزييف الوجوه ولا يحلل الصوت.</li>
+        <li>Review YouTube description URLs with local text heuristics only; no DNS, reputation, destination, or antivirus scan is performed. | مراجعة روابط وصف YouTube بمؤشرات نصية محلية فقط؛ لا يتم فحص DNS أو السمعة أو الوجهة أو الفيروسات.</li>
+        <li>No full antivirus/malware engine, dedicated video deepfake engine, or AI-audio detector is included in this candidate. | لا يتضمن هذا الإصدار محركاً كاملاً لمكافحة الفيروسات أو التزييف العميق للفيديو أو كشف الصوت الاصطناعي.</li>
       </ul>
     </article>
     <article class="roadmap-card future">
       <span class="tag">Proposed Future Development | رؤية تطويرية مقترحة</span>
       <h3>VIRIFIXO · Future Roadmap</h3>
       <ul>
-        <li>Integrate AI techniques to identify potential image and video manipulation indicators. | دمج تقنيات الذكاء الاصطناعي لرصد مؤشرات التلاعب بالصور والفيديو.</li>
+        <li>Develop dedicated face-deepfake and temporal video analysis, multilingual AI-audio detection, and broader image-manipulation models with independent validation. | تطوير محركات متخصصة لتزييف الوجوه والتحليل الزمني للفيديو وكشف الصوت الاصطناعي متعدد اللغات ونماذج أوسع لتلاعب الصور مع تحقق مستقل.</li>
         <li>Conduct deeper metadata, source, temporal, and geographic-context analysis when supporting evidence is available. | تحليل أعمق للبيانات الوصفية ومؤشرات المصدر والسياق الزمني والجغرافي عند توافر الأدلة.</li>
-        <li>Analyze frames and clips and produce structured verification reports. | تحليل الإطارات والمقاطع وإنتاج تقارير تحقق منظمة.</li>
+        <li>Add privacy-preserving malware scanning, URL reputation and redirect intelligence, QR protection, and enterprise verification APIs. | إضافة فحص برمجيات ضارة يحافظ على الخصوصية وسمعة الروابط والتحويلات وحماية QR وواجهات تحقق مؤسسية.</li>
         <li>Provide APIs and tailored integrations for media organizations and professional users. | واجهات API وتكاملات مخصصة للمؤسسات الإعلامية والجهات المهنية.</li>
       </ul>
     </article>
   </div>
   <div class="section-intro" id="business-model" style="margin-top:38px">
     <span class="eyebrow">INVESTMENT & PARTNERSHIP</span>
-    <h2>Investment & Partnership Opportunities | فرص الاستثمار والشراكة</h2>
-    <p>VIRIFIXO seeks technical, media, and investment collaboration to develop the product, test it, and expand its use. | يستهدف المشروع بناء تعاون تقني وإعلامي واستثماري لتطوير المنتج واختباره وتوسيع نطاق استخدامه.</p>
+    <h2>Strategic Partnership & Acquisition | الشراكة الاستراتيجية والاستحواذ</h2>
+    <p>VIRIFIXO is open to strategic technology partnerships, media validation, licensing, and acquisition discussions under clearly defined intellectual-property and founder-compensation terms. | يرحب VIRIFIXO بالشراكات التقنية الاستراتيجية والتحقق الإعلامي والترخيص ومناقشات الاستحواذ، وفق شروط واضحة للملكية الفكرية وتعويض المؤسس.</p>
   </div>
   <div class="feature-grid">
     <article class="feature-card"><div class="symbol">🤝</div><h3>Technology Partnership | شراكة تقنية</h3><p>Joint development of the technical infrastructure and verification services under a defined scope and IP agreement. | تطوير مشترك للبنية التقنية وخدمات التحليل والتحقق، وفق نطاق عمل وحقوق ملكية محددة.</p></article>
     <article class="feature-card"><div class="symbol">📡</div><h3>Media Partnership | شراكة إعلامية</h3><p>Testing with newsrooms and journalism teams to identify practical workflow needs. | تجربة الأدوات مع غرف الأخبار والفرق الصحفية، وجمع الملاحظات لتحديد احتياجات الاستخدام الفعلية.</p></article>
-    <article class="feature-card"><div class="symbol">📈</div><h3>Investment &amp; Growth | استثمار وتوسع</h3><p>Exploring funding and commercial growth opportunities based on product testing and market feedback. | بحث فرص التمويل والتوسع التجاري وبناء منتج مؤسسي قابل للتطوير وفق نتائج الاختبار والسوق.</p></article>
+    <article class="feature-card"><div class="symbol">📈</div><h3>Strategic Acquisition &amp; Licensing | استحواذ وترخيص استراتيجي</h3><p>Exploring strategic licensing, integration, and acquisition pathways based on verified product capability and market needs. | بحث مسارات الترخيص والتكامل والاستحواذ الاستراتيجي بناءً على قدرات المنتج المثبتة واحتياجات السوق.</p></article>
   </div>
   <div class="revenue-wrap">
     <table class="revenue">
-      <thead><tr><th>Proposed Service | الخدمة المقترحة</th><th>Revenue Model | نموذج الإيراد</th></tr></thead>
+      <thead><tr><th>Proposed Commercial Model | النموذج التجاري المقترح</th><th>Revenue Model | نموذج الإيراد</th></tr></thead>
       <tbody>
-        <tr><td>Individual Use | الاستخدام الفردي</td><td>Monthly and annual subscriptions | اشتراكات شهرية وسنوية</td></tr>
-        <tr><td>Media Organizations | المؤسسات الإعلامية</td><td>Enterprise licenses | تراخيص مؤسسية</td></tr>
-        <tr><td>Advanced Verification Services | خدمات التحقق المتقدمة</td><td>Usage-based fees | رسوم حسب الاستخدام</td></tr>
+        <tr><td>Individual Use | الاستخدام الفردي</td><td>Individual and enterprise licensing | تراخيص فردية ومؤسسية</td></tr>
+        <tr><td>Media Organizations | المؤسسات الإعلامية</td><td>Strategic integration and acquisition | تكامل واستحواذ استراتيجي</td></tr>
+        <tr><td>Advanced Verification Services | خدمات التحقق المتقدمة</td><td>Usage-based verification services | خدمات تحقق برسوم حسب الاستخدام</td></tr>
         <tr><td>API Integration | التكامل التقني API</td><td>Contracts and licenses | عقود وتراخيص</td></tr>
         <tr><td>Specialized Reports | التقارير المتخصصة</td><td>Per-service fees | رسوم مقابل الخدمة</td></tr>
         <tr><td>Custom Solutions | الحلول المخصصة</td><td>Development and operation contracts | عقود تطوير وتشغيل</td></tr>
@@ -534,11 +536,10 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     style="display:block;width:100%;min-height:52px;margin:14px 0;background:#1677e8;color:#fff;font-size:17px;font-weight:bold;border:2px solid #79b6ff;border-radius:10px">
     Select an image to enable analysis | اختر صورة لتفعيل التحليل
   </button>
-  <p class="muted" id="fileSelectionHelp">Choose an image to review supported EXIF metadata and create a local report, or a video to create a local metadata report and preview it. | اختر صورة لمراجعة بيانات EXIF المدعومة وإنشاء تقرير محلي، أو فيديو لإنشاء تقرير بيانات محلي ومعاينته.</p>
+  <p class="muted" id="fileSelectionHelp">Choose a JPEG/PNG image for EXIF, C2PA and optional Detectra AI screening, or a video for local metadata and optional screening of eight sampled frames. The media stays on this device. | اختر صورة JPEG/PNG لفحص EXIF وC2PA وفحص Detectra الاختياري، أو فيديو للبيانات المحلية والفحص الاختياري لثمانية إطارات. تبقى الوسائط على هذا الجهاز.</p>
 
   <p class="muted">
-    Files are previewed and their basic information is analyzed locally in your browser. | تتم معاينة الملفات وتحليل بياناتها الأساسية محلياً داخل المتصفح.
-    This page does not upload the selected file to the server. | لا يتم رفع الملف إلى الخادم بواسطة هذه الصفحة.
+    Selected media is analyzed locally in your browser and is not uploaded to VIRIFIXO. The optional AI model and verifier runtime may be downloaded from public repositories; the AI model download requires first-use approval. | تُحلل الوسائط المحددة محلياً في المتصفح ولا تُرفع إلى VIRIFIXO. قد يتم تنزيل نموذج AI الاختياري وبيئة التحقق من مستودعات عامة؛ ويتطلب تنزيل نموذج AI موافقة أول مرة.
   </p>
 
   <div id="fileInfo" class="status">
@@ -553,7 +554,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <div id="frameSection" class="hidden">
     <h3>🎞️ Video Frame Extraction | استخراج إطارات الفيديو</h3>
     <p class="muted">
-      Extract visual samples from the video for human review. | استخراج عينات مرئية من الفيديو للمراجعة البشرية.
+      Extract five preview frames for human review. These thumbnails are not included in the verification report; the optional AI check separately screens eight frames. | استخراج خمس لقطات للمعاينة البشرية. لا تُدرج الصور المصغرة في تقرير التحقق؛ ويفحص AI الاختياري ثمانية إطارات بصورة مستقلة.
     </p>
     <div id="frames" class="frame-grid"></div>
     <button id="captureFrames" class="secondary" type="button">
