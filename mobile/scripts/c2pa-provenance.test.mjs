@@ -96,3 +96,9 @@ test("report does not imply public Facebook or phone searches were performed",()
  assert.ok(app.includes('Public Facebook page/profile: ')&&app.includes('NOT LOOKED UP IN THIS CHECK'));
  assert.ok(app.includes('Public business/contact phone: ')&&app.includes('NOT LOOKED UP IN THIS CHECK'));
 });
+
+
+test("explicit signer trust failure overrides a contradictory Trusted summary state",()=>{
+ const result=internals.summarizeManifestStore({validation_state:"Trusted",manifests:{active:{}},validation_results:{activeManifest:{failure:[{code:"signingCredential.untrusted"}]}}});
+ assert.equal(result.status,"MANIFEST_PRESENT_UNTRUSTED");
+});
