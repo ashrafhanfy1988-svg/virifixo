@@ -4,6 +4,32 @@
   const SUPPORTED_MIME_TYPES=new Set(["image/jpeg","image/png","image/webp","video/mp4","video/quicktime"]);
   let sdkPromise=null;
 
+  function extractManifestEvidence(store){
+    const manifests=store&&store.manifests&&typeof store.manifests==="object"?store.manifests:{};
+    const activeId=store&&(store.active_manifest||store.activeManifest)||"";
+    const active=activeId&&manifests[activeId]&&typeof manifests[activeId]==="object"?manifests[activeId]:null;
+    if(!active)return {activeManifest:activeId?String(activeId).slice(0,160):null};
+    const signature=active.signature_info||active.signatureInfo||{};
+    const assertions=Array.isArray(active.assertions)?active.assertions:[];
+    const actionsAssertion=assertions.find(item=>item&&(item.label==="c2pa.actions"||item.label==="stds.schema-org.CreativeWork"));
+    const actionData=actionsAssertion&&actionsAssertion.data;
+    const actions=actionData&&Array.isArray(actionData.actions)?actionData.actions:[];
+    const actionSummary=actions.slice(0,8).map(item=>{
+      if(!item||typeof item!=="object")return null;
+      const action=typeof item.action==="string"?item.action:"";
+      const software=item.softwareAgent&&typeof item.softwareAgent==="object"?(item.softwareAgent.name||item.softwareAgent.value||""):"";
+      const when=typeof item.when==="string"?item.when:"";
+      return {action:action.slice(0,120),softwareAgent:String(software).slice(0,120),when:when.slice(0,64)};
+    }).filter(Boolean);
+    return {
+      activeManifest:String(activeId).slice(0,160),
+      manifestTitle:typeof active.title==="string"?active.title.slice(0,200):null,
+      claimGenerator:typeof active.claim_generator==="string"?active.claim_generator.slice(0,200):null,
+      signature:{algorithm:typeof signature.alg==="string"?signature.alg.slice(0,40):null,issuer:typeof signature.issuer==="string"?signature.issuer.slice(0,300):null,signedAt:typeof signature.time==="string"?signature.time.slice(0,64):null},
+      actions:actionSummary
+    };
+  }
+
   function summarizeManifestStore(store){
     if(!store)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA manifest store was returned for this file.",evidence:{manifestCount:0},limitations:["No manifest store is not proof of authenticity, originality or absence of AI manipulation."]};
     const state=store.validation_state||store.validationState||null;
@@ -14,12 +40,13 @@
     const trustFailure=failureCodes.some(code=>/signingCredential\.(untrusted|expired|revoked)/i.test(code));
     const nonTrustFailure=failureCodes.some(code=>!/signingCredential\.(untrusted|expired|revoked)/i.test(code));
     const manifestCount=store.manifests&&typeof store.manifests==="object"?Object.keys(store.manifests).length:0;
+    const manifestEvidence=extractManifestEvidence(store);
     if(manifestCount===0)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA Content Credentials manifest was found in this file.",evidence:{validationState:state||"UNAVAILABLE",manifestCount},limitations:["No manifest found does not prove authenticity, originality or absence of AI manipulation."]};
-    if(state==="Invalid"||nonTrustFailure)return {status:"MANIFEST_INVALID",summary:"C2PA validation reported manifest or cryptographic integrity failures.",evidence:{validationState:state||"Invalid",manifestCount,failureCodes},limitations:["A failed C2PA validation is a provenance warning; it does not by itself identify who modified the file."]};
-    if(trustFailure)return {status:"MANIFEST_PRESENT_UNTRUSTED",summary:"C2PA manifest integrity checks passed, but its signing credential is not trusted or is no longer valid.",evidence:{validationState:state||"Valid",manifestCount,failureCodes},limitations:["Signer trust depends on the configured trust list and certificate status."]};
-    if(state==="Trusted")return {status:"MANIFEST_TRUSTED",summary:"C2PA manifest passed validation and chains to a configured trusted signer.",evidence:{validationState:state,manifestCount},limitations:["A trusted provenance signature does not prove that the depicted scene is factually true or that the media contains no AI-generated elements."]};
+    if(state==="Invalid"||nonTrustFailure)return {status:"MANIFEST_INVALID",summary:"C2PA validation reported manifest or cryptographic integrity failures.",evidence:{validationState:state||"Invalid",manifestCount,failureCodes,...manifestEvidence},limitations:["A failed C2PA validation is a provenance warning; it does not by itself identify who modified the file."]};
+    if(trustFailure)return {status:"MANIFEST_PRESENT_UNTRUSTED",summary:"C2PA manifest integrity checks passed, but its signing credential is not trusted or is no longer valid.",evidence:{validationState:state||"Valid",manifestCount,failureCodes,...manifestEvidence},limitations:["Signer trust depends on the configured trust list and certificate status."]};
+    if(state==="Trusted")return {status:"MANIFEST_TRUSTED",summary:"C2PA manifest passed validation and chains to a configured trusted signer.",evidence:{validationState:state,manifestCount,...manifestEvidence},limitations:["A trusted provenance signature does not prove that the depicted scene is factually true or that the media contains no AI-generated elements."]};
     if(state==="Valid")return {status:"MANIFEST_VALID_TRUST_UNCHECKED",summary:"C2PA manifest found; cryptographic integrity checks passed. Signer trust was intentionally not checked.",evidence:{validationState:state,manifestCount},limitations:["No online trust-list, certificate revocation or OCSP lookup was performed.","A valid C2PA manifest does not prove that the depicted scene is true or that AI was not used."]};
-    return {status:"MANIFEST_PRESENT_UNVERIFIED",summary:"C2PA manifest found, but the SDK did not provide a conclusive validation state.",evidence:{validationState:state||"UNAVAILABLE",manifestCount,failureCodes},limitations:["The manifest was found, but a verified integrity or signer-trust conclusion is unavailable."]};
+    return {status:"MANIFEST_PRESENT_UNVERIFIED",summary:"C2PA manifest found, but the SDK did not provide a conclusive validation state.",evidence:{validationState:state||"UNAVAILABLE",manifestCount,failureCodes,...manifestEvidence},limitations:["The manifest was found, but a verified integrity or signer-trust conclusion is unavailable."]};
   }
 
   async function loadSdk(){
@@ -69,5 +96,5 @@
   }
   if(root.addEventListener)root.addEventListener("pagehide",dispose);
   root.VIRIFIXOC2PA=Object.freeze({analyze,dispose,maxFileBytes:MAX_FILE_BYTES,supportedMimeTypes:Object.freeze([...SUPPORTED_MIME_TYPES])});
-  root.VIRIFIXOC2PAInternals=Object.freeze({summarizeManifestStore,MAX_FILE_BYTES,SUPPORTED_MIME_TYPES:[...SUPPORTED_MIME_TYPES]});
+  root.VIRIFIXOC2PAInternals=Object.freeze({summarizeManifestStore,extractManifestEvidence,MAX_FILE_BYTES,SUPPORTED_MIME_TYPES:[...SUPPORTED_MIME_TYPES]});
 })(typeof window!=="undefined"?window:globalThis);
