@@ -48,3 +48,17 @@ The number `759531334926` was supplied by the founder in conversation. This repo
 - No YouTube video or channel verification request was submitted; the health endpoint recovered, but this review did not exercise `/api/verify`.
 - No phone, local APK, local ZIP, Google Cloud console, or private environment-variable values were accessed. Render service metadata, deployment status, environment-variable names only, and non-secret application logs were inspected read-only.
 - No production or external state was changed.
+
+
+## Addendum — Android 1.2.3 / C2PA candidate recheck (2 January 2027)
+
+A later read-only GitHub recheck found a newer, separate Android candidate:
+
+- Draft PR #149: https://github.com/ashrafhanfy1988-svg/virifixo/pull/149, branch `integration/c2pa-android-1.2.3-2027-01-02`, based on `fix/report-user-questions-2027-01-01`; it remains open/draft and is not merged to main.
+- Android CI run #1220 completed successfully (2 January 2027). It built Android **1.2.3 / versionCode 6**, recorded APK size **8,645,982 bytes**, and passed the persistent signing-certificate comparison. The CI run uploaded an internal debug artifact; the artifact is temporary and expires 9 January 2027.
+- Candidate APK SHA-256 recorded in PR #149: `93224f77e7b0a7bb9047504587023fdbdc4ad0a0487f9da4bd6018be65444d5a`.
+- The local C2PA reader is experimental. A separate browser-runtime workflow tested four official fixtures (no manifest, valid JPEG manifest/signature integrity, invalid signature, valid MP4 manifest/signature integrity) and reported expected outcomes. Remote manifest fetching, OCSP lookups and signer-trust checks are disabled. This is manifest-integrity evidence, not proof of creator identity or scene truth, and not an AI detector or malware scanner.
+- The founder reports that Samsung Galaxy A16 tests on installed **1.2.0 / versionCode 3** are complete, including navigation, report isolation, SafeLink, QR Shield, YouTube and local image/video workflows. This is founder-reported acceptance for 1.2.0, not independent device acceptance for 1.2.3.
+- 1.2.3 physical-device installation/performance, Arabic/English review, C2PA on-device behavior, and PDF Save/reopen acceptance remain pending. Do not replace the working 1.2.0 installation until the 1.2.3 signer identity is independently matched on-device and the founder approves.
+
+This addendum supersedes earlier statements in this report that Android 1.2.3 / Code 6 had not yet reached a successful CI build. It does not change the production/main release status or the YouTube API boundary.
