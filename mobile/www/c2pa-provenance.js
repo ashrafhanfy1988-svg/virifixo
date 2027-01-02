@@ -5,7 +5,8 @@
   let sdkPromise=null;
 
   function summarizeManifestStore(store){
-    const state=store&&(store.validation_state||store.validationState)||null;
+    if(!store)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA manifest store was returned for this file.",evidence:{manifestCount:0},limitations:["No manifest store is not proof of authenticity, originality or absence of AI manipulation."]};
+    const state=store.validation_state||store.validationState||null;
     const activeResults=store&&(store.validation_results||store.validationResults);
     const failures=activeResults&&activeResults.activeManifest&&Array.isArray(activeResults.activeManifest.failure)?activeResults.activeManifest.failure:[];
     const legacy=store&&Array.isArray(store.validation_status)?store.validation_status:[];
