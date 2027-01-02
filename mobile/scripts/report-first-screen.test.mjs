@@ -194,3 +194,18 @@ test("website YouTube report suppresses raw IDs, counts, duration and full descr
  assert.match(website,/video description\|tags\|category\|thumbnail url/);
  assert.doesNotMatch(website,/Object\.entries\(data\)\.forEach/);
 });
+
+test("first result distinguishes Detectra screening from antivirus and full authenticity checks", () => {
+  assert.match(app, /FILE REVIEW \\+ AI IMAGE SCREENING — MALWARE AND FULL AUTHENTICITY NOT VERIFIED/);
+  assert.match(app, /FILE REVIEW \\+ VIDEO-FRAME AI SCREENING — MALWARE AND DEEPFAKE NOT VERIFIED/);
+  assert.match(app, /Detectra screened this still image locally for AI-generation signals/);
+  assert.match(app, /Detectra screened sampled video frames only/);
+  assert.match(app, /No antivirus scan or full authenticity check was performed/);
+});
+
+test("video-frame thumbnails and the old five-frame preview panel are absent", () => {
+  assert.doesNotMatch(app, /sampleVideoFrames|videoFrames|frameGrid/);
+  assert.doesNotMatch(html, /id="videoFrames"|id="frameGrid"|Video frame samples/);
+  assert.doesNotMatch(website, /Preview five video frames|five local preview samples/);
+  assert.match(website, /no frame thumbnails are generated or displayed/);
+});
