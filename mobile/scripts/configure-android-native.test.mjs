@@ -90,6 +90,10 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /shareText/);
   assert.match(once, /saveText/);
   assert.match(once, /printReport/);
+  assert.match(once, /public void printReport\(String title, String html, String reportId\)/);
+  assert.match(once, /openVIRIFIXOPdfSave\(title, html, reportId\)/);
+  assert.match(once, /private void notifyVIRIFIXOReportResult\(String action, boolean success, String message, String reportId\)/);
+  assert.match(once, /A PDF export is already in progress/);
   assert.match(once, /ACTION_CREATE_DOCUMENT/);
   assert.match(once, /createPrintDocumentAdapter/);
   assert.match(once, /PrintManager/);
