@@ -3,7 +3,7 @@
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
-const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,safeLink:null,qr:null,qrImage:null,meta:null};
+const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,c2pa:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
  const now=new Date(),iso=now.toISOString(),stamp=iso.replace(/[-:TZ.]/g,"").slice(0,14);
@@ -37,7 +37,7 @@ window.VIRIFIXOHashFile=sha256File;
 // Report snapshots remain in memory only and are cleared when the app page reloads or closes.
 function clearReportExcept(keep){
  const keepKeys=new Set(Array.isArray(keep)?keep:[keep]);
- for(const key of ["youtube","youtubeError","media","mediaKind","safeLink","qr","qrImage"]){
+ for(const key of ["youtube","youtubeError","media","mediaKind","c2pa","safeLink","qr","qrImage"]){
   if(!keepKeys.has(key))reportData[key]=null;
  }
  reportData.meta=null;
@@ -46,14 +46,14 @@ window.VIRIFIXOClearReportExcept=clearReportExcept;
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");
  details.replaceChildren();summary.replaceChildren();
- const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.safeLink||reportData.qr||reportData.qrImage);
+ const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.c2pa||reportData.safeLink||reportData.qr||reportData.qrImage);
  if(hasChecks&&reportData.meta&&!reportData.meta.reportCreatedAt)completeReport(reportData.meta.scanCompletedAt||reportData.youtube?.checkedAt||reportData.youtubeError?.checkedAt);
  const verdictLines=window.VIRIFIXOReportVerdicts.collect(reportData.safeLink,reportData.qr);
  const unsupportedQrText=!reportData.safeLink&&Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*UNKNOWN_TEXT$/i.test(String(line)));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return (value==="REVIEW"&&!unsupportedQrText)||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";});
  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
- const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
+ const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.c2pa&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
  let coreResultDetails=[];
  const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
@@ -115,7 +115,9 @@ function renderReport(){
     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
   const aiItem=!imageVideoRelevant
    ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
-   :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No validated AI-media detector ran. AI-generated content, deepfakes, compositing, and visual edits were not assessed.","لم يعمل أي كاشف معتمد لمحتوى الذكاء الاصطناعي. لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق أو تركيب المشاهد أو التعديلات البصرية.")};
+   :reportData.c2pa?.aiDeclared
+    ?{state:tr("AI ORIGIN DECLARED IN C2PA","تم التصريح بأصل مولد بالذكاء الاصطناعي في C2PA"),detail:tr("The embedded C2PA provenance record declares trainedAlgorithmicMedia. This is a signed provenance claim, not an independent AI-image detector or proof that every edit is disclosed.","يصرح سجل مصدر C2PA المضمن بأن المحتوى مولد بخوارزمية مدربة. هذا تصريح ضمن سجل المصدر، وليس كاشفاً مستقلاً للذكاء الاصطناعي ولا دليلاً على الإفصاح عن كل تعديل.")}
+    :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("C2PA credentials do not independently detect AI content. No validated visual AI/deepfake detector ran; absence of an AI declaration does not prove human origin.","بيانات C2PA لا تكشف المحتوى الاصطناعي بصورة مستقلة. لم يعمل كاشف مرئي معتمد للذكاء الاصطناعي أو التزييف العميق؛ وغياب التصريح لا يثبت أن المحتوى بشري.")};
   const intrusionItem={state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("VIRIFIXO did not inspect your device, accounts, sessions, or network for intrusion, and cannot identify a hacker from a YouTube video URL.","لم يفحص VIRIFIXO جهازك أو حساباتك أو جلسات الدخول أو شبكتك لاكتشاف الاختراق، ولا يمكنه تحديد هوية مخترق من رابط فيديو YouTube.")};
   const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:mediaOnly?tr("No antivirus or malware engine scanned this selected file.","لم يفحص أي محرك مضاد للفيروسات أو البرمجيات الضارة هذا الملف المحدد."):tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
   const linkItem=hasUrlReview
@@ -747,7 +749,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- clearReportExcept("media");beginReport();reportData.media=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
+ clearReportExcept("media");beginReport();reportData.media=null;reportData.c2pa=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo"),frames=document.getElementById("videoFrames");
@@ -758,6 +760,23 @@ analyzeButton.addEventListener("click",async()=>{
  try{
   const hashed=await sha256File(file);
   shaLine=hashed.ok?"SHA-256: "+hashed.hash:"SHA-256: NOT CALCULATED — "+hashed.reason;
+  let c2paEvidence=["C2PA provenance: NOT PERFORMED."];
+  if(file.type.startsWith("image/")&&["image/jpeg","image/png"].includes(file.type)){
+   const c2paEngine=window.VIRIFIXOC2PA;
+   reportData.c2pa=c2paEngine?await c2paEngine.inspect(file):{status:"ENGINE_NOT_LOADED",performed:false};
+   const c=reportData.c2pa;
+   c2paEvidence=["C2PA engine: @contentauth/c2pa-web 0.17.5","C2PA status: "+(c.status||"UNKNOWN"),"C2PA scope: local embedded JPEG/PNG manifest only; no file upload; trust lookups disabled."];
+   if(c.manifestFound){
+    c2paEvidence.push("C2PA validation state: "+c.status,"C2PA claim generator: "+(c.claimGenerator||"NOT PROVIDED"),"C2PA signature issuer: "+(c.signature?.issuer||"NOT PROVIDED"),"C2PA signature time: "+(c.signature?.time||"NOT PROVIDED"),"C2PA AI source declaration: "+(c.aiDeclared?"TRAINED_ALGORITHMIC_MEDIA DECLARED":"NO AI SOURCE DECLARATION FOUND — THIS DOES NOT PROVE HUMAN ORIGIN"),"C2PA digital source types: "+(c.digitalSourceTypes||[]).join(", "),"C2PA actions: "+(c.actions||[]).map(a=>a.action).filter(Boolean).join(", "),"C2PA ingredients: "+(c.ingredients||[]).map(i=>i.title).filter(Boolean).join(", "));
+    for(const item of c.validationStatus||[])c2paEvidence.push("C2PA validation: "+item.code+" — "+(item.success===false?"FAILED":item.success===true?"PASSED":"STATUS UNKNOWN")+(item.explanation?" — "+item.explanation:""));
+   }else c2paEvidence.push("C2PA note: "+(c.status==="NO_EMBEDDED_CREDENTIALS"?"No embedded C2PA manifest was found; this does not prove the file is original.":c.error||"No C2PA manifest could be verified."));
+  }else if(file.type.startsWith("video/")){
+   reportData.c2pa={status:"VIDEO_NOT_SUPPORTED_IN_THIS_BUILD",performed:false};
+   c2paEvidence=["C2PA provenance: NOT PERFORMED — video C2PA parsing is not included in this build."];
+  }else{
+   reportData.c2pa={status:"UNSUPPORTED_FORMAT",performed:false};
+   c2paEvidence=["C2PA provenance: NOT PERFORMED — only JPEG and PNG are supported in this build."];
+  }
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
@@ -774,7 +793,8 @@ analyzeButton.addEventListener("click",async()=>{
      "EXIF date/time is device-supplied metadata and was not independently verified as the original capture date.",
     "Malware scan: NOT PERFORMED.",
     "AI-generation / manipulation analysis: NOT TESTED.",
-    "Authenticity: NOT ESTABLISHED."
+    "Authenticity: NOT ESTABLISHED.",
+    ...c2paEvidence
    ];
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
@@ -789,7 +809,8 @@ analyzeButton.addEventListener("click",async()=>{
     "Malware scan: NOT PERFORMED.",
     "Audio analysis: NOT PERFORMED.",
     "AI-generation / manipulation analysis: NOT TESTED.",
-    "Authenticity: NOT ESTABLISHED."
+    "Authenticity: NOT ESTABLISHED.",
+    ...c2paEvidence
    ];
    mediaInfo.textContent=tr("Video preview and five local frame samples completed. No file was uploaded.","اكتملت معاينة الفيديو واستخراج خمس عينات محلية. لم يتم رفع الملف.");
   }else{
