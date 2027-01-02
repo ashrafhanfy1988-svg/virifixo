@@ -29,14 +29,13 @@
 - App label: `VIRIFIXO`
 - Engineering version: `1.2.3`
 - Version code: `6`
-- The latest successful build at code commit `022ef637f9a2ee23236050c8c9d36cc4ceea0391` measured 8,652,125 bytes and includes the local C2PA SDK, worker, WASM, QR decoder, verification registry, local audio preview/report and DEX.
+- The latest successful build at code commit `1334344538c7107565e6cfe95bd01275268cabc3` measured 8,652,125 bytes and includes the local C2PA SDK, worker, WASM, QR decoder, verification registry, local audio preview/report and DEX.
 - APK SHA-256: `39f294bea95aabda947908ca7d7ccc54fcfb3bb757f956192d57b6d83882f47f`.
 - CI verified package identity, versionCode 6 / versionName 1.2.3, and that the APK signer certificate matched the configured persistent keystore certificate.
-- The latest artifact includes fail-closed SafeLink mapping for unknown verdicts, C2PA embedded provenance evidence/timestamps, and audio-only preview/report. CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293791833 completed successfully; physical-device installation and acceptance remain outstanding.
+- The latest artifact includes fail-closed SafeLink mapping for unknown verdicts, C2PA embedded provenance evidence/timestamps, and audio-only preview/report. CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53295383182 completed successfully with 136/136 Android regression tests; physical-device installation and acceptance remain outstanding.
 
 ## Release gates still open
 1. Install and test the latest engineering APK on the Samsung Galaxy A16, including C2PA sample files, QR, SafeLink, audio playback/report, report isolation, Arabic/English and PDF output.
-2. Install and exercise that APK on the Samsung Galaxy A16; check C2PA sample files, QR, SafeLink, report isolation, Arabic/English and PDF output.
 3. Run the latest website branch in a real browser and inspect image/video report, print/PDF and report isolation. Android audio preview/report still needs physical-device codec and PDF acceptance.
 4. Add validated, locally runnable antivirus and AI image/video/audio engines only when their provenance, model licensing, privacy and accuracy can be substantiated.
 5. Run independent false-positive / false-negative benchmark sets before describing any AI detector as validated.
