@@ -1,0 +1,22 @@
+name: VIRIFIXO Verification Report Contract
+on:
+  push:
+    branches:
+      - engineering/real-engine-integration-2027-01-02
+    paths:
+      - "public/verification-engine-registry.js"
+      - "public/safelink-analyzer.js"
+      - "public/qr-shield.js"
+      - "tests/verification-engine-registry.test.cjs"
+      - ".github/workflows/verification-report-contract.yml"
+  workflow_dispatch:
+jobs:
+  report-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Run verification report contract tests
+        run: node --test tests/verification-engine-registry.test.cjs
