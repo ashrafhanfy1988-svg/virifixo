@@ -1005,8 +1005,6 @@ function bytes(size) {
 
 function clearYoutubeReportForNewCheck(){
   clearReportCenter();
-  if(typeof cancelYoutubeRequest==="function")cancelYoutubeRequest();
-  if(typeof resetYoutubePlayer==="function")resetYoutubePlayer();
   if($("youtubeUrl"))$("youtubeUrl").value="";
   youtubeReportCreatedAt=null;
   $("result").style.display="none";
