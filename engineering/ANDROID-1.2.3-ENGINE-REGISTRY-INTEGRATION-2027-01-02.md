@@ -71,3 +71,12 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - The report now distinguishes an absent **embedded** C2PA manifest from a claim that no remote manifest exists. Remote manifest fetching remains disabled for privacy.
 - The status is `NO_EMBEDDED_MANIFEST_FOUND`; the user-facing explanation explicitly says remote manifest fetching was disabled and that absence of embedded provenance does not prove authenticity or absence of AI.
 - Added regression coverage for this distinction.
+
+
+## Local audio preview and report — 2 January 2027
+- The local media picker now accepts audio files in addition to images and videos.
+- Android prepares a local audio player, calculates the same bounded local SHA-256 fingerprint where available, and creates an audio-specific report.
+- The audio report explicitly states that AI-generated speech / voice cloning, audio edits or splicing, antivirus scanning, speaker identity and audio authenticity were not tested or established.
+- Audio is excluded from the current C2PA engine; the C2PA reader continues to run only for supported image/video inputs. No audio file is uploaded.
+- The first-result summary now marks the audio category as NOT ANALYZED and AI audio as NOT VERIFIED, and hides the visual-only category for an audio-only check.
+- This is a preview/reporting capability only, not an audio detection engine. Device codec playback, large-file behavior, report isolation and PDF output remain to be tested on the Samsung Galaxy A16.
