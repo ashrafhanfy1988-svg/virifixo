@@ -50,6 +50,41 @@ try{
     if(result.status!==sample.expected)failed=true;
     if(result.evidence?.fileSizeBytes!==inspected.selectedFileSizeBytes)throw new Error("C2PA evidence size does not match the exact fixture bytes for "+sample.name);
   }
+  const race=await page.evaluate(async()=>{
+    const original=window.VIRIFIXOC2PA;
+    let resolveAnalysis,signalStarted;
+    const started=new Promise(resolve=>{signalStarted=resolve;});
+    window.VIRIFIXOC2PA={...original,analyze:()=>new Promise(resolve=>{resolveAnalysis=resolve;signalStarted();})};
+    document.querySelector('[data-go="media"]').click();
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([new Uint8Array([0,0,0,0])],"race.mp4",{type:"video/mp4"}));
+    const picker=document.getElementById("mediaFile");
+    picker.files=transfer.files;
+    picker.dispatchEvent(new Event("change",{bubbles:true}));
+    document.getElementById("analyzeMedia").click();
+    await started;
+    const oldReportId=window.VIRIFIXOReportData.meta.id;
+    window.VIRIFIXOClearReportExcept("youtube");
+    window.VIRIFIXOReportData.youtube={type:"channel",title:"New-check isolation fixture"};
+    window.VIRIFIXOReportData.meta={id:"VF-NEW-CHECK-FIXTURE",scanStartedAt:new Date().toISOString(),scanCompletedAt:null,reportCreatedAt:null};
+    resolveAnalysis({status:"NO_MANIFEST_FOUND",summary:"Delayed stale fixture result.",evidence:{fileSizeBytes:4}});
+    await new Promise(resolve=>setTimeout(resolve,100));
+    const state={
+      oldReportId,
+      currentReportId:window.VIRIFIXOReportData.meta&&window.VIRIFIXOReportData.meta.id,
+      youtubePreserved:window.VIRIFIXOReportData.youtube?.title==="New-check isolation fixture",
+      mediaCleared:window.VIRIFIXOReportData.media===null,
+      c2paCleared:window.VIRIFIXOReportData.c2pa===null,
+      reportScreenStayedHidden:document.getElementById("report").hidden
+    };
+    window.VIRIFIXOC2PA=original;
+    return state;
+  });
+  if(race.currentReportId!=="VF-NEW-CHECK-FIXTURE"||!race.youtubePreserved||!race.mediaCleared||!race.c2paCleared||!race.reportScreenStayedHidden){
+    throw new Error("A delayed media/C2PA result modified or navigated over a newer report: "+JSON.stringify(race));
+  }
+  console.log(JSON.stringify({test:"stale media report isolation",result:"PASS",...race}));
+
   if(failed)throw new Error("One or more real C2PA sample results did not match the expected outcome.");
   console.log("PASS: all four official C2PA samples, including MP4 video, returned their expected outcomes using the packaged browser SDK.");
 }finally{
