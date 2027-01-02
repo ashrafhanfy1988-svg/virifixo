@@ -94,6 +94,7 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /openVIRIFIXOPdfSave\(title, html, reportId\)/);
   assert.match(once, /private void notifyVIRIFIXOReportResult\(String action, boolean success, String message, String reportId\)/);
   assert.match(once, /A PDF export is already in progress/);
+  assert.match(once, /virifixoPdfWebView != null \|\| virifixoPdfPrintJob != null/);
   assert.match(once, /JSONObject\.quote\(reportId == null/);
   assert.match(once, /ACTION_CREATE_DOCUMENT/);
   assert.match(once, /createPrintDocumentAdapter/);
