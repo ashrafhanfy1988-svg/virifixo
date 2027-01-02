@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install pinned open-source CPU detector
-        run: python -m pip install --upgrade pip && python -m pip install "raiw-source-classify==0.13.2"
+        run: python -m pip install --upgrade pip && python -m pip install "raiw-source-classify==0.13.2" "remove-ai-watermarks[source-classify]>=0.64.0" "huggingface_hub>=0.26.0" "pyarrow>=17.0.0"
       - name: Download public test fixtures only
         run: |
           mkdir -p fixtures
@@ -30,8 +30,6 @@ jobs:
           python -c "import json; d=json.load(open('raiw-weights.json')); assert d['sha256']=='ea7cae972b4bd300653692a9a2ace5a88e6bd896a473c2424bf70cfdf2d53a77'; assert d['pickle_free'] is True"
       - name: Run local CPU inference on public fixtures
         run: python engineering/ai-image-candidate-smoke.py
-      - name: Install public benchmark data readers
-        run: python -m pip install "huggingface_hub>=0.26.0" "pyarrow>=17.0.0"
       - name: Download pinned 578-image benchmark runner
         run: |
           curl -fL "https://raw.githubusercontent.com/wiltodelta/raiw-source-classify/0d2f458ab8a3ad74137893b11b3979380317ca0f/benchmark.py" -o benchmark.py
