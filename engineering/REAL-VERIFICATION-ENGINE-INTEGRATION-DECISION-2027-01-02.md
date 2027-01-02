@@ -111,3 +111,12 @@ The overall recommendation is risk-based and conservative. A high-confidence con
 4. Validate the optional PhishTank consent flow in an isolated API test environment.
 5. Continue malware-engine feasibility without bundling the current ClamAV build.
 6. Start AI detector benchmarking as a separate, evidence-driven workstream.
+
+
+## Privacy-preserving phishing reputation path (new research)
+- Do not use the PhishTank per-URL `/checkurl/` API for submitted user links unless the user separately authorizes it; that API transmits the submitted URL to PhishTank.
+- Preferred alternative to evaluate: download PhishTank's verified-online CSV/JSON database on an explicit database-update action, then perform exact URL/hash matching locally on the user's device. The database files are documented as updated hourly; app-key registration permits more frequent/unlimited HEAD ETag checks, while unauthenticated downloads are limited to a few per day.
+- This approach sends no user-submitted URL to PhishTank; only a request for the public database is made. It still requires clear disclosure that the app contacts PhishTank to refresh threat data.
+- PhishTank states that its data/API are free and that commercial and non-commercial API use is permitted. Verify the current Terms of Use, feed format/size, CORS or Android download behavior, and attribution before shipping.
+- Sources: https://phishtank.net/developer_info.php ; https://phishtank.org/faq.php ; https://phishtank.org/api_info.php
+- Status: research candidate only. No feed has been downloaded, no app key has been registered, and no external URL lookup has been enabled.
