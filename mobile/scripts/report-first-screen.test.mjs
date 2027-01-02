@@ -187,6 +187,6 @@ test("report names publisher, public Facebook page, and publicly listed phone se
   assert.match(app, /Publisher \/ public account name:/);
   assert.match(app, /Public Facebook page\/profile:/);
   assert.match(app, /Public business\/contact phone:/);
-  assert.match(app, /NOT FOUND OR NOT VERIFIED/);
+  assert.match(app, /NOT LOOKED UP IN THIS CHECK/);
   assert.match(app, /PUBLISHER \/ PUBLIC FACEBOOK \/ PHONE/);
 });
