@@ -80,3 +80,11 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - Audio is excluded from the current C2PA engine; the C2PA reader continues to run only for supported image/video inputs. No audio file is uploaded.
 - The first-result summary now marks the audio category as NOT ANALYZED and AI audio as NOT VERIFIED, and hides the visual-only category for an audio-only check.
 - This is a preview/reporting capability only, not an audio detection engine. Device codec playback, large-file behavior, report isolation and PDF output remain to be tested on the Samsung Galaxy A16.
+
+
+## C2PA report evidence enrichment — 2 January 2027
+- The local C2PA report now includes a separate check-completion timestamp.
+- When an active manifest is present, bounded embedded evidence is exposed: active manifest ID, manifest title, claim generator, signature algorithm/issuer/time, and up to eight C2PA action claims. Each is labelled as embedded metadata or an embedded claim; signer identity and action claims are not described as independently verified facts.
+- Report and PDF fields use text nodes / escaped report text, with explicit length caps on untrusted embedded strings.
+- An absent local manifest is now labelled `NO_EMBEDDED_MANIFEST_FOUND`; the report explicitly says remote manifest fetching was disabled. It does not claim that no remote manifest exists or that the media is original.
+- C2PA extraction tests cover active manifest evidence, truncation, action-claim bounds, signer trust failure precedence, legacy `validation_status` shape, timestamp and PDF escaping.
