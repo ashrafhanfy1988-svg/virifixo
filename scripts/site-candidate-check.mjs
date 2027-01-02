@@ -62,10 +62,10 @@ for (const src of scripts) {
 assert.doesNotMatch(appJs, /YOUTUBE_API_KEY\s*[:=]/);
 assert.doesNotMatch(appJs, /AIza[0-9A-Za-z_-]{30,}/);
 assert.doesNotMatch(appJs, /localStorage|sessionStorage|REPORT_STORAGE_KEY|persistYoutubeReport/);
-assert.match(appJs, /Publisher \\/ public account name:/);
-assert.match(appJs, /Public Facebook page\\/profile:/);
-assert.match(appJs, /Public business\\/contact phone:/);
+assert.ok(appJs.includes("Publisher / public account name:"));
+assert.ok(appJs.includes("Public Facebook page/profile:"));
+assert.ok(appJs.includes("Public business/contact phone:"));
 assert.match(appJs, /NOT FOUND OR NOT VERIFIED/);
-assert.match(appJs, /PUBLISHER \\/ PUBLIC FACEBOOK \\/ PHONE/);
+assert.ok(appJs.includes("PUBLISHER / PUBLIC FACEBOOK / PHONE"));
 
 console.log("Website candidate checks passed: language mode, local policy links, Safety Center asset graph, JavaScript syntax, PDF print fallback, and server-only YouTube API boundary.");
