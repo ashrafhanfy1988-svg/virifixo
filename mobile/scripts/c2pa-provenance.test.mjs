@@ -60,6 +60,17 @@ test("the media report presents C2PA separately and keeps malware and AI checks 
  assert.match(html,/src="c2pa-provenance.js" defer/);
  assert.match(html,/src="c2pa-provenance.js" defer[\s\S]*src="app.js" defer/);
 });
+test("C2PA report text and PDF document follow the selected Arabic or English language",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.match(app,/function c2paExportStatusLabel\(status\)/);
+ assert.match(app,/function c2paExportLimitation\(value\)/);
+ assert.match(app,/tr\("C2PA SOURCE PROVENANCE","بيانات مصدر C2PA"\)/);
+ assert.match(app,/tr\("Status: ","الحالة: "\)\+c2paExportStatusLabel\(status\)/);
+ assert.match(app,/tr\("Limitation: ","قيد: "\)\+c2paExportLimitation\(limitation\)/);
+ assert.match(app,/documentLanguage=lang==="ar"\?"ar":"en"/);
+ assert.match(app,/documentDirection=lang==="ar"\?"rtl":"ltr"/);
+ assert.match(app,/printReport\(tr\("VIRIFIXO Evidence Report","تقرير أدلة VIRIFIXO"\)/);
+});
 test("Android build bundles the pinned C2PA SDK, worker and WASM locally",()=>{
  const pkg=JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
  const script=fs.readFileSync(path.join(root,"scripts/bundle-c2pa.mjs"),"utf8");
