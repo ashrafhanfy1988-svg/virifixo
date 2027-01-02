@@ -102,3 +102,38 @@ test("explicit signer trust failure overrides a contradictory Trusted summary st
  const result=internals.summarizeManifestStore({validation_state:"Trusted",manifests:{active:{}},validation_results:{activeManifest:{failure:[{code:"signingCredential.untrusted"}]}}});
  assert.equal(result.status,"MANIFEST_PRESENT_UNTRUSTED");
 });
+
+
+test("C2PA report extracts bounded active-manifest, signer and action evidence",()=>{
+ const evidence=internals.extractManifestEvidence({
+  active_manifest:"urn:uuid:active",
+  manifests:{"urn:uuid:active":{
+   title:"Camera capture",
+   claim_generator:"CameraApp/2.0",
+   signature_info:{alg:"Es256",issuer:"Example Camera CA",time:"2027-01-01T10:00:00Z"},
+   assertions:[{label:"c2pa.actions",data:{actions:[{action:"c2pa.created",softwareAgent:{name:"CameraApp"},when:"2027-01-01T10:00:00Z"}]}}]
+  }}
+ });
+ assert.equal(evidence.activeManifest,"urn:uuid:active");
+ assert.equal(evidence.claimGenerator,"CameraApp/2.0");
+ assert.equal(evidence.signature.issuer,"Example Camera CA");
+ assert.equal(evidence.actions[0].action,"c2pa.created");
+});
+test("C2PA evidence does not expose arbitrary full manifest contents",()=>{
+ const evidence=internals.extractManifestEvidence({active_manifest:"active",manifests:{active:{
+  title:"T".repeat(500),claim_generator:"G".repeat(500),
+  signature_info:{issuer:"I".repeat(500)},
+  assertions:[{label:"c2pa.actions",data:{actions:Array.from({length:20},(_,i)=>({action:"action-"+i}))}}]
+ }}});
+ assert.equal(evidence.manifestTitle.length,200);
+ assert.equal(evidence.claimGenerator.length,200);
+ assert.equal(evidence.signature.issuer.length,300);
+ assert.equal(evidence.actions.length,8);
+});
+test("C2PA embedded provenance claims appear in both report details and PDF export",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.match(app,/function c2paEvidenceLines\(evidence\)/);
+ assert.match(app,/Embedded signature metadata \(signer identity not independently verified\)/);
+ assert.match(app,/Embedded provenance action \(claim, not independently verified\)/);
+ assert.equal((app.match(/lines\.push\(\.\.\.c2paEvidenceLines\(evidence\)\)/g)||[]).length,2);
+});
