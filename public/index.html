@@ -670,6 +670,7 @@ function clearYoutubeReport() {
 
 function clearLocalMediaReport() {
   window.VIRIFIXOC2PAResult = null;
+  window.VIRIFIXODetectraResult = null;
   $("imageResult").style.display = "none";
   $("imageSecuritySummary").replaceChildren();
   $("imageReportPreview").replaceChildren();
@@ -778,6 +779,16 @@ function renderSecuritySummary(containerId, kind, isChannel = false) {
     } else if (c2pa.status === "NO_EMBEDDED_CREDENTIALS") {
       rows[6] = ["SOURCE / PUBLISHER | المصدر والناشر", "NO EMBEDDED C2PA CREDENTIALS FOUND | لم يتم العثور على بيانات C2PA مضمنة", "No embedded C2PA manifest was found. This does not prove that the image is original or human-created. | لم يتم العثور على بيان C2PA مضمن. هذا لا يثبت أن الصورة أصلية أو بشرية المصدر."];
     }
+  }
+  if (kind === "image" && window.VIRIFIXODetectraResult?.performed) {
+    const ai = window.VIRIFIXODetectraResult;
+    const score = Number.isFinite(ai.probability) ? (ai.probability * 100).toFixed(1) + "%" : "N/A";
+    const c2paNote = window.VIRIFIXOC2PAResult?.aiDeclared ? " C2PA also declares AI origin. | كما يصرح C2PA بأصل AI." : "";
+    rows[1] = ai.status === "AI_LIKELY_MODEL_SIGNAL"
+      ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "AI-LIKELY MODEL SIGNAL — " + score + " | مؤشر نموذج يرجح AI — " + score, "Detectra v3 score at threshold 0.65. This is a screening signal, not proof. | درجة Detectra v3 عند عتبة 0.65. هذه إشارة فحص وليست إثباتاً." + c2paNote]
+      : ai.status === "NO_STRONG_AI_SIGNAL"
+       ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "NO STRONG AI SIGNAL — " + score + " | لا توجد إشارة AI قوية — " + score, "Score below threshold does not prove human origin or authenticity. | الدرجة الأقل من العتبة لا تثبت الأصل البشري أو الأصالة." + c2paNote]
+       : ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "INCONCLUSIVE — " + score + " | نتيجة غير حاسمة — " + score, "The model score is in the inconclusive band; additional evidence or human review is needed. | درجة النموذج غير حاسمة؛ يلزم دليل إضافي أو مراجعة بشرية." + c2paNote];
   }
   for (const [labelText, stateText, detailText] of rows) {
     const card = document.createElement("article");
@@ -1213,7 +1224,7 @@ async function analyzeExif(file) {
 }
 
 // إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = null) {
+function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = null, aiImage = null) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1226,6 +1237,7 @@ function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = nul
   renderSecuritySummary("imageSecuritySummary", "image");
   const exif = imageExifData || {};
   const c = c2pa || {};
+  const ai = aiImage || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
   const reportData = {
     "File Name | اسم الملف": file.name,
@@ -1243,7 +1255,15 @@ function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = nul
     "C2PA Digital Source Types | أنواع المصدر الرقمي": (c?.digitalSourceTypes || []).join(", ") || "NOT PROVIDED | غير متوفر",
     "C2PA Ingredients | المكونات المصدرية": (c?.ingredients || []).join(", ") || "NONE RETURNED | لم يتم الإرجاع",
     "C2PA Validation Findings | نتائج التحقق": (c?.validationStatus || []).map(item => item.code + " — " + (item.success === false ? "FAILED" : item.success === true ? "PASSED" : "UNKNOWN")).join(" | ") || "NONE RETURNED | لم يتم الإرجاع",
-    "C2PA Scope | نطاق فحص C2PA": "Local embedded JPEG/PNG manifest only; remote manifests and trust lookups disabled; image not uploaded. | بيان مضمن محلياً لصور JPEG/PNG فقط؛ تم تعطيل البيانات البعيدة وفحوص الثقة؛ لم يتم رفع الصورة."
+    "C2PA Scope | نطاق فحص C2PA": "Local embedded JPEG/PNG manifest only; remote manifests and trust lookups disabled; image not uploaded. | بيان مضمن محلياً لصور JPEG/PNG فقط؛ تم تعطيل البيانات البعيدة وفحوص الثقة؛ لم يتم رفع الصورة.",
+    "AI Image Screening | فحص الصورة بالذكاء الاصطناعي": ai.status || "NOT PERFORMED | لم يتم الفحص",
+    "AI Model | نموذج AI": ai.engine || "Detectra v3 (not run) | لم يعمل",
+    "AI Model Probability | احتمال النموذج": Number.isFinite(ai.probability) ? (ai.probability * 100).toFixed(1) + "%" : "NOT AVAILABLE | غير متاح",
+    "AI Decision Threshold | عتبة القرار": Number.isFinite(ai.threshold) ? ai.threshold : "0.65",
+    "AI Model SHA-256 Verified | التحقق من بصمة النموذج": ai.modelSha256Verified ? "YES | نعم" : ai.performed ? "NO | لا" : "NOT RUN | لم يعمل",
+    "AI Processing | معالجة AI": ai.processing || "NOT PERFORMED | لم يتم الفحص",
+    "AI Upload | رفع الصورة": ai.uploadPerformed === false ? "NO — ON DEVICE ONLY | لا — على الجهاز فقط" : "NOT CONFIRMED | غير مؤكد",
+    "AI Screening Limitations | حدود فحص AI": ai.limitations || ai.error || "No AI image inference was performed. | لم يتم إجراء استدلال AI للصورة."
   };
   Object.entries(reportData).concat(Object.entries(exif)).forEach(([key, value]) => {
     const item = document.createElement("div"); item.className = "item";
@@ -1319,7 +1339,34 @@ $("analyzeImage").addEventListener("click", async () => {
       c2paResult = {status:"UNSUPPORTED_FORMAT",performed:false};
     }
     window.VIRIFIXOC2PAResult = c2paResult;
-    buildImageVerificationReport(selectedImageFile, ok, c2paResult);
+    let aiImageResult = {status:"NOT_PERFORMED",performed:false};
+    if (["image/jpeg","image/png"].includes(String(selectedImageFile.type || "").toLowerCase())) {
+      button.textContent = "Preparing on-device AI image screening... | جارٍ تجهيز فحص الصورة محلياً...";
+      try {
+        const detectra = await window.VIRIFIXODetectraReady;
+        aiImageResult = await detectra.inspect(selectedImageFile, {
+          confirmDownload: () => window.confirm("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. Your image stays on this device and is not uploaded. Continue? | يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. ستبقى الصورة على جهازك ولن يتم رفعها. هل تريد المتابعة؟"),
+          onProgress: progress => {
+            if (progress.phase === "download") {
+              const percent = progress.total ? Math.min(100, Math.round(progress.loaded / progress.total * 100)) : 0;
+              button.textContent = "Downloading AI model: " + percent + "% | تنزيل نموذج AI: " + percent + "%";
+            } else if (progress.phase === "verify") {
+              button.textContent = "Verifying AI model checksum... | التحقق من بصمة نموذج AI...";
+            } else if (progress.phase === "initialize") {
+              button.textContent = "Starting on-device AI screening... | بدء فحص AI على الجهاز...";
+            } else if (progress.phase === "preprocess") {
+              button.textContent = "Preparing image locally... | تجهيز الصورة محلياً...";
+            }
+          }
+        });
+      } catch (aiError) {
+        aiImageResult = {status:"ENGINE_UNAVAILABLE",performed:false,error:String(aiError?.message || "Detectra runtime unavailable").slice(0,240)};
+      }
+    } else {
+      aiImageResult = {status:"UNSUPPORTED_FORMAT",performed:false};
+    }
+    window.VIRIFIXODetectraResult = aiImageResult;
+    buildImageVerificationReport(selectedImageFile, ok, c2paResult, aiImageResult);
     $("imageReportTitle").textContent = "Image Verification Report | تقرير التحقق من الصورة";
     if (ok) {
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
