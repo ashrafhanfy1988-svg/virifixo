@@ -30,6 +30,8 @@ test("maps model probabilities to cautious AI-screening verdicts",()=>{
  assert.equal(core.scoreToVerdict(0.65).status,"AI_LIKELY_MODEL_SIGNAL");
  assert.equal(core.scoreToVerdict(0.35).status,"NO_STRONG_AI_SIGNAL");
  assert.equal(core.scoreToVerdict(0.5).status,"INCONCLUSIVE");
+ assert.equal(core.scoreToVerdict(0.5).lowSignalThreshold,0.35);
+ assert.equal(core.scoreToVerdict(0.65).threshold,0.65);
  assert.equal(core.scoreToVerdict(Number.NaN).status,"INVALID_SCORE");
 });
 
