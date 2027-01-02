@@ -783,6 +783,11 @@ function applyLanguage(language){
   currentLang=language==="ar"?"ar":"en";
   document.documentElement.lang=currentLang;
   document.documentElement.dir=currentLang==="ar"?"rtl":"ltr";
+  document.title=currentLang==="ar"?"VIRIFIXO 6.0 | منصة التحقق الإعلامي":"VIRIFIXO 6.0 | Bilingual Media Verification";
+  const description=document.querySelector('meta[name="description"]');
+  if(description)description.content=currentLang==="ar"
+    ?"VIRIFIXO منصة مستقلة لمراجعة مصادر الوسائط وتحليل الصور والفيديو والصوت والروابط محلياً."
+    :"VIRIFIXO is an independent media verification platform for reviewing sources and analyzing image, video, audio and links locally.";
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;
   while((node=walker.nextNode())){
