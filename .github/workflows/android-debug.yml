@@ -84,9 +84,18 @@ jobs:
       - name: Install Android SDK Platform 36
         run: sdkmanager "platform-tools" "platforms;android-36"
 
-      - name: Install pinned Capacitor packages
+      - name: Generate and validate mobile dependency lockfile
         working-directory: mobile
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+
+      - name: Upload generated mobile package lockfile
+        uses: actions/upload-artifact@v5
+        with:
+          name: mobile-package-lock
+          path: mobile/package-lock.json
+          if-no-files-found: error
 
       - name: Bundle local QR decoder
         working-directory: mobile
@@ -274,3 +283,48 @@ jobs:
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+
+  commit-generated-mobile-lockfile:
+    needs: build-debug-apk
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+          github.event.pull_request.head.ref == 'fix/mobile-lockfile-current-candidate-2027-01-02' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          needs.build-debug-apk.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout the same PR branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+
+      - name: Download the generated lockfile from the successful build job
+        uses: actions/download-artifact@v5
+        with:
+          name: mobile-package-lock
+          path: ${{ runner.temp }}/mobile-lock
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.run_id }}
+
+      - name: Verify and commit the exact lockfile used by npm ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "${RUNNER_TEMP}/mobile-lock/package-lock.json"
+          cp "${RUNNER_TEMP}/mobile-lock/package-lock.json" mobile/package-lock.json
+          node -e "const p=require('./mobile/package-lock.json'); if(p.lockfileVersion!==3 || !p.packages || Object.keys(p.packages).length<2) process.exit(1)"
+          npm ci --prefix mobile --no-audit --no-fund
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- mobile/package-lock.json; then
+            echo "Lockfile already committed; no new commit required."
+          else
+            git add mobile/package-lock.json
+            git commit -m "build(android): commit validated mobile dependency lockfile"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+          fi
