@@ -829,14 +829,14 @@ analyzeButton.addEventListener("click",async()=>{
    if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
    reportData.media=[
-    "Result: Local file metadata review completed; image content was not analyzed.",
+    "Result: "+(reportData.aiImage?.performed?"Local Detectra image screening and metadata review completed; full authenticity not established.":"Local metadata/provenance review completed; AI screening was not performed."),
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
      "EXIF observations (unverified metadata; embedded dates do not prove capture date): "+exifLines.join(" | "),
      "EXIF date/time is device-supplied metadata and was not independently verified as the original capture date.",
     "Malware scan: NOT PERFORMED.",
-    "AI-generation / manipulation analysis: NOT TESTED.",
+
     "Authenticity: NOT ESTABLISHED.",
     ...c2paEvidence,
     ...aiEvidence
