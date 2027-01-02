@@ -8,6 +8,13 @@
   b.textContent=label+": ";p.append(b,document.createTextNode(String(value)));parent.appendChild(p);
  }
  function notifyReport(source){window.dispatchEvent(new CustomEvent("virifixo:analysis-complete",{detail:{source}}));}
+ function evidenceLines(check){
+  if(!check)return [];
+  const lines=["Evidence status: "+check.status,"Engine: "+check.engineName+" "+(check.engineVersion||"version unknown"),"Engine checked at: "+check.checkedAt,"Input scope: "+check.inputScope,"Coverage: "+check.coverage,"Engine summary: "+check.summary];
+  for(const [key,value] of Object.entries(check.evidence||{}))lines.push("Evidence "+key+": "+(typeof value==="string"?value:JSON.stringify(value)));
+  for(const limit of check.limitations||[])lines.push("Engine limit: "+limit);
+  return lines;
+ }
  $("safeLinkUrl").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;safeResult.replaceChildren();safeResult.hidden=true;});
  $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;qrResult.replaceChildren();qrResult.hidden=true;});
  $("qrImage").addEventListener("change",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;qrResult.replaceChildren();qrResult.hidden=true;});
@@ -18,8 +25,8 @@
   if(!raw){setText(safeStatus,"Enter a URL. | أدخل رابطاً.");return;}
   if(!analyzer){setText(safeStatus,"Local analyzer unavailable. | أداة التحليل المحلي غير متاحة.");return;}
   try{
-   const data=analyzer.analyze(raw);
-   window.VIRIFIXOReportData.safeLink=["Verdict: "+data.verdict,"Checked at: "+new Date().toISOString(),"Indicator score (not probability): "+data.score+"/100","Host: "+data.hostname,"Summary: "+data.message,...data.flags.map(f=>f.code+": "+f.detail),...data.limitations.map(x=>"Limit: "+x)];
+   const data=analyzer.analyze(raw),engineCheck=window.VIRIFIXOVerificationEngines?window.VIRIFIXOVerificationEngines.safeLink(raw):null;
+   window.VIRIFIXOReportData.safeLink=["Verdict: "+data.verdict,"Checked at: "+new Date().toISOString(),"Indicator score (not probability): "+data.score+"/100","Host: "+data.hostname,"Summary: "+data.message,...data.flags.map(f=>f.code+": "+f.detail),...data.limitations.map(x=>"Limit: "+x),...evidenceLines(engineCheck)];
    safeResult.className=data.flags.length?"status risk-review":"status";
    const h=document.createElement("h2");h.textContent=data.flags.length?"Review indicators — not a confirmed threat | مؤشرات تستدعي المراجعة وليست تهديداً مؤكداً":"Local result — limited URL-text check | نتيجة محلية — فحص محدود لنص الرابط";safeResult.appendChild(h);
    addLine(safeResult,"Verdict | التقييم",data.verdict);
@@ -28,6 +35,7 @@
    addLine(safeResult,"Summary | الملخص",data.message);
    for(const flag of data.flags)addLine(safeResult,flag.severity+" · "+flag.code,flag.detail);
    for(const limitation of data.limitations)addLine(safeResult,"Limitation | حد الفحص",limitation);
+   for(const line of evidenceLines(engineCheck))addLine(safeResult,"Evidence | الدليل",line);
    safeResult.hidden=false;setText(safeStatus,"Completed locally. No URL was sent and no link was opened. | اكتمل الفحص محلياً دون إرسال الرابط أو فتحه.");notifyReport("SafeLink");
   }catch(e){setText(safeStatus,"URL rejected: "+(e.message||"invalid URL")+" | تم رفض الرابط.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=["URL rejected: "+(e.message||"invalid URL")];notifyReport("SafeLink");}
  });
@@ -62,7 +70,8 @@
   let review;
   try{review=bridge?bridge.analyze(payload,analyzer,window.VIRIFIXOSafeLinkAnalyzer):{qr:analyzer.analyzePayload(payload),safeLink:null,combinedVerdict:"REVIEW",extractedUrlDomain:null,externalReputation:{status:"NOT_CONNECTED",performed:false}};}
   catch(e){setText(qrStatus,"Local QR / SafeLink review failed: "+(e.message||"analysis unavailable")+" | تعذر إكمال المراجعة المحلية.");return;}
-  const result=review.qr;renderQr(result,review);
+  const result=review.qr,engineCheck=window.VIRIFIXOVerificationEngines?window.VIRIFIXOVerificationEngines.qrShield(payload):null;renderQr(result,review);
+  for(const line of evidenceLines(engineCheck))addLine(qrResult,"Evidence | الدليل",line);
   if(window.VIRIFIXOReportData){
    const lines=["Type: "+(result.type||"UNKNOWN"),"Verdict: "+(result.verdict||"REVIEW"),"Checked at: "+new Date().toISOString()];
    if(result.type==="WEB_URL"){
@@ -73,7 +82,7 @@
     if(review.safeLink){lines.push("SafeLink local indicator score (not probability): "+review.safeLink.score+"/100");for(const flag of review.safeLink.flags)lines.push("SafeLink indicator: "+flag.code+" — "+flag.detail);for(const limitation of review.safeLink.limitations)lines.push("SafeLink limitation: "+limitation);}
     lines.push("External reputation: NOT CONNECTED — no external provider request was made.");
    }
-   lines.push(...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened.");
+   lines.push(...(result.indicators||[]),"Privacy: decoded content is not uploaded or automatically opened.",...evidenceLines(engineCheck));
    window.VIRIFIXOReportData.qr=lines;
   }
   const statusMessage=result.type==="WEB_URL"&&!review.safeLink?"QR Shield completed locally, but SafeLink did not complete. The combined result remains at least REVIEW; no URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR محلياً لكن SafeLink لم يكتمل؛ تظل النتيجة المجمعة REVIEW على الأقل. لم يُرسل الرابط ولم يُفتح.":result.type==="WEB_URL"?"QR Shield and SafeLink URL-text analysis completed locally. No URL was sent, no external reputation request was made, and no link was opened. | اكتمل تحليل QR وSafeLink محلياً دون إرسال الرابط أو فتحه.":"QR Shield completed locally. SafeLink is not applicable to this QR content. No data was uploaded or action launched. | اكتمل تحليل QR محلياً؛ لا ينطبق SafeLink على هذا المحتوى. لم يتم رفع البيانات أو تنفيذ أي إجراء.";setText(qrStatus,statusMessage);notifyReport("QR Shield");
