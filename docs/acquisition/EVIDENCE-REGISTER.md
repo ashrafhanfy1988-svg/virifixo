@@ -5,6 +5,17 @@
 
 ## A. Current public product
 
+**Fresh independent recheck — 2 January 2027**
+- GitHub Pages public UI fetch succeeded; source is labelled 6.0. The fetched copy still contains older investment/subscription language that should be removed before strategic outreach.
+- Render desktop preview fetch succeeded and its copy more closely follows the evidence-first positioning.
+- Render service `virifixo-1` is deployed from `main`; read-only Render logs show `VIRIFIXO API 5.5 listening on port 10000` and a live deployment.
+- `https://virifixo-1.onrender.com/health` returned HTTP 503. The Render configuration contains the variable name `YOUTUBE_API_KEY`, but its value was not read. The health handler in current main returns 503 when its effective API key value is empty. Historical preview logs include both missing-key and invalid-key errors.
+- The preview API health endpoint also returned HTTP 503. No live YouTube video/channel request was run after the health failure.
+- No Google Cloud project metadata was inspected. Project number `759531334926` is founder-supplied context only; this review does not establish that it is the sole project or the one attached to the deployed key.
+- Full details: [Live recheck 2 January 2027](LIVE-RECHECK-2027-01-02.md).
+
+## C. Backend hardening and tests
+
 | Evidence | Location | Status | What it proves |
 |---|---|---|---|
 | Public bilingual demo | https://ashrafhanfy1988-svg.github.io/virifixo/public/ | Available as published entry point; re-open before each buyer session | Reviewer can access the public web workspace |
@@ -22,7 +33,7 @@
 | Backend CI (final four-runtime suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735770330 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities on each job |
 | Main backend version | `server.js` on `main` | 5.5 | Current public backend source; do not attribute PR #59 changes to production |
 
-## C. Android preview and physical device
+## D. Android preview and physical device
 
 | Evidence | Location | Status | What it proves |
 |---|---|---|---|
@@ -35,7 +46,7 @@
 | Stable internal APK signing | `mobile/ANDROID_PERSISTENT_SIGNING.md` on the Android preview branch | Owner-confirmed local PKCS12 keystore exists; all four GitHub Actions signing secrets were available and the CI APK signer matched the persistent certificate on 19 Dec 2026. | Earlier inspected phone APKs still have a different certificate. Do not update/overwrite the installed app; use the separate `com.virifixo.mobile.safetytest` package for side-by-side testing. |
 | Play Store release | None | Not produced | No release-signed AAB/APK, Play Console submission, or public listing |
 
-## D. Proposed / not implemented
+## E. Proposed / not implemented
 
 | Item | Status | Buyer-facing treatment |
 |---|---|---|
@@ -46,7 +57,7 @@
 | Subscription, billing, enterprise accounts, SSO | Not implemented | No active commercial purchase flow |
 | YouTube in-page button or official integration | Concept only; requires written platform approval | Do not imply official integration |
 
-## E. Verification gaps before an external acquisition demonstration
+## F. Verification gaps before an external acquisition demonstration
 
 - Recheck the public demo and Render health immediately before the session.
 - Repeat a real video and channel API request and record response time.
@@ -58,7 +69,7 @@
 
 **Do not mark an item PASS merely because a branch exists or CI compiled an APK.**
 
-## F. Additional reconciliation findings
+## G. Additional reconciliation findings
 
 - Public UI at /public/ is version 6.0; its current demo engine and Render API are version 5.5. The repository root README still points to the older root 5.5 page.
 - Current public frontend accepts youtube-nocookie.com but current main/server.js does not. PR #59 proposes an embed-only alignment; its Node.js CI matrix passed on 16 December 2026, but the change remains unmerged and not deployed.
@@ -66,7 +77,7 @@
 - Published public/privacy-policy.html describes in-memory response handling, page-close/reload clearing, a maximum 30-day display period for an open report, and no complete YouTube results download/export. Older privacy drafts are stale.
 - Published public/terms-of-service.html still says it is a general template requiring legal review.
 - Browser Network-panel proof of local media handling, live deployment SHA parity, IP/contributor ownership, dependency license inventory, and a populated controlled data room remain open.
-## G. Correspondence status (checked 16 December 2026)
+## H. Correspondence status (checked 16 December 2026)
 
 - **YouTube API Services review:** the latest received message in the existing review thread is dated 10 December 2026, 17:14 UTC. YouTube said it would conduct the review based on the information provided and notify the owner if further information is needed or when the review is complete. No later YouTube response was found in the mailbox search. This is an acknowledgement, not approval.
 - **Meta acquisition routing:** the owner sent an initial routing inquiry on 6 December and a follow-up on 14 December. No incoming Meta reply was found as of this check.
