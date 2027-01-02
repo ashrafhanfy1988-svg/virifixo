@@ -63,6 +63,7 @@ jobs:
             echo "::error::Persistent signing key password validation failed."; exit 1
           fi
           rm -f "$RUNNER_TEMP/virifixo-signing-preflight.csr"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/virifixo-debug.keystore"
           {
             echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/virifixo-debug.keystore"
             echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
