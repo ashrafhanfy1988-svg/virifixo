@@ -149,7 +149,7 @@ test("website YouTube and local image reports show explicit virus, hacker, AI, a
   assert.match(website, /PUBLIC METADATA ONLY \| بيانات عامة فقط/);
   assert.match(website, /renderSecuritySummary\("reportSecuritySummary", "youtube"/);
   assert.match(website, /renderSecuritySummary\("imageSecuritySummary", "image"\)/);
-  assert.match(website, /function buildImageVerificationReport\(file, exifReadSucceeded = true\)/);
+  assert.match(website, /function buildImageVerificationReport\(file, exifReadSucceeded = true, c2pa = null\)/);
   assert.match(website, /EXIF analysis failed; no metadata conclusion was drawn/);
   assert.match(website, /buildImageVerificationReport\(selectedImageFile, ok\)/);
   assert.match(website, /Report ready — retry EXIF/);
