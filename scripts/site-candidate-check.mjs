@@ -50,7 +50,7 @@ const safetyDir = resolve(root, "safety-center");
 const safetyHtml = readFileSync(resolve(safetyDir, "index.html"), "utf8");
 const appJs = readFileSync(resolve(safetyDir, "app.js"), "utf8");
 assert.match(safetyHtml, /connect-src[^"]*https:\/\/virifixo-1\.onrender\.com/);
-assert.match(safetyHtml, /id="report"/);
+assert.match(safetyHtml, /id="report"/);\nassert.match(safetyHtml, /id="language"/);\nassert.match(appJs, /document\\.documentElement\\.dir=lang===\\"ar\\"\\?\\"rtl\\":\\"ltr\\"/);
 assert.match(safetyHtml, /id="printUnifiedReport"/);
 assert.doesNotMatch(safetyHtml, /vendor\/jsQR\.js/);
 assert.match(safetyHtml, /If this WebView does not support Barcode Detection, image decoding is unavailable/);
