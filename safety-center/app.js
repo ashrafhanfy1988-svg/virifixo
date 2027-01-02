@@ -132,11 +132,17 @@ function renderReport(){
     ?{state:tr("QR DECODED — LINK NOT CHECKED","تم فك QR — الرابط لم يُفحص"),detail:tr("The QR image was decoded, but its destination was not checked by SafeLink.","تم فك صورة QR، لكن لم يتم فحص وجهتها بواسطة SafeLink.")}
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No URL or QR security review has been run for this report.","لم يتم إجراء مراجعة أمان للرابط أو QR في هذا التقرير.")};
   linkItem.detail+=" "+tr("Account compromise is not checked or monitored.","لم يتم فحص اختراق الحساب أو مراقبته.");
+  const publisherDetails=[
+   tr("Publisher / public account name: ","اسم الناشر / الحساب العام: ")+(y&&y.channelTitle?y.channelTitle:tr("NOT IDENTIFIED","لم يتم تحديده")),
+   tr("Public Facebook page/profile: ","صفحة / حساب فيسبوك العام: ")+tr("NOT FOUND OR NOT VERIFIED","لم يتم العثور عليه أو التحقق منه"),
+   tr("Public business/contact phone: ","رقم هاتف التواصل المنشور علناً: ")+tr("NOT FOUND OR NOT VERIFIED","غير متاح علناً أو لم يتم التحقق منه"),
+   tr("Original creator identity: ","هوية صانع المحتوى الأصلي: ")+tr("NOT VERIFIED","لم يتم التحقق منها")
+  ].join(" · ");
   const sourceItem=y
-   ?{tone:"unknown",state:tr("PUBLIC DETAILS FOUND","عُثر على بيانات عامة"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+sourceCaveat}
+   ?{tone:"unknown",state:tr("PUBLIC PUBLISHER IDENTIFIED","تم تحديد حساب النشر العام"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+publisherDetails+" · "+sourceCaveat}
    :hasLocalMedia
-    ?{state:tr("LOCAL FILE — SOURCE UNKNOWN","ملف محلي — المصدر غير معروف"),detail:tr("Only the selected file metadata was reviewed locally. No public publisher or original-source identity was established.","تمت مراجعة البيانات الوصفية للملف المحدد محلياً فقط. لم يتم تحديد ناشر عام أو هوية المصدر الأصلي.")}
-    :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")};
+    ?{state:tr("LOCAL FILE — PUBLISHER NOT IDENTIFIED","ملف محلي — لم يتم تحديد الناشر"),detail:tr("Only the selected file metadata was reviewed locally. Publisher name, public Facebook page, public contact phone, and original-source identity were not established.","تمت مراجعة بيانات الملف محلياً فقط. لم يتم تحديد اسم الناشر أو صفحة فيسبوك العامة أو رقم تواصل منشور أو المصدر الأصلي.")+" "+publisherDetails}
+    :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")+" "+publisherDetails};
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
    {key:"visual",label:tr("IMAGE / VIDEO CONTENT","محتوى الصورة / الفيديو"),tone:"unknown",...imageVideoItem},
@@ -144,7 +150,7 @@ function renderReport(){
    {key:"malware",label:tr("VIRUSES / MALWARE","الفيروسات / البرمجيات الضارة"),tone:"unknown",...malwareItem},
    {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
    {key:"intrusion",label:tr("ACCOUNT / DEVICE INTRUSION","اختراق الحساب / الجهاز"),tone:"unknown",...intrusionItem},
-   {key:"source",label:tr("SOURCE / PUBLISHER","المصدر / الناشر"),tone:sourceItem.tone||"unknown",...sourceItem}
+   {key:"source",label:tr("PUBLISHER / PUBLIC FACEBOOK / PHONE","الناشر / فيسبوك العام / رقم الهاتف"),tone:sourceItem.tone||"unknown",...sourceItem}
   ];
   const visibleItems=mediaOnly?items.filter(item=>item.key!=="link"&&(localKind!=="image"||item.key!=="audio")):items;
   if(mediaOnly&&localKind==="image"){const visual=visibleItems.find(item=>item.key==="visual");if(visual)visual.label=tr("IMAGE","الصورة");}
