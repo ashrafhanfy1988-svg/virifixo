@@ -99,3 +99,9 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - APK SHA-256 independently recomputed after downloading the CI artifact: `39f294bea95aabda947908ca7d7ccc54fcfb3bb757f956192d57b6d83882f47f`.
 - Built APK signer certificate SHA-256 `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1` matches the configured persistent keystore alias certificate.
 - The artifact is an internal debug APK. It has not been installed or tested on the Samsung Galaxy A16. No release deployment or merge was performed.
+
+
+## APK contents inspected after artifact download — 2 January 2027
+- The downloaded APK archive contains `assets/public/app.js`, `index.html`, `c2pa-provenance.js`, bundled `c2pa-web.js`, local C2PA WebAssembly (`c2pa_bg.wasm`, 9,331,911 uncompressed bytes), local C2PA worker, bundled `jsQR.js`, and their license files.
+- Extracted `app.js` and `index.html` contain the local audio picker and explicit audio / synthetic speech NOT TESTED report strings, plus `NO_EMBEDDED_MANIFEST_FOUND`.
+- This is an artifact-content inspection only. It does not replace installation, codec playback, UI, or report acceptance on the physical Samsung device.
