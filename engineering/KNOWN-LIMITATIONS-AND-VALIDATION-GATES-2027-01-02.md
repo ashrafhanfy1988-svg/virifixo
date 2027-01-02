@@ -24,11 +24,11 @@ A result of NO_OBVIOUS_FLAGS means only that the implemented text heuristics did
 ## QR limits
 QR decoding and payload inspection happen locally. Decoding a URL does not verify the destination. No destination is opened automatically. If URL reputation and page inspection were not run, the report must say so. Unknown payloads and generic review verdicts remain inconclusive.
 
-## Local audio preview limits (Android)
-- The app can preview a selected local audio file and calculate a bounded local SHA-256 fingerprint when the file is within the hash limit.
+## Local audio preview limits (website and Android)
+- The website and Android app can preview a selected local audio file and calculate a bounded local SHA-256 fingerprint when the file is within the hash limit. The website provides an independent audio report and print/PDF path.
 - Audio preview is not audio analysis. No synthetic-speech, voice-cloning, splicing/edit, malware or speaker-identity detector is connected.
 - Audio files do not go through the current C2PA reader. The report must keep audio authenticity and AI voice detection at NOT TESTED / NOT VERIFIED.
-- Playback depends on the device's Android media codec support. This needs physical-device testing across common formats and large files.
+- Playback depends on the browser/device media codec support. This needs real-browser and physical-device testing across common formats and large files. Audio report isolation and PDF output also need visual acceptance.
 
 ## C2PA limits (Android)
 - Supported formats: JPEG, PNG, WebP, MP4 and QuickTime.
