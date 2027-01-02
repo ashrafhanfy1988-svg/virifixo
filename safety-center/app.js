@@ -283,8 +283,18 @@ function go(id){screens.forEach(s=>s.hidden=s.id!==id);document.querySelectorAll
 document.getElementById("refreshReport").addEventListener("click",renderReport);
 document.getElementById("settingsShortcut").addEventListener("click",()=>go("settings"));
 function resetReportSnapshot(){
+ youtubeRequestId++;
+ if(activeYoutubeRequest){activeYoutubeRequest.abort();activeYoutubeRequest=null;}
+ mediaRunId++;
  reportData.youtube=null;reportData.youtubeError=null;reportData.meta=null;reportData.media=null;reportData.mediaKind=null;reportData.safeLink=null;reportData.qr=null;reportData.qrImage=null;
- lastYoutubeResult=null;renderReport();
+ lastYoutubeResult=null;selectedMediaFile=null;
+ if(mediaPicker){mediaPicker.value="";mediaPicker.disabled=false;}
+ if(analyzeButton){analyzeButton.disabled=true;analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";}
+ if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+ const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
+ if(preview)preview.replaceChildren();if(exif){exif.hidden=true;exif.textContent="";}
+ const info=document.getElementById("mediaInfo");if(info)info.textContent=tr("No file selected.","لم يتم اختيار ملف.");
+ renderReport();
 }
 document.getElementById("clearReportSnapshot").addEventListener("click",()=>{
  resetReportSnapshot();
