@@ -105,3 +105,12 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - The downloaded APK archive contains `assets/public/app.js`, `index.html`, `c2pa-provenance.js`, bundled `c2pa-web.js`, local C2PA WebAssembly (`c2pa_bg.wasm`, 9,331,911 uncompressed bytes), local C2PA worker, bundled `jsQR.js`, and their license files.
 - Extracted `app.js` and `index.html` contain the local audio picker and explicit audio / synthetic speech NOT TESTED report strings, plus `NO_EMBEDDED_MANIFEST_FOUND`.
 - This is an artifact-content inspection only. It does not replace installation, codec playback, UI, or report acceptance on the physical Samsung device.
+
+
+## Headless Chromium acceptance of APK web assets — 2 January 2027
+- Extracted the exact `assets/public/` files from the signed 1.2.3 APK and exercised the Android WebView UI in headless Chromium at a 390 × 844 mobile viewport. Local script files were loaded from the extracted APK; no external service was contacted.
+- Verified: page loads with no console or uncaught JavaScript errors; English LTR and Arabic RTL language toggles work; selecting a local WAV creates a `blob:` audio preview; Analyze opens the unified report; audio category is NOT ANALYZED, AI category NOT VERIFIED, malware NOT SCANNED, source NOT IDENTIFIED, and C2PA is not invoked for audio.
+- Report details explicitly list AI speech / voice cloning NOT TESTED, audio editing / splicing NOT TESTED, malware scan NOT PERFORMED, speaker identity / authenticity NOT ESTABLISHED, and SHA-256 scope/status.
+- No non-local network requests were observed during audio selection and analysis. C2PA was not called for the audio file.
+- The test used an `about:blank` harness, which is not a secure origin; Web Crypto was unavailable, so the report correctly showed SHA-256 NOT CALCULATED. Real Capacitor WebView secure-origin hashing and codec playback remain to be confirmed on the physical Samsung Galaxy A16.
+- Native Android share/save/print bridge and actual PDF output were not exercised by this browser harness. Physical-device acceptance remains outstanding.
