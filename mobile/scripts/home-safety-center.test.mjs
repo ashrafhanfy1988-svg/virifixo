@@ -73,7 +73,7 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /YouTube publication date \(not original creation date\)/);
   assert.match(app, /Public official contact:/);
   assert.match(app, /Not retrieved or independently verified by this check/);
-  assert.match(app, /No validated visual AI/deepfake detector ran/);
+  assert.match(app, /No validated visual AI\/deepfake detector ran/);
   assert.match(app, /AI-generated content, deepfakes, compositing, and visual edits were not assessed/);
 });
 
