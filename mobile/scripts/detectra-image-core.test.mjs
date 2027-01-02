@@ -84,9 +84,9 @@ test("samples eight local video frames, aggregates scores, and never uploads the
   canvas={width:0,height:0,getContext(){return {clearRect(){},drawImage(){}};},toBlob(callback,type){callback(new Blob(["frame"],{type}));}};
   return canvas;
  }};
- const runtimePath=new URL("../www/detectra-ai-image.js",import.meta.url);
- delete require.cache[require.resolve(runtimePath)];
- require(runtimePath);
+ const runtimeModulePath="../www/detectra-ai-image.js";
+ delete require.cache[require.resolve(runtimeModulePath)];
+ require(runtimeModulePath);
  const runtime=await globalThis.VIRIFIXODetectraReady;
  const scores=[0.7,0.8,0.6,0.7,0.1,0.4,0.9,0.3];
  let index=0,progressCount=0;
