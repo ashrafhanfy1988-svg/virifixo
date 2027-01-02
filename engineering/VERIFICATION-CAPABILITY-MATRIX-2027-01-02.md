@@ -29,10 +29,10 @@
 - App label: `VIRIFIXO`
 - Engineering version: `1.2.3`
 - Version code: `6`
-- The successful build on commit `8eb761edbe25b97590247d157eae5d8fe42c48c9` measured 8,649,849 bytes and included the local C2PA SDK, worker, WASM, QR decoder, verification registry and DEX.
-- APK SHA-256: `14ffcdbeb9aa067de31956578d97db9ce065daea1a8a83905c786cbcc0f728dc`.
-- CI verified package identity and that the APK signer certificate matched the configured persistent keystore certificate.
-- This artifact predates the subsequent SafeLink unknown-verdict fail-closed change. Do not treat it as the latest candidate.
+- The latest successful build at code commit `e6466471e86c91048a95885309fe52f1ca16dd4d` measured 8,649,865 bytes and included the local C2PA SDK, worker, WASM, QR decoder, verification registry and DEX.
+- APK SHA-256: `485a8ce1e83749b57992ace6b651518673f053920b6f7c3df6e4830ae75f5aa4`.
+- CI verified package identity, versionCode 6 / versionName 1.2.3, and that the APK signer certificate matched the configured persistent keystore certificate.
+- The latest artifact includes fail-closed SafeLink mapping for unknown verdicts. Physical-device installation and acceptance remain outstanding.
 
 ## Release gates still open
 1. Build and verify an APK from the latest engineering branch commit after SafeLink unknown-verdict mapping changes.
