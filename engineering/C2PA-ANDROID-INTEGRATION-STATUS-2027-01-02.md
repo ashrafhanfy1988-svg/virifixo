@@ -14,7 +14,7 @@ No production branch was changed, no merge was performed, and no user media was 
 - Worker and WebAssembly are bundled locally; the app has no CDN runtime dependency for C2PA.
 - CSP permits WebAssembly compilation via `wasm-unsafe-eval`.
 - `Reader` uses local WebAssembly processing. Remote manifest fetching, OCSP requests, signer-trust checks and timestamp-trust checks are disabled.
-- The selected file is processed locally. A returned file-size evidence value is compared with the exact selected file size; a mismatch withholds the result.
+- The selected file is processed locally. The report records the selected file's MIME type and byte size as input context; this value is not an independent C2PA manifest-size comparison and must not be described as one.
 - The C2PA result is shown separately in the media status cards, detailed report and text/PDF export.
 - Video-frame extraction and thumbnails are removed from the media flow.
 
