@@ -289,7 +289,7 @@ function renderReport(){
   if(Number.isFinite(evidence.manifestCount))lines.push(tr("Manifest count: ","عدد البيانات: ")+evidence.manifestCount);
   if(Array.isArray(evidence.failureCodes)&&evidence.failureCodes.length)lines.push(tr("Validation findings: ","نتائج التحقق: ")+evidence.failureCodes.join(", "));
   if(evidence.mimeType)lines.push(tr("Media format: ","صيغة الوسائط: ")+evidence.mimeType);
-  if(Number.isFinite(evidence.fileSizeBytes))lines.push(tr("File bytes processed: ","حجم الملف المعالج بالبايت: ")+evidence.fileSizeBytes);
+  if(Number.isFinite(evidence.selectedFileSizeBytes))lines.push(tr("Selected file size (bytes): ","حجم الملف المحدد (بايت): ")+evidence.selectedFileSizeBytes);
   for(const limitation of c.limitations||[])lines.push(tr("Limitation: ","قيد: ")+limitation);
   add(tr("C2PA source provenance","بيانات مصدر C2PA"),c2paSummaryText(status),lines);
  }
@@ -857,8 +857,6 @@ analyzeButton.addEventListener("click",async()=>{
   mediaInfo.textContent=tr("Running local C2PA provenance validation… the media file is not uploaded.","جارٍ التحقق المحلي من بيانات مصدر C2PA… لا يتم رفع ملف الوسائط.");
   try{
    let result=c2pa&&typeof c2pa.analyze==="function"?await c2pa.analyze(file):{status:"ERROR",summary:"Local C2PA engine is unavailable.",limitations:["No C2PA validation was performed."]};
-   const measured=result&&result.evidence&&result.evidence.fileSizeBytes;
-   if(Number.isFinite(measured)&&measured!==file.size)result={status:"ERROR",summary:"C2PA evidence size did not match the exact selected file; result withheld.",evidence:{...(result.evidence||{}),selectedFileSizeBytes:file.size,reportedFileSizeBytes:measured},limitations:[...(result.limitations||[]),"The C2PA result was withheld because its file-size evidence did not match the selected file."]};
    if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
     reportData.c2pa=result;
    mediaInfo.textContent=tr("Local media review and C2PA provenance check finished. Malware and AI detection remain separate checks.","اكتملت مراجعة الوسائط وفحص مصدر C2PA محلياً. يظل فحص البرمجيات الضارة وكشف الذكاء الاصطناعي فحصين منفصلين.");
