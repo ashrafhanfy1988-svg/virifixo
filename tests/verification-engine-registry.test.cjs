@@ -76,3 +76,26 @@ test("a no-obvious-flags media result is not a global safety verdict while other
  assert.equal(r.checks.find(x=>x.id==="ai_image_detection").status,"NO_OBVIOUS_FLAGS");
  assert.equal(r.recommendation,"CHECKS_INCOMPLETE");
 });
+
+test("QR URL with unknown reputation is inconclusive, never a clean result",()=>{
+ const c=registry.qrShield("https://example.com/");
+ assert.equal(c.status,"INCONCLUSIVE");
+ assert.match(c.limitations.join(" "),/No DNS/);
+});
+test("URL analyzer exceptions are recorded as errors with a stable reason",()=>{
+ const original=registry.safeLink;
+ // Oversized/invalid user input is rejected by the analyzer and must not be
+ // converted into a positive or silently skipped result.
+ const c=registry.safeLink("x".repeat(2049));
+ assert.equal(c.status,"ERROR");
+ assert.equal(c.failureReason,"LOCAL_URL_ANALYZER_ERROR");
+});
+test("engine failure reason is preserved while optional non-sensitive fields are normalized",()=>{
+ const checkedAt=new Date().toISOString();
+ const c=registry.normalizeEngineResult("malware_scan","file_security",{
+  engineName:"Test scanner",engineVersion:"1.0",status:"ERROR",summary:"Scanner failed.",
+  checkedAt,inputScope:"selected file",coverage:"none",evidence:{},limitations:["No scan completed."],
+  privacyMode:"local",failureReason:"SIGNATURE_DATABASE_UNAVAILABLE"
+ },null);
+ assert.equal(c.failureReason,"SIGNATURE_DATABASE_UNAVAILABLE");
+});
