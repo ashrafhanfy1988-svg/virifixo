@@ -793,20 +793,21 @@ function showScreen(name){
   document.querySelectorAll(".app-screen,.app-tool-screen,.app-report-screen,.app-about-content").forEach(el=>el.hidden=true);
   if(name==="start")$("startScreen").hidden=false;
   if(name==="about")document.querySelectorAll(".app-about-content").forEach(el=>el.hidden=false);
+  if(["youtube","media","audio","safelink","qr"].includes(name)){
+    clearYoutubeReportForNewCheck();
+    clearLocalMediaReportForNewCheck();
+    clearAudioReportForNewCheck();
+    resetStandaloneReport("safeLinkResult","safeLinkReportFields","safeLinkReportTime");
+    resetStandaloneReport("qrResult","qrReportFields","qrReportTime");
+    $("safeLinkInput").value="";
+    $("qrPayloadInput").value="";$("qrImageFile").value="";
+    $("qrDecodeStatus").textContent="Image decoding depends on browser BarcodeDetector support. | يعتمد فك الصورة على دعم المتصفح لميزة BarcodeDetector.";
+  }
   if(name==="youtube"){ $("workspace").hidden=false;$("result").hidden=false; }
   if(name==="media"){ ["mediaWorkspace","exifWorkspace","imageResult","videoReportPanel"].forEach(id=>$(id).hidden=false); }
   if(name==="audio"){ $("audioWorkspace").hidden=false;$("audioResult").hidden=false; }
-  if(name==="safelink"){
-    resetStandaloneReport("safeLinkResult","safeLinkReportFields","safeLinkReportTime");
-    $("safeLinkInput").value="";
-    $("safeLinkWorkspace").hidden=false;
-  }
-  if(name==="qr"){
-    resetStandaloneReport("qrResult","qrReportFields","qrReportTime");
-    $("qrPayloadInput").value="";$("qrImageFile").value="";
-    $("qrDecodeStatus").textContent="Image decoding depends on browser BarcodeDetector support. | يعتمد فك الصورة على دعم المتصفح لميزة BarcodeDetector.";
-    $("qrWorkspace").hidden=false;
-  }
+  if(name==="safelink"){ $("safeLinkWorkspace").hidden=false; }
+  if(name==="qr"){ $("qrWorkspace").hidden=false; }
   if(name==="report")$("reportScreen").hidden=false;
   document.body.dataset.screen=name;
   document.querySelectorAll(".app-navigation button[data-open-screen]").forEach(button=>button.setAttribute("aria-current",button.dataset.openScreen===name?"page":"false"));
@@ -1004,6 +1005,9 @@ function bytes(size) {
 
 function clearYoutubeReportForNewCheck(){
   clearReportCenter();
+  if(typeof cancelYoutubeRequest==="function")cancelYoutubeRequest();
+  if(typeof resetYoutubePlayer==="function")resetYoutubePlayer();
+  if($("youtubeUrl"))$("youtubeUrl").value="";
   youtubeReportCreatedAt=null;
   $("result").style.display="none";
   $("report").replaceChildren();
