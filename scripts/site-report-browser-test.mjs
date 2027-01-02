@@ -151,8 +151,20 @@ try {
   const videoDetails = await page.locator("#reportDetails").textContent();
   assert.match(videoDetails, /AI-generated video \/ visual manipulation detection: NOT ANALYZED/);
   assert.doesNotMatch(videoDetails, /AI-generated image detection: NOT ANALYZED/);
-  const aiCardDetail = await page.locator('#safetyStatusCards [data-category="ai"]').getAttribute("data-detail");
+  const aiCard = page.locator('#safetyStatusCards [data-category="ai"]');
+  const aiCardDetail = await aiCard.getAttribute("data-detail");
   assert.match(aiCardDetail, /AI-video or deepfake detector/);
+  assert.match(await aiCard.locator("strong").textContent(), /AI-VIDEO/);
+  assert.doesNotMatch(aiCardDetail, /AI-image detector/);
+  await page.click("#language");
+  assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
+  const arabicVideoDetail = await aiCard.getAttribute("data-detail");
+  assert.match(arabicVideoDetail, /كاشف موثوق للفيديو المولد/);
+  assert.match(await aiCard.locator("strong").textContent(), /الفيديو المولد/);
+  const visualCardDetail = await page.locator('#safetyStatusCards [data-category="visual"]').getAttribute("data-detail");
+  assert.match(visualCardDetail, /لم يتم استخراج إطارات/);
+  await page.click("#language");
+  assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
   await page.click("#newCheckFromReport");
   await page.waitForSelector("#home:not([hidden])");
 
