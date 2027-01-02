@@ -12,7 +12,7 @@ window.VIRIFIXODetectraReady=(async()=>{
    ort.env.wasm.numThreads=1;
    ort.env.wasm.proxy=false;
    return ort;
-  });
+  }).catch(error=>{ortPromise=null;throw error;});
   return ortPromise;
  }
  async function readResponse(response,onProgress){
@@ -75,11 +75,11 @@ window.VIRIFIXODetectraReady=(async()=>{
   }
   return sessionPromise;
  }
- function waitForVideoEvent(video,eventName,errorMessage,timeoutMs=15000){
+ function waitForVideoEvent(video,eventName,errorMessage,timeoutMs=15000,trigger=()=>{}){
   return new Promise((resolve,reject)=>{
-   let settled=false;
+   let settled=false,timer=null;
    const cleanup=()=>{
-    clearTimeout(timer);
+    if(timer!==null)clearTimeout(timer);
     video.removeEventListener?.(eventName,onSuccess);
     video.removeEventListener?.("error",onError);
    };
@@ -90,9 +90,10 @@ window.VIRIFIXODetectraReady=(async()=>{
    };
    const onSuccess=()=>finish();
    const onError=()=>finish(new Error(errorMessage));
-   const timer=setTimeout(()=>finish(new Error(errorMessage+" (timed out waiting for media decoder)")),timeoutMs);
    video.addEventListener(eventName,onSuccess,{once:true});
    video.addEventListener("error",onError,{once:true});
+   timer=setTimeout(()=>finish(new Error(errorMessage+" (timed out waiting for media decoder)")),timeoutMs);
+   try{trigger();}catch(error){finish(error);}
   });
  }
  async function imageTensor(file){
@@ -135,9 +136,7 @@ window.VIRIFIXODetectraReady=(async()=>{
    const url=URL.createObjectURL(file),video=document.createElement("video"),scores=[];
    try{
     video.preload="auto";video.muted=true;video.playsInline=true;video.src=url;
-    const metadataReady=waitForVideoEvent(video,"loadedmetadata","The browser could not decode this video file.");
-    video.load();
-    await metadataReady;
+    await waitForVideoEvent(video,"loadedmetadata","The browser could not decode this video file.",15000,()=>video.load());
     if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth||!video.videoHeight)throw new Error("Video duration or dimensions are unavailable.");
     const count=Math.max(3,Math.min(8,Math.floor(sampleCount)||8));
     const scale=440/Math.min(video.videoWidth,video.videoHeight);
@@ -149,9 +148,7 @@ window.VIRIFIXODetectraReady=(async()=>{
     context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";
     for(let i=0;i<count;i++){
      const target=video.duration*(i+1)/(count+1);
-     const frameReady=waitForVideoEvent(video,"seeked","A sampled video frame could not be decoded.");
-     video.currentTime=target;
-     await frameReady;
+     await waitForVideoEvent(video,"seeked","A sampled video frame could not be decoded.",15000,()=>{video.currentTime=target;});
      context.clearRect(0,0,core.SIZE,core.SIZE);
      context.drawImage(video,0,0,frameWidth,frameHeight);
      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
