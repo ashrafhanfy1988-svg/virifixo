@@ -11,7 +11,7 @@ const internals=globalThis.VIRIFIXOC2PAInternals;
 
 test("C2PA distinguishes absent manifests from verified provenance",()=>{
  const absent=internals.summarizeManifestStore(null);
- assert.equal(absent.status,"MANIFEST_PRESENT_UNVERIFIED");
+ assert.equal(absent.status,"NO_MANIFEST_FOUND");
  const source=fs.readFileSync(path.join(root,"www/c2pa-provenance.js"),"utf8");
  assert.match(source,/status:"NO_MANIFEST_FOUND"/);
 });
@@ -81,4 +81,11 @@ test("Android build bundles the pinned C2PA SDK, worker and WASM locally",()=>{
  assert.match(script,/c2pa_bg\.wasm/);
  assert.match(workflow,/node scripts\/bundle-c2pa\.mjs/);
  assert.match(workflow,/9437184/);
+});
+
+
+test("empty C2PA store is not misreported as a manifest being present",()=>{
+ const result=internals.summarizeManifestStore({});
+ assert.equal(result.status,"MANIFEST_PRESENT_UNVERIFIED");
+ assert.equal(result.evidence.manifestCount,0);
 });
