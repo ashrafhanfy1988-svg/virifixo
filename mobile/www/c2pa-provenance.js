@@ -11,7 +11,7 @@
     if(!active)return {activeManifest:activeId?String(activeId).slice(0,160):null};
     const signature=active.signature_info||active.signatureInfo||{};
     const assertions=Array.isArray(active.assertions)?active.assertions:[];
-    const actionsAssertion=assertions.find(item=>item&&(item.label==="c2pa.actions"||item.label==="stds.schema-org.CreativeWork"));
+    const actionsAssertion=assertions.find(item=>item&&(item.label==="c2pa.actions"));
     const actionData=actionsAssertion&&actionsAssertion.data;
     const actions=actionData&&Array.isArray(actionData.actions)?actionData.actions:[];
     const actionSummary=actions.slice(0,8).map(item=>{
