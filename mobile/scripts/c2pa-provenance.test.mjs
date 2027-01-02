@@ -54,3 +54,10 @@ test("limits potentially sensitive manifest evidence before report rendering",()
  assert.equal(result.validationStatus[0].code.length,160);
  assert.equal(result.validationStatus[0].explanation.length,500);
 });
+
+test("keeps an AI-origin declaration in an invalid manifest distinguishable from verified provenance",()=>{
+ const store={active_manifest:"bad",validation_state:"Invalid",manifests:{bad:{assertions:[{label:"c2pa.actions",data:{actions:[{action:"c2pa.created",digitalSourceType:"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}}]}}};
+ const result=summarizeManifestStore(store,true);
+ assert.equal(result.aiDeclared,true);
+ assert.equal(result.status,"INVALID");
+});
