@@ -54,6 +54,10 @@ jobs:
           node --check www/report-verdicts.js
           node --check www/youtube-description-links.js
           node --check www/c2pa-provenance.js
+          node --check www/detectra-image-core.js
+          node --check www/detectra-ai-image.js
+          node --check ../public/detectra-image-core.js
+          node --check ../public/detectra-ai-image.js
           node --check scripts/c2pa-browser-entry.js
           node --check ../public/c2pa-runtime.js
           node --check www/qr-image.js
