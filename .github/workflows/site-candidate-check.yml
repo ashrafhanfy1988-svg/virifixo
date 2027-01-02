@@ -1,0 +1,39 @@
+name: Website Candidate Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "privacy-policy.html"
+      - "terms-of-service.html"
+      - "review-guide.html"
+      - "scripts/site-candidate-check.mjs"
+      - "scripts/site-report-browser-test.mjs"
+      - "safety-center/**"
+      - ".github/workflows/site-candidate-check.yml"
+  push:
+    branches:
+      - site/web-parity-audit-2027-01-01
+
+permissions:
+  contents: read
+
+jobs:
+  static-candidate-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate website candidate
+        run: node scripts/site-candidate-check.mjs
+      - name: Install temporary Playwright runner
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Safety Center browser acceptance tests
+        run: node scripts/site-report-browser-test.mjs
