@@ -17,7 +17,7 @@ function c2paSummaryText(status){
 }
 function c2paExportStatusLabel(status){
  const labels={
-  NO_EMBEDDED_MANIFEST_FOUND:tr("NO MANIFEST FOUND","لم يتم العثور على بيان"),
+  NO_EMBEDDED_MANIFEST_FOUND:tr("NO EMBEDDED MANIFEST FOUND","لم يتم العثور على بيان مضمّن"),
   MANIFEST_VALID_TRUST_UNCHECKED:tr("VALID MANIFEST; SIGNER TRUST NOT CHECKED","بيان صالح؛ لم يتم فحص موثوقية الموقّع"),
   MANIFEST_TRUSTED:tr("VALID MANIFEST; TRUSTED SIGNER","بيان صالح؛ الموقّع موثوق"),
   MANIFEST_PRESENT_UNTRUSTED:tr("UNTRUSTED SIGNER","الموقّع غير موثوق"),
