@@ -190,6 +190,21 @@ try{
   }
   console.log(JSON.stringify({test:"stale YouTube report isolation",result:"PASS",...youtubeRace}));
 
+  const pdfRace=await page.evaluate(()=>{
+    const reportId="VF-NEW-PDF-REPORT";
+    window.VIRIFIXOClearReportExcept(null);
+    window.VIRIFIXOReportData.meta={id:reportId,scanStartedAt:new Date().toISOString(),scanCompletedAt:null,reportCreatedAt:null,pdfExportStartedAt:new Date().toISOString(),pdfExportCompletedAt:null};
+    window.virifixoNativeReportResult("pdf",true,"Delayed old print job completed.","VF-OLD-PDF-REPORT");
+    const staleIgnored=window.VIRIFIXOReportData.meta.pdfExportCompletedAt===null;
+    window.virifixoNativeReportResult("pdf",true,"Current report print job completed.",reportId);
+    const currentAccepted=typeof window.VIRIFIXOReportData.meta.pdfExportCompletedAt==="string";
+    return {reportId,staleIgnored,currentAccepted};
+  });
+  if(!pdfRace.staleIgnored||!pdfRace.currentAccepted){
+    throw new Error("A native PDF callback was not correctly bound to its originating report: "+JSON.stringify(pdfRace));
+  }
+  console.log(JSON.stringify({test:"stale native PDF callback isolation",result:"PASS",...pdfRace}));
+
   if(failed)throw new Error("One or more real C2PA sample results did not match the expected outcome.");
   console.log("PASS: all four official C2PA samples, including MP4 video, returned their expected outcomes using the packaged browser SDK.");
 }finally{
