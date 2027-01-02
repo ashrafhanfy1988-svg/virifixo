@@ -6,7 +6,7 @@
 
 ## Start here
 
-0. [Live recheck — 2 January 2027](LIVE-RECHECK-2027-01-02.md) — latest independent website, Render service, API health, and readiness findings. Current live API health is failing (HTTP 503); do not use the YouTube demo until resolved.
+0. [Live recheck — 2 January 2027](LIVE-RECHECK-2027-01-02.md) — latest independent website, Render service, API health, and readiness findings. The primary API health endpoint has recovered to `ready`; a live video and channel API test is still required before the YouTube demo is cleared.
 
 1. [Technical due-diligence overview](TECHNICAL-DUE-DILIGENCE.md) — what exists, what can be tested, architecture, security boundaries, and known gaps.
 2. [Buyer demonstration runbook](BUYER-DEMO-RUNBOOK.md) — a repeatable 15-minute hands-on evaluation.
@@ -20,7 +20,7 @@
 - **API health endpoint:** https://virifixo-1.onrender.com/health
 - **API verification endpoint:** `POST https://virifixo-1.onrender.com/api/verify`
 
-**Latest check (2 January 2027):** `https://virifixo-1.onrender.com/health` returned HTTP 503. Render showed the service process running, but the API health gate was not ready. No live YouTube demo is currently cleared.
+**Latest check (2 January 2027):** `https://virifixo-1.onrender.com/health` initially returned HTTP 503 and later returned `ok: true`, `status: ready`, version 5.5. This is a health/configuration pass only; no live video or channel verification request has yet been recorded.
 
 **Important:** This is a working dossier index, not a completed or access-controlled buyer data room. The public demo link above is the canonical /public/ page; the repository root README currently points to an older 5.5 page.
 
