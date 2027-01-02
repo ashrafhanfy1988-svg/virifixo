@@ -27,7 +27,7 @@ test("SafeLink and QR use local analyzers and never echo secret QR payloads",()=
  assert.ok(html.includes("VIRIFIXOSafeLinkAnalyzer.analyze(input)"));
  assert.ok(html.includes("VIRIFIXOQrShield.analyzePayload(input)"));
  assert.ok(html.includes("Sensitive QR content is intentionally not reproduced"));
- assert.ok(html.includes("span.textContent=String(value"));
+ assert.ok(html.includes("const textValue=String(value"));
  assert.ok(html.includes("Hostname | اسم المضيف"));
  assert.ok(html.includes("لم تظهر مؤشرات واضحة في نص الرابط"));
 
