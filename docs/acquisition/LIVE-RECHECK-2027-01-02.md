@@ -1,0 +1,50 @@
+# VIRIFIXO — Live Recheck (2 January 2027)
+
+**Purpose:** Record an independent read-only check of the currently published demo and configured API endpoint before any strategic demonstration.
+
+**Change boundary:** Documentation only on `acquisition/live-recheck-2027-01-02`. No changes to `main`, product code, deployments, Render environment variables, Google Cloud, YouTube API credentials/quota/review, or external communications.
+
+## Observed results
+
+| Surface | Observation | Result / implication |
+|---|---|---|
+| Public GitHub Pages demo | `https://ashrafhanfy1988-svg.github.io/virifixo/public/` returned title `VIRIFIXO 6.0 | Bilingual Media Verification`. The extracted page still contains older copy about seeking investment, subscriptions, and broad “advanced media verification” positioning. | Reachable in the read-only fetch; copy is not yet aligned with the concise evidence-first buyer positioning. |
+| Render desktop preview | `https://virifixo-desktop-preview.onrender.com/` returned title `VIRIFIXO 6.0 | Bilingual Media Verification`. The extracted page leads with “Evidence, not assumptions”, explains performed/not-performed checks, and labels AI analysis and security scanning as future development. | Reachable in the read-only fetch; closer to the intended buyer-facing positioning. |
+| Render API health | `https://virifixo-1.onrender.com/health` returned HTTP **503**. | API is not currently healthy for a live YouTube demonstration. Do not represent YouTube checking as currently available until this endpoint returns healthy and an actual video + channel request succeeds. |
+| Frontend API configuration | The inspected `main/public/index.html` and `main/index.html` both point to `https://virifixo-1.onrender.com`. The public page source hash for `public/index.html` is `558847b1f28cd92b0a2c3dc7500f14355e7c499e`. | The public frontend is configured to use the endpoint that returned 503. |
+| Backend source | The inspected readiness-branch `server.js` reports API version 5.5 and returns 503 from `/health` when `YOUTUBE_API_KEY` is absent. | The live 503 is consistent with missing backend key configuration, but the environment itself was not inspected; do not infer or change credentials from this observation. |
+
+## Important product and release boundaries
+
+- Public web source identifies UI version 6.0; backend source identifies API version 5.5. Keep these version labels distinct and verify the live service immediately before a demonstration.
+- Public YouTube metadata is not a malware scan, AI/deepfake detector, proof of authorship, or authenticity verification.
+- Local EXIF and SHA-256 are supporting observations only.
+- AI-generated/manipulated-media detection and antivirus scanning are not implemented as validated engines.
+- SafeLink URL-text heuristics and QR payload review in Android preview branches are not DNS, redirect, destination-page, or malware scanning.
+- A no-match or absence of indicators is not a safety clearance.
+- Android physical-device evidence applies only to the exact APK/version/hash tested. CI success does not establish Galaxy A16 acceptance for a newer APK.
+- PR #142 remains draft; its print / Save as PDF path still requires Samsung Galaxy A16 confirmation.
+- PR #139 remains draft; Code 6 / version 1.2.3 device installation and regression testing are pending, and its Cloudflare candidate was reported as not deployed.
+- PR #141 remains draft and its optional external reputation lookup is not deployed or runtime-validated.
+
+## Release-to-introductory-discussion blockers
+
+1. Restore/confirm the existing Render API configuration through the authorized service owner; do not change YouTube API settings or credentials as part of this review.
+2. After the health endpoint is healthy, perform one real public video request and one channel request; retain sanitized evidence and timestamps.
+3. Align the public GitHub Pages page copy with the evidence-first preview, removing outdated investment/subscription language and avoiding “advanced verification” overstatement. This requires a separately reviewed product change and deployment approval.
+4. Select the exact Android APK for demonstration and tie all device-test claims to its package ID, version, versionCode, signing certificate, and SHA-256.
+5. Confirm report isolation and PDF/print output on the Samsung Galaxy A16 for the exact APK if PDF is included in the demonstration.
+6. Review the English one-pager and deck against the verified capability boundaries and current demo links.
+7. Obtain the founder's final approval of the recipient list and exact message text before any outreach.
+
+## Project number note
+
+The number `759531334926` was supplied by the founder in conversation. This repository inspection did not locate that number in the searched repository code/docs, and no Google Cloud project metadata was accessed. Therefore this review does **not** establish that it is the only Google Cloud project number, nor that it is the project currently attached to the deployed YouTube API key.
+
+## Validation method and limitations
+
+- Read-only page fetches were performed for the public GitHub Pages demo, Render desktop preview, and Render `/health` endpoint.
+- GitHub source files were inspected on `main` and `acquisition/readiness-closeout-2027-01-01`.
+- No YouTube request was submitted because the health endpoint returned 503.
+- No phone, local APK, local ZIP, Render dashboard, Google Cloud console, or private environment variable was accessed in this check.
+- No production or external state was changed.
