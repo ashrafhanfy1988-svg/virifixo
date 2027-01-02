@@ -785,7 +785,7 @@ function renderSecuritySummary(containerId, kind, isChannel = false) {
     const score = Number.isFinite(ai.probability) ? (ai.probability * 100).toFixed(1) + "%" : "N/A";
     const c2paNote = window.VIRIFIXOC2PAResult?.aiDeclared ? " C2PA also declares AI origin. | كما يصرح C2PA بأصل AI." : "";
     rows[1] = ai.status === "AI_LIKELY_MODEL_SIGNAL"
-      ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "AI-LIKELY MODEL SIGNAL — " + score + " | مؤشر نموذج يرجح AI — " + score, "Detectra v3 score at threshold 0.65. This is a screening signal, not proof. | درجة Detectra v3 عند عتبة 0.65. هذه إشارة فحص وليست إثباتاً." + c2paNote]
+      ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "AI-LIKELY MODEL SIGNAL — " + score + " | مؤشر نموذج يرجح AI — " + score, "Detectra v3 score at AI-likely threshold 0.65; scores <=0.35 are low-signal and the middle band is inconclusive. This is a screening signal, not proof. | درجة Detectra v3 عند عتبة ترجيح AI قدرها 0.65؛ الدرجات <=0.35 منخفضة الإشارة والمنطقة الوسطى غير حاسمة. هذه إشارة فحص وليست إثباتاً." + c2paNote]
       : ai.status === "NO_STRONG_AI_SIGNAL"
        ? ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "NO STRONG AI SIGNAL — " + score + " | لا توجد إشارة AI قوية — " + score, "Score below threshold does not prove human origin or authenticity. | الدرجة الأقل من العتبة لا تثبت الأصل البشري أو الأصالة." + c2paNote]
        : ["AI / DEEPFAKE | الذكاء الاصطناعي والتزييف", "INCONCLUSIVE — " + score + " | نتيجة غير حاسمة — " + score, "The model score is in the inconclusive band; additional evidence or human review is needed. | درجة النموذج غير حاسمة؛ يلزم دليل إضافي أو مراجعة بشرية." + c2paNote];
@@ -1260,6 +1260,7 @@ function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = nul
     "AI Model | نموذج AI": ai.engine || "Detectra v3 (not run) | لم يعمل",
     "AI Model Probability | احتمال النموذج": Number.isFinite(ai.probability) ? (ai.probability * 100).toFixed(1) + "%" : "NOT AVAILABLE | غير متاح",
     "AI Decision Threshold | عتبة القرار": Number.isFinite(ai.threshold) ? ai.threshold : "0.65",
+    "AI Low-Signal Cutoff | حد الإشارة المنخفضة": Number.isFinite(ai.lowSignalThreshold) ? ai.lowSignalThreshold : "0.35",
     "AI Model SHA-256 Verified | التحقق من بصمة النموذج": ai.modelSha256Verified ? "YES | نعم" : ai.performed ? "NO | لا" : "NOT RUN | لم يعمل",
     "AI Processing | معالجة AI": ai.processing || "NOT PERFORMED | لم يتم الفحص",
     "AI Upload | رفع الصورة": ai.uploadPerformed === false ? "NO — ON DEVICE ONLY | لا — على الجهاز فقط" : "NOT CONFIRMED | غير مؤكد",
