@@ -790,6 +790,37 @@ analyzeButton.addEventListener("click",async()=>{
    reportData.c2pa={status:"UNSUPPORTED_FORMAT",performed:false};
    c2paEvidence=["C2PA provenance: NOT PERFORMED — only JPEG and PNG are supported in this build."];
   }
+  let aiEvidence=["AI image screening: NOT PERFORMED."];
+  if(file.type.startsWith("image/")&&["image/jpeg","image/png"].includes(file.type)){
+   try{
+    const detectra=await window.VIRIFIXODetectraReady;
+    reportData.aiImage=await detectra.inspect(file,{
+     confirmDownload:()=>window.confirm(tr("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. Your image stays on this device and is not uploaded. Continue?","يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. ستبقى صورتك على هذا الجهاز ولن يتم رفعها. هل تريد المتابعة؟")),
+     onProgress:progress=>{
+      if(progress.phase==="download"){
+       const percent=progress.total?Math.min(100,Math.round(progress.loaded/progress.total*100)):0;
+       mediaInfo.textContent=tr("Downloading AI screening model: ","جارٍ تنزيل نموذج فحص AI: ")+percent+"%";
+      }else if(progress.phase==="cache"){
+       mediaInfo.textContent=tr("Using the locally cached AI screening model...","جارٍ استخدام نموذج فحص AI المخزن محلياً...");
+      }else if(progress.phase==="verify"){
+       mediaInfo.textContent=tr("Verifying AI model SHA-256...","جارٍ التحقق من بصمة SHA-256 لنموذج AI...");
+      }else if(progress.phase==="initialize"){
+       mediaInfo.textContent=tr("Initializing on-device AI image screening...","جارٍ تهيئة فحص الصورة بالذكاء الاصطناعي على الجهاز...");
+      }else if(progress.phase==="preprocess"){
+       mediaInfo.textContent=tr("Preparing the image locally for AI screening...","جارٍ تجهيز الصورة محلياً لفحص AI...");
+      }
+     }
+    });
+   }catch(error){
+    reportData.aiImage={status:"ENGINE_UNAVAILABLE",performed:false,error:String(error?.message||"Detectra runtime unavailable").slice(0,240)};
+   }
+   const ai=reportData.aiImage||{status:"ENGINE_UNAVAILABLE",performed:false};
+   aiEvidence=["AI image screening status: "+ai.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","AI model SHA-256 verified: "+(ai.modelSha256Verified?"YES":ai.performed?"NO":"NOT RUN"),"AI screening probability: "+(Number.isFinite(ai.probability)?(ai.probability*100).toFixed(1)+"%":"NOT AVAILABLE"),"AI screening threshold: 0.65","AI inference: on-device WASM; image upload: NO","AI screening limitation: single still-image model; not video/audio and not proof of authenticity."];
+   if(ai.error)aiEvidence.push("AI screening error: "+ai.error);
+  }else{
+   reportData.aiImage={status:file.type.startsWith("video/")?"VIDEO_NOT_SUPPORTED_IN_THIS_BUILD":"UNSUPPORTED_FORMAT",performed:false};
+   aiEvidence=["AI image screening: NOT PERFORMED — this build supports JPEG/PNG still images only."];
+  }
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
@@ -807,7 +838,8 @@ analyzeButton.addEventListener("click",async()=>{
     "Malware scan: NOT PERFORMED.",
     "AI-generation / manipulation analysis: NOT TESTED.",
     "Authenticity: NOT ESTABLISHED.",
-    ...c2paEvidence
+    ...c2paEvidence,
+    ...aiEvidence
    ];
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
