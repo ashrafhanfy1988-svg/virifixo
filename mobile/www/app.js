@@ -220,9 +220,10 @@ function renderReport(){
    {key:"source",label:tr("PUBLISHER / PUBLIC FACEBOOK / PHONE","الناشر / فيسبوك العام / رقم الهاتف"),tone:sourceItem.tone||"unknown",...sourceItem}
   ];
   if(hasLocalMedia){
-   const status=reportData.c2pa?.status||"NOT_CHECKED";
+   const audioNotSupported=localKind==="audio";
+   const status=reportData.c2pa?.status||(audioNotSupported?"UNSUPPORTED_FORMAT":"NOT_CHECKED");
    const labels={NO_EMBEDDED_MANIFEST_FOUND:tr("NO EMBEDDED C2PA MANIFEST FOUND","لم يُعثر على بيان C2PA مضمّن"),MANIFEST_VALID_TRUST_UNCHECKED:tr("SIGNATURE VALID; SIGNER TRUST NOT CHECKED","التوقيع سليم؛ موثوقية الموقّع لم تُفحص"),MANIFEST_TRUSTED:tr("VALID MANIFEST; TRUSTED SIGNER","بيان صالح؛ الموقّع موثوق"),MANIFEST_PRESENT_UNTRUSTED:tr("UNTRUSTED SIGNER","الموقّع غير موثوق"),MANIFEST_PRESENT_UNVERIFIED:tr("MANIFEST FOUND; NOT VERIFIED","تم العثور على بيان؛ لم يتم التحقق"),MANIFEST_INVALID:tr("INVALID C2PA MANIFEST","بيان C2PA غير صالح"),UNSUPPORTED_FORMAT:tr("FORMAT NOT SUPPORTED","الصيغة غير مدعومة"),LIMIT_EXCEEDED:tr("SIZE LIMIT EXCEEDED","تم تجاوز حد الحجم"),ERROR:tr("C2PA CHECK ERROR","خطأ في فحص C2PA"),NOT_CHECKED:tr("NOT CHECKED","لم يتم الفحص")};
-   const summary=reportData.c2pa?c2paSummaryText(status):tr("The local C2PA engine was not run.","لم يتم تشغيل محرك C2PA المحلي.");
+   const summary=reportData.c2pa?c2paSummaryText(status):audioNotSupported?tr("The selected audio format is not supported by the current C2PA reader. No audio provenance engine ran.","صيغة الصوت المحددة غير مدعومة في قارئ C2PA الحالي. لم يعمل أي محرك للتحقق من مصدر الصوت."):tr("The local C2PA engine was not run.","لم يتم تشغيل محرك C2PA المحلي.");
    const tone=["MANIFEST_INVALID","MANIFEST_PRESENT_UNTRUSTED"].includes(status)?"warning":"unknown";
    items.push({key:"provenance",label:tr("C2PA SOURCE PROVENANCE","بيانات مصدر C2PA"),tone,state:labels[status]||labels.ERROR,detail:summary});
   }
