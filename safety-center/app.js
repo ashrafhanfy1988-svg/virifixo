@@ -25,18 +25,6 @@ function formatReportTimestamp(value){
   hour:"2-digit",minute:"2-digit",second:"2-digit",timeZoneName:"short"
  });
 }
-function normalizeReportMeta(meta,checkedAt){
- if(!meta||typeof meta!=="object")return null;
- const legacyCreatedAt=meta.reportCreatedAt||meta.createdAt||null;
- return {
-  ...meta,
-  scanStartedAt:meta.scanStartedAt||null,
-  scanCompletedAt:meta.scanCompletedAt||checkedAt||legacyCreatedAt,
-  reportCreatedAt:legacyCreatedAt,
-  pdfExportStartedAt:meta.pdfExportStartedAt||null,
-  pdfExportCompletedAt:meta.pdfExportCompletedAt||null
- };
-}
 async function sha256File(file){
  if(!window.crypto||!window.crypto.subtle)return {ok:false,reason:"Web Crypto is unavailable on this device."};
  if(!Number.isFinite(file.size)||file.size>MAX_SHA256_BYTES)return {ok:false,reason:"File exceeds the 64 MB on-device hashing limit; no hash was calculated."};
