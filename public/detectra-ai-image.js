@@ -122,13 +122,13 @@ window.VIRIFIXODetectraReady=(async()=>{
     });
     if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth||!video.videoHeight)throw new Error("Video duration or dimensions are unavailable.");
     const count=Math.max(3,Math.min(8,Math.floor(sampleCount)||8));
-    const canvas=document.createElement("canvas");canvas.width=core.SIZE;canvas.height=core.SIZE;
+    const scale=440/Math.min(video.videoWidth,video.videoHeight);
+    const frameWidth=Math.max(1,Math.round(video.videoWidth*scale));
+    const frameHeight=Math.max(1,Math.round(video.videoHeight*scale));
+    const canvas=document.createElement("canvas");canvas.width=frameWidth;canvas.height=frameHeight;
     const context=canvas.getContext("2d",{willReadFrequently:true});
     if(!context)throw new Error("Canvas processing is unavailable.");
     context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";
-    const scale=440/Math.min(video.videoWidth,video.videoHeight);
-    const cropWidth=core.SIZE/scale,cropHeight=core.SIZE/scale;
-    const sx=(video.videoWidth-cropWidth)/2,sy=(video.videoHeight-cropHeight)/2;
     for(let i=0;i<count;i++){
      const target=video.duration*(i+1)/(count+1);
      await new Promise((resolve,reject)=>{
@@ -138,7 +138,7 @@ window.VIRIFIXODetectraReady=(async()=>{
       video.currentTime=target;
      });
      context.clearRect(0,0,core.SIZE,core.SIZE);
-     context.drawImage(video,sx,sy,cropWidth,cropHeight,0,0,core.SIZE,core.SIZE);
+     context.drawImage(video,0,0,frameWidth,frameHeight);
      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
      if(!blob)throw new Error("A local video frame could not be prepared for screening.");
      const result=await this.inspect(blob,{onProgress,confirmDownload});
