@@ -23,7 +23,7 @@ The report follows the principle **Evidence, not assumptions**: each status is t
 
 ### YouTube evidence
 - Existing server-side YouTube Data API integration retrieves public metadata.
-- Client-side report filters non-decision metadata and does not present channel/video IDs, view/like/comment counts, duration, or full description as verification evidence.
+- Website and Android client reports filter non-decision metadata and do not present channel/video IDs, view/like/comment counts, duration, or the full description as verification evidence.
 - Distinct HTTP(S) URLs in the public description are extracted locally (maximum 20) and passed to the existing SafeLink URL-text analyzer.
 - Discovered URLs are not fetched, followed, DNS-resolved, or sent to a reputation service.
 
