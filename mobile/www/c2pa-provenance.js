@@ -46,7 +46,7 @@
       const {sdk,c2pa}=await loadSdk();
       const context=new sdk.Context({verify:{verifyAfterReading:true,verifyTrust:false,verifyTimestampTrust:false,remoteManifestFetch:false,ocspFetch:false}});
       reader=await sdk.Reader.fromBlob(c2pa,file.type,file,context);
-      if(!reader)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA Content Credentials manifest was found in this file.",evidence:{mimeType:file.type,fileSizeBytes:file.size},limitations:["No manifest found does not prove authenticity, originality or absence of AI manipulation.","The original file remained on this device; remote manifest and OCSP network lookups were disabled."]};
+      if(!reader)return {status:"NO_MANIFEST_FOUND",summary:"No C2PA Content Credentials manifest was found in this file.",evidence:{mimeType:file.type,selectedFileSizeBytes:file.size},limitations:["No manifest found does not prove authenticity, originality or absence of AI manipulation.","The original file remained on this device; remote manifest and OCSP network lookups were disabled."]};
       const store=await reader.manifestStore();
       const result=summarizeManifestStore(store);
       result.evidence={...(result.evidence||{}),mimeType:file.type,fileSizeBytes:file.size,processing:"local WebAssembly worker"};
