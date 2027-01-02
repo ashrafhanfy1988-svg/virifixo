@@ -13,7 +13,7 @@ async function inspect(file){
  let reader;
  try{
   const c2pa=await runtime();
-  const context=new Context({verify:{verifyTrust:false}});
+  const context=new Context({verify:{verifyTrust:false,remoteManifestFetch:false}});
   reader=await Reader.fromBlob(c2pa,file.type,file,context);
   const embedded=typeof reader.isEmbedded==="function"?reader.isEmbedded():true;
   if(!embedded)return {status:"NO_EMBEDDED_CREDENTIALS",performed:true,embedded:false,aiDeclared:false,digitalSourceTypes:[],validationStatus:[]};
