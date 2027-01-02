@@ -102,9 +102,9 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 
 ## Website settings-style / unified-report branch update — 2 January 2027
 - Separate branch: `engineering/settings-style-web-2027-01-02`.
-- Settings-style navigation, English/Arabic LTR/RTL, YouTube/local image/video/audio/SafeLink/QR task screens, unified report center, local QR image decoding (BarcodeDetector when supported), report IDs and next actions, and YouTube unified-report snapshot ordering fix are implemented there.
+- Settings-style navigation, English/Arabic LTR/RTL including report status translations, YouTube/local image/video/audio/SafeLink/QR task screens, unified report center, local QR image decoding (BarcodeDetector when supported), report IDs and next actions, YouTube unified-report snapshot ordering fix, and About-page strategic partnership/acquisition positioning are implemented there.
 - SafeLink's low-weight URL indicator verdict defect was corrected; QR web URL verdicts now defer to the SafeLink text analysis instead of leaving a generic QR REVIEW as the overall status.
-- Latest completed CI for website code: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53307140295 — 37 passed, 0 failed. The latest subsequent website report logic run is tracked on the same branch's CI history.
-- Detailed record: `engineering/WEBSITE-SETTINGS-STYLE-AND-REPORT-2027-01-02.md` on that branch.
+- Latest completed CI for website code: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53307691433 — 39 passed, 0 failed. The latest subsequent website report logic run is tracked on the same branch's CI history.
+- Detailed record: `engineering/WEBSITE-SETTINGS-STYLE-AND-REPORT-2027-01-02.md` and model/licensing review `engineering/AI-ENGINE-CANDIDATE-ASSESSMENT-2027-01-02.md` on that branch.
 - AI engine candidate assessment: `engineering/AI-ENGINE-CANDIDATE-ASSESSMENT-2027-01-02.md`. No candidate is enabled yet; local model weights need license pinning, independent benchmark, target-language testing and on-device validation before any status changes from NOT TESTED.
 - Visual hosted-preview acceptance remains outstanding; no Render preview or production deployment was changed.
