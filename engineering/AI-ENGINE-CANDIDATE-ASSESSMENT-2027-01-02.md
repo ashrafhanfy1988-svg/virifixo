@@ -29,6 +29,13 @@ No AI detector was promoted to a production-ready VIRIFIXO engine in this pass. 
 - `TrueSight_Project`: the repository is MIT-licensed and describes offline image/video/audio modules, but the repository currently shows only two commits and no independently substantiated model benchmark in this review. Do not equate its feature claims with a validated engine.
 - `SMOGY-Ai-images-detector-ONNX`: the model card states non-commercial use because of training-data provenance; not selected for commercial strategic-readiness.
 
+## Arabic audio candidate: ArabicSpeech/ArA-DF-Baseline
+- Source: https://huggingface.co/ArabicSpeech/ArA-DF-Baseline
+- Licence: Apache-2.0 according to its model card; language tag is Arabic.
+- Architecture: XLS-R 300M wav2vec2 frontend + AASIST backend. The repository lists `xlsr2_300m.pt` and `best_model.pth`; exact file sizes were not established in this review.
+- Publisher-reported shared-task baseline EER: 14.54% on Track 1 dialect-generalization test (144,210 utterances) and 27.11% on Track 2 acoustic-robustness test (127,746 utterances). These are error rates, not accuracy.
+- Assessment: this is a relevant Arabic-language starting point, but the 300M frontend and reported baseline error rates make it unsuitable for direct bundling into the current compact Android APK. It is worth benchmarking against stronger ArA-DF 2026 shared-task systems, then quantizing/distilling and evaluating on Arabic Gulf dialects before any deployment.
+
 ## Video detection
 No video model was selected in this review. Running a still-image classifier on selected video frames is not a validated temporal video deepfake detector and must not be reported as one. A video engine needs frame sampling policy, temporal/identity consistency analysis, audio-visual synchrony assessment where applicable, benchmark coverage and false-positive/false-negative measurements.
 
