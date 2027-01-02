@@ -6,19 +6,22 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url)) + "/..";
 const html = readFileSync(resolve(root, "index.html"), "utf8");
-assert.match(html, /<title>VIRIFIXO 6\.0/);
+assert.match(html, /<title>VIRIFIXO/);
 assert.match(html, /id="siteLanguageToggle"/);
 assert.match(html, /data-language="en"/);
-assert.match(html, /data-language="ar"/);
-assert.match(html, /document\.documentElement\.dir=language==="ar"\?"rtl":"ltr"/);
-assert.match(html, /data-i18n-/);
-assert.match(html, /localStorage\.setItem\(KEY,language\)/);
+assert.match(html, /document\.documentElement\.dir=selected==="ar"\?"rtl":"ltr"/);
+assert.match(html, /data-en=/);
+assert.match(html, /data-ar=/);
+assert.match(html, /localStorage\.setItem\(KEY,selected\)/);
+assert.match(html, /data-open-screen="about"/);
+assert.match(html, /id="aboutScreen"/);
+assert.match(html, /Strategic partnership, product integration, licensing or acquisition/i);
+assert.match(html, /This is not an investment-funding solicitation/i);
+assert.match(html, /href="safety-center\/"/);
 assert.match(html, /privacy-policy\.html/);
 assert.match(html, /terms-of-service\.html/);
 assert.match(html, /review-guide\.html/);
-assert.match(html, /href="safety-center\/"/);
-assert.match(html, /https:\/\/virifixo-1\.onrender\.com/);
-assert.match(html, /fetch\(API_BASE\s*\+\s*["']\/api\/verify["']/);
+assert.doesNotMatch(html, /Source Review\s*\|\s*مراجعة المصادر/);
 assert.doesNotMatch(html, /YOUTUBE_API_KEY\s*[:=]/);
 assert.doesNotMatch(html, /AIza[0-9A-Za-z_-]{30,}/);
 
@@ -33,15 +36,10 @@ assert.ok(inlineScripts.length > 0, "Expected inline website scripts to validate
 for (const { source, index } of inlineScripts) {
   new vm.Script(source, { filename: "index-inline-" + (index + 1) + ".js" });
 }
-assert.match(html, /\.lang-en,\.lang-ar\{display:inline\}/);
-assert.match(html, /html\[data-language="en"\] \.lang-ar\{display:none!important\}/);
-assert.match(html, /html\[data-language="ar"\] \.lang-en\{display:none!important\}/);
-assert.match(html, /let original=el\.getAttribute\(storage\)/);
 
 const safetyDir = resolve(root, "safety-center");
 const safetyHtml = readFileSync(resolve(safetyDir, "index.html"), "utf8");
 const appJs = readFileSync(resolve(safetyDir, "app.js"), "utf8");
-assert.match(html, /href="safety-center\/"/);
 assert.match(safetyHtml, /connect-src[^"]*https:\/\/virifixo-1\.onrender\.com/);
 assert.match(safetyHtml, /id="report"/);
 assert.match(safetyHtml, /id="printUnifiedReport"/);
@@ -67,5 +65,8 @@ assert.ok(appJs.includes("Public Facebook page/profile:"));
 assert.ok(appJs.includes("Public business/contact phone:"));
 assert.match(appJs, /NOT FOUND OR NOT VERIFIED/);
 assert.ok(appJs.includes("PUBLISHER / PUBLIC FACEBOOK / PHONE"));
+assert.match(appJs, /NOT SCANNED/);
+assert.match(appJs, /NOT VERIFIED/);
+assert.match(appJs, /NOT CHECKED/);
 
-console.log("Website candidate checks passed: language mode, local policy links, Safety Center asset graph, JavaScript syntax, PDF print fallback, and server-only YouTube API boundary.");
+console.log("Website candidate checks passed: compact Settings-style home, single-language RTL/LTR mode, About/partnership disclosures, policy links, Safety Center asset graph, PDF print fallback, and server-only YouTube API boundary.");
