@@ -10,6 +10,7 @@
 <title>VIRIFIXO 6.0 | Bilingual Media Verification</title>
 
 <script defer src="https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.min.js"></script>
+<script defer src="file-evidence.js"></script>
 
 <style>
 :root {
@@ -1109,19 +1110,8 @@ async function analyzeExif(file) {
 // Generate a local image report. A SHA-256 digest fingerprints these exact bytes;
 // it does not prove authorship, safety, or authenticity.
 async function sha256ForReport(file) {
-  if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
-    return {status:"NOT_AVAILABLE",value:"Web Crypto SHA-256 is unavailable in this browser context."};
-  }
-  if (file.size > 100 * 1024 * 1024) {
-    return {status:"NOT_CALCULATED",value:"File exceeds the 100 MB local hashing limit."};
-  }
-  try {
-    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-    const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,"0")).join("");
-    return {status:"CALCULATED",value:hex};
-  } catch (_) {
-    return {status:"ERROR",value:"SHA-256 calculation failed in this browser."};
-  }
+  if (!window.VIRIFIXOFileEvidence) return {status:"NOT_AVAILABLE",value:"Local SHA-256 module did not load."};
+  return window.VIRIFIXOFileEvidence.sha256(file,window.crypto,window.isSecureContext);
 }
 
 function appendReportItem(container, label, value) {
