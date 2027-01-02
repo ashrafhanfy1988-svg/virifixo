@@ -46,6 +46,20 @@ function c2paExportLimitation(value){
  };
  return translations[value]||value;
 }
+function c2paEvidenceLines(evidence){
+ const e=evidence&&typeof evidence==="object"?evidence:{},out=[];
+ if(e.activeManifest)out.push(tr("Active manifest ID: ","معرّف البيان النشط: ")+e.activeManifest);
+ if(e.manifestTitle)out.push(tr("Manifest title (embedded): ","عنوان البيان (مضمّن): ")+e.manifestTitle);
+ if(e.claimGenerator)out.push(tr("Claim generator (embedded): ","مولّد البيان (مضمّن): ")+e.claimGenerator);
+ const sig=e.signature&&typeof e.signature==="object"?e.signature:{};
+ const signatureParts=[sig.algorithm&&("algorithm "+sig.algorithm),sig.issuer&&("issuer "+sig.issuer),sig.signedAt&&("time "+sig.signedAt)].filter(Boolean);
+ if(signatureParts.length)out.push(tr("Embedded signature metadata (signer identity not independently verified): ","بيانات التوقيع المضمّنة (لم يتم التحقق المستقل من هوية الموقّع): ")+signatureParts.join(" · "));
+ if(Array.isArray(e.actions))for(const action of e.actions.slice(0,8)){
+  const parts=[action.action,action.softwareAgent&&("software "+action.softwareAgent),action.when&&("time "+action.when)].filter(Boolean);
+  if(parts.length)out.push(tr("Embedded provenance action (claim, not independently verified): ","إجراء مصدر مضمّن (ادعاء لم يتم التحقق منه بشكل مستقل): ")+parts.join(" · "));
+ }
+ return out;
+}
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
@@ -288,6 +302,8 @@ function renderReport(){
   if(Number.isFinite(evidence.manifestCount))lines.push(tr("Manifest count: ","عدد البيانات: ")+evidence.manifestCount);
   if(Array.isArray(evidence.failureCodes)&&evidence.failureCodes.length)lines.push(tr("Validation findings: ","نتائج التحقق: ")+evidence.failureCodes.join(", "));
   if(evidence.mimeType)lines.push(tr("Media format: ","صيغة الوسائط: ")+evidence.mimeType);
+  lines.push(...c2paEvidenceLines(evidence));
+  lines.push(...c2paEvidenceLines(evidence));
   if(Number.isFinite(evidence.fileSizeBytes))lines.push(tr("File bytes processed: ","حجم الملف المعالج بالبايت: ")+evidence.fileSizeBytes);
   for(const limitation of c.limitations||[])lines.push(tr("Limitation: ","قيد: ")+limitation);
   add(tr("C2PA source provenance","بيانات مصدر C2PA"),c2paSummaryText(status),lines);
