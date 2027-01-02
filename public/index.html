@@ -1106,8 +1106,32 @@ async function analyzeExif(file) {
   }
 }
 
-// إنشاء تقرير مستقل للصورة بعد اكتمال قراءة بيانات EXIF.
-function buildImageVerificationReport(file) {
+// Generate a local image report. A SHA-256 digest fingerprints these exact bytes;
+// it does not prove authorship, safety, or authenticity.
+async function sha256ForReport(file) {
+  if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+    return {status:"NOT_AVAILABLE",value:"Web Crypto SHA-256 is unavailable in this browser context."};
+  }
+  if (file.size > 100 * 1024 * 1024) {
+    return {status:"NOT_CALCULATED",value:"File exceeds the 100 MB local hashing limit."};
+  }
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,"0")).join("");
+    return {status:"CALCULATED",value:hex};
+  } catch (_) {
+    return {status:"ERROR",value:"SHA-256 calculation failed in this browser."};
+  }
+}
+
+function appendReportItem(container, label, value) {
+  const item = document.createElement("div"); item.className = "item";
+  const strong = document.createElement("strong"); strong.textContent = label + ": ";
+  const span = document.createElement("span"); span.textContent = String(value);
+  item.append(strong, span); container.appendChild(item);
+}
+
+async function buildImageVerificationReport(file) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
@@ -1117,24 +1141,35 @@ function buildImageVerificationReport(file) {
   image.alt = "Selected image | الصورة المحددة";
   preview.appendChild(image);
 
+  const summary = document.createElement("section");
+  summary.setAttribute("aria-label","Verification summary");
+  appendReportItem(summary,"Overall result | النتيجة العامة","INCOMPLETE — only local file properties and metadata were reviewed.");
+  appendReportItem(summary,"Malware / antivirus | الفيروسات والبرمجيات الضارة","NOT TESTED — no antivirus engine ran.");
+  appendReportItem(summary,"AI generation | التوليد بالذكاء الاصطناعي","NOT TESTED — no AI image detector ran in this report.");
+  appendReportItem(summary,"Image manipulation | التلاعب بالصورة","NOT TESTED — EXIF metadata is not a manipulation detector.");
+  appendReportItem(summary,"Source / provenance / C2PA | المصدر وسلسلة المنشأ","NOT VERIFIED — no provenance or C2PA validation ran.");
+  fields.appendChild(summary);
+
+  const digest = await sha256ForReport(file);
+  const evidence = document.createElement("section");
+  evidence.setAttribute("aria-label","Local file evidence");
+  appendReportItem(evidence,"SHA-256 evidence fingerprint",digest.value);
+  appendReportItem(evidence,"Fingerprint status",digest.status);
+  appendReportItem(evidence,"Scope","SHA-256 of the selected file bytes; calculated locally in this browser.");
+  fields.appendChild(evidence);
+
   const exif = imageExifData || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
-  const reportData = {
-    "File Name | اسم الملف": file.name,
-    "File Type | نوع الملف": file.type || "Not available | غير متوفر",
-    "File Size | حجم الملف": bytes(file.size),
-    "Last Modified (file system) | تاريخ تعديل الملف": new Date(file.lastModified).toLocaleString("en-GB"),
-    "Image Dimensions | أبعاد الصورة": selectedImageDimensions ? selectedImageDimensions.width + " × " + selectedImageDimensions.height + " px" : "Not available | غير متوفر",
-    "EXIF Analysis | نتيجة تحليل EXIF": exifFound ? "Metadata fields found | تم العثور على بيانات وصفية" : "No readable EXIF metadata found | لم يتم العثور على بيانات EXIF قابلة للقراءة"
-  };
-  Object.entries(reportData).concat(Object.entries(exif)).forEach(([key, value]) => {
-    const item = document.createElement("div"); item.className = "item";
-    const strong = document.createElement("strong"); strong.textContent = key + ": ";
-    const span = document.createElement("span");
-    span.textContent = value == null || value === "" ? "Not available | غير متوفر" : String(value);
-    item.append(strong, span); fields.appendChild(item);
+  const metadata = document.createElement("section");
+  metadata.setAttribute("aria-label","Metadata review");
+  appendReportItem(metadata,"EXIF metadata",exifFound ? "Readable metadata fields found; these are untrusted supporting indicators." : "No readable EXIF metadata found; this does not prove manipulation.");
+  if(exifFound) Object.entries(exif).forEach(([key,value]) => {
+    if(value !== null && value !== "") appendReportItem(metadata,key,typeof value==="object"?JSON.stringify(value):value);
   });
-  $("imageReportTime").textContent = "Report generated | تاريخ إنشاء التقرير: " + new Date().toLocaleString("en-GB");
+  fields.appendChild(metadata);
+
+  $("imageReportTime").textContent = "Report generated locally | أُنشئ التقرير محلياً: " + new Date().toLocaleString("en-GB") +
+    " · Engine: VIRIFIXO browser SHA-256 / EXIF reader · No malware or AI engine was run.";
   result.style.display = "block";
 }
 
@@ -1152,7 +1187,7 @@ $("analyzeImage").addEventListener("click", async () => {
   try {
     const ok = await analyzeExif(selectedImageFile);
     if (ok) {
-      buildImageVerificationReport(selectedImageFile);
+      await buildImageVerificationReport(selectedImageFile);
       $("exifInfo").scrollIntoView({behavior:"smooth", block:"nearest"});
       button.textContent = "Analyze Again | إعادة تحليل الصورة";
     } else {
