@@ -1,0 +1,81 @@
+name: Android RAIW Chaquopy Runtime POC
+on:
+  push:
+    branches:
+      - engineering/android-raiw-chaquopy-poc-2027-01-02
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-raiw-chaquopy-poc.yml"
+  workflow_dispatch:
+jobs:
+  build-and-emulator-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-37"
+      - name: Install Capacitor dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+      - name: Validate JavaScript and Python source
+        run: |
+          node --check mobile/scripts/configure-android-native.mjs
+          node --check mobile/scripts/configure-android-native.test.mjs
+          python -m compileall -q mobile/python
+      - name: Run mobile regression tests
+        run: npm test --prefix mobile
+      - name: Bundle local QR and C2PA assets
+        working-directory: mobile
+        run: |
+          mkdir -p www/vendor
+          cp node_modules/jsqr/dist/jsQR.js www/vendor/jsQR.js
+          cp node_modules/jsqr/LICENSE www/vendor/jsQR-LICENSE.txt
+          node scripts/bundle-c2pa.mjs
+      - name: Generate Android project
+        working-directory: mobile
+        run: npx cap add android
+      - name: Configure Chaquopy, ONNX Runtime and local Python source
+        working-directory: mobile
+        run: node scripts/configure-android-native.mjs
+      - name: Sync Android project
+        working-directory: mobile
+        run: npx cap sync android
+      - name: Build experimental APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon --max-workers=2 assembleDebug
+      - name: Run Python, OpenCV, NumPy, Pillow and ONNX Runtime smoke test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          script: cd mobile/android && ./gradlew --no-daemon connectedDebugAndroidTest
+      - name: Record experimental APK size and identity
+        working-directory: mobile
+        run: |
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -f "$apk" && test -n "$aapt"
+          "$aapt" dump badging "$apk" | grep -F "package: name='com.virifixo.mobile.safetytest'"
+          size="$(stat -c%s "$apk")"
+          echo "Experimental APK size: $size bytes"
+          test "$size" -le 36700160
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virifixo-android-raiw-chaquopy-poc
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
