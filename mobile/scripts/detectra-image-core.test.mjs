@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {readFileSync} from "node:fs";
+const require=createRequire(import.meta.url);
+const core=require("../www/detectra-image-core.js");
+const mobileRuntime=readFileSync(new URL("../www/detectra-ai-image.js",import.meta.url),"utf8");
+const websiteRuntime=readFileSync(new URL("../../public/detectra-ai-image.js",import.meta.url),"utf8");
+
+test("pins the Detectra model revision and verifies the published SHA-256",()=>{
+ assert.match(core.MODEL_URL,/d8709d3c39aa69ab862748badce0d4a06e90bf4c/);
+ assert.equal(core.MODEL_SHA256,"1414b9aafaa01a644ed706224973f09b53a1388282104409862df9893b1b962b");
+ assert.equal(core.SIZE,384);
+});
+
+test("normalizes a 384x384 RGBA buffer into NCHW float32 ImageNet channels",()=>{
+ const rgba=new Uint8ClampedArray(core.SIZE*core.SIZE*4);
+ for(let i=0;i<rgba.length;i+=4){rgba[i]=255;rgba[i+1]=128;rgba[i+2]=0;rgba[i+3]=255;}
+ const tensor=core.normalizeRgbData(rgba);
+ assert.equal(tensor.length,3*core.SIZE*core.SIZE);
+ assert.ok(Math.abs(tensor[0]-((1-0.485)/0.229))<1e-5);
+ assert.ok(Math.abs(tensor[core.SIZE*core.SIZE]-((128/255-0.456)/0.224))<1e-5);
+ assert.ok(Math.abs(tensor[2*core.SIZE*core.SIZE]-((0-0.406)/0.225))<1e-5);
+});
+
+test("maps model probabilities to cautious AI-screening verdicts",()=>{
+ assert.equal(core.scoreToVerdict(0.65).status,"AI_LIKELY_MODEL_SIGNAL");
+ assert.equal(core.scoreToVerdict(0.35).status,"NO_STRONG_AI_SIGNAL");
+ assert.equal(core.scoreToVerdict(0.5).status,"INCONCLUSIVE");
+ assert.equal(core.scoreToVerdict(Number.NaN).status,"INVALID_SCORE");
+});
+
+test("model runtime fetches only the pinned public model and never uploads the selected image",()=>{
+ for(const runtime of [mobileRuntime,websiteRuntime]){
+  assert.match(runtime,/fetch\(core\.MODEL_URL/);
+  assert.match(runtime,/credentials:"omit"/);
+  assert.match(runtime,/core\.sha256Hex\(bytes\)/);
+  assert.match(runtime,/confirmDownload/);
+  assert.match(runtime,/uploadPerformed:false/);
+  assert.doesNotMatch(runtime,/FormData|XMLHttpRequest|navigator\.sendBeacon|fetch\(file/);
+ }
+});
