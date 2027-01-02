@@ -180,3 +180,8 @@ test("website inline JavaScript parses without executing browser code", () => {
   assert.ok(scripts.length > 0, "expected an inline website script");
   assert.doesNotThrow(() => new Function(scripts[scripts.length - 1]));
 });
+
+
+test("YouTube report snapshots are memory-only and are not persisted", () => {
+  assert.doesNotMatch(app, /localStorage|sessionStorage|REPORT_STORAGE_KEY|persistYoutubeReport/);
+});
