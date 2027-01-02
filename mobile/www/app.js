@@ -127,7 +127,7 @@ function renderReport(){
      :aiImage?.performed&&aiImage.status==="INCONCLUSIVE"
       ?{state:tr("AI SCREENING INCONCLUSIVE — ","فحص AI غير حاسم — ")+aiScore,detail:tr("The model score is between the low-signal and AI-likely bands. Human review or additional evidence is needed. ","درجة النموذج بين نطاق الإشارة المنخفضة ونطاق ترجيح AI. يلزم فحص بشري أو أدلة إضافية. ")+c2paAiNote}
       :aiImage?.status==="USER_DECLINED_MODEL_DOWNLOAD"
-       ?{state:tr("AI MODEL NOT RUN — DOWNLOAD DECLINED","لم يعمل نموذج AI — تم رفض التنزيل"),detail:tr("The 43.7 MB model download was not approved. No AI image inference was performed.","لم تتم الموافقة على تنزيل النموذج بحجم 43.7 ميجابايت. لم يتم إجراء استدلال AI للصورة.")}
+       ?{state:reportData.c2pa?.aiDeclared?tr("AI ORIGIN DECLARED IN C2PA — DETECTRA NOT RUN","تم التصريح بأصل AI في C2PA — لم يعمل Detectra"):tr("AI MODEL NOT RUN — DOWNLOAD DECLINED","لم يعمل نموذج AI — تم رفض التنزيل"),detail:tr("The 43.7 MB model download was not approved. No Detectra inference was performed.","لم تتم الموافقة على تنزيل النموذج بحجم 43.7 ميجابايت. لم يتم إجراء استدلال Detectra.")+" "+c2paAiNote}
        :reportData.c2pa?.aiDeclared
         ?{state:tr("AI ORIGIN DECLARED IN C2PA","تم التصريح بأصل مولد بالذكاء الاصطناعي في C2PA"),detail:tr("The embedded C2PA provenance record declares trainedAlgorithmicMedia. This is a provenance claim, not an independent AI detector.","يصرح سجل مصدر C2PA المضمن بأن المحتوى مولد بالذكاء الاصطناعي. هذا تصريح مصدر وليس كاشفاً مستقلاً.")}
         :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No AI screening result is available. Absence of a C2PA declaration does not prove human origin.","لا تتوفر نتيجة لفحص AI. غياب تصريح C2PA لا يثبت الأصل البشري.")};
