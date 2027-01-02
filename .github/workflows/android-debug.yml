@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - integration/android-api-report-unified-2026-12-26
+      - integration/c2pa-android-1.2.3-2027-01-02
       - fix/report-user-questions-2027-01-01
       - fix/android-direct-pdf-export-2026-12-30
     paths:
