@@ -63,3 +63,11 @@ test("QR image decoding is local and feature-detected",()=>{
  assert.ok(html.includes("IMAGE QR DECODING NOT SUPPORTED"));
  assert.ok(html.includes('$("qrPayloadInput").value=codes[0].rawValue'));
 });
+
+
+test("video Save as PDF has one print handler and all local media reports carry identity metadata",()=>{
+ const occurrences=html.split('$("saveVideoPdf").addEventListener("click",printVideoVerificationReport)').length-1;
+ assert.equal(occurrences,1);
+ for(const kind of ["LOCAL IMAGE REVIEW","LOCAL VIDEO REVIEW","LOCAL AUDIO REVIEW","SAFELINK URL TEXT REVIEW","QR SHIELD CONTENT REVIEW","YOUTUBE PUBLIC METADATA REVIEW"])
+  assert.ok(html.includes(kind),"missing report identity for "+kind);
+});
