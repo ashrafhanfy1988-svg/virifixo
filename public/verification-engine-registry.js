@@ -8,6 +8,7 @@
   if(root)root.VIRIFIXOVerificationEngines=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function createRegistry(deps){
   const now=()=>new Date().toISOString();
+  const STATUSES=new Set(["CONFIRMED_THREAT","RISK_INDICATORS","NO_MATCH_IN_CHECKED_SOURCES","NO_OBVIOUS_FLAGS","INCONCLUSIVE","NOT_TESTED","NOT_CHECKED","ERROR"]);
   function result(id,domain,status,summary,evidence={},limitations=[],privacyMode="local"){
     return {id,domain,engineName:"VIRIFIXO local analyzer",engineVersion:"1.0.0",status,summary,checkedAt:now(),inputScope:"submitted input only",coverage:"URL text or decoded QR payload only",evidence,limitations,privacyMode};
   }
@@ -32,17 +33,39 @@
   function notTested(id,domain,engine,why){
     return {id,domain,engineName:engine,engineVersion:null,status:"NOT_TESTED",summary:why,checkedAt:now(),inputScope:"not inspected",coverage:"none",evidence:{},limitations:[why],privacyMode:"local"};
   }
+  function normalizeEngineResult(id,domain,candidate,fallback){
+    if(candidate===undefined||candidate===null)return fallback;
+    const invalid=()=>({id,domain,engineName:"Untrusted or invalid engine response",engineVersion:null,status:"ERROR",summary:"The verification engine returned incomplete or invalid evidence. No positive safety or authenticity conclusion was issued.",checkedAt:now(),inputScope:"unknown",coverage:"unknown",evidence:{},limitations:["Engine response failed the VIRIFIXO evidence contract."],privacyMode:"local"});
+    if(typeof candidate!=="object"||Array.isArray(candidate))return invalid();
+    const required=["engineName","status","summary","checkedAt","inputScope","coverage","evidence","limitations","privacyMode"];
+    if(required.some(k=>!(k in candidate)))return invalid();
+    if(!STATUSES.has(candidate.status)||typeof candidate.engineName!=="string"||!candidate.engineName.trim()||typeof candidate.summary!=="string"||!candidate.summary.trim())return invalid();
+    if(typeof candidate.checkedAt!=="string"||!Number.isFinite(Date.parse(candidate.checkedAt)))return invalid();
+    if(typeof candidate.inputScope!=="string"||typeof candidate.coverage!=="string"||!candidate.evidence||typeof candidate.evidence!=="object"||Array.isArray(candidate.evidence))return invalid();
+    if(!Array.isArray(candidate.limitations)||candidate.limitations.some(x=>typeof x!=="string"))return invalid();
+    if(!["local","local-model","external-consented"].includes(candidate.privacyMode))return invalid();
+    return {id,domain,engineName:candidate.engineName,engineVersion:typeof candidate.engineVersion==="string"?candidate.engineVersion:null,status:candidate.status,summary:candidate.summary,checkedAt:candidate.checkedAt,inputScope:candidate.inputScope,coverage:candidate.coverage,evidence:candidate.evidence,limitations:candidate.limitations,privacyMode:candidate.privacyMode};
+  }
   function buildReport(input={}){
+    const supplied=input.engineResults&&typeof input.engineResults==="object"&&!Array.isArray(input.engineResults)?input.engineResults:{};
     const checks=[
       safeLink(input.url),
       qrShield(input.qrPayload),
-      notTested("ai_media_detection","media_authenticity","No validated AI-media detector","No validated image, video, or audio AI detector is connected."),
-      notTested("malware_scan","file_security","No antivirus engine","No antivirus engine has scanned the submitted file."),
-      notTested("c2pa_provenance","provenance","No C2PA validator","No C2PA manifest or signature validation was performed.")
+      normalizeEngineResult("ai_image_detection","image_authenticity",supplied.ai_image_detection,notTested("ai_image_detection","image_authenticity","No validated image AI detector","No validated image AI detector has run on this input.")),
+      normalizeEngineResult("image_manipulation","image_integrity",supplied.image_manipulation,notTested("image_manipulation","image_integrity","No validated image manipulation detector","No independent image manipulation detector has run on this input.")),
+      normalizeEngineResult("ai_video_detection","video_authenticity",supplied.ai_video_detection,notTested("ai_video_detection","video_authenticity","No validated video AI detector","No validated video AI detector has run on this input.")),
+      normalizeEngineResult("ai_audio_detection","audio_authenticity",supplied.ai_audio_detection,notTested("ai_audio_detection","audio_authenticity","No validated audio AI detector","No validated audio AI detector has run on this input.")),
+      normalizeEngineResult("malware_scan","file_security",supplied.malware_scan,notTested("malware_scan","file_security","No antivirus engine","No antivirus engine has scanned the submitted file.")),
+      normalizeEngineResult("c2pa_provenance","provenance",supplied.c2pa_provenance,notTested("c2pa_provenance","provenance","No C2PA validator","No C2PA manifest or signature validation was performed."))
     ];
-    const risk=checks.some(c=>c.status==="RISK_INDICATORS");
-    const incomplete=checks.some(c=>["NOT_TESTED","NOT_CHECKED","ERROR"].includes(c.status));
-    return {schemaVersion:"1.0.0",product:"VIRIFIXO",generatedAt:now(),recommendation:risk?"CAUTION":incomplete?"CHECKS_INCOMPLETE":"NO_OBVIOUS_FLAGS_IN_CHECKS_PERFORMED",checks,limitations:["A result applies only to the exact input and scope listed.","NO_OBVIOUS_FLAGS is not a guarantee of safety or authenticity.","No URL destination was opened and no external reputation service was contacted.","AI detection, malware scanning and C2PA validation remain untested until real engines are connected and validated."]};
+    const media=checks.filter(c=>["ai_image_detection","image_manipulation","ai_video_detection","ai_audio_detection"].includes(c.id));
+    const mediaRan=media.some(c=>!["NOT_TESTED","NOT_CHECKED"].includes(c.status));
+    const mediaRisk=media.some(c=>["CONFIRMED_THREAT","RISK_INDICATORS"].includes(c.status));
+    const aggregate=mediaRisk?"RISK_INDICATORS":mediaRan?"INCONCLUSIVE":"NOT_TESTED";
+    checks.splice(2,0,{id:"ai_media_detection",domain:"media_authenticity",engineName:"VIRIFIXO media summary",engineVersion:"1.0.0",status:aggregate,summary:mediaRan?"Review the separate image, manipulation, video, and audio checks for their individual evidence.":"No validated image, manipulation, video, or audio AI detector has completed a check.",checkedAt:now(),inputScope:"see individual media checks",coverage:"see individual media checks",evidence:{childCheckIds:media.map(c=>c.id)},limitations:["This is an aggregate summary, not an additional detector."],privacyMode:"local"});
+    const risk=checks.some(c=>["CONFIRMED_THREAT","RISK_INDICATORS"].includes(c.status));
+    const incomplete=checks.some(c=>["NOT_TESTED","NOT_CHECKED","ERROR","INCONCLUSIVE"].includes(c.status));
+    return {schemaVersion:"1.1.0",product:"VIRIFIXO",generatedAt:now(),recommendation:risk?"CAUTION":incomplete?"CHECKS_INCOMPLETE":"NO_OBVIOUS_FLAGS_IN_CHECKS_PERFORMED",checks,limitations:["A result applies only to the exact input and scope listed.","NO_OBVIOUS_FLAGS is not a guarantee of safety or authenticity.","No URL destination was opened and no external reputation service was contacted by the local URL/QR analyzers.","Each media, malware, and provenance conclusion requires its own validated engine evidence."]};
   }
-  return Object.freeze({buildReport,safeLink,qrShield});
+  return Object.freeze({buildReport,safeLink,qrShield,normalizeEngineResult});
 });
