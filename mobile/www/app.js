@@ -795,42 +795,14 @@ analyzeButton.addEventListener("click",async()=>{
     c2paEvidence.push("C2PA validation state: "+c.status,"C2PA claim generator: "+(c.claimGenerator||"NOT PROVIDED"),"C2PA signature issuer: "+(c.signature?.issuer||"NOT PROVIDED"),"C2PA signature time: "+(c.signature?.time||"NOT PROVIDED"),"C2PA AI source declaration: "+(c.aiDeclared?"TRAINED_ALGORITHMIC_MEDIA DECLARED":"NO AI SOURCE DECLARATION FOUND — THIS DOES NOT PROVE HUMAN ORIGIN"),"C2PA digital source types: "+(c.digitalSourceTypes||[]).join(", "),"C2PA actions: "+(c.actions||[]).map(a=>a.action).filter(Boolean).join(", "),"C2PA ingredients: "+(c.ingredients||[]).map(i=>i.title).filter(Boolean).join(", "));
     for(const item of c.validationStatus||[])c2paEvidence.push("C2PA validation: "+item.code+" — "+(item.success===false?"FAILED":item.success===true?"PASSED":"STATUS UNKNOWN")+(item.explanation?" — "+item.explanation:""));
    }else c2paEvidence.push("C2PA note: "+(c.status==="NO_EMBEDDED_CREDENTIALS"?"No embedded C2PA manifest was found; this does not prove the file is original.":c.error||"No C2PA manifest could be verified."));
-  }else if(file.type.startsWith("video/")){
-   reportData.aiImage=null;
-   try{
-    const detectra=await window.VIRIFIXODetectraReady;
-    reportData.aiVideo=await detectra.inspectVideo(file,{
-     sampleCount:8,
-     confirmDownload:()=>window.confirm(tr("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. The video stays on this device and is not uploaded. Continue?","يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج صور مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. سيبقى الفيديو على هذا الجهاز ولن يتم رفعه. هل تريد المتابعة؟")),
-     onProgress:progress=>{
-      if(progress.phase==="download"){
-       const percent=progress.total?Math.min(100,Math.round(progress.loaded/progress.total*100)):0;
-       mediaInfo.textContent=tr("Downloading AI screening model: ","جارٍ تنزيل نموذج فحص AI: ")+percent+"%";
-      }else if(progress.phase==="verify"){
-       mediaInfo.textContent=tr("Verifying AI model SHA-256...","جارٍ التحقق من بصمة SHA-256 لنموذج AI...");
-      }else if(progress.phase==="initialize"){
-       mediaInfo.textContent=tr("Initializing on-device video-frame screening...","جارٍ تهيئة فحص إطارات الفيديو على الجهاز...");
-      }else if(progress.phase==="video-frame"){
-       mediaInfo.textContent=tr("Screening video frame ","فحص إطار الفيديو ")+progress.index+"/"+progress.total;
-      }
-     }
-    });
-   }catch(error){
-    reportData.aiVideo={status:"ENGINE_UNAVAILABLE",performed:false,error:String(error?.message||"Detectra video runtime unavailable").slice(0,240)};
+   }else if(file.type.startsWith("video/")){
+    reportData.c2pa={status:"VIDEO_NOT_SUPPORTED_IN_THIS_BUILD",performed:false};
+    c2paEvidence=["C2PA provenance: NOT PERFORMED — video C2PA parsing is not included in this build."];
+   }else{
+    reportData.c2pa={status:"UNSUPPORTED_FORMAT",performed:false};
+    c2paEvidence=["C2PA provenance: NOT PERFORMED — only JPEG and PNG are supported in this build."];
    }
-   const av=reportData.aiVideo||{status:"ENGINE_UNAVAILABLE",performed:false};
-   aiEvidence=["Video frame AI screening status: "+av.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","Video frames sampled: "+(av.framesSampled||0),"Frames at or above image threshold 0.65: "+(av.framesFlagged||0),"Mean frame AI score: "+(Number.isFinite(av.meanProbability)?(av.meanProbability*100).toFixed(1)+"%":"NOT AVAILABLE"),"Per-frame AI scores: "+(av.frameScores||[]).map(v=>(v*100).toFixed(1)+"%").join(", "),"AI inference: on-device WASM; video upload: NO","Limitation: image classifier applied to sampled video frames; thresholds not validated for video; not a dedicated face-swap/deepfake detector; audio not analyzed."];
-   if(av.error)aiEvidence.push("Video AI screening error: "+av.error);
-  }else{
-   reportData.aiImage={status:"UNSUPPORTED_FORMAT",performed:false};
-   reportData.aiVideo=null;
-   aiEvidence=["AI screening: NOT PERFORMED — unsupported media format."];
-  }
-  }else{
-   reportData.c2pa={status:"UNSUPPORTED_FORMAT",performed:false};
-   c2paEvidence=["C2PA provenance: NOT PERFORMED — only JPEG and PNG are supported in this build."];
-  }
-  let aiEvidence=["AI image screening: NOT PERFORMED."];
+   let aiEvidence=["AI image screening: NOT PERFORMED."];
   if(file.type.startsWith("image/")&&["image/jpeg","image/png"].includes(file.type)){
    try{
     const detectra=await window.VIRIFIXODetectraReady;
@@ -857,9 +829,37 @@ analyzeButton.addEventListener("click",async()=>{
    const ai=reportData.aiImage||{status:"ENGINE_UNAVAILABLE",performed:false};
    aiEvidence=["AI image screening status: "+ai.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","AI model SHA-256 verified: "+(ai.modelSha256Verified?"YES":ai.performed?"NO":"NOT RUN"),"AI screening probability: "+(Number.isFinite(ai.probability)?(ai.probability*100).toFixed(1)+"%":"NOT AVAILABLE"),"AI decision bands: <=0.35 NO_STRONG_AI_SIGNAL; 0.35-0.65 INCONCLUSIVE; >=0.65 AI_LIKELY_MODEL_SIGNAL","AI inference: on-device WASM; image upload: NO","AI screening limitation: single still-image model; not video/audio and not proof of authenticity."];
    if(ai.error)aiEvidence.push("AI screening error: "+ai.error);
-  }else{
-   reportData.aiImage={status:file.type.startsWith("video/")?"VIDEO_NOT_SUPPORTED_IN_THIS_BUILD":"UNSUPPORTED_FORMAT",performed:false};
-   aiEvidence=["AI image screening: NOT PERFORMED — this build supports JPEG/PNG still images only."];
+   }else if(file.type.startsWith("video/")){
+    reportData.aiImage=null;
+    try{
+     const detectra=await window.VIRIFIXODetectraReady;
+     reportData.aiVideo=await detectra.inspectVideo(file,{
+      sampleCount:8,
+      confirmDownload:()=>window.confirm(tr("VIRIFIXO needs a one-time download of an approximately 43.7 MB open-source AI image model plus its runtime. The video stays on this device and is not uploaded. Continue?","يحتاج VIRIFIXO إلى تنزيل لمرة واحدة لنموذج صور مفتوح المصدر بحجم يقارب 43.7 ميجابايت بالإضافة إلى بيئة التشغيل. سيبقى الفيديو على هذا الجهاز ولن يتم رفعه. هل تريد المتابعة؟")),
+      onProgress:progress=>{
+       if(progress.phase==="download"){
+        const percent=progress.total?Math.min(100,Math.round(progress.loaded/progress.total*100)):0;
+        mediaInfo.textContent=tr("Downloading AI screening model: ","جارٍ تنزيل نموذج فحص AI: ")+percent+"%";
+       }else if(progress.phase==="verify"){
+        mediaInfo.textContent=tr("Verifying AI model SHA-256...","جارٍ التحقق من بصمة SHA-256 لنموذج AI...");
+       }else if(progress.phase==="initialize"){
+        mediaInfo.textContent=tr("Initializing on-device video-frame screening...","جارٍ تهيئة فحص إطارات الفيديو على الجهاز...");
+       }else if(progress.phase==="video-frame"){
+        mediaInfo.textContent=tr("Screening video frame ","فحص إطار الفيديو ")+progress.index+"/"+progress.total;
+       }
+      }
+     });
+    }catch(error){
+     reportData.aiVideo={status:"ENGINE_UNAVAILABLE",performed:false,error:String(error?.message||"Detectra video runtime unavailable").slice(0,240)};
+    }
+    const av=reportData.aiVideo||{status:"ENGINE_UNAVAILABLE",performed:false};
+    aiEvidence=["Video frame AI screening status: "+av.status,"AI screening engine: Detectra v3 (TensorFold/detectra-v1)","Video frames sampled: "+(av.framesSampled||0),"Frames at or above image threshold 0.65: "+(av.framesFlagged||0),"Mean frame AI score: "+(Number.isFinite(av.meanProbability)?(av.meanProbability*100).toFixed(1)+"%":"NOT AVAILABLE"),"Per-frame AI scores: "+(av.frameScores||[]).map(v=>(v*100).toFixed(1)+"%").join(", "),"AI inference: on-device WASM; video upload: NO","Limitation: image classifier applied to sampled video frames; thresholds not validated for video; not a dedicated face-swap/deepfake detector; audio not analyzed."];
+    if(av.error)aiEvidence.push("Video AI screening error: "+av.error);
+   }else{
+    reportData.aiImage={status:"UNSUPPORTED_FORMAT",performed:false};
+    reportData.aiVideo=null;
+    aiEvidence=["AI screening: NOT PERFORMED — unsupported media format."];
+   }
   }
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
