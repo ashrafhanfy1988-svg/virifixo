@@ -98,3 +98,13 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 - Browser test context was `about:blank`, not a secure origin; therefore `crypto.subtle` was unavailable in this particular visual test. SHA-256 calculation is separately covered by the 21/21 Node tests using Web Crypto, and the deployed website must be served over HTTPS for browser Web Crypto availability.
 - The browser test used a synthetic local WAV tone and a tiny local PNG fixture; no user media or external samples were uploaded.
 - This validates local browser behavior of the artifact, not the deployed Render/production site. Hosted visual acceptance remains outstanding; no Render service was modified or deployed.
+
+
+## Website settings-style / unified-report branch update — 2 January 2027
+- Separate branch: `engineering/settings-style-web-2027-01-02`.
+- Settings-style navigation, English/Arabic LTR/RTL, YouTube/local image/video/audio/SafeLink/QR task screens, unified report center, local QR image decoding (BarcodeDetector when supported), report IDs and next actions, and YouTube unified-report snapshot ordering fix are implemented there.
+- SafeLink's low-weight URL indicator verdict defect was corrected; QR web URL verdicts now defer to the SafeLink text analysis instead of leaving a generic QR REVIEW as the overall status.
+- Latest completed CI for website code: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53307140295 — 37 passed, 0 failed. The latest subsequent website report logic run is tracked on the same branch's CI history.
+- Detailed record: `engineering/WEBSITE-SETTINGS-STYLE-AND-REPORT-2027-01-02.md` on that branch.
+- AI engine candidate assessment: `engineering/AI-ENGINE-CANDIDATE-ASSESSMENT-2027-01-02.md`. No candidate is enabled yet; local model weights need license pinning, independent benchmark, target-language testing and on-device validation before any status changes from NOT TESTED.
+- Visual hosted-preview acceptance remains outstanding; no Render preview or production deployment was changed.
