@@ -87,7 +87,7 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 - The audio report explicitly labels AI-generated speech / voice cloning, audio edits / splicing, malware scanning, speaker identity and source / provenance as NOT TESTED / NOT ESTABLISHED. The selected file is not uploaded.
 - Audio report generation, report isolation from image/video/YouTube, PDF print route and privacy-policy wording are covered by the latest website test suite.
 - Latest website CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293712847 passed **21/21 tests**. The report contract workflow https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293712887 also passed.
-- Android 1.2.3 engineering branch now accepts local audio, prepares an audio preview, computes bounded SHA-256 where available, and generates audio-specific NOT TESTED report outcomes. It deliberately does not invoke C2PA for audio. Latest Android build after these changes is running; physical-device acceptance remains outstanding.
+- Android 1.2.3 engineering branch now accepts local audio, prepares an audio preview, computes bounded SHA-256 where available, and generates audio-specific NOT TESTED report outcomes. It deliberately does not invoke C2PA for audio. Latest APK build run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293791833 completed successfully for commit `022ef637f9a2ee23236050c8c9d36cc4ceea0391`; package identity, persistent signer and APK checksum passed. Physical-device acceptance remains outstanding.
 - The website and Android audio additions are preview/reporting capabilities, not AI audio detection engines.
 
 
