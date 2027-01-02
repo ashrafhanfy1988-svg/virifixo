@@ -17,8 +17,9 @@ test("C2PA distinguishes absent manifests from verified provenance",()=>{
 });
 
 test("valid C2PA signature does not imply trusted signer",()=>{
- const result=internals.summarizeManifestStore({validation_state:"Valid",manifests:{active:{}},validation_results:{activeManifest:{failure:[]}}});
+ const result=internals.summarizeManifestStore({active_manifest:"active",validation_state:"Valid",manifests:{active:{claim_generator:"CameraApp/2.0"}},validation_results:{activeManifest:{failure:[]}}});
  assert.equal(result.status,"MANIFEST_VALID_TRUST_UNCHECKED");
+ assert.equal(result.evidence.claimGenerator,"CameraApp/2.0");
  assert.match(result.limitations.join(" "),/No online trust-list/i);
 });
 test("trusted signer and invalid manifest are distinct outcomes",()=>{
