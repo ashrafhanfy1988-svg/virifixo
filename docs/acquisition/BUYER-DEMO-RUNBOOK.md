@@ -49,17 +49,17 @@ Record whether the API returned a successful response, the response time, and an
 5. Explain that metadata can be absent, edited, stripped, or misleading; its presence does not authenticate an image.
 6. If the buyer asks for proof that the file never leaves the device, capture the browser Network panel during this test. Source inspection alone is not a complete live network verification.
 
-### 5. Local video sampling (2 minutes)
+### 5. Local video preview (2 minutes)
 
 1. Select a short supported video.
-2. Preview it.
-3. Run the five-frame sampling action.
-4. Confirm the displayed sample positions and that the media file is not sent to the VIRIFIXO API.
+2. Preview it locally.
+3. Confirm no automatic frame extraction or frame thumbnails are generated.
+4. Confirm the report does not imply frame analysis or AI detection.
 5. Note codec, duration, and device-memory limitations.
 
 ### 6. Android preview (3 minutes, if the exact build is available)
 
-Use only the exact APK whose SHA-256 and signing identity have been recorded. On the Samsung Galaxy A16:
+Use only the exact APK whose SHA-256 and signing identity have been recorded. The founder reports the installed 1.2.0 / Code 3 build passed the listed Galaxy A16 checks. The newer 1.2.3 / Code 6 candidate is not yet device-accepted; do not install it over the working build until the installed-app signer comparison is complete and the founder approves. On the Samsung Galaxy A16:
 - launch the app and confirm the displayed app name/version;
 - repeat one video check and one channel check;
 - test the separate playback action;
