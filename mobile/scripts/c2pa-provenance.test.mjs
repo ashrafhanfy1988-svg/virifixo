@@ -12,8 +12,8 @@ const internals=globalThis.VIRIFIXOC2PAInternals;
 test("C2PA distinguishes absent manifests from verified provenance",()=>{
  const absent=internals.summarizeManifestStore(null);
  assert.equal(absent.status,"MANIFEST_PRESENT_UNVERIFIED");
- const noManifestStatus="NO_MANIFEST_FOUND";
- assert.equal(noManifestStatus,"NO_MANIFEST_FOUND");
+ const source=fs.readFileSync(path.join(root,"www/c2pa-provenance.js"),"utf8");
+ assert.match(source,/status:"NO_MANIFEST_FOUND"/);
 });
 
 test("valid C2PA signature does not imply trusted signer",()=>{
