@@ -703,6 +703,33 @@ function bytes(size) {
   return (size / 1048576).toFixed(2) + " MB";
 }
 
+function clearYoutubeReportForNewCheck(){
+  youtubeReportCreatedAt=null;
+  $("result").style.display="none";
+  $("report").replaceChildren();
+  $("channelHeader").replaceChildren();
+}
+function clearAudioReportForNewCheck(){
+  if(currentAudioURL){URL.revokeObjectURL(currentAudioURL);currentAudioURL=null;}
+  selectedAudioFile=null;$("audioFile").value="";
+  $("audioResult").style.display="none";$("audioReportFields").replaceChildren();$("audioReportTime").textContent="";
+  $("audioInfo").textContent="No audio file selected. | لم يتم اختيار ملف صوتي.";
+  $("analyzeAudio").disabled=true;
+  const audio=$("audioPreview");audio.pause();audio.removeAttribute("src");audio.load();audio.style.display="none";
+}
+function clearLocalMediaReportForNewCheck(){
+  if(currentFileURL){URL.revokeObjectURL(currentFileURL);currentFileURL=null;}
+  $("file").value="";selectedImageFile=null;selectedImageDimensions=null;imageExifData=null;extractedFrames=[];
+  $("imageResult").style.display="none";$("videoResult").style.display="none";
+  $("imageReportPreview").replaceChildren();$("imageReportFields").replaceChildren();$("videoReportFields").replaceChildren();
+  $("imagePreview").removeAttribute("src");$("imagePreview").style.display="none";
+  const video=$("videoPreview");video.pause();video.removeAttribute("src");video.load();video.style.display="none";
+  $("frames").replaceChildren();$("frameSection").classList.add("hidden");
+  $("fileInfo").textContent="No file selected. | لم يتم اختيار ملف.";
+  $("exifInfo").textContent="Waiting for an image selection. | بانتظار اختيار صورة.";
+  $("analyzeImage").disabled=true;$("analyzeVideo").disabled=true;
+}
+
 // Decode HTML entities before displaying untrusted API text.
 // Values are still inserted with textContent, never as executable HTML.
 function decodeHtmlEntities(value) {
@@ -896,6 +923,8 @@ $("verify").addEventListener("click", async () => {
     return;
   }
 
+  clearLocalMediaReportForNewCheck();
+  clearAudioReportForNewCheck();
   const button = $("verify");
   button.disabled = true;
 
@@ -1019,6 +1048,8 @@ $("verify").addEventListener("click", async () => {
 $("file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
+  clearYoutubeReportForNewCheck();
+  clearAudioReportForNewCheck();
 
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -1282,7 +1313,10 @@ $("saveVideoPdf").addEventListener("click",printVideoVerificationReport);
 
 // Audio is an independent local-only report. No audio detector or upload is performed.
 $("audioFile").addEventListener("change",event=>{
-  selectedAudioFile=event.target.files&&event.target.files[0]||null;
+  const newAudioFile=event.target.files&&event.target.files[0]||null;
+  clearYoutubeReportForNewCheck();
+  clearLocalMediaReportForNewCheck();
+  selectedAudioFile=newAudioFile;
   $("audioResult").style.display="none";
   $("audioReportFields").replaceChildren();
   $("audioReportTime").textContent="";
@@ -1459,6 +1493,9 @@ $("saveImagePdf").addEventListener("click", printImageVerificationReport);
 
 // بدء فحص جديد
 $("reset").addEventListener("click", () => {
+  clearYoutubeReportForNewCheck();
+  clearLocalMediaReportForNewCheck();
+  clearAudioReportForNewCheck();
   if (standaloneReportWindow && !standaloneReportWindow.closed) {
     standaloneReportWindow.close();
   }
