@@ -185,3 +185,16 @@ PR #57 validation run #147 completed successfully: https://github.com/ashrafhanf
 - No physical Galaxy A16 test is established. Non-blocking SDK Manager, Gradle, and GitHub artifact-action runtime deprecation warnings remain.
 
 This is CI build/test evidence only. PR #57 remains draft, unmerged, and undeployed.
+
+## 13. Current-state addendum — 2 January 2027
+
+Sections above are a historical snapshot from 16 December 2026. The following is the current verified Android report candidate state and supersedes the older PR #57 / #59 Android references where they conflict:
+
+- Consolidated Android candidate: draft PR #154, Android 1.2.3 / versionCode 6, package `com.virifixo.mobile.safetytest`. Latest source-changing build [run #1280](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219) passed 107 Node tests and 12 C2PA tests with zero failures, EXIF checks, dependency audit, package/version/size validation, and persistent signer verification.
+- APK size 8,648,262 bytes; APK SHA-256 `87faf96f7e47a10baf3e3746e743aedaf498a33c460442a9b8bfc52529a15075`; signer certificate SHA-256 `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`. The [artifact #18451047112](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219/artifacts/18451047112) was downloaded, extracted, and hash-checked.
+- The Android unified first-screen report shows explicit states for image/video content, AI/deepfake, viruses/malware, link/QR/phishing, hacker/account/device intrusion, and source/publisher. QR decode-only is distinct from destination review. A real browser test in [C2PA runtime run #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262655977) verified local image, SafeLink, QR decode-only, malware/intrusion statuses, and Arabic/English display.
+- SafeLink is a local URL-text heuristic. It does not resolve DNS, follow redirects, fetch page contents, query external reputation, or scan malware. QR decoding does not prove the destination is safe. YouTube metadata does not scan video content.
+- No antivirus engine, validated AI/deepfake forensic detector, or device/account intrusion monitor is integrated. Those results must remain NOT SCANNED / NOT VERIFIED / NOT CHECKED. C2PA validates local provenance-manifest integrity only; remote manifest fetching, trust-list, revocation and OCSP lookups are disabled. A valid manifest does not prove scene truth or absence of AI.
+- Video frame extraction/sampling has been removed from the current Android media flow. Local media review is limited to supported metadata and preview; it does not analyze image/video/audio content for authenticity or manipulation.
+- No physical Galaxy A16 acceptance of Android 1.2.3 is claimed. C2PA on-device behavior, PDF Save as PDF, reopening the saved file, Arabic/English rendering and pagination remain open. CI/browser success does not certify the native print UI.
+- PR #154 remains draft and unmerged. No main-branch merge, production deployment, YouTube API/Google Cloud configuration change, external upload of user media, or external company communication is authorized by this candidate work.
