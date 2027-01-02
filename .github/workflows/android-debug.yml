@@ -1,4 +1,4 @@
-# CI rerun after Android native report share, SAF save and print bridge updates (2026-12-29)
+# CI: Android build plus local C2PA and YouTube evidence regression checks.
 name: Android debug build
 
 on:
