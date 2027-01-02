@@ -60,6 +60,11 @@ assert.match(appJs, /window\.VIRIFIXOAndroid\.printReport/);
 assert.match(appJs, /window\.print\(\)/);
 assert.match(appJs, /Browser print dialog opened/);
 assert.match(appJs, /The PDF is not confirmed saved until you complete that dialog/);
+assert.doesNotMatch(safetyHtml, /five frames sampled|video frame samples|frame-grid/i, "The report preview must not show video frame extraction.");
+assert.match(safetyHtml, /C2PA, malware scanning, AI detection and video-frame analysis are not performed in this web preview/i);
+assert.match(appJs, /status:"NOT_CHECKED"/, "Unavailable web-only C2PA must be reported as not checked.");
+assert.doesNotMatch(appJs, /sampleVideoFrames|videoFrames|frameGrid|canvas\.toDataURL/);
+
 
 const scripts = [...safetyHtml.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
 assert.ok(scripts.includes("app.js"), "Safety Center app.js is not referenced");
