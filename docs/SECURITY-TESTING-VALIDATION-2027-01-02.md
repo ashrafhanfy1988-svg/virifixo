@@ -6,7 +6,7 @@
 
 ## 1. Automated CI result
 
-<badge>PASS — GitHub Actions run 53286703883</badge>
+**PASS — GitHub Actions run 53286703883**
 
 Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53286703883
 
