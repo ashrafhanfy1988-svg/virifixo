@@ -8,14 +8,14 @@
 
 - Open the canonical demo: https://ashrafhanfy1988-svg.github.io/virifixo/public/ (the repository root README still points to an older 5.5 page).
 - Confirm the page loads and note the displayed version.
-- Open https://virifixo-1.onrender.com/health in a separate tab. Record the response and time. **Current gate (2 January 2027): this endpoint returned HTTP 503. Do not run or advertise the live YouTube steps as a working demonstration until the endpoint returns ready and both video and channel requests succeed.**
+- Open https://virifixo-1.onrender.com/health in a separate tab. Record the response and time. **Latest gate (2 January 2027): the endpoint initially returned HTTP 503, then later returned `ok: true` and `status: ready`. Before the buyer session, repeat health and complete both video and channel requests; do not claim the YouTube workflow passed based on health alone.**
 - Prepare one public YouTube video URL and one public channel URL.
 - Prepare a JPEG that contains EXIF metadata and a short supported video file. Use media you own or are authorized to test.
 - Do not use private customer media, personal credentials, access tokens, or sensitive QR payloads.
 
 ## Live evaluation
 
-**Current hold:** The Render API health endpoint returned HTTP 503 on 2 January 2027. Until the health gate is restored and live video/channel requests pass, use this runbook only for preparation; do not claim a successful live YouTube demo. Local-only media workflows may be evaluated separately, subject to a fresh browser/device check.
+**Current status:** The Render API health endpoint recovered to `ready` later on 2 January 2027. The live video/channel API requests have not yet been re-run in this review. Use this runbook for preparation, but do not claim a successful live YouTube demo until both requests pass. Local-only media workflows may be evaluated separately, subject to a fresh browser/device check.
 
 ### 1. Product and scope (1 minute)
 
