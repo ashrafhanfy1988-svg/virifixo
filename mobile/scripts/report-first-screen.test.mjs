@@ -82,7 +82,7 @@ test("local image and video reports do not contain an empty YouTube evidence sec
 test("local image reports omit unrelated link, channel, and social-video checks", () => {
   assert.match(app, /const visibleItems=mediaOnly\?items\.filter\(item=>item\.key!==\"link\"&&\(localKind!==\"image\"\|\|item\.key!==\"audio\"\)\):items/);
   assert.match(app, /Local file metadata review completed; image content was not analyzed/);
-  assert.match(app, /Only the selected file metadata was reviewed locally/);
+  assert.match(app, /Only the selected file metadata and supported embedded provenance were reviewed locally/);
   assert.match(app, /const localImageOnly=mediaOnly&&reportData\.mediaKind===\"image\"/);
   assert.match(app, /AI-generated image detection: NOT ANALYZED/);
   assert.match(app, /Image authenticity and original authorship: NOT ESTABLISHED/);
