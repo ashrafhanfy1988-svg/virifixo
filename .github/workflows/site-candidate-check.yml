@@ -1,0 +1,33 @@
+name: Website Candidate Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "privacy-policy.html"
+      - "terms-of-service.html"
+      - "review-guide.html"
+      - "safety-center/**"
+      - "scripts/site-candidate-check.mjs"
+      - ".github/workflows/site-candidate-check.yml"
+  push:
+    branches:
+      - site/web-parity-audit-2027-01-01
+      - site/compact-settings-home-2027-01-02
+
+permissions:
+  contents: read
+
+jobs:
+  static-candidate-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate website candidate
+        run: node scripts/site-candidate-check.mjs
