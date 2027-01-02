@@ -298,6 +298,7 @@ function renderReport(){
  if(reportData.c2pa){
   const c=reportData.c2pa,status=c.status||"ERROR",lines=[tr("Engine: ","المحرك: ")+"CAI C2PA Web SDK 0.17.5",tr("Status: ","الحالة: ")+status,c2paSummaryText(status)];
   const evidence=c.evidence||{};
+  if(c.checkedAt)lines.push(tr("C2PA check completed at: ","اكتمل فحص C2PA في: ")+formatReportTimestamp(c.checkedAt));
   if(evidence.validationState)lines.push(tr("Validation state: ","حالة التحقق: ")+evidence.validationState);
   if(Number.isFinite(evidence.manifestCount))lines.push(tr("Manifest count: ","عدد البيانات: ")+evidence.manifestCount);
   if(Array.isArray(evidence.failureCodes)&&evidence.failureCodes.length)lines.push(tr("Validation findings: ","نتائج التحقق: ")+evidence.failureCodes.join(", "));
@@ -638,6 +639,7 @@ function buildCheckReportText(){
    tr("Engine: ","المحرك: ")+"CAI C2PA Web SDK 0.17.5",
    tr("Status: ","الحالة: ")+c2paExportStatusLabel(status),
    c2paSummaryText(status));
+  if(c.checkedAt)lines.push(tr("C2PA check completed at: ","اكتمل فحص C2PA في: ")+formatReportTimestamp(c.checkedAt));
   if(evidence.validationState)lines.push(tr("Validation state: ","حالة التحقق: ")+evidence.validationState);
   if(Number.isFinite(evidence.manifestCount))lines.push(tr("Manifest count: ","عدد البيانات: ")+evidence.manifestCount);
   if(Array.isArray(evidence.failureCodes)&&evidence.failureCodes.length)lines.push(tr("Validation findings: ","نتائج التحقق: ")+evidence.failureCodes.join(", "));
