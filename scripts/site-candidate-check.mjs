@@ -49,6 +49,10 @@ assert.doesNotMatch(appJs, /waitForVideoEvent|sampleVideoFrames|videoFrames|fram
 assert.match(appJs, /const isCurrent=\(\)=>runId===mediaRunId&&reportData\.meta\?\.id===reportId/);
 assert.match(appJs, /youtubeRequestId\+\+/);
 assert.match(appJs, /VIRIFIXOCancelQrImageCheck/);
+assert.match(appJs, /if\(!keepKeys\.has\("media"\)\)mediaRunId\+\+/);
+assert.match(appJs, /source==="QR Shield"\?"qr"/);
+assert.match(securityTools, /VIRIFIXOClearReportExcept\("qrImage"\)/);
+assert.match(securityTools, /VIRIFIXOClearReportExcept\(null\)/);
 const securityTools = readFileSync(resolve(safetyDir, "security-tools.js"), "utf8");
 assert.match(securityTools, /let qrImageRunId=0/);
 assert.match(securityTools, /runId!==qrImageRunId/);
