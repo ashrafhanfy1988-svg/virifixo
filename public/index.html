@@ -833,8 +833,15 @@ function resetStandaloneReport(panelId,fieldsId,timeId){
 }
 function safeTextReport(fieldsId,label,value){
   const target=$(fieldsId);
+  const labels={
+    "Result":"Result | النتيجة","Hostname":"Hostname | اسم المضيف","Local indicators":"Local indicators | المؤشرات المحلية",
+    "Limitation":"Limitation | حدود الفحص","Report status":"Report status | حالة التقرير",
+    "Payload type":"Payload type | نوع المحتوى","Host":"Host | المضيف","Indicator":"Indicator | المؤشر",
+    "Additional URL-text result":"Additional URL-text result | نتيجة تحليل نص الرابط الإضافية",
+    "Privacy":"Privacy | الخصوصية","Scope":"Scope | نطاق الفحص"
+  };
   const item=document.createElement("div");item.className="item";
-  const strong=document.createElement("strong");strong.textContent=label+": ";
+  const strong=document.createElement("strong");strong.textContent=(labels[label]||label)+": ";
   const span=document.createElement("span");span.textContent=String(value??"");
   item.append(strong,span);target.appendChild(item);
 }
