@@ -190,3 +190,10 @@ test("report names publisher, public Facebook page, and publicly listed phone se
   assert.match(app, /NOT FOUND OR NOT VERIFIED/);
   assert.match(app, /PUBLISHER \/ PUBLIC FACEBOOK \/ PHONE/);
 });
+
+test("late YouTube API responses cannot overwrite a newer check report",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.match(app,/clearReportExcept\("youtube"\);const youtubeReportId=beginReport\(\)\.id/);
+ assert.match(app,/requestId!==youtubeRequestId\|\|!reportData\.meta\|\|reportData\.meta\.id!==youtubeReportId/);
+ assert.match(app,/requestId===youtubeRequestId&&reportData\.meta&&reportData\.meta\.id===youtubeReportId/);
+});
