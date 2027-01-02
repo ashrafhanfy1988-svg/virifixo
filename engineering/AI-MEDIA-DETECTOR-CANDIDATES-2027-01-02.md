@@ -1,0 +1,71 @@
+# AI Media Detector Candidate Review — 2 January 2027
+
+## Decision summary
+No AI detector is approved for user-facing claims yet. This review identifies candidates for controlled local benchmarking; it does not establish VIRIFIXO accuracy.
+
+## Image candidates
+
+### Candidate A — Abacus.AI Smaug-AI-Image-Detector
+- Model card: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
+- License shown by the model card: Apache-2.0.
+- 439M parameters; vision-only EmbeddingGemma-2 derivative.
+- Model card reports CPU inference, Apple Silicon and consumer GPU use, with three 528×528 crops per image by default.
+- Model-card benchmark claims AUC 0.973 on OpenFake Reddit, 0.991 on OpenFake Core and 0.981 on CommunityForensics. These are publisher-reported figures and must be reproduced on a separate VIRIFIXO holdout corpus.
+- Limitations explicitly include evasion by new generators and missed small AI-edited regions. The card says a score is evidence, not proof.
+- Preliminary fit: best candidate for a first desktop/local image benchmark; 439M parameters and bfloat16 weights make direct Android APK bundling inappropriate until actual memory, storage, CPU and compatibility measurements exist.
+
+### Candidate B — oscaritocyber/is-it-ai
+- Model card: https://huggingface.co/oscaritocyber/is-it-ai
+- 22.6M parameters; ONNX/browser-oriented and claims roughly one second per image on a laptop CPU.
+- Model card describes the project as non-commercial and says it is intended only as a hint for personal, non-commercial and research use. The model is based on DINOv3 and inherits that license.
+- Preliminary fit: useful as a research baseline only; excluded from commercial VIRIFIXO integration unless the rights holder grants appropriate commercial permission.
+
+### Benchmark warning
+An October 2026 public benchmark reports that the best open-weights detector in its hidden split detected 48.1% of original AI images at a 1% false-positive operating point and 37.3% of social-media copies. The benchmark's proprietary hosted detector performed materially higher, but VIRIFIXO is not authorized to upload users' media to external services. This demonstrates why headline model-card accuracy cannot be treated as product accuracy.
+- Benchmark: https://github.com/wasitaigenerated/ai-image-detection-benchmark
+- Hidden split summary: 208 AI and 314 real images; social copies included.
+
+## Video candidates
+
+### xdfdet
+- Repository: https://github.com/mertkayacs/xdfdet
+- Uses eight EfficientNet-B4 checkpoints and a face-focused pipeline sampling 32 evenly spaced frames, with 12 frame crops per model input.
+- Code is MIT, but the released model weights are CC BY-NC 4.0 under FaceForensics++ terms.
+- The project documents split/reproducibility limitations and version compatibility constraints.
+- Preliminary fit: not suitable for commercial VIRIFIXO release without separate model-weight permission and a new evaluation on current generators. It is a face-manipulation detector, not a general AI-video detector.
+
+### DeepSafe benchmark
+- Repository: https://github.com/deepsafehq/deepsafe-bench
+- The project's own held-out evaluation of an ensemble of 19 published detectors reports 66.2% recall on fakes and 6.5% false-positive rate on real media; reported catches include only 7.0% for Sora video, 8.0% for Veo and 12.0% for Kling.
+- The inference stack requires roughly 20 GB VRAM and downloads around 44 GB of weights/model code.
+- Preliminary fit: valuable benchmark/evaluation framework, not a compact on-device production engine.
+
+## Audio candidates
+
+### AudioSeal
+- Repository: https://github.com/facebookresearch/audioseal
+- MIT license, including weights according to the repository.
+- Detects localized watermarks embedded by AudioSeal's watermarking method. It is not a general-purpose detector for every synthetic or cloned voice.
+- Preliminary fit: provenance/watermark signal only when a compatible watermark is detected; never report generic "AI audio detected" from absence/presence of an AudioSeal mark alone.
+
+### Open-weights audio benchmark
+- Benchmark: https://github.com/podonos/audio-dfd-benchmark
+- Its open-weights table lists Pella Research pellav3 at 99.47% accuracy / 0.995 F1 under a Pella Community License, free below $5M annual revenue and requiring a commercial license above that threshold; gated download.
+- Other open models in the table are materially weaker on that benchmark; several are non-commercial.
+- These results are benchmark-specific and must be checked against independent Arabic/English, telephony, codec, music/noise and current TTS/voice-cloning test sets.
+- Preliminary fit: Pella is a candidate for licensing review and controlled offline evaluation only. Do not integrate until the actual weight license, distribution rights, model size, runtime requirements and local inference behavior are verified.
+
+## Recommended evaluation protocol
+1. Obtain model code/weights only from official repositories and record exact commit/model revision and license text.
+2. Keep all user media local. Do not upload any user-selected file to Hugging Face, a vendor API, or a public benchmark.
+3. Use only public/licensed test fixtures and a sealed VIRIFIXO holdout corpus with source/generator separation.
+4. Include difficult real negatives: phone photos, screenshots, documents, diagrams, CGI, animation, edited/recompressed social copies.
+5. For image models, measure false positives, precision/recall, calibration, performance by generator and robustness after crop/re-encode.
+6. For video, do not infer a video-wide verdict from a single frame. Measure temporal coverage and report frame-level evidence separately unless a validated temporal model exists.
+7. For audio, separate speech deepfake detection from watermark detection; evaluate Arabic and English speech, multiple codecs, background noise and non-speech audio.
+8. Do not expose a model result to users until commercial rights, local runtime, privacy, benchmark thresholds and false-positive review are accepted.
+
+## Current product status
+- No candidate above is integrated into VIRIFIXO.
+- AI image, video and audio checks remain NOT_TESTED / NOT_ANALYZED.
+- This research does not change the production site, Android APK, Render, Cloudflare, YouTube API settings or user files.
