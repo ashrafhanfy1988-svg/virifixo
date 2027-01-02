@@ -148,5 +148,4 @@ test("C2PA legacy validation_status array is interpreted using the SDK manifest-
 test("untrusted embedded C2PA claim values are escaped in the HTML PDF document",()=>{
  const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
  assert.ok(app.includes('const escaped=String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");'));
- assert.match(app,/replace\(\/</g,"&lt;"\)\.replace\(\/>\/g,"&gt;"\)/);
 });
