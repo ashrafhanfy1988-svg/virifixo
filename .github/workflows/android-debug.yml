@@ -55,6 +55,7 @@ jobs:
           node --check www/youtube-description-links.js
           node --check www/c2pa-provenance.js
           node --check scripts/c2pa-browser-entry.js
+          node --check ../public/c2pa-runtime.js
           node --check www/qr-image.js
           node --check www/security-tools.js
           node --check www/shared-link.js
