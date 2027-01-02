@@ -190,3 +190,9 @@ test("report names publisher, public Facebook page, and publicly listed phone se
   assert.match(app, /NOT LOOKED UP IN THIS CHECK/);
   assert.match(app, /PUBLISHER \/ PUBLIC FACEBOOK \/ PHONE/);
 });
+
+
+test("only the explicit limited local analyzer verdict can produce the no-obvious-flags headline",()=>{
+ assert.match(app,/const limitedClear=parsedVerdicts\.includes\("NO_OBVIOUS_FLAGS"\);/);
+ assert.doesNotMatch(app,/parsedVerdicts\.includes\("SAFE"\)/);
+});
