@@ -686,6 +686,10 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <button type="button" class="secondary screen-back" data-open-screen="start">← Back to Checks</button>
   <h2>QR Shield | درع رمز QR</h2>
   <p class="muted">Paste the text decoded from a QR code. VIRIFIXO will inspect it locally and will not open the destination or execute actions. This screen does not scan camera images. | الصق النص المستخرج من رمز QR. سيحلله VIRIFIXO محلياً دون فتح الوجهة أو تنفيذ أي إجراء. هذه الشاشة لا تفك صورة الرمز بالكاميرا.</p>
+  <label for="qrImageFile">Or choose a QR image | أو اختر صورة رمز QR</label>
+  <input id="qrImageFile" type="file" accept="image/*">
+  <button id="decodeQrImage" class="secondary" type="button">Decode QR Image Locally | فك الرمز من الصورة محلياً</button>
+  <p id="qrDecodeStatus" class="muted" aria-live="polite">Image decoding depends on browser BarcodeDetector support. | يعتمد فك الصورة على دعم المتصفح لميزة BarcodeDetector.</p>
   <label for="qrPayloadInput">QR content | محتوى رمز QR</label>
   <textarea id="qrPayloadInput" rows="4" maxlength="4096" placeholder="Paste decoded QR content here"></textarea>
   <button id="analyzeQrPayload" class="primary" type="button">Analyze QR Content | تحليل محتوى QR</button>
@@ -872,6 +876,27 @@ function analyzeSafeLinkLocally(){
   $("safeLinkResult").hidden=false;$("safeLinkResult").style.display="block";
   updateReportCenter("safeLinkResult");
 }
+async function decodeQrImageLocally(){
+  resetStandaloneReport("qrResult","qrReportFields","qrReportTime");
+  const file=$("qrImageFile").files&&$("qrImageFile").files[0];
+  if(!file){$("qrDecodeStatus").textContent="Select an image containing a QR code. | اختر صورة تحتوي رمز QR.";return;}
+  if(typeof window.BarcodeDetector!=="function"||typeof createImageBitmap!=="function"){
+    $("qrDecodeStatus").textContent="IMAGE QR DECODING NOT SUPPORTED IN THIS BROWSER. Paste the decoded QR text instead. | فك QR من الصور غير مدعوم في هذا المتصفح؛ الصق النص المستخرج من الرمز.";
+    return;
+  }
+  let bitmap;
+  try{
+    const detector=new BarcodeDetector({formats:["qr_code"]});
+    bitmap=await createImageBitmap(file);
+    const codes=await detector.detect(bitmap);
+    if(!codes.length){$("qrDecodeStatus").textContent="NO QR CODE DECODED FROM THIS IMAGE. | لم يتم فك أي رمز QR من هذه الصورة.";return;}
+    $("qrPayloadInput").value=codes[0].rawValue;
+    $("qrDecodeStatus").textContent="QR text decoded locally. The destination was not opened. | تم فك نص QR محلياً؛ لم يتم فتح الوجهة.";
+    analyzeQrLocally();
+  }catch(error){
+    $("qrDecodeStatus").textContent="QR IMAGE DECODING FAILED — "+(error.message||"Use the text input instead.")+" | تعذر فك صورة QR؛ استخدم إدخال النص.";
+  }finally{if(bitmap&&typeof bitmap.close==="function")bitmap.close();}
+}
 function analyzeQrLocally(){
   resetStandaloneReport("qrResult","qrReportFields","qrReportTime");
   const input=$("qrPayloadInput").value.trim();
@@ -909,6 +934,8 @@ $("languageToggle").addEventListener("click",()=>applyLanguage(currentLang==="en
 $("printUnifiedReport").addEventListener("click",printUnifiedReport);
 $("analyzeSafeLink").addEventListener("click",analyzeSafeLinkLocally);
 $("analyzeQrPayload").addEventListener("click",analyzeQrLocally);
+$("decodeQrImage").addEventListener("click",decodeQrImageLocally);
+$("qrImageFile").addEventListener("change",()=>resetStandaloneReport("qrResult","qrReportFields","qrReportTime"));
 $("safeLinkInput").addEventListener("input",()=>resetStandaloneReport("safeLinkResult","safeLinkReportFields","safeLinkReportTime"));
 $("qrPayloadInput").addEventListener("input",()=>resetStandaloneReport("qrResult","qrReportFields","qrReportTime"));
 $("printSafeLinkReport").addEventListener("click",()=>{showScreen("report");printUnifiedReport();});
