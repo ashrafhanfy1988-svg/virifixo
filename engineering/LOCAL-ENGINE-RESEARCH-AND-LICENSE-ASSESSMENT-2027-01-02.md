@@ -27,6 +27,12 @@ Do not connect a detector merely because source code or a model checkpoint is pu
 - Hugging Face's repository file scan marks the TorchScript checkpoint as suspicious due to pickle imports. This is not proof of malware, but it is a supply-chain warning.
 - Engineering conclusion: this is the most plausible compact image candidate found so far for an isolated lab evaluation, not for immediate product use. Do not load or package the checkpoint until it has been inspected and safely converted/rebuilt (prefer a non-executable tensor format), its dataset/model rights are reconciled, and it passes a current-generator plus recompression/crop benchmark. It cannot stand in for a manipulation detector.
 
+### TruFor — image manipulation research, excluded from commercial bundling
+- Project: https://github.com/grip-unina/TruFor
+- TruFor is a forensic image manipulation localization model that combines RGB features with a noise-sensitive fingerprint and can return a pixel-level localization map, whole-image integrity score and reliability map.
+- The official repository license limits use, reproduction and modification to informational and nonprofit purposes. The maintainers reiterated the nonprofit restriction when providing model weights.
+- Engineering conclusion: technically relevant for localized image manipulation, but not suitable for commercial VIRIFIXO distribution without a separate commercial license. Its older research benchmark must also be supplemented with current editing, generative fill, social-media and recompression tests.
+
 ## Deepfake video detection
 
 ### xdfdet — not suitable for commercial bundling without additional rights
