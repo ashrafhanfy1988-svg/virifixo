@@ -170,8 +170,13 @@ function renderReport(){
   summary.classList.toggle("risk-review",hasRisk||onlyError);
  const reportShortcut=document.getElementById("createCheckReport");if(reportShortcut)reportShortcut.hidden=!hasChecks;
  function add(title,lead,lines){
-  const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("p");
-  card.className="card";head.textContent=title+" — "+localizeEvidenceLine(lead);body.textContent=(lines||[]).map(localizeEvidenceLine).join("\n");body.style.whiteSpace="pre-line";
+  const card=document.createElement("details"),head=document.createElement("summary"),body=document.createElement("div");
+  card.className="card evidence-card";head.textContent=title+" — "+localizeEvidenceLine(lead);
+  body.className="evidence-lines";
+  for(const line of (lines||[])){
+   const item=document.createElement("div");item.className="evidence-line";
+   item.dir="auto";item.style.unicodeBidi="plaintext";item.textContent=localizeEvidenceLine(line);body.appendChild(item);
+  }
   card.append(head,body);details.appendChild(card);
  }
  if(coreResultDetails.length)add(tr("Core result explanations","شرح النتائج الأساسية"),tr("Coverage and limitations","نطاق الفحص والحدود"),coreResultDetails);
@@ -337,21 +342,23 @@ function validateChannelUrl(raw){
  return /^\/(?:channel\/UC[A-Za-z0-9_-]{22}|@([A-Za-z0-9._-]{3,})|user\/[A-Za-z0-9._-]+)\/?$/.test(u.pathname);
 }
 function renderYoutubeResult(data){
- lastYoutubeResult=data;reportData.youtubeError=null;if(!reportData.meta)beginReport();
- const checkedAt=new Date().toISOString();
- completeReport(checkedAt);
- reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt,statistics:data.statistics||{},source:data.source,note:data.note};
- const box=document.getElementById("youtubeResults");box.replaceChildren();
- const add=(label,value)=>{if(value===undefined||value===null||value==="")return;const row=document.createElement("p");const strong=document.createElement("strong");strong.textContent=label+": ";row.append(strong,document.createTextNode(String(value)));box.appendChild(row);};
- add(tr("Type","النوع"),data.type==="video"?tr("Video","فيديو"):data.type==="channel"?tr("Channel","قناة"):data.type);add(tr("Title","العنوان"),data.title||data.channelTitle);add(tr("Channel","القناة"),data.channelTitle);add(tr("Channel ID","معرّف القناة"),data.channelId);
- if(typeof data.channelId==="string"&&/^UC[A-Za-z0-9_-]{22}$/.test(data.channelId)){const row=document.createElement("p"),link=document.createElement("a");link.href="https://www.youtube.com/channel/"+encodeURIComponent(data.channelId);link.target="_blank";link.rel="noopener noreferrer";link.textContent=tr("Open public YouTube channel","فتح قناة YouTube العامة");row.appendChild(link);box.appendChild(row);}
- add(tr("Video ID","معرّف الفيديو"),data.videoId);
- if(typeof data.description==="string"&&data.description.trim()){const details=document.createElement("details"),summary=document.createElement("summary"),description=document.createElement("p");summary.textContent=tr("Show video description","عرض وصف الفيديو");description.textContent=data.description;details.append(summary,description);box.appendChild(details);}
- const s=data.statistics||{};
- if(data.type==="video"){add(tr("Views","المشاهدات"),s.views);add(tr("Likes","الإعجابات"),s.likes);add(tr("Comments","التعليقات"),s.comments);add(tr("Duration (seconds)","المدة (بالثواني)"),s.durationSeconds);add(tr("Published","تاريخ النشر"),s.publishDate);}
- else{add(tr("Subscribers","المشتركون"),s.subscribers);add(tr("Videos","الفيديوهات"),s.videoCount);add(tr("Total views","إجمالي المشاهدات"),s.totalViews);add(tr("Created","تاريخ الإنشاء"),s.joinedDate);}
- add(tr("Source","المصدر"),data.source);add(tr("Important note","ملاحظة مهمة"),data.note);
- if(data.thumbnailUrl){const img=document.createElement("img");img.className="preview";img.alt="YouTube thumbnail";img.src=data.thumbnailUrl;box.appendChild(img);}
+  lastYoutubeResult=data;reportData.youtubeError=null;if(!reportData.meta)beginReport();
+  const checkedAt=new Date().toISOString();
+  completeReport(checkedAt);
+  reportData.youtube={type:data.type,title:data.title||data.channelTitle,channelTitle:data.channelTitle,channelId:data.channelId,videoId:data.videoId,videoUrl:data.videoId?"https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId):"",description:data.description||"",checkedAt,statistics:data.statistics||{},source:data.source,note:data.note};
+  const box=document.getElementById("youtubeResults");box.replaceChildren();
+  const heading=document.createElement("strong");
+  heading.textContent=tr("Public YouTube metadata retrieved","تم استرجاع بيانات YouTube العامة");
+  const title=document.createElement("p");title.dir="auto";title.style.unicodeBidi="plaintext";
+  title.textContent=(data.title||data.channelTitle||tr("Title not returned","لم يتم إرجاع العنوان"));
+  const channel=document.createElement("p");channel.dir="auto";channel.style.unicodeBidi="plaintext";
+  channel.textContent=tr("Publishing channel: ","قناة النشر: ")+(data.channelTitle||tr("Not returned","لم يتم إرجاعها"));
+  const limitation=document.createElement("p");
+  limitation.textContent=tr("This is a metadata review only. The video itself was not scanned. Open the report for full evidence and limitations.","هذه مراجعة للبيانات الوصفية فقط. لم يتم فحص الفيديو نفسه. افتح التقرير للاطلاع على الأدلة والحدود كاملة.");
+  const open=document.createElement("button");open.type="button";open.className="secondary";open.dataset.go="report";
+  open.textContent=tr("Open full evidence report","فتح تقرير الأدلة الكامل");
+  box.append(heading,title,channel,limitation,open);
+  if(data.videoId){const link=document.createElement("a");link.href="https://www.youtube.com/watch?v="+encodeURIComponent(data.videoId);link.target="_blank";link.rel="noopener noreferrer";link.textContent=tr("Open video on YouTube","فتح الفيديو على YouTube");box.appendChild(link);}
 }
 // No provider is trusted by default. A provider may be added only after its terms,
 // provenance, false-positive handling, privacy, and server-side verification are reviewed.
@@ -481,6 +488,10 @@ function localizeEvidenceLine(value){
   [/^Video URL: /,"رابط الفيديو: "],[/^Published: /,"تاريخ النشر: "],[/^Views: /,"المشاهدات: "],[/^Likes: /,"الإعجابات: "],[/^Comments: /,"التعليقات: "],
   [/^Subscribers: /,"عدد المشتركين: "],[/^Video count: /,"عدد الفيديوهات: "],[/^Total views: /,"إجمالي المشاهدات: "],[/^Channel created: /,"تاريخ إنشاء القناة: "],
   [/^Description: /,"الوصف: "],[/^Error: /,"الخطأ: "],[/^NOT PERFORMED \/ NOT TESTED$/,"فحوص لم تُنفذ أو لم تُختبر"],
+  [/^Result: Local file metadata review completed; image content was not analyzed\.$/,"النتيجة: اكتملت مراجعة بيانات الملف محلياً؛ ولم يتم تحليل محتوى الصورة."],
+  [/^Result: Local video preview completed; video and audio content were not analyzed\.$/,"النتيجة: اكتملت معاينة الفيديو محلياً؛ ولم يتم تحليل محتوى الفيديو أو الصوت."],
+  [/^Video frame analysis: NOT PERFORMED\.$/,"تحليل إطارات الفيديو: لم يُنفذ."],[/^AI-generation \/ manipulation analysis: NOT TESTED\.$/,"تحليل التوليد أو التلاعب بالذكاء الاصطناعي: لم يُختبر."],
+  [/^C2PA source provenance: NOT CHECKED in this web build; no local C2PA engine is integrated\.$/,"بيانات مصدر C2PA: لم يتم فحصها في نسخة الويب؛ لا يوجد محرك C2PA محلي مدمج."],
   [/^Result: /,"النتيجة: "],[/^SHA-256: /,"بصمة SHA-256: "],[/^Hash scope: /,"نطاق البصمة: "],[/^EXIF observations/,"ملاحظات EXIF"],
   [/^Result: Local file metadata review completed; image content was not analyzed\.$/,"النتيجة: اكتملت مراجعة البيانات الوصفية للملف محلياً؛ ولم يتم تحليل محتوى الصورة."],
   [/^Result: Local video preview completed\.$/,"النتيجة: اكتملت معاينة الفيديو محلياً."],[/^Result: Unsupported file type\.$/,"النتيجة: نوع الملف غير مدعوم."],[/^Result: Analysis incomplete — /,"النتيجة: التحليل غير مكتمل — "],
