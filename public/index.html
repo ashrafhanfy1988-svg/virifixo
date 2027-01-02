@@ -681,6 +681,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 const $ = id => document.getElementById(id);
 
 let currentFileURL = null;
+let currentAudioURL = null;
+let selectedAudioFile = null;
 let youtubeReportCreatedAt = null;
 let standaloneReportWindow = null;
 const YOUTUBE_REPORT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -1032,6 +1034,7 @@ $("file").addEventListener("change", async event => {
   }
 
   if (currentFileURL) URL.revokeObjectURL(currentFileURL);
+  if (currentAudioURL) URL.revokeObjectURL(currentAudioURL);
 
   currentFileURL = URL.createObjectURL(file);
   extractedFrames = [];
@@ -1275,6 +1278,68 @@ function printVideoVerificationReport(){
 }
 $("printVideoReport").addEventListener("click",printVideoVerificationReport);
 $("saveVideoPdf").addEventListener("click",printVideoVerificationReport);
+$("saveVideoPdf").addEventListener("click",printVideoVerificationReport);
+
+// Audio is an independent local-only report. No audio detector or upload is performed.
+$("audioFile").addEventListener("change",event=>{
+  selectedAudioFile=event.target.files&&event.target.files[0]||null;
+  $("audioResult").style.display="none";
+  $("audioReportFields").replaceChildren();
+  $("audioReportTime").textContent="";
+  if(currentAudioURL){URL.revokeObjectURL(currentAudioURL);currentAudioURL=null;}
+  const preview=$("audioPreview");preview.pause();preview.removeAttribute("src");preview.load();preview.style.display="none";
+  $("analyzeAudio").disabled=!selectedAudioFile;
+  if(!selectedAudioFile){$("audioInfo").textContent="No audio file selected. | لم يتم اختيار ملف صوتي.";return;}
+  if(!selectedAudioFile.type.startsWith("audio/")){
+    $("audioInfo").textContent="Unsupported audio file type. | نوع الملف الصوتي غير مدعوم.";
+    $("analyzeAudio").disabled=true;selectedAudioFile=null;return;
+  }
+  if(selectedAudioFile.size>500*1024*1024){
+    $("audioInfo").textContent="Audio file exceeds the 500 MB local preview limit. | يتجاوز الملف الصوتي حد المعاينة المحلية البالغ 500 ميجابايت.";
+    $("analyzeAudio").disabled=true;selectedAudioFile=null;return;
+  }
+  currentAudioURL=URL.createObjectURL(selectedAudioFile);
+  preview.src=currentAudioURL;preview.style.display="block";preview.load();
+  $("audioInfo").textContent="Selected locally: "+selectedAudioFile.name+" · "+bytes(selectedAudioFile.size)+". No upload or audio analysis will occur. | تم اختيار الملف محلياً. لن يتم رفعه أو تحليل الصوت.";
+});
+$("analyzeAudio").addEventListener("click",async()=>{
+  const file=selectedAudioFile;if(!file)return;
+  const button=$("analyzeAudio");button.disabled=true;button.textContent="Preparing local audio report...";
+  const fields=$("audioReportFields");fields.replaceChildren();
+  try{
+    appendReportItem(fields,"Overall result | النتيجة العامة","INCOMPLETE — local audio preview and file evidence only.");
+    appendReportItem(fields,"AI-generated speech / voice cloning","NOT TESTED — no validated AI-audio detector ran.");
+    appendReportItem(fields,"Audio editing / splicing","NOT TESTED — no audio manipulation detector ran.");
+    appendReportItem(fields,"Malware / antivirus","NOT TESTED — no antivirus engine scanned this file.");
+    appendReportItem(fields,"Speaker identity / authenticity","NOT ESTABLISHED — no speaker identification or authenticity check ran.");
+    appendReportItem(fields,"Source / provenance / C2PA","NOT VERIFIED — no audio provenance engine ran; the current C2PA module is not used for audio.");
+    const digest=await sha256ForReport(file);
+    appendReportItem(fields,"SHA-256 evidence fingerprint",digest.value);
+    appendReportItem(fields,"Fingerprint status",digest.status);
+    appendReportItem(fields,"Scope","SHA-256 of the exact selected audio file bytes; calculated locally in this browser.");
+    appendReportItem(fields,"File size",bytes(file.size));
+    appendReportItem(fields,"Audio duration",Number.isFinite($("audioPreview").duration)?$("audioPreview").duration.toFixed(2)+" seconds":"Not available from the browser preview.");
+    $("audioReportTime").textContent="Report generated locally: "+new Date().toLocaleString("en-GB")+" · SHA-256 only; no AI, malware or speaker detector was run.";
+    $("audioResult").style.display="block";
+    $("audioInfo").textContent="Local audio evidence report created. No audio or malware analysis was performed.";
+  }catch(error){
+    fields.replaceChildren();appendReportItem(fields,"Report status","ERROR — "+(error.message||"Local audio report generation failed."));
+    $("audioResult").style.display="block";
+    $("audioInfo").textContent="Audio report generation failed; no security conclusion is available.";
+  }finally{
+    button.disabled=false;button.textContent="Analyze Audio Evidence | تحليل أدلة الصوت";
+  }
+});
+function printAudioVerificationReport(){
+  if($("audioResult").style.display==="none")return;
+  document.body.classList.add("print-audio-report");
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-audio-report"),{once:true});
+  window.print();
+  setTimeout(()=>document.body.classList.remove("print-audio-report"),1500);
+}
+$("printAudioReport").addEventListener("click",printAudioVerificationReport);
+$("saveAudioPdf").addEventListener("click",printAudioVerificationReport);
+
 
 // استخراج إطارات الفيديو
 $("captureFrames").addEventListener("click", async () => {
@@ -1402,6 +1467,16 @@ $("reset").addEventListener("click", () => {
   $("channel").value = "";
   $("video").value = "";
   $("file").value = "";
+  $("audioFile").value="";
+  selectedAudioFile=null;
+  $("audioResult").style.display="none";
+  $("audioReportFields").replaceChildren();
+  $("audioReportTime").textContent="";
+  $("audioInfo").textContent="No audio file selected. | لم يتم اختيار ملف صوتي.";
+  $("analyzeAudio").disabled=true;
+  $("audioPreview").pause();$("audioPreview").removeAttribute("src");$("audioPreview").load();$("audioPreview").style.display="none";
+  if(currentAudioURL){URL.revokeObjectURL(currentAudioURL);currentAudioURL=null;}
+
   selectedImageFile = null;
   selectedImageDimensions = null;
   imageExifData = null;
