@@ -757,19 +757,18 @@ analyzeButton.addEventListener("click",async()=>{
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
-   await sampleVideoFrames(video);
    reportData.media=[
-    "Result: Local video preview completed.",
+    "Result: Local video preview completed; video and audio content were not analyzed.",
     "Checked at: "+new Date().toISOString(),
     shaLine,
     "Hash scope: exact selected file bytes.",
-    "Video frame samples: five local preview samples; not a forensic authenticity test. Thumbnails are not included in this report.",
+    "Video frame analysis: NOT PERFORMED.",
     "Malware scan: NOT PERFORMED.",
     "Audio analysis: NOT PERFORMED.",
     "AI-generation / manipulation analysis: NOT TESTED.",
     "Authenticity: NOT ESTABLISHED."
    ];
-   mediaInfo.textContent=tr("Video preview and five local frame samples completed. No file was uploaded.","اكتملت معاينة الفيديو واستخراج خمس عينات محلية. لم يتم رفع الملف.");
+   mediaInfo.textContent=tr("Video preview completed. Video frames and audio were not analyzed; no file was uploaded.","اكتملت معاينة الفيديو. لم يتم تحليل الإطارات أو الصوت، ولم يتم رفع الملف.");
   }else{
    reportData.media=["Result: Unsupported file type.","SHA-256: NOT CALCULATED — unsupported file type.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
    mediaInfo.textContent=tr("Unsupported preview type.","نوع الملف غير مدعوم.");
