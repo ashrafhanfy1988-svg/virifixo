@@ -74,3 +74,15 @@ test("keeps the user-facing YouTube report focused on source evidence, not engag
  const website=readFileSync(new URL("../../public/index.html",import.meta.url),"utf8");
  assert.match(website,/statistics\|description/);
 });
+
+test("YouTube result panel hides raw IDs, engagement counters, duration and full description",()=>{
+ const app=readFileSync(new URL("../www/app.js",import.meta.url),"utf8");
+ const start=app.indexOf("function renderYoutubeResult(data)");
+ const end=app.indexOf("// No provider is trusted by default",start);
+ assert.ok(start>=0&&end>start);
+ const panel=app.slice(start,end);
+ assert.doesNotMatch(panel,/add\\(tr\\("Channel ID"|add\\(tr\\("Video ID"|add\\(tr\\("Views"|add\\(tr\\("Likes"|add\\(tr\\("Comments"|add\\(tr\\("Duration/);
+ assert.doesNotMatch(panel,/details|data\\.description;description\\.textContent/);
+ assert.match(panel,/Description links reviewed/);
+ assert.match(panel,/Open public YouTube channel/);
+});
