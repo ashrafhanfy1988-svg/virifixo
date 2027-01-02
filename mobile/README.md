@@ -1,6 +1,6 @@
 # VIRIFIXO Android — isolated integration candidate
 
-**Branch:** `fix/report-user-questions-2027-01-01`  
+**Branch:** `integration/c2pa-android-1.2.3-2027-01-02`  
 **Status:** CI candidate built successfully; physical-device acceptance on the Samsung Galaxy A16 is still pending.  
 **Production:** no merge, deployment, or YouTube API/server change is included in this branch.
 
