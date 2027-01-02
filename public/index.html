@@ -800,6 +800,8 @@ function showScreen(name){
   if(name==="youtube"){ $("workspace").hidden=false;$("result").hidden=false; }
   if(name==="media"){ ["mediaWorkspace","exifWorkspace","imageResult","videoReportPanel"].forEach(id=>$(id).hidden=false); }
   if(name==="audio"){ $("audioWorkspace").hidden=false;$("audioResult").hidden=false; }
+  if(name==="safelink"){ $("safeLinkWorkspace").hidden=false;$("safeLinkResult").hidden=false; }
+  if(name==="qr"){ $("qrWorkspace").hidden=false;$("qrResult").hidden=false; }
   if(name==="report")$("reportScreen").hidden=false;
   document.body.dataset.screen=name;
   document.querySelectorAll(".app-navigation button[data-open-screen]").forEach(button=>button.setAttribute("aria-current",button.dataset.openScreen===name?"page":"false"));
@@ -824,6 +826,60 @@ function updateReportCenter(panelId){
   center.hidden=false;$("reportCenterEmpty").hidden=true;latestReportPanel=panelId;
   applyLanguage(currentLang);
 }
+function resetStandaloneReport(panelId,fieldsId,timeId){
+  clearReportCenter();
+  const panel=$(panelId);if(panel){panel.hidden=true;panel.style.display="none";}
+  $(fieldsId).replaceChildren();$(timeId).textContent="";
+}
+function safeTextReport(fieldsId,label,value){
+  const target=$(fieldsId);
+  const item=document.createElement("div");item.className="item";
+  const strong=document.createElement("strong");strong.textContent=label+": ";
+  const span=document.createElement("span");span.textContent=String(value??"");
+  item.append(strong,span);target.appendChild(item);
+}
+function analyzeSafeLinkLocally(){
+  resetStandaloneReport("safeLinkResult","safeLinkReportFields","safeLinkReportTime");
+  const input=$("safeLinkInput").value.trim();
+  try{
+    if(!window.VIRIFIXOSafeLinkAnalyzer)throw new Error("Local URL analyzer is unavailable.");
+    const result=window.VIRIFIXOSafeLinkAnalyzer.analyze(input);
+    const verdict=result.verdict==="HIGH_RISK"?"HIGH RISK — REVIEW BEFORE OPENING":result.verdict==="REVIEW"?"REVIEW REQUIRED": "NO OBVIOUS URL-TEXT FLAGS — NOT PROOF OF SAFETY";
+    safeTextReport("safeLinkReportFields","Result",verdict);
+    safeTextReport("safeLinkReportFields","Hostname",result.hostname);
+    safeTextReport("safeLinkReportFields","Local indicators",result.flags.length);
+    result.flags.forEach(flag=>safeTextReport("safeLinkReportFields",flag.code,flag.detail));
+    result.limitations.forEach((item,i)=>safeTextReport("safeLinkReportFields","Limitation "+(i+1),item));
+  }catch(error){safeTextReport("safeLinkReportFields","Report status","NOT CHECKED — "+(error.message||"Invalid URL."));}
+  $("safeLinkReportTime").textContent="Generated locally: "+new Date().toLocaleString("en-GB");
+  $("safeLinkResult").hidden=false;$("safeLinkResult").style.display="block";
+  updateReportCenter("safeLinkResult");
+}
+function analyzeQrLocally(){
+  resetStandaloneReport("qrResult","qrReportFields","qrReportTime");
+  const input=$("qrPayloadInput").value.trim();
+  try{
+    if(!window.VIRIFIXOQrShield)throw new Error("Local QR analyzer is unavailable.");
+    const result=window.VIRIFIXOQrShield.analyzePayload(input);
+    const labels={INVALID:"INVALID INPUT",REJECTED:"REJECTED",BLOCK:"BLOCK — DO NOT OPEN",HIGH_RISK:"HIGH RISK — REVIEW",CAUTION:"CAUTION — REVIEW",SENSITIVE:"SENSITIVE CONTENT — HANDLE PRIVATELY",REVIEW:"REVIEW REQUIRED"};
+    safeTextReport("qrReportFields","Result",labels[result.verdict]||"INCONCLUSIVE — REVIEW REQUIRED");
+    safeTextReport("qrReportFields","Payload type",result.type||"UNKNOWN");
+    safeTextReport("qrReportFields","Host",result.host||"Not established");
+    (result.indicators||[]).forEach((item,i)=>safeTextReport("qrReportFields","Indicator "+(i+1),item));
+    if(result.type==="WEB_URL"&&/^https?:\/\//i.test(input)){
+      try{
+        const urlResult=window.VIRIFIXOSafeLinkAnalyzer.analyze(input);
+        safeTextReport("qrReportFields","Additional URL-text result",urlResult.verdict==="NO_OBVIOUS_FLAGS"?"NO OBVIOUS FLAGS — NOT PROOF OF SAFETY":urlResult.verdict);
+        urlResult.flags.forEach(flag=>safeTextReport("qrReportFields",flag.code,flag.detail));
+      }catch(error){safeTextReport("qrReportFields","Additional URL-text result","NOT CHECKED — "+error.message);}
+    }
+    (result.sensitive?[ "Sensitive QR content is intentionally not reproduced in this report."]:[]).forEach(item=>safeTextReport("qrReportFields","Privacy",item));
+    safeTextReport("qrReportFields","Scope","Local decoded-text analysis only. No URL was opened, no redirect followed, and no DNS, reputation, malware or antivirus check was performed.");
+  }catch(error){safeTextReport("qrReportFields","Report status","NOT CHECKED — "+(error.message||"Invalid QR content."));}
+  $("qrReportTime").textContent="Generated locally: "+new Date().toLocaleString("en-GB");
+  $("qrResult").hidden=false;$("qrResult").style.display="block";
+  updateReportCenter("qrResult");
+}
 function printUnifiedReport(){
   if(!latestReportPanel)return;
   document.body.classList.add("print-unified-report");
@@ -834,6 +890,12 @@ function printUnifiedReport(){
 document.querySelectorAll("[data-open-screen]").forEach(button=>button.addEventListener("click",()=>showScreen(button.dataset.openScreen)));
 $("languageToggle").addEventListener("click",()=>applyLanguage(currentLang==="en"?"ar":"en"));
 $("printUnifiedReport").addEventListener("click",printUnifiedReport);
+$("analyzeSafeLink").addEventListener("click",analyzeSafeLinkLocally);
+$("analyzeQrPayload").addEventListener("click",analyzeQrLocally);
+$("safeLinkInput").addEventListener("input",()=>resetStandaloneReport("safeLinkResult","safeLinkReportFields","safeLinkReportTime"));
+$("qrPayloadInput").addEventListener("input",()=>resetStandaloneReport("qrResult","qrReportFields","qrReportTime"));
+$("printSafeLinkReport").addEventListener("click",()=>{showScreen("report");printUnifiedReport();});
+$("printQrReport").addEventListener("click",()=>{showScreen("report");printUnifiedReport();});
 try{currentLang=localStorage.getItem("virifixo.language")||"en";}catch(_){currentLang="en";}
 showScreen("start");
 
