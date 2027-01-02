@@ -62,3 +62,16 @@ A later read-only GitHub recheck found a newer, separate Android candidate:
 - 1.2.3 physical-device installation/performance, Arabic/English review, C2PA on-device behavior, and PDF Save/reopen acceptance remain pending. Do not replace the working 1.2.0 installation until the 1.2.3 signer identity is independently matched on-device and the founder approves.
 
 This addendum supersedes earlier statements in this report that Android 1.2.3 / Code 6 had not yet reached a successful CI build. It does not change the production/main release status or the YouTube API boundary.
+
+## Superseding addendum — final Android report candidate (2 January 2027)
+
+This section supersedes the earlier Android candidate references to PR #149 / run #1220 above. The consolidated current candidate is:
+
+- Draft PR #154: https://github.com/ashrafhanfy1988-svg/virifixo/pull/154 (branch `fix/mobile-lockfile-candidate-current-run-2027-01-02`); open, draft and unmerged. PR #151 remains the separate documentation-only acquisition-readiness draft.
+- Latest source-changing Android candidate build: [run #1280](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219), source commit `fdcee0dbc2938eea03a63c820a3cdebc70139534`, Android 1.2.3 / versionCode 6, package `com.virifixo.mobile.safetytest`. It passed 107 Node tests and 12 C2PA tests with zero failures, dependency audit, EXIF, package/version/size and persistent signer checks.
+- APK size: 8,648,262 bytes. APK SHA-256: `87faf96f7e47a10baf3e3746e743aedaf498a33c460442a9b8bfc52529a15075`. Signer certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`. [Artifact #18451047112](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219/artifacts/18451047112) was downloaded, extracted and independently hash-checked.
+- [C2PA runtime run #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262655977) passed four official fixtures (no manifest, valid signed JPEG, invalid-signature JPEG, signed MP4), five asynchronous report-isolation races, and a browser-level first-screen UI test for local image, SafeLink, QR decode-only, malware/intrusion statuses, and Arabic/English rendering.
+- The unified report visibly separates image/video content, AI/deepfake, viruses/malware, link/QR/phishing, hacker/account/device intrusion, and source/publisher states. A decoded QR with no SafeLink result says its destination was not checked. SafeLink remains a limited local URL-text heuristic; it does not query destination reputation or scan page content.
+- No antivirus engine, validated AI/deepfake detector, or device/account intrusion monitor is integrated. Reports must continue to state NOT SCANNED / NOT VERIFIED / NOT CHECKED rather than imply a clean result. C2PA validates local manifest integrity only; remote manifest, trust-list, revocation and OCSP lookups are disabled.
+- Android 1.2.3 is still not accepted on the physical Galaxy A16. PDF Save as PDF, reopening the saved PDF, C2PA on-device checks, Arabic/English rendering and pagination remain outstanding. CI/browser tests do not certify those device behaviors.
+- No merge to `main`, production deployment, YouTube API/Google Cloud setting change, external upload of user media, or external company communication occurred as part of this work.
