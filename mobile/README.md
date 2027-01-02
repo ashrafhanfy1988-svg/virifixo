@@ -1,15 +1,18 @@
 # VIRIFIXO Android — isolated integration candidate
 
 **Branch:** `fix/report-user-questions-2027-01-01`  
-**Status:** source integration in progress; CI build and physical-device acceptance are still required.  
+**Status:** CI candidate built successfully; physical-device acceptance on the Samsung Galaxy A16 is still pending.  
 **Production:** no merge, deployment, or YouTube API/server change is included in this branch.
 
 ## App identity
 
 - App label: `VIRIFIXO`
 - Existing package ID retained: `com.virifixo.mobile.safetytest`
-- Android version code for the update candidate: `3`
-- Android version name: `1.2.0`
+- Android version code for the update candidate: `6`
+- Android version name: `1.2.3`
+- Latest verified candidate APK size: `4,895,491` bytes (under the 8 MB budget).
+- Latest candidate APK SHA-256: `6e0fc5c4d8f93f97c264cc04b4560631d9206556a71eae289ec99dae12465d30`.
+- Persistent signing certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
 - Keep the existing installed app; do not install a second package.
 - The CI workflow must sign with the existing VIRIFIXO upload certificate (alias `virifixo-upload`) and verify its full SHA-256 fingerprint before producing an updateable APK. If the required signing secrets are missing or do not match, the build must fail rather than produce an APK signed with a temporary key.
 
@@ -52,9 +55,9 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification. A committed npm lockfile is still required before a reproducible release build; current top-level package versions are pinned, but transitive dependency resolution is not yet frozen.
+The GitHub Actions workflow runs JavaScript and API-boundary checks, report and QR regression tests, EXIF parser tests, native share-intent configuration tests, dependency audit, Android build, package/version/size checks, and upload-certificate verification. The CI run completed 92 Node tests with 0 failures, passed the JPEG EXIF parser tests, dependency audit at the configured high severity threshold, APK package/version/size checks, and persistent signing-certificate verification. The workflow's `npm install` currently generates the dependency lockfile during CI rather than consuming a committed lockfile; a committed lockfile is still required before claiming fully reproducible dependency resolution.
 
 **APK compact-build budget:** 8 MB.  
-**Required device acceptance:** install as an update to the existing package only after CI confirms the exact upload-certificate fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening. See [DEVICE-ACCEPTANCE-CHECKLIST.md](DEVICE-ACCEPTANCE-CHECKLIST.md) for the detailed pass/fail steps.
+**Required device acceptance:** candidate `1.2.3` / code `6` has not yet been certified on the physical Galaxy A16. Install as an update to the existing package only after confirming the exact signing fingerprint; then test incoming Share from YouTube/browser/social apps, paste, YouTube video and channel checks, offline/error handling, local image/video, SHA-256, SafeLink, QR image decoding, report export, Arabic/English layout, and no automatic link opening. The earlier 1.2.0 device tests do not certify 1.2.3. See [DEVICE-ACCEPTANCE-CHECKLIST.md](DEVICE-ACCEPTANCE-CHECKLIST.md) for the detailed pass/fail steps.
 
 No Play Store publication, production deployment, service-key change, or YouTube API quota/configuration change is authorized by this branch.
