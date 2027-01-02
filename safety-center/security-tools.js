@@ -116,6 +116,6 @@
    if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Decoded QR codes: "+decoded.payloads.length,...hashEvidence,"Selected code must be reviewed in QR Shield before a content verdict.","Image bytes and decoded values were not uploaded."];notifyReport("QR image");
   }catch(e){if(runId!==qrImageRunId)return;setText(qrStatus,"Local image decoding failed. | فشلت قراءة الصورة محلياً.");if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=["Local image decoding failed.",...hashEvidence];notifyReport("QR image");}
   finally{if(runId===qrImageRunId)button.disabled=false;}
- });;
+ });
 })();
 
