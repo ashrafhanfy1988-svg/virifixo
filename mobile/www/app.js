@@ -810,7 +810,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- clearReportExcept("media");beginReport();reportData.media=null;reportData.c2pa=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
+ clearReportExcept("media");beginReport();reportData.media=null;reportData.c2pa=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
@@ -854,6 +854,20 @@ analyzeButton.addEventListener("click",async()=>{
     "Authenticity: NOT ESTABLISHED."
    ];
    mediaInfo.textContent=tr("Video preview completed. No frame extraction or media upload was performed.","اكتملت معاينة الفيديو. لم يتم استخراج إطارات أو رفع ملف الوسائط.");
+  }else if(file.type.startsWith("audio/")){
+   const audio=document.createElement("audio");audio.className="preview";audio.controls=true;audio.preload="metadata";audio.src=objectUrl;preview.appendChild(audio);
+   reportData.media=[
+    "Result: Local audio preview prepared; playback depends on device codec support.",
+    "Checked at: "+new Date().toISOString(),
+    shaLine,
+    "Hash scope: exact selected file bytes.",
+    "Audio / synthetic speech analysis: NOT PERFORMED.",
+    "AI voice cloning / synthetic speech detection: NOT TESTED.",
+    "Audio editing / splicing analysis: NOT TESTED.",
+    "Malware scan: NOT PERFORMED.",
+    "Speaker identity and audio authenticity: NOT ESTABLISHED."
+   ];
+   mediaInfo.textContent=tr("Audio preview prepared locally. No voice or malware analysis was performed.","تم إعداد معاينة الصوت محلياً. لم يتم تحليل الصوت الاصطناعي أو البرمجيات الضارة.");
   }else{
    reportData.media=["Result: Unsupported file type.","SHA-256: NOT CALCULATED — unsupported file type.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
    mediaInfo.textContent=tr("Unsupported preview type.","نوع الملف غير مدعوم.");
