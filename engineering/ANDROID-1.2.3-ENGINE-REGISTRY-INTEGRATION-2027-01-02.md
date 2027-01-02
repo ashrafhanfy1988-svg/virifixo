@@ -88,3 +88,14 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - Report and PDF fields use text nodes / escaped report text, with explicit length caps on untrusted embedded strings.
 - An absent local manifest is now labelled `NO_EMBEDDED_MANIFEST_FOUND`; the report explicitly says remote manifest fetching was disabled. It does not claim that no remote manifest exists or that the media is original.
 - C2PA extraction tests cover active manifest evidence, truncation, action-claim bounds, signer trust failure precedence, legacy `validation_status` shape, timestamp and PDF escaping.
+
+
+## Latest Android 1.2.3 build after audio / C2PA report changes — 2 January 2027
+- CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293791833 completed successfully for code commit `022ef637f9a2ee23236050c8c9d36cc4ceea0391`.
+- JavaScript syntax, backend/API integration, Android URL parser tests, JPEG EXIF parser, C2PA provenance adapter, Gradle build, APK identity, signing, checksum and artifact upload all passed.
+- Android regression logs: 21 C2PA adapter tests passed; overall Android validation steps all completed successfully.
+- APK identity: `com.virifixo.mobile.safetytest`, versionName `1.2.3`, versionCode `6`.
+- APK size: `8,652,125` bytes.
+- APK SHA-256 independently recomputed after downloading the CI artifact: `39f294bea95aabda947908ca7d7ccc54fcfb3bb757f956192d57b6d83882f47f`.
+- Built APK signer certificate SHA-256 `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1` matches the configured persistent keystore alias certificate.
+- The artifact is an internal debug APK. It has not been installed or tested on the Samsung Galaxy A16. No release deployment or merge was performed.
