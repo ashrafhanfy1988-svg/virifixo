@@ -182,8 +182,8 @@ function renderReport(){
   linkItem.detail+=" "+tr("Account compromise is not checked or monitored.","لم يتم فحص اختراق الحساب أو مراقبته.");
   const publisherDetails=[
    tr("Publisher / public account name: ","اسم الناشر / الحساب العام: ")+(y&&y.channelTitle?y.channelTitle:tr("NOT IDENTIFIED","لم يتم تحديده")),
-   tr("Public Facebook page/profile: ","صفحة / حساب فيسبوك العام: ")+tr("NOT FOUND OR NOT VERIFIED","لم يتم العثور عليه أو التحقق منه"),
-   tr("Public business/contact phone: ","رقم هاتف التواصل المنشور علناً: ")+tr("NOT FOUND OR NOT VERIFIED","غير متاح علناً أو لم يتم التحقق منه"),
+   tr("Public Facebook page/profile: ","صفحة / حساب فيسبوك العام: ")+tr("NOT LOOKED UP IN THIS CHECK","لم يتم البحث عنه ضمن هذا الفحص"),
+   tr("Public business/contact phone: ","رقم هاتف التواصل المنشور علناً: ")+tr("NOT LOOKED UP IN THIS CHECK","لم يتم البحث عنه ضمن هذا الفحص"),
    tr("Original creator identity: ","هوية صانع المحتوى الأصلي: ")+tr("NOT VERIFIED","لم يتم التحقق منها")
   ].join(" · ");
   const sourceItem=y
