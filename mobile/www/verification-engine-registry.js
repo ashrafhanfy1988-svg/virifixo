@@ -18,7 +18,7 @@
     if(!deps.safeLink||typeof deps.safeLink.analyze!=="function")return result("url_phishing","url","ERROR","The local URL analyzer is unavailable.",{},["No URL analysis was completed."]);
     try{
       const r=deps.safeLink.analyze(url);
-      const status=r.verdict==="HIGH_RISK"?"RISK_INDICATORS":r.verdict==="REVIEW"?"RISK_INDICATORS":"NO_OBVIOUS_FLAGS";
+      const status=["HIGH_RISK","BLOCK","CAUTION","REVIEW","SENSITIVE"].includes(r.verdict)?"RISK_INDICATORS":r.verdict==="NO_OBVIOUS_FLAGS"?"NO_OBVIOUS_FLAGS":r.verdict==="INVALID"||r.verdict==="REJECTED"?"NOT_CHECKED":"INCONCLUSIVE";
       return result("url_phishing","url",status,r.message,{hostname:r.hostname||null,indicatorScore:r.score,indicators:r.flags||[]},r.limitations||[]);
     }catch(e){
       const message=String(e&&e.message||"");
