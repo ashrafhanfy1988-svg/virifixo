@@ -314,8 +314,12 @@ footer {
   body.print-video-report #videoResult { display:block!important; }
   body.print-video-report #videoResult .item { break-inside:avoid; }
   body.print-video-report #videoResult h2, body.print-video-report #videoResult h3 { color:#111; }
+  body.print-audio-report .container > :not(#audioResult) { display:none!important; }
+  body.print-audio-report #audioResult { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
+  body.print-audio-report #audioResult .item { break-inside:avoid; }
+  body.print-audio-report #audioResult h2, body.print-audio-report #audioResult h3 { color:#111; }
 }
-.image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
+.audio-preview { display:block; width:100%; max-width:720px; margin:12px 0; }\n.image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
 
 /* VIRIFIXO presentation layer */
@@ -599,6 +603,30 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
       <button class="secondary" id="saveVideoPdf" type="button">Save as PDF | حفظ PDF</button>
     </div>
   </section>
+</section>
+
+<section class="panel" id="audioWorkspace">
+  <h2>🎧 Local Audio File Review | مراجعة ملف صوتي محلي</h2>
+  <p class="muted">Choose an audio file for a local preview and a separate evidence report. No audio, voice-cloning, malware or speaker detector is connected, and the file is not uploaded. | اختر ملفاً صوتياً للمعاينة المحلية وإنشاء تقرير أدلة مستقل. لا يوجد كاشف صوت اصطناعي أو استنساخ صوت أو برمجيات ضارة أو هوية متحدث، ولا يتم رفع الملف.</p>
+  <div class="file-picker-group">
+    <label for="audioFile">Choose an audio file | اختر ملفاً صوتياً</label>
+    <input id="audioFile" type="file" accept="audio/*" aria-describedby="audioSelectionHelp">
+  </div>
+  <p class="muted" id="audioSelectionHelp">Audio preview only. AI speech, voice cloning, audio edits, malware and speaker identity remain NOT TESTED. | معاينة الصوت فقط. كشف الكلام الاصطناعي واستنساخ الصوت وتعديلات الصوت والبرمجيات الضارة وهوية المتحدث لم يتم اختبارها.</p>
+  <div id="audioInfo" class="status" role="status" aria-live="polite">No audio file selected. | لم يتم اختيار ملف صوتي.</div>
+  <audio id="audioPreview" class="audio-preview" controls preload="metadata" style="display:none"></audio>
+  <button id="analyzeAudio" class="primary" type="button" disabled>Analyze Audio Evidence | تحليل أدلة الصوت</button>
+</section>
+
+<section class="panel result" id="audioResult" aria-labelledby="audioReportTitle" style="display:none">
+  <h2 id="audioReportTitle">🎧 Audio Verification Report | تقرير التحقق من الصوت</h2>
+  <p class="muted">This report records local file evidence only. It does not determine whether the voice is real, cloned, edited or safe. | يسجل هذا التقرير أدلة الملف المحلي فقط، ولا يحدد ما إذا كان الصوت حقيقياً أو مستنسخاً أو معدلاً أو آمناً.</p>
+  <div id="audioReportFields"></div>
+  <p class="muted" id="audioReportTime"></p>
+  <div class="actions no-print">
+    <button class="secondary" id="printAudioReport" type="button">Print Audio Report | طباعة تقرير الصوت</button>
+    <button class="secondary" id="saveAudioPdf" type="button">Save as PDF | حفظ PDF</button>
+  </div>
 </section>
 
 <section class="panel result" id="result">
