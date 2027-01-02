@@ -309,6 +309,11 @@ footer {
   body.print-image-report #imageResult img { break-inside:avoid; }
   body.print-image-report #imageResult h2,
   body.print-image-report #imageResult h3 { color:#111; }
+  body.print-video-report .container > :not(#videoReportPanel) { display:none!important; }
+  body.print-video-report #videoReportPanel { display:block!important; margin:0; padding:0; border:0; box-shadow:none; }
+  body.print-video-report #videoResult { display:block!important; }
+  body.print-video-report #videoResult .item { break-inside:avoid; }
+  body.print-video-report #videoResult h2, body.print-video-report #videoResult h3 { color:#111; }
 }
 .image-report-preview { display:block; width:100%; max-height:520px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px; margin:12px 0 18px; }
 @media print { .image-report-preview { max-height:420px; border:1px solid #ccc; } }
@@ -579,6 +584,21 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <button class="secondary" id="printImageReport" type="button">🖨️ Print Image Report | طباعة تقرير الصورة</button>
     <button class="secondary" id="saveImagePdf" type="button">📄 Save as PDF | حفظ PDF</button>
   </div>
+</section>
+
+<section class="panel" id="videoReportPanel">
+  <h2>🎬 Video Verification Report | تقرير التحقق من الفيديو</h2>
+  <p class="muted">A local evidence report for the selected video. No deepfake, malware, or audio detector is run by this report.</p>
+  <button id="analyzeVideo" class="primary" type="button" disabled>Analyze Video Evidence | تحليل أدلة الفيديو</button>
+  <section class="panel result" id="videoResult" aria-labelledby="videoReportTitle">
+    <h3 id="videoReportTitle">Video report | تقرير الفيديو</h3>
+    <div id="videoReportFields"></div>
+    <p class="muted" id="videoReportTime"></p>
+    <div class="actions no-print">
+      <button class="secondary" id="printVideoReport" type="button">Print Video Report | طباعة التقرير</button>
+      <button class="secondary" id="saveVideoPdf" type="button">Save as PDF | حفظ PDF</button>
+    </div>
+  </section>
 </section>
 
 <section class="panel result" id="result">
@@ -990,6 +1010,9 @@ $("file").addEventListener("change", async event => {
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("analyzeVideo").disabled = !isVideo;
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = !isImage;
@@ -1188,6 +1211,42 @@ $("analyzeImage").addEventListener("click", async () => {
   }
 });
 
+// Video checks are explicitly limited to local file evidence until real media engines exist.
+$("analyzeVideo").addEventListener("click", async () => {
+  const file=$("file").files && $("file").files[0];
+  if(!file || !file.type.startsWith("video/")) return;
+  const button=$("analyzeVideo"); button.disabled=true; button.textContent="Analyzing local evidence...";
+  try {
+    const fields=$("videoReportFields"); fields.replaceChildren();
+    appendReportItem(fields,"Overall result | النتيجة العامة","INCOMPLETE — local file evidence only.");
+    appendReportItem(fields,"Video deepfake / AI generation","NOT TESTED — no validated video detector ran.");
+    appendReportItem(fields,"Audio deepfake / AI generation","NOT TESTED — no validated audio detector ran.");
+    appendReportItem(fields,"Malware / antivirus","NOT TESTED — no antivirus engine ran.");
+    appendReportItem(fields,"Source / provenance / C2PA","NOT VERIFIED — no provenance validation ran.");
+    const digest=await sha256ForReport(file);
+    appendReportItem(fields,"SHA-256 evidence fingerprint",digest.value);
+    appendReportItem(fields,"Fingerprint status",digest.status);
+    appendReportItem(fields,"Scope","SHA-256 of selected video file bytes; local browser processing only.");
+    appendReportItem(fields,"Duration",Number.isFinite($("videoPreview").duration)?$("videoPreview").duration.toFixed(2)+" seconds":"Not available");
+    appendReportItem(fields,"Video dimensions",$("videoPreview").videoWidth+" × "+$("videoPreview").videoHeight);
+    $("videoReportTime").textContent="Generated locally: "+new Date().toLocaleString("en-GB")+" · VIRIFIXO browser SHA-256 only.";
+    $("videoResult").style.display="block";
+  } catch(error) {
+    $("videoReportFields").replaceChildren();
+    appendReportItem($("videoReportFields"),"Report status","ERROR — "+(error.message||"Local report generation failed."));
+    $("videoResult").style.display="block";
+  } finally {button.disabled=false;button.textContent="Analyze Video Evidence | تحليل أدلة الفيديو";}
+});
+function printVideoVerificationReport(){
+  if($("videoResult").style.display==="none") return;
+  document.body.classList.add("print-video-report");
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-video-report"),{once:true});
+  window.print();
+  setTimeout(()=>document.body.classList.remove("print-video-report"),1500);
+}
+$("printVideoReport").addEventListener("click",printVideoVerificationReport);
+$("saveVideoPdf").addEventListener("click",printVideoVerificationReport);
+
 // استخراج إطارات الفيديو
 $("captureFrames").addEventListener("click", async () => {
   const video = $("videoPreview");
@@ -1318,6 +1377,9 @@ $("reset").addEventListener("click", () => {
   selectedImageDimensions = null;
   imageExifData = null;
   $("imageResult").style.display = "none";
+  $("videoResult").style.display = "none";
+  $("videoReportFields").replaceChildren();
+  $("analyzeVideo").disabled = true;
   $("imageReportPreview").replaceChildren();
   $("imageReportFields").replaceChildren();
   $("analyzeImage").disabled = true;
