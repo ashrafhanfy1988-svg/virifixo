@@ -21,6 +21,7 @@ test("the first result separates the seven user-facing evidence categories", () 
   assert.match(app, /NOT SCANNED/);
   assert.match(app, /NO OBVIOUS FLAGS — LIMITED CHECK/);
   assert.match(app, /QR DECODED — LINK NOT CHECKED/);
+  assert.match(app, /label:reportData\.qr\|\|reportData\.qrImage\?tr\("QR CODE \/ LINK \/ PHISHING"/);
 });
 
 test("local image and video reports never imply antivirus or AI analysis", () => {
