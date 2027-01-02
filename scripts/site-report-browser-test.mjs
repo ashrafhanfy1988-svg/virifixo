@@ -73,6 +73,38 @@ page.on("pageerror", error => pageErrors.push(error.message));
 try {
   await page.goto(`http://127.0.0.1:${address.port}/safety-center/`, { waitUntil: "networkidle" });
   await page.waitForSelector("#home:not([hidden])");
+
+  // YouTube screen should be a compact result; the unified report is the only detailed evidence view.
+  await page.route("**/api/verify", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      ok: true, type: "video", videoId: "iMIl91hHp_I", title: "HD",
+      channelTitle: "SC Football", channelId: "UC3krBCT42NemerWho_ENs0w",
+      description: "Long description should remain in the full evidence report only.",
+      source: "YouTube Data API v3", note: "Public metadata only",
+      statistics: { views: 2679796, likes: 13695, comments: 255, durationSeconds: 544, publishDate: "2020-11-12T23:14:47Z" }
+    })
+  }));
+  await page.click('[data-go="youtube"]');
+  await page.locator("#youtubeUrl").fill("https://www.youtube.com/watch?v=iMIl91hHp_I");
+  await page.click("#verifyYoutube");
+  await page.waitForSelector("#report:not([hidden])");
+  await page.click('[data-go="youtube"]');
+  const youtubePanel = await page.locator("#youtubeResults").innerText();
+  assert.match(youtubePanel, /Public YouTube metadata retrieved/);
+  assert.match(youtubePanel, /SC Football/);
+  assert.doesNotMatch(youtubePanel, /2679796|Long description|UC3krBCT42NemerWho_ENs0w/);
+  assert.equal(await page.locator("#youtubeResults img").count(), 0);
+  await page.click('[data-go="report"]');
+  await page.waitForFunction(() => document.querySelector("#reportDetails")?.textContent.includes("2679796"));
+  assert.equal(await page.locator("#reportDetails .evidence-line").count() > 0, true);
+  assert.equal(await page.locator("#reportDetails .evidence-line").first().getAttribute("dir"), "auto");
+  await page.evaluate(() => window.VIRIFIXOReportData.youtube = null);
+  await page.evaluate(() => window.VIRIFIXOClearReportExcept(null));
+  await page.evaluate(() => document.querySelector("#refreshReport").click());
+  await page.waitForFunction(() => document.querySelector("#reportSummary")?.textContent.includes("NO RESULT YET"));
+  await page.click('[data-go="home"]');
   assert.match(await page.locator("#reportSummary").textContent(), /NO RESULT YET|No checks have been completed yet/);
 
   await page.click("#language");
