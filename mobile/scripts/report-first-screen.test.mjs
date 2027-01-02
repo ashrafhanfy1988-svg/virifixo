@@ -196,8 +196,8 @@ test("website YouTube report suppresses raw IDs, counts, duration and full descr
 });
 
 test("first result distinguishes Detectra screening from antivirus and full authenticity checks", () => {
-  assert.match(app, /FILE REVIEW \\+ AI IMAGE SCREENING — MALWARE AND FULL AUTHENTICITY NOT VERIFIED/);
-  assert.match(app, /FILE REVIEW \\+ VIDEO-FRAME AI SCREENING — MALWARE AND DEEPFAKE NOT VERIFIED/);
+  assert.match(app, /FILE REVIEW \+ AI IMAGE SCREENING — MALWARE AND FULL AUTHENTICITY NOT VERIFIED/);
+  assert.match(app, /FILE REVIEW \+ VIDEO-FRAME AI SCREENING — MALWARE AND DEEPFAKE NOT VERIFIED/);
   assert.match(app, /Detectra screened this still image locally for AI-generation signals/);
   assert.match(app, /Detectra screened sampled video frames only/);
   assert.match(app, /No antivirus scan or full authenticity check was performed/);
