@@ -12,7 +12,7 @@
  window.VIRIFIXOCancelQrImageCheck=()=>{qrImageRunId++;const button=$("qrScanImage");if(button)button.disabled=false;};
  $("safeLinkUrl").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;safeResult.replaceChildren();safeResult.hidden=true;});
  $("qrPayload").addEventListener("input",()=>{if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qr=null;qrResult.replaceChildren();qrResult.hidden=true;});
- $("qrImage").addEventListener("change",()=>{window.VIRIFIXOCancelQrImageCheck();if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;qrResult.replaceChildren();qrResult.hidden=true;});
+ $("qrImage").addEventListener("change",()=>{window.VIRIFIXOCancelQrImageCheck();if(window.VIRIFIXOClearReportExcept)window.VIRIFIXOClearReportExcept(null);qrResult.replaceChildren();qrResult.hidden=true;});
 
  $("safeLinkAnalyze").addEventListener("click",()=>{
   safeResult.replaceChildren();safeResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.safeLink=null;
@@ -82,6 +82,7 @@
  });
  $("qrScanImage").addEventListener("click",async()=>{
   const runId=++qrImageRunId;
+  if(window.VIRIFIXOClearReportExcept)window.VIRIFIXOClearReportExcept("qrImage");
   qrResult.replaceChildren();qrResult.hidden=true;if(window.VIRIFIXOReportData)window.VIRIFIXOReportData.qrImage=null;
   const file=$("qrImage").files&&$("qrImage").files[0];
   const decoder=window.VIRIFIXOQrImage;
