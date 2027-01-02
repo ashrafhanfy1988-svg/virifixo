@@ -48,7 +48,7 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 
 
 ## Report and C2PA trust hardening — 2 January 2027
-- C2PA summarization now distinguishes a missing/empty manifest store as `NO_MANIFEST_FOUND`, instead of implying that a manifest exists but is unverified.
+- C2PA summarization now distinguishes a missing/empty manifest store as `NO_EMBEDDED_MANIFEST_FOUND`, instead of implying that a manifest exists but is unverified.
 - Explicit signer credential failure codes now take precedence over a contradictory SDK summary state of `Trusted`; a reported `signingCredential.untrusted`, `.expired`, or `.revoked` cannot be shown as trusted.
 - The end-user publisher section now says public Facebook page/profile and public contact phone were **not looked up in this check**, instead of suggesting that a lookup returned no result. This avoids implying unperformed external searches.
 - Added regression coverage for empty C2PA stores, contradictory trusted-state / signer-failure output, and unqueried public-source fields.
@@ -65,3 +65,9 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 - Latest APK size: `8,649,865` bytes; SHA-256: `485a8ce1e83749b57992ace6b651518673f053920b6f7c3df6e4830ae75f5aa4`.
 - The APK contains the C2PA SDK, worker and WASM, C2PA integration, QR decoder, verification registry and DEX. CI confirmed the APK signer matches the persistent keystore certificate.
 - Artifact was downloaded from CI and its SHA-256 independently recomputed. It is available for the next controlled Samsung Galaxy A16 installation test; no device install or production release was performed.
+
+
+## C2PA absence wording hardening — 2 January 2027
+- The report now distinguishes an absent **embedded** C2PA manifest from a claim that no remote manifest exists. Remote manifest fetching remains disabled for privacy.
+- The status is `NO_EMBEDDED_MANIFEST_FOUND`; the user-facing explanation explicitly says remote manifest fetching was disabled and that absence of embedded provenance does not prove authenticity or absence of AI.
+- Added regression coverage for this distinction.
