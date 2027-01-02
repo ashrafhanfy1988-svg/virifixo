@@ -47,3 +47,15 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 - Model weights SHA-256 was verified against the published digest.
 - This is a smoke test, not an accuracy validation or an integrated VIRIFIXO detector. Android/browser runtime integration remains unproven.
 - Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53269790859
+
+
+## Follow-up hardening — 2 January 2027
+- Corrected QR URL status mapping: a recognized web URL with no reputation/DNS/page inspection is now **INCONCLUSIVE**, not **NO_OBVIOUS_FLAGS**.
+- Rejected URL inputs (including private destinations and oversized input) are reported as **NOT_CHECKED** with stable reason `URL_INPUT_REJECTED`; unexpected analyzer exceptions remain **ERROR** with `LOCAL_URL_ANALYZER_ERROR`.
+- Preserved an optional stable `failureReason` from normalized engine responses and attached `ENGINE_CONTRACT_VALIDATION_FAILED` to malformed engine responses.
+- Added regression coverage for QR unknown reputation, URL rejection classification and failure-reason preservation.
+- Verification Engine Contract Tests: **14 passed, 0 failed** on Node.js 24, GitHub Actions run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53288951668.
+- VIRIFIXO Verification Report Contract: **success** on the same commit, run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53288951626.
+- A prior intermediate commit failed because the existing private-destination expectation did not match the new error mapping; the input-rejection behavior and test were corrected, then both latest workflows passed.
+- Latest engineering branch commit at time of recording: `a60f9cb3291c5407e8bc2aeed024e25633826684`.
+- No merge, production deployment, external service lookup, user-file upload, paid service, YouTube API change or company communication occurred.
