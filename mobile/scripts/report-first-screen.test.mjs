@@ -219,4 +219,6 @@ test("audio-only report includes audio and AI categories but excludes visual and
  assert.match(app,/localKind!=="audio"\|\|item\.key!=="visual"/);
  assert.match(app,/const localAudioOnly=mediaOnly&&reportData\.mediaKind==="audio"/);
  assert.match(app,/const localAudioOnly=!!reportData\.media&&reportData\.mediaKind==="audio"/);
+ assert.match(app,/const audioNotSupported=localKind==="audio"/);
+ assert.match(app,/The selected audio format is not supported by the current C2PA reader/);
 });
