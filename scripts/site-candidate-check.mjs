@@ -61,5 +61,6 @@ for (const src of scripts) {
 }
 assert.doesNotMatch(appJs, /YOUTUBE_API_KEY\s*[:=]/);
 assert.doesNotMatch(appJs, /AIza[0-9A-Za-z_-]{30,}/);
+assert.doesNotMatch(appJs, /localStorage|sessionStorage|REPORT_STORAGE_KEY|persistYoutubeReport/);
 
 console.log("Website candidate checks passed: language mode, local policy links, Safety Center asset graph, JavaScript syntax, PDF print fallback, and server-only YouTube API boundary.");
