@@ -51,10 +51,10 @@ test("local-media report timestamp is refreshed after the analysis finishes", ()
   assert.match(app, /completeReport\(new Date\(\)\.toISOString\(\)\);\s*renderReport\(\);go\("report"\);/);
 });
 
-test("the report opens with five result categories and honest unknown states", () => {
+test("the report opens with eight result categories and honest unknown states", () => {
   const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
   assert.match(report, /id="safetyStatusCards"/);
-  for (const category of ["audio", "visual", "ai", "malware", "link", "intrusion", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
+  for (const category of ["audio", "visual", "ai", "manipulation", "malware", "link", "intrusion", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
   assert.doesNotMatch(report, /data-category="hacker"/);
   assert.doesNotMatch(report, /data-category="virus"/);
   assert.match(report, /id="evidenceDisclosure" class="evidence-disclosure"/);
@@ -73,8 +73,9 @@ test("YouTube report distinguishes publishing account from original creator and 
   assert.match(app, /YouTube publication date \(not original creation date\)/);
   assert.match(app, /Public official contact:/);
   assert.match(app, /Not retrieved or independently verified by this check/);
-  assert.match(app, /No validated AI-media detector ran/);
-  assert.match(app, /AI-generated content, deepfakes, compositing, and visual edits were not assessed/);
+  assert.match(app, /No validated AI-origin detector ran/);
+  assert.match(app, /No validated image\/video forensic manipulation detector ran/);
+  assert.match(app, /key:"manipulation"/);
 });
 
 test("report status cards use result-driven colors and keep unperformed checks neutral", () => {
@@ -91,8 +92,8 @@ test("report status cards use result-driven colors and keep unperformed checks n
 
 test("the first report view shows seven distinct result categories", () => {
   const report = html.match(/<section class="screen" id="report"[\s\S]*?<\/section>/)?.[0] || "";
-  for (const category of ["audio", "visual", "ai", "malware", "link", "intrusion", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
-  assert.equal((report.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 7);
+  for (const category of ["audio", "visual", "ai", "manipulation", "malware", "link", "intrusion", "source"]) assert.match(report, new RegExp(`data-category="${category}"`));
+  assert.equal((report.match(/class="safety-status-card safety-status-unknown"/g)||[]).length, 8);
   assert.match(app, /CORE RESULTS/);
   assert.match(app, /NOT SCANNED/);
 });
