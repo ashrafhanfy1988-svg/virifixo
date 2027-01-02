@@ -75,6 +75,26 @@ window.VIRIFIXODetectraReady=(async()=>{
   }
   return sessionPromise;
  }
+ function waitForVideoEvent(video,eventName,errorMessage,timeoutMs=15000){
+  return new Promise((resolve,reject)=>{
+   let settled=false;
+   const cleanup=()=>{
+    clearTimeout(timer);
+    video.removeEventListener?.(eventName,onSuccess);
+    video.removeEventListener?.("error",onError);
+   };
+   const finish=error=>{
+    if(settled)return;
+    settled=true;cleanup();
+    if(error)reject(error);else resolve();
+   };
+   const onSuccess=()=>finish();
+   const onError=()=>finish(new Error(errorMessage));
+   const timer=setTimeout(()=>finish(new Error(errorMessage+" (timed out waiting for media decoder)")),timeoutMs);
+   video.addEventListener(eventName,onSuccess,{once:true});
+   video.addEventListener("error",onError,{once:true});
+  });
+ }
  async function imageTensor(file){
   if(typeof createImageBitmap!=="function")throw new Error("This browser does not support local image decoding for AI screening.");
   const bitmap=await createImageBitmap(file);
@@ -115,11 +135,9 @@ window.VIRIFIXODetectraReady=(async()=>{
    const url=URL.createObjectURL(file),video=document.createElement("video"),scores=[];
    try{
     video.preload="auto";video.muted=true;video.playsInline=true;video.src=url;
-    await new Promise((resolve,reject)=>{
-     video.addEventListener("loadedmetadata",resolve,{once:true});
-     video.addEventListener("error",()=>reject(new Error("The browser could not decode this video file.")),{once:true});
-     video.load();
-    });
+    const metadataReady=waitForVideoEvent(video,"loadedmetadata","The browser could not decode this video file.");
+    video.load();
+    await metadataReady;
     if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth||!video.videoHeight)throw new Error("Video duration or dimensions are unavailable.");
     const count=Math.max(3,Math.min(8,Math.floor(sampleCount)||8));
     const scale=440/Math.min(video.videoWidth,video.videoHeight);
@@ -131,17 +149,16 @@ window.VIRIFIXODetectraReady=(async()=>{
     context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";
     for(let i=0;i<count;i++){
      const target=video.duration*(i+1)/(count+1);
-     await new Promise((resolve,reject)=>{
-      const onSeeked=()=>resolve(),onError=()=>reject(new Error("A sampled video frame could not be decoded."));
-      video.addEventListener("seeked",onSeeked,{once:true});
-      video.addEventListener("error",onError,{once:true});
-      video.currentTime=target;
-     });
+     const frameReady=waitForVideoEvent(video,"seeked","A sampled video frame could not be decoded.");
+     video.currentTime=target;
+     await frameReady;
      context.clearRect(0,0,core.SIZE,core.SIZE);
      context.drawImage(video,0,0,frameWidth,frameHeight);
      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
      if(!blob)throw new Error("A local video frame could not be prepared for screening.");
-     const result=await this.inspect(blob,{onProgress,confirmDownload});
+     const inspectImage=this.inspect;
+     if(typeof inspectImage!=="function")throw new Error("Detectra image inspection method is unavailable.");
+     const result=await inspectImage.call(this,blob,{onProgress,confirmDownload});
      if(result.status==="USER_DECLINED_MODEL_DOWNLOAD")return {...result,framesSampled:i,processing:"ON_DEVICE_WASM",uploadPerformed:false};
      if(!result.performed||!Number.isFinite(result.probability))throw new Error(result.error||"Detectra could not screen a sampled video frame.");
      scores.push(result.probability);
