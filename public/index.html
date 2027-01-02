@@ -394,33 +394,53 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 <body>
 <div class="container">
 
-<div class="site-nav">
-  <div class="brand">VIRIFIXO <span style="font-size:11px;color:var(--muted)">EN | AR</span></div>
-  <nav aria-label="Main navigation | التنقل الرئيسي">
-    <a href="#about-project">About | عن المشروع</a>
-    <a href="#roadmap">Roadmap | خارطة التطوير</a>
-    <a href="#business-model">Business Model | نموذج العمل</a>
-    <a href="#workspace">Try VIRIFIXO | جرّب المنصة</a>
-    <a href="privacy-policy.html">Privacy | الخصوصية</a>
-    <a href="terms-of-service.html">Terms | الشروط</a>
-    <a href="review-guide.html">Technical Review Guide | دليل المراجعة الفنية</a>
+<div class="site-nav app-navigation">
+  <div class="brand">VIRIFIXO</div>
+  <nav aria-label="Main navigation">
+    <button type="button" data-open-screen="start" id="navStart">Start a Check</button>
+    <button type="button" data-open-screen="about" id="navAbout">About</button>
+    <button type="button" data-open-screen="report" id="navReport">Unified Report</button>
+    <a href="privacy-policy.html">Privacy</a>
+    <a href="terms-of-service.html">Terms</a>
+    <a href="review-guide.html">Review Guide</a>
+    <button type="button" id="languageToggle" aria-label="Switch language">العربية</button>
   </nav>
 </div>
 
+<section id="startScreen" class="app-screen">
+  <div class="screen-heading">
+    <h1>Start a Check</h1>
+    <p>Choose one verification task. Each check opens its own focused workspace and report.</p>
+  </div>
+  <div class="app-menu-grid">
+    <button class="app-menu-card" type="button" data-open-screen="youtube"><span class="menu-icon">▶</span><strong>YouTube Source Check</strong><small>Review public channel and video metadata.</small></button>
+    <button class="app-menu-card" type="button" data-open-screen="media"><span class="menu-icon">▧</span><strong>Image &amp; Video Review</strong><small>Inspect local files, supported EXIF and evidence.</small></button>
+    <button class="app-menu-card" type="button" data-open-screen="audio"><span class="menu-icon">♫</span><strong>Audio File Review</strong><small>Preview locally and create a separate evidence report.</small></button>
+  </div>
+  <p class="screen-footnote">Evidence, not assumptions. Checks that are not connected will remain clearly marked NOT TESTED.</p>
+</section>
 
-<header>
+<section id="reportScreen" class="app-screen" hidden>
+  <div class="screen-heading"><h1>Unified Report</h1><p>The most recent report from your last check appears here.</p></div>
+  <div id="reportCenterEmpty" class="panel">No report has been generated yet. Start a check to create an evidence report.</div>
+  <div id="reportCenterContent" class="panel" hidden></div>
+  <div class="actions no-print"><button type="button" id="printUnifiedReport" class="secondary">Print / Save as PDF</button><button type="button" data-open-screen="start" class="secondary">Back to Checks</button></div>
+</section>
+
+
+<header class="app-about-content" hidden>
   <div class="logo">VIRIFIXO</div>
   <div class="subtitle">Video, Image &amp; Media Source Verification | منصة التحقق من الفيديوهات والصور والمصادر الإعلامية</div>
   <p class="version">VERSION 6.0 · ENGLISH + ARABIC INTERFACE · ADVANCED MEDIA VERIFICATION</p>
 </header>
 
-  <p class="hero-copy">An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
-  <div class="hero-actions">
+  <p class="hero-copy app-about-content" hidden>An independent media verification platform that organizes available indicators and supports journalists and media organizations in reviewing images, videos, and their sources. | منصة مستقلة للتحقق الإعلامي وتنظيم المؤشرات المتاحة لمراجعة الصور والفيديوهات ومصادرها.</p>
+  <div class="hero-actions app-about-content" hidden>
     <a href="#workspace">Explore Verification Tools | استكشف أدوات الفحص</a>
     <a class="outline" href="#about-project">Partnership Opportunity | اكتشف فرصة الشراكة</a>
   </div>
 
-<section class="investment" id="about-project" aria-labelledby="project-title">
+<section class="investment app-about-content" id="about-project" hidden aria-labelledby="project-title">
   <div class="section-intro">
     <span class="eyebrow">MEDIA VERIFICATION TECHNOLOGY</span>
     <h2 id="project-title">Understand Content Before Sharing | تقنية تساعد على فهم المحتوى قبل تداوله</h2>
@@ -490,7 +510,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </section>
 
 
-<section class="panel" id="workspace">
+<section class="panel app-tool-screen app-youtube-screen" id="workspace" hidden>
   <h2>🔎 YouTube Channel or Video Check | فحص قناة أو فيديو YouTube</h2>
 
   <div class="url-field">
@@ -523,7 +543,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel app-tool-screen app-media-screen" id="mediaWorkspace" hidden>
   <h2>📁 Image or Video File Analysis | تحليل ملف فيديو أو صورة</h2>
 
   <div class="file-picker-group">
@@ -565,7 +585,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel app-tool-screen app-media-screen" id="exifWorkspace" hidden>
   <h2>🔬 EXIF Metadata Analysis | تحليل البيانات الوصفية EXIF</h2>
   <p class="muted">
     Review camera, date, software, and geographic location fields | فحص بيانات الكاميرا والتاريخ والبرنامج المستخدم والموقع الجغرافي
@@ -576,7 +596,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel result" id="imageResult" aria-labelledby="imageReportTitle">
+<section class="panel result app-report-screen app-media-report" id="imageResult" aria-labelledby="imageReportTitle">
   <h2 id="imageReportTitle">🖼️ Image Verification Report | تقرير التحقق من الصورة</h2>
   <p class="muted">This report summarizes the selected image file and the metadata read locally by this browser. | يلخص هذا التقرير ملف الصورة المحدد والبيانات الوصفية التي قرأها المتصفح محلياً.</p>
   <div id="imageReportPreview"></div>
@@ -591,7 +611,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel" id="videoReportPanel">
+<section class="panel app-report-screen app-media-report" id="videoReportPanel">
   <h2>🎬 Video Verification Report | تقرير التحقق من الفيديو</h2>
   <p class="muted">A local evidence report for the selected video. No deepfake, malware, or audio detector is run by this report.</p>
   <button id="analyzeVideo" class="primary" type="button" disabled>Analyze Video Evidence | تحليل أدلة الفيديو</button>
@@ -606,7 +626,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </section>
 </section>
 
-<section class="panel" id="audioWorkspace">
+<section class="panel app-tool-screen app-audio-screen" id="audioWorkspace" hidden>
   <h2>🎧 Local Audio File Review | مراجعة ملف صوتي محلي</h2>
   <p class="muted">Choose an audio file for a local preview and a separate evidence report. No audio, voice-cloning, malware or speaker detector is connected, and the file is not uploaded. | اختر ملفاً صوتياً للمعاينة المحلية وإنشاء تقرير أدلة مستقل. لا يوجد كاشف صوت اصطناعي أو استنساخ صوت أو برمجيات ضارة أو هوية متحدث، ولا يتم رفع الملف.</p>
   <div class="file-picker-group">
@@ -619,7 +639,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   <button id="analyzeAudio" class="primary" type="button" disabled>Analyze Audio Evidence | تحليل أدلة الصوت</button>
 </section>
 
-<section class="panel result" id="audioResult" aria-labelledby="audioReportTitle" style="display:none">
+<section class="panel result app-report-screen app-audio-report" id="audioResult" aria-labelledby="audioReportTitle" style="display:none">
   <h2 id="audioReportTitle">🎧 Audio Verification Report | تقرير التحقق من الصوت</h2>
   <p class="muted">This report records local file evidence only. It does not determine whether the voice is real, cloned, edited or safe. | يسجل هذا التقرير أدلة الملف المحلي فقط، ولا يحدد ما إذا كان الصوت حقيقياً أو مستنسخاً أو معدلاً أو آمناً.</p>
   <div id="audioReportFields"></div>
@@ -630,7 +650,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel result" id="result">
+<section class="panel result app-report-screen app-youtube-report" id="result">
   <h2>📋 VIRIFIXO Verification Report | تقرير VIRIFIXO</h2>
   <p class="muted" id="reportScope">This report covers the YouTube URL check. Local image and video analysis is handled separately above. | هذا التقرير خاص بفحص رابط YouTube. تحليل الصور والفيديوهات المحلية يتم بشكل مستقل في القسمين السابقين.</p>
   <div id="channelHeader" class="channel-header"></div>
@@ -652,7 +672,7 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </div>
 </section>
 
-<section class="panel">
+<section class="panel app-about-content" id="aboutDetails" hidden>
   <h2>ℹ️ About VIRIFIXO | عن VIRIFIXO</h2>
   <p>
     VIRIFIXO is a media verification and digital analysis support platform designed to help journalists and media organizations collect and review indicators about image and video sources. | VIRIFIXO منصة مساعدة للتحقق الإعلامي والتحليل الرقمي، تهدف إلى مساعدة الصحفيين والمؤسسات الإعلامية على جمع المؤشرات المتعلقة بمصادر الصور والفيديوهات ومراجعتها.
