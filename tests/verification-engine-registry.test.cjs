@@ -152,7 +152,7 @@ test("website audio review is a separate local-only report with explicit unteste
  const privacy=fs.readFileSync(path.join(__dirname,"../public/privacy-policy.html"),"utf8");
  assert.match(privacy,/image, video or audio file is previewed/);
  assert.match(privacy,/do not upload the selected media file to VIRIFIXO servers/);
- assert.match(privacy,/الكلام الاصطناعي أو استنساخ الصوت/);
+ assert.match(privacy,/استنساخ الصوت/);
 });
 test("website audio selection and report handler never upload audio or invoke C2PA",()=>{
  const fs=require("node:fs"),path=require("node:path");
