@@ -736,6 +736,70 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 "use strict";
 
 const $ = id => document.getElementById(id);
+let currentLang="en";
+let latestReportPanel=null;
+const bilingualTextOriginals=new WeakMap();
+function applyLanguage(language){
+  currentLang=language==="ar"?"ar":"en";
+  document.documentElement.lang=currentLang;
+  document.documentElement.dir=currentLang==="ar"?"rtl":"ltr";
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+    const parent=node.parentElement;
+    if(!parent||parent.closest("script,style,code,pre"))continue;
+    if(!bilingualTextOriginals.has(node))bilingualTextOriginals.set(node,node.nodeValue);
+    const original=bilingualTextOriginals.get(node);
+    const separator=original.indexOf(" | ");
+    if(separator>=0)node.nodeValue=currentLang==="ar"?original.slice(separator+3).trim():original.slice(0,separator).trim();
+  }
+  $("languageToggle").textContent=currentLang==="en"?"العربية":"English";
+  $("languageToggle").setAttribute("aria-label",currentLang==="en"?"Switch to Arabic":"Switch to English");
+  try{localStorage.setItem("virifixo.language",currentLang);}catch(_){}
+}
+function showScreen(name){
+  document.querySelectorAll(".app-screen,.app-tool-screen,.app-report-screen,.app-about-content").forEach(el=>el.hidden=true);
+  if(name==="start")$("startScreen").hidden=false;
+  if(name==="about")document.querySelectorAll(".app-about-content").forEach(el=>el.hidden=false);
+  if(name==="youtube"){ $("workspace").hidden=false;$("result").hidden=false; }
+  if(name==="media"){ ["mediaWorkspace","exifWorkspace","imageResult","videoReportPanel"].forEach(id=>$(id).hidden=false); }
+  if(name==="audio"){ $("audioWorkspace").hidden=false;$("audioResult").hidden=false; }
+  if(name==="report")$("reportScreen").hidden=false;
+  document.body.dataset.screen=name;
+  document.querySelectorAll(".app-navigation button[data-open-screen]").forEach(button=>button.setAttribute("aria-current",button.dataset.openScreen===name?"page":"false"));
+  applyLanguage(currentLang);
+  window.scrollTo(0,0);
+}
+function clearReportCenter(){
+  latestReportPanel=null;
+  $("reportCenterContent").replaceChildren();
+  $("reportCenterContent").hidden=true;
+  $("reportCenterEmpty").hidden=false;
+}
+function updateReportCenter(panelId){
+  const panel=$(panelId);if(!panel)return;
+  const center=$("reportCenterContent"),copy=document.createElement("div");
+  Array.from(panel.children).forEach(child=>{
+    if(child.classList&&child.classList.contains("no-print"))return;
+    copy.appendChild(child.cloneNode(true));
+  });
+  copy.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+  center.replaceChildren(copy);
+  center.hidden=false;$("reportCenterEmpty").hidden=true;latestReportPanel=panelId;
+  applyLanguage(currentLang);
+}
+function printUnifiedReport(){
+  if(!latestReportPanel)return;
+  document.body.classList.add("print-unified-report");
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-unified-report"),{once:true});
+  window.print();
+  setTimeout(()=>document.body.classList.remove("print-unified-report"),1500);
+}
+document.querySelectorAll("[data-open-screen]").forEach(button=>button.addEventListener("click",()=>showScreen(button.dataset.openScreen)));
+$("languageToggle").addEventListener("click",()=>applyLanguage(currentLang==="en"?"ar":"en"));
+$("printUnifiedReport").addEventListener("click",printUnifiedReport);
+try{currentLang=localStorage.getItem("virifixo.language")||"en";}catch(_){currentLang="en";}
+showScreen("start");
 
 let currentFileURL = null;
 let currentAudioURL = null;
@@ -761,12 +825,14 @@ function bytes(size) {
 }
 
 function clearYoutubeReportForNewCheck(){
+  clearReportCenter();
   youtubeReportCreatedAt=null;
   $("result").style.display="none";
   $("report").replaceChildren();
   $("channelHeader").replaceChildren();
 }
 function clearAudioReportForNewCheck(){
+  clearReportCenter();
   if(currentAudioURL){URL.revokeObjectURL(currentAudioURL);currentAudioURL=null;}
   selectedAudioFile=null;$("audioFile").value="";
   $("audioResult").style.display="none";$("audioReportFields").replaceChildren();$("audioReportTime").textContent="";
@@ -775,6 +841,7 @@ function clearAudioReportForNewCheck(){
   const audio=$("audioPreview");audio.pause();audio.removeAttribute("src");audio.load();audio.style.display="none";
 }
 function clearLocalMediaReportForNewCheck(){
+  clearReportCenter();
   if(currentFileURL){URL.revokeObjectURL(currentFileURL);currentFileURL=null;}
   $("file").value="";selectedImageFile=null;selectedImageDimensions=null;imageExifData=null;extractedFrames=[];
   $("imageResult").style.display="none";$("videoResult").style.display="none";
@@ -838,6 +905,7 @@ function expireYoutubeReportIfNeeded() {
 function report(title, data, thumbnailUrl) {
   youtubeReportCreatedAt = Date.now();
   $("result").style.display = "block";
+  updateReportCenter("result");
   $("report").replaceChildren();
 
   const heading = document.createElement("h3");
@@ -1304,6 +1372,7 @@ async function buildImageVerificationReport(file) {
   $("imageReportTime").textContent = "Report generated locally | أُنشئ التقرير محلياً: " + new Date().toLocaleString("en-GB") +
     " · Engine: VIRIFIXO browser SHA-256 / EXIF reader · No malware or AI engine was run.";
   result.style.display = "block";
+   updateReportCenter("imageResult");
 }
 
 // زر بدء تحليل الصورة يدوياً
@@ -1351,10 +1420,12 @@ $("analyzeVideo").addEventListener("click", async () => {
     appendReportItem(fields,"Video dimensions",$("videoPreview").videoWidth+" × "+$("videoPreview").videoHeight);
     $("videoReportTime").textContent="Generated locally: "+new Date().toLocaleString("en-GB")+" · VIRIFIXO browser SHA-256 only.";
     $("videoResult").style.display="block";
+    updateReportCenter("videoResult");
   } catch(error) {
     $("videoReportFields").replaceChildren();
     appendReportItem($("videoReportFields"),"Report status","ERROR — "+(error.message||"Local report generation failed."));
     $("videoResult").style.display="block";
+    updateReportCenter("videoResult");
   } finally {button.disabled=false;button.textContent="Analyze Video Evidence | تحليل أدلة الفيديو";}
 });
 function printVideoVerificationReport(){
@@ -1412,6 +1483,7 @@ $("analyzeAudio").addEventListener("click",async()=>{
     appendReportItem(fields,"Audio duration",Number.isFinite($("audioPreview").duration)?$("audioPreview").duration.toFixed(2)+" seconds":"Not available from the browser preview.");
     $("audioReportTime").textContent="Report generated locally: "+new Date().toLocaleString("en-GB")+" · SHA-256 only; no AI, malware or speaker detector was run.";
     $("audioResult").style.display="block";
+    updateReportCenter("audioResult");
     $("audioInfo").textContent="Local audio evidence report created. No audio or malware analysis was performed.";
   }catch(error){
     fields.replaceChildren();appendReportItem(fields,"Report status","ERROR — "+(error.message||"Local audio report generation failed."));
