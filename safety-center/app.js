@@ -248,6 +248,7 @@ function renderReport(){
    tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
    tr("AI-generated image detection: NOT ANALYZED.","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل."),
    tr("Composite image / visual manipulation analysis: NOT ANALYZED.","تحليل الصور المركبة أو التلاعب البصري: لم يتم التحليل."),
+   tr("C2PA source provenance: NOT CHECKED in this web build; no local C2PA engine is integrated.","بيانات مصدر C2PA: لم يتم فحصها في نسخة الويب؛ لا يوجد محرك C2PA محلي مدمج."),
    tr("Image authenticity and original authorship: NOT ESTABLISHED.","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما.")
   ]
   :localVideoOnly
@@ -255,6 +256,7 @@ function renderReport(){
     tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
     tr("Audio / synthetic speech analysis: NOT PERFORMED.","تحليل الصوت أو الكلام الاصطناعي: لم يُنفذ."),
     tr("AI-generated video / visual manipulation detection: NOT ANALYZED.","كشف الفيديو المولد بالذكاء الاصطناعي أو التلاعب البصري: لم يتم التحليل."),
+    tr("C2PA source provenance: NOT CHECKED in this web build; no local C2PA engine is integrated.","بيانات مصدر C2PA: لم يتم فحصها في نسخة الويب؛ لا يوجد محرك C2PA محلي مدمج."),
     tr("Video authenticity and original authorship: NOT ESTABLISHED.","أصالة الفيديو وهوية منشئه الأصلي: لم يتم إثباتهما.")
    ]
    :[
