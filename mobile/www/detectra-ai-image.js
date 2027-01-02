@@ -98,7 +98,7 @@ window.VIRIFIXODetectraReady=(async()=>{
    if(!Number.isFinite(file.size)||file.size>50*1024*1024)return {status:"FILE_TOO_LARGE",performed:false};
    try{
     const loaded=await getSession(onProgress,confirmDownload);
-    if(!loaded)return {status:"USER_DECLINED_MODEL_DOWNLOAD",performed:false,modelDownloadBytes:MODEL_BYTES};
+    if(!loaded){sessionPromise=null;modelBytesPromise=null;return {status:"USER_DECLINED_MODEL_DOWNLOAD",performed:false,modelDownloadBytes:MODEL_BYTES};}
     onProgress?.({phase:"preprocess",loaded:1,total:1});
     const data=await imageTensor(file);
     const input=new loaded.ort.Tensor("float32",data,[1,3,core.SIZE,core.SIZE]);
