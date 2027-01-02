@@ -179,3 +179,12 @@ test("website inline JavaScript parses without executing browser code", () => {
 test("YouTube report snapshots are memory-only and are not persisted", () => {
   assert.doesNotMatch(app, /localStorage|sessionStorage|REPORT_STORAGE_KEY|persistYoutubeReport/);
 });
+
+
+test("report names publisher, public Facebook page, and publicly listed phone separately", () => {
+  assert.match(app, /Publisher \/ public account name:/);
+  assert.match(app, /Public Facebook page\/profile:/);
+  assert.match(app, /Public business\/contact phone:/);
+  assert.match(app, /NOT FOUND OR NOT VERIFIED/);
+  assert.match(app, /PUBLISHER \/ PUBLIC FACEBOOK \/ PHONE/);
+});
