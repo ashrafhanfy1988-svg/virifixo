@@ -48,7 +48,7 @@ try{
     const result=inspected.result;
     console.log(JSON.stringify({sample:sample.description,file:sample.name,expected:sample.expected,actual:result.status,selectedFileSizeBytes:inspected.selectedFileSizeBytes,evidence:result.evidence,limitations:result.limitations}));
     if(result.status!==sample.expected)failed=true;
-    if(result.evidence?.fileSizeBytes!==inspected.selectedFileSizeBytes)throw new Error("C2PA evidence size does not match the exact fixture bytes for "+sample.name);
+    if(result.evidence?.selectedFileSizeBytes!==inspected.selectedFileSizeBytes)throw new Error("Selected-file input size was not recorded accurately for "+sample.name);
   }
   const race=await page.evaluate(async()=>{
     const original=window.VIRIFIXOC2PA;
@@ -67,7 +67,7 @@ try{
     window.VIRIFIXOClearReportExcept("youtube");
     window.VIRIFIXOReportData.youtube={type:"channel",title:"New-check isolation fixture"};
     window.VIRIFIXOReportData.meta={id:"VF-NEW-CHECK-FIXTURE",scanStartedAt:new Date().toISOString(),scanCompletedAt:null,reportCreatedAt:null};
-    resolveAnalysis({status:"NO_MANIFEST_FOUND",summary:"Delayed stale fixture result.",evidence:{fileSizeBytes:4}});
+    resolveAnalysis({status:"NO_MANIFEST_FOUND",summary:"Delayed stale fixture result.",evidence:{selectedFileSizeBytes:4}});
     await new Promise(resolve=>setTimeout(resolve,100));
     const state={
       oldReportId,
