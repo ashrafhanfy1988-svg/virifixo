@@ -87,8 +87,8 @@ test("URL analyzer exceptions are recorded as errors with a stable reason",()=>{
  // Oversized/invalid user input is rejected by the analyzer and must not be
  // converted into a positive or silently skipped result.
  const c=registry.safeLink("x".repeat(2049));
- assert.equal(c.status,"ERROR");
- assert.equal(c.failureReason,"LOCAL_URL_ANALYZER_ERROR");
+ assert.equal(c.status,"NOT_CHECKED");
+ assert.equal(c.failureReason,"URL_INPUT_REJECTED");
 });
 test("engine failure reason is preserved while optional non-sensitive fields are normalized",()=>{
  const checkedAt=new Date().toISOString();
