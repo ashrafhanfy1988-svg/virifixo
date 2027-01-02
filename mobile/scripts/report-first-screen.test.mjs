@@ -190,7 +190,7 @@ test("report names publisher, public Facebook page, and publicly listed phone se
 });
 
 test("website YouTube report suppresses raw IDs, counts, duration and full descriptions",()=>{
- assert.match(html,/reportEntries = Object\.entries\(data\)\.filter/);
- assert.match(html,/video description\|tags\|category\|thumbnail url/);
- assert.doesNotMatch(html,/Object\.entries\(data\)\.forEach/);
+ assert.match(website,/reportEntries = Object\.entries\(data\)\.filter/);
+ assert.match(website,/video description\|tags\|category\|thumbnail url/);
+ assert.doesNotMatch(website,/Object\.entries\(data\)\.forEach/);
 });
