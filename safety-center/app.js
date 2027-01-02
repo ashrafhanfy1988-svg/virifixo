@@ -114,8 +114,11 @@ function renderReport(){
    :!hasLocalMedia?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check reviewed public metadata or a URL/QR payload, not visual media content.","راجع هذا الفحص بيانات عامة أو نص رابط أو QR، وليس محتوى مرئياً.")}
     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
   const aiItem=!imageVideoRelevant
-   ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
-   :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No validated AI-media detector ran. AI-generated content, deepfakes, compositing, and visual edits were not assessed.","لم يعمل أي كاشف معتمد لمحتوى الذكاء الاصطناعي. لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق أو تركيب المشاهد أو التعديلات البصرية.")};
+   ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد بالذكاء الاصطناعي.")}
+   :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No validated AI-origin detector ran. AI-generated content and deepfakes were not assessed.","لم يعمل أي كاشف معتمد لمنشأ المحتوى. لم يتم تقييم المحتوى المولد بالذكاء الاصطناعي أو التزييف العميق.")};
+  const manipulationItem=!imageVideoRelevant
+   ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze visual media for editing, compositing, or tampering.","لم يحلل هذا الفحص وسائط مرئية لاكتشاف التعديل أو التركيب أو التلاعب.")}
+   :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No validated image/video forensic manipulation detector ran. Editing, compositing, splicing, and visual tampering were not assessed.","لم يعمل أي كاشف جنائي معتمد للتلاعب بالصور أو الفيديو. لم يتم تقييم التعديل أو التركيب أو الدمج أو التلاعب البصري.")};
   const intrusionItem={state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("VIRIFIXO did not inspect your device, accounts, sessions, or network for intrusion, and cannot identify a hacker from a YouTube video URL.","لم يفحص VIRIFIXO جهازك أو حساباتك أو جلسات الدخول أو شبكتك لاكتشاف الاختراق، ولا يمكنه تحديد هوية مخترق من رابط فيديو YouTube.")};
   const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:mediaOnly?tr("No antivirus or malware engine scanned this selected file.","لم يفحص أي محرك مضاد للفيروسات أو البرمجيات الضارة هذا الملف المحدد."):tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
   const linkItem=hasUrlReview
@@ -146,7 +149,8 @@ function renderReport(){
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
    {key:"visual",label:tr("IMAGE / VIDEO CONTENT","محتوى الصورة / الفيديو"),tone:"unknown",...imageVideoItem},
-   {key:"ai",label:tr("AI / DEEPFAKE / MANIPULATION","الذكاء الاصطناعي / التزييف / التركيب"),tone:"unknown",...aiItem},
+   {key:"ai",label:tr("AI-GENERATED / DEEPFAKE","محتوى مولّد بالذكاء الاصطناعي / تزييف عميق"),tone:"unknown",...aiItem},
+   {key:"manipulation",label:tr("IMAGE / VIDEO TAMPERING","التلاعب بالصورة / الفيديو"),tone:"unknown",...manipulationItem},
    {key:"malware",label:tr("VIRUSES / MALWARE","الفيروسات / البرمجيات الضارة"),tone:"unknown",...malwareItem},
    {key:"link",label:tr("LINK / PHISHING","الرابط / التصيد"),tone:linkItem.tone||"unknown",...linkItem},
    {key:"intrusion",label:tr("ACCOUNT / DEVICE INTRUSION","اختراق الحساب / الجهاز"),tone:"unknown",...intrusionItem},
