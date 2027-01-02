@@ -15,6 +15,37 @@ function c2paSummaryText(status){
  };
  return messages[status]||messages.ERROR;
 }
+function c2paExportStatusLabel(status){
+ const labels={
+  NO_MANIFEST_FOUND:tr("NO MANIFEST FOUND","لم يتم العثور على بيان"),
+  MANIFEST_VALID_TRUST_UNCHECKED:tr("VALID MANIFEST; SIGNER TRUST NOT CHECKED","بيان صالح؛ لم يتم فحص موثوقية الموقّع"),
+  MANIFEST_TRUSTED:tr("VALID MANIFEST; TRUSTED SIGNER","بيان صالح؛ الموقّع موثوق"),
+  MANIFEST_PRESENT_UNTRUSTED:tr("UNTRUSTED SIGNER","الموقّع غير موثوق"),
+  MANIFEST_PRESENT_UNVERIFIED:tr("MANIFEST FOUND; NOT VERIFIED","تم العثور على بيان؛ لم يتم التحقق"),
+  MANIFEST_INVALID:tr("INVALID C2PA MANIFEST","بيان C2PA غير صالح"),
+  UNSUPPORTED_FORMAT:tr("FORMAT NOT SUPPORTED","الصيغة غير مدعومة"),
+  LIMIT_EXCEEDED:tr("SIZE LIMIT EXCEEDED","تم تجاوز حد الحجم"),
+  ERROR:tr("C2PA CHECK ERROR","خطأ في فحص C2PA"),
+  NOT_CHECKED:tr("NOT CHECKED","لم يتم الفحص")
+ };
+ return labels[status]||tr("UNKNOWN STATUS","حالة غير معروفة");
+}
+function c2paExportLimitation(value){
+ const translations={
+  "A failed C2PA validation is a provenance warning; it does not by itself identify who modified the file.":"فشل التحقق من C2PA هو تحذير بشأن مصدر الملف؛ ولا يحدد وحده من قام بتعديله.",
+  "Signer trust depends on the configured trust list and certificate status.":"تعتمد موثوقية الموقّع على قائمة الثقة المُعدّة وحالة الشهادة.",
+  "No online trust-list, certificate revocation or OCSP lookup was performed.":"لم يتم إجراء استعلام عبر الإنترنت عن قائمة الثقة أو إلغاء الشهادة أو OCSP.",
+  "A valid C2PA manifest does not prove that the depicted scene is true or that AI was not used.":"لا يثبت بيان C2PA الصالح أن المشهد المصوّر حقيقي أو أن الذكاء الاصطناعي لم يُستخدم.",
+  "The manifest was found, but a verified integrity or signer-trust conclusion is unavailable.":"تم العثور على البيان، لكن لا تتوفر نتيجة مؤكدة لسلامته أو لموثوقية الموقّع.",
+  "No manifest found does not prove authenticity, originality or absence of AI manipulation.":"عدم العثور على بيان لا يثبت الأصالة أو أن الملف أصلي أو خلوه من التلاعب بالذكاء الاصطناعي.",
+  "The original file remained on this device; remote manifest and OCSP network lookups were disabled.":"ظل الملف الأصلي على هذا الجهاز؛ وتم تعطيل جلب البيانات عن بُعد واستعلامات OCSP.",
+  "The original media file was not uploaded. Remote manifest fetching and OCSP lookups were disabled.":"لم يتم رفع ملف الوسائط الأصلي. وتم تعطيل جلب البيانات عن بُعد واستعلامات OCSP.",
+  "The file was not read by the C2PA engine.":"لم يقرأ محرك C2PA الملف.",
+  "C2PA support is currently limited to JPEG, PNG, WebP, MP4 and QuickTime files.":"يقتصر دعم C2PA حالياً على ملفات JPEG وPNG وWebP وMP4 وQuickTime.",
+  "No C2PA check was performed.":"لم يتم إجراء فحص C2PA."
+ };
+ return translations[value]||value;
+}
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
@@ -585,7 +616,19 @@ function buildCheckReportText(){
   if(y.description)lines.push(tr("Description: ","الوصف: ")+y.description);
  }else if(reportData.youtubeError)lines.push(tr("Status: ERROR","الحالة: خطأ"),tr("Error: ","الخطأ: ")+reportData.youtubeError.message,tr("Checked at: ","وقت الفحص: ")+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("",tr("LOCAL MEDIA","الوسائط المحلية"),...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]).map(localizeEvidenceLine));
- if(reportData.c2pa){const c=reportData.c2pa;lines.push("","C2PA SOURCE PROVENANCE","Engine: CAI C2PA Web SDK 0.17.5","Status: "+(c.status||"ERROR"),c2paSummaryText(c.status||"ERROR"),...(c.limitations||[]).map(x=>"Limitation: "+x));if(c.evidence?.validationState)lines.push("Validation state: "+c.evidence.validationState);if(Array.isArray(c.evidence?.failureCodes))lines.push("Validation findings: "+c.evidence.failureCodes.join(", "));if(Number.isFinite(c.evidence?.fileSizeBytes))lines.push("File bytes processed: "+c.evidence.fileSizeBytes);}
+ if(reportData.c2pa){
+  const c=reportData.c2pa,status=c.status||"ERROR",evidence=c.evidence||{};
+  lines.push("",tr("C2PA SOURCE PROVENANCE","بيانات مصدر C2PA"),
+   tr("Engine: ","المحرك: ")+"CAI C2PA Web SDK 0.17.5",
+   tr("Status: ","الحالة: ")+c2paExportStatusLabel(status),
+   c2paSummaryText(status));
+  if(evidence.validationState)lines.push(tr("Validation state: ","حالة التحقق: ")+evidence.validationState);
+  if(Number.isFinite(evidence.manifestCount))lines.push(tr("Manifest count: ","عدد البيانات: ")+evidence.manifestCount);
+  if(Array.isArray(evidence.failureCodes)&&evidence.failureCodes.length)lines.push(tr("Validation findings: ","نتائج التحقق: ")+evidence.failureCodes.join(", "));
+  if(evidence.mimeType)lines.push(tr("Media format: ","صيغة الوسائط: ")+evidence.mimeType);
+  if(Number.isFinite(evidence.fileSizeBytes))lines.push(tr("File bytes processed: ","حجم الملف المعالج بالبايت: ")+evidence.fileSizeBytes);
+  for(const limitation of c.limitations||[])lines.push(tr("Limitation: ","قيد: ")+c2paExportLimitation(limitation));
+ }
  if(reportData.safeLink)lines.push("",tr("SAFELINK","فحص الرابط"),...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]).map(localizeEvidenceLine));
  if(reportData.qr)lines.push("",tr("QR SHIELD","درع QR"),...(Array.isArray(reportData.qr)?reportData.qr:[String(reportData.qr)]).map(localizeEvidenceLine));
  if(reportData.qrImage)lines.push("",tr("QR IMAGE","صورة QR"),...(Array.isArray(reportData.qrImage)?reportData.qrImage:[String(reportData.qrImage)]).map(localizeEvidenceLine));
@@ -862,7 +905,9 @@ window.virifixoNativeReportResult=(action,success,message)=>{
 };
 function reportHtmlDocument(text){
  const escaped=String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
- return "<!doctype html><html lang=\"ar\" dir=\"auto\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>VIRIFIXO Evidence Report</title><style>body{font-family:Arial,'Noto Naskh Arabic',sans-serif;color:#111;margin:24px;font-size:12pt}h1{font-size:18pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;unicode-bidi:plaintext;font-family:Arial,'Noto Naskh Arabic',sans-serif;line-height:1.6}</style></head><body><h1>VIRIFIXO — Evidence Report</h1><pre>"+escaped+"</pre></body></html>";
+ const documentLanguage=lang==="ar"?"ar":"en",documentDirection=lang==="ar"?"rtl":"ltr";
+ const title=tr("VIRIFIXO Evidence Report","تقرير أدلة VIRIFIXO");
+ return "<!doctype html><html lang=\""+documentLanguage+"\" dir=\""+documentDirection+"\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+title+"</title><style>body{font-family:Arial,'Noto Naskh Arabic',sans-serif;color:#111;margin:24px;font-size:12pt}h1{font-size:18pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;unicode-bidi:plaintext;font-family:Arial,'Noto Naskh Arabic',sans-serif;line-height:1.6}</style></head><body><h1>"+title+"</h1><pre>"+escaped+"</pre></body></html>";
 }
 document.getElementById("shareUnifiedReport").addEventListener("click",async()=>{
  const text=getUnifiedReportText(),status=document.getElementById("unifiedReportStatus");
@@ -899,7 +944,7 @@ document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  meta.pdfExportStartedAt=new Date().toISOString();
  const text=getUnifiedReportText();
  try{
-  window.VIRIFIXOAndroid.printReport("VIRIFIXO Evidence Report",reportHtmlDocument(text));
+  window.VIRIFIXOAndroid.printReport(tr("VIRIFIXO Evidence Report","تقرير أدلة VIRIFIXO"),reportHtmlDocument(text));
   status.textContent=tr("Android print screen opened. Choose Save as PDF and select a destination.","تم فتح شاشة الطباعة في Android. اختر حفظ كملف PDF ثم حدد مكان الحفظ.");
  }catch(error){status.textContent=tr("PDF export failed: ","فشل تصدير PDF: ")+(error.message||"");}
 });
