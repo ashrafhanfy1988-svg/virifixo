@@ -860,7 +860,6 @@ analyzeButton.addEventListener("click",async()=>{
     reportData.aiVideo=null;
     aiEvidence=["AI screening: NOT PERFORMED — unsupported media format."];
    }
-  }
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
