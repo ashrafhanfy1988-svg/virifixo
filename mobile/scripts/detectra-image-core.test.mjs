@@ -43,7 +43,7 @@ test("model runtime fetches only the pinned public model and never uploads the s
   assert.match(runtime,/confirmDownload/);
   assert.match(runtime,/uploadPerformed:false/);
   assert.match(runtime,/async inspectVideo/);
-  assert.match(runtime,/Video frame AI screening/);
+  assert.match(runtime,/framesSampled/);
   assert.doesNotMatch(runtime,/FormData|XMLHttpRequest|navigator\.sendBeacon|fetch\(file/);
  }
 });
@@ -57,4 +57,6 @@ test("Detectra is wired into both website and Android image reports",()=>{
  assert.match(mobileHtml,/<script src="detectra-ai-image\.js" defer><\/script>/);
  assert.match(mobileApp,/window\.VIRIFIXODetectraReady/);
  assert.match(mobileApp,/reportData\.aiImage/);
+ assert.match(mobileApp,/inspectVideo\\(file/);
+ assert.match(mobileApp,/not a dedicated face-deepfake detector/);
 });
