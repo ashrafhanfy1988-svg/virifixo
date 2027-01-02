@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require=createRequire(import.meta.url);
@@ -42,4 +43,22 @@ test("report evidence omits raw description text while preserving URL findings",
  assert.equal(evidence.links[0].host,"example.com");
  assert.equal(JSON.stringify(evidence).includes("PRIVATE FULL DESCRIPTION TEXT"),false);
  assert.equal(JSON.stringify(evidence).includes("secret-value"),false);
+});
+
+test("website loads the shared SafeLink analyzer before YouTube description URL inspection",()=>{
+ const website=readFileSync(new URL("../../public/index.html",import.meta.url),"utf8");
+ const safeIndex=website.indexOf('<script src="/safelink-analyzer.js" defer>');
+ const linksIndex=website.indexOf('<script src="/youtube-description-links.js" defer>');
+ assert.ok(safeIndex>=0&&linksIndex>safeIndex);
+ assert.match(website,/Description Link Review/);
+ assert.match(website,/No DNS, reputation, redirects, destination-page content, or antivirus check was performed/);
+});
+
+test("website and Android use the same local URL-text analysis modules",()=>{
+ const mobileSafe=readFileSync(new URL("../www/safelink-analyzer.js",import.meta.url),"utf8");
+ const publicSafe=readFileSync(new URL("../../public/safelink-analyzer.js",import.meta.url),"utf8");
+ const mobileLinks=readFileSync(new URL("../www/youtube-description-links.js",import.meta.url),"utf8");
+ const publicLinks=readFileSync(new URL("../../public/youtube-description-links.js",import.meta.url),"utf8");
+ assert.equal(publicSafe,mobileSafe);
+ assert.equal(publicLinks,mobileLinks);
 });
