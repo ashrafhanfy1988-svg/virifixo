@@ -11,11 +11,10 @@ The user experience is intended to answer a practical question before opening or
 
 ### Demonstrable workflows
 
-**Public web demo**
-- Retrieve public YouTube video and channel metadata through the YouTube Data API v3.
-- Inspect selected image files locally and display available EXIF/metadata.
-- Preview and sample selected video files locally.
-- Present source and technical observations with clear limitations.
+**Public web demo (published UI; live API currently blocked)**
+- The published UI provides workflows for public YouTube video/channel metadata, local image/EXIF inspection, and local video preview (automatic frame extraction removed).
+- On 2 January 2027, the Render API health endpoint initially returned HTTP 503, then later returned `ok: true` and `status: ready` (API 5.5). This confirms service configuration readiness only; a live video and channel request have not yet been recorded in this recheck.
+- Do not schedule a buyer demonstration of live YouTube retrieval until `/health` returns ready and both a video and channel request pass.
 
 **Separate Android preview**
 - Dedicated check flows for supported content types.
@@ -27,7 +26,7 @@ The Android application is a private/test preview, not a public Google Play rele
 
 ### Important capability boundaries
 
-VIRIFIXO does **not currently provide** a validated AI-generated/deepfake detector, antivirus engine, comprehensive malware scan, verified identity or original-uploader attribution, or official YouTube/Meta/TikTok integration.
+VIRIFIXO does **not currently provide** a validated AI-generated/deepfake detector, antivirus engine, comprehensive malware scan, verified identity or original-uploader attribution, or official YouTube/Meta/TikTok integration. An experimental local C2PA manifest-integrity reader is present only in the unmerged Android 1.2.3 candidate; signer trust, remote manifest and OCSP checks are disabled.
 
 URL and QR heuristics are review indicators, not proof that a destination is safe or malicious. Public YouTube metadata does not scan the video stream. File metadata and SHA-256 do not prove authenticity.
 
@@ -50,6 +49,13 @@ We welcome a technical evaluation and discussion of potential collaboration, pro
 - Preview used for review: https://virifixo-desktop-preview.onrender.com/
 - Source repository: https://github.com/ashrafhanfy1988-svg/virifixo
 
-**Version note:** The public presentation source has been labelled 6.0, while the public backend source has been labelled 5.5. Confirm live versions before a demonstration. There is no public Play Store listing at this time.
+**Version and readiness note (2 January 2027):** The published UI source is labelled 6.0 and the backend source is labelled 5.5. The Render process is live and the latest `/health` recheck returned `ready` (API 5.5). A real video and channel request remains a mandatory pre-demo test. The variable name `YOUTUBE_API_KEY` exists in Render configuration; its value was not inspected. No public Play Store listing exists. Recheck all live services before any external demonstration.
 
 **No affiliation, endorsement, API approval, or existing partnership by OpenAI, Google, YouTube, Meta, TikTok, or any other company is implied.**
+
+
+### Updated Android evidence note — 2 January 2027
+
+The founder reports that Samsung Galaxy A16 tests on Android 1.2.0 / versionCode 3 are complete for app navigation, report isolation, SafeLink, QR Shield, YouTube and local image/video workflows. A newer Android 1.2.3 / versionCode 6 candidate is maintained in draft PR #154 and remains unmerged. Its latest CI build, [run #1280](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219), passed 107 Node tests and 12 C2PA tests with zero failures, EXIF checks, dependency audit, package/version/size checks and persistent signer verification. APK size is 8,648,262 bytes; SHA-256 is `87faf96f7e47a10baf3e3746e743aedaf498a33c460442a9b8bfc52529a15075`; signer certificate SHA-256 is `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`. [C2PA runtime run #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262655977) passed four official fixtures, five asynchronous report-isolation races, and browser UI tests for image, SafeLink, QR decode-only, malware/intrusion states, and Arabic/English presentation.
+
+The report explicitly shows the status of image/video content, AI/deepfake analysis, viruses/malware, link/QR/phishing, hacker/account/device intrusion, and source/publisher checks. QR decoding is not treated as destination verification. No antivirus engine, validated AI/deepfake detector, or device/account intrusion monitor is integrated; these categories remain NOT SCANNED / NOT VERIFIED / NOT CHECKED. The C2PA reader validates local provenance-manifest integrity only; online trust, revocation, and OCSP checks are disabled. Physical-device acceptance of 1.2.3, C2PA on-device behavior, and PDF Save/reopen remain pending. The older 1.2.0 owner-reported tests must not be represented as acceptance of 1.2.3.

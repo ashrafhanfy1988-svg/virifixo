@@ -5,6 +5,18 @@
 
 ## A. Current public product
 
+**Fresh independent recheck — 2 January 2027**
+- GitHub Pages public UI fetch succeeded; source is labelled 6.0. The fetched copy still contains older investment/subscription language that should be removed before strategic outreach.
+- Render desktop preview fetch succeeded and its copy more closely follows the evidence-first positioning.
+- Render service `virifixo-1` is deployed from `main`; read-only Render logs show `VIRIFIXO API 5.5 listening on port 10000` and a live deployment.
+- `https://virifixo-1.onrender.com/health` initially returned HTTP 503, then later returned `ok: true`, `status: ready`, version 5.5 (observed fetch latency 272 ms). This is a health/configuration pass only.
+- The Render configuration contains the variable name `YOUTUBE_API_KEY`, but its value was not read. The health handler in current main returns 503 when its effective API key value is empty. Historical preview logs include both missing-key and invalid-key errors.
+- The preview API health endpoint returned HTTP 503 in the independent check. No live YouTube video/channel request was run in this review; these remain required before a buyer demo.
+- No Google Cloud project metadata was inspected. Project number `759531334926` is founder-supplied context only; this review does not establish that it is the sole project or the one attached to the deployed key.
+- Full details: [Live recheck 2 January 2027](LIVE-RECHECK-2027-01-02.md).
+
+## C. Backend hardening and tests
+
 | Evidence | Location | Status | What it proves |
 |---|---|---|---|
 | Public bilingual demo | https://ashrafhanfy1988-svg.github.io/virifixo/public/ | Available as published entry point; re-open before each buyer session | Reviewer can access the public web workspace |
@@ -22,7 +34,7 @@
 | Backend CI (final four-runtime suite) | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49735770330 | Success on Node.js 20, 22, 24 and 26 | 26/26 tests passed on all four runtimes; npm audit reported 0 production vulnerabilities on each job |
 | Main backend version | `server.js` on `main` | 5.5 | Current public backend source; do not attribute PR #59 changes to production |
 
-## C. Android preview and physical device
+## D. Android preview and physical device
 
 | Evidence | Location | Status | What it proves |
 |---|---|---|---|
@@ -30,12 +42,12 @@
 | Distinct connected preview PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/30 | Draft | Separate package identity to avoid app-name/package collision |
 | Local SafeLink + QR Shield PR | https://github.com/ashrafhanfy1988-svg/virifixo/pull/57 | Draft; physical tests pending | Local URL-text and QR review prototype; not production security scanning |
 | Latest SafeLink/QR CI build | https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/49734716637 | Run #142 passed on head commit f897225f67e5dd5528ff63c47c06ee1a6e60ef58 | 14 Android tests, 15 API integration assertions, EXIF parser tests, JavaScript checks, and Gradle debug APK build passed. Artifact ZIP SHA-256: 238db2e85efbb040f946a2e43571aa1e823e0b8f18f8d70a8f94a0eb76234f13; 4,401,447 bytes; expires 23 Dec 2026. It used a temporary runner signing key, not the persistent keystore. |
-| Owner-reported Galaxy A16 checks | Recorded in the project conversation, 14–15 Dec 2026 | Owner-reported | Three installed app variants opened; connected/API Preview returned YouTube metadata and playback worked |
-| SafeLink / QR physical test | Not yet recorded | Pending | No device-level acceptance claim is made |
+| Owner-reported Galaxy A16 checks | Founder confirmation recorded 1 January 2027; device identified as Samsung Galaxy A16, Android 16 | Owner-reported complete for installed version 1.2.0 (versionCode 3) | ADB connection, app launch/navigation, Analyze and Report, New Check/report isolation, QR Shield, SafeLink, YouTube, and local image/video checks were reported completed and working. This is founder-reported device evidence, not independently reproduced in this review. Exact APK SHA-256 and signing certificate are still required to bind the result to a distributable artifact |
+| SafeLink / QR physical test | Founder confirmation recorded 1 January 2027 for installed version 1.2.0 | Owner-reported complete | SafeLink and QR Shield were reported tested and working on the Galaxy A16. Do not generalize beyond the exact installed build; record APK hash/signing identity before distributing |
 | Stable internal APK signing | `mobile/ANDROID_PERSISTENT_SIGNING.md` on the Android preview branch | Owner-confirmed local PKCS12 keystore exists; all four GitHub Actions signing secrets were available and the CI APK signer matched the persistent certificate on 19 Dec 2026. | Earlier inspected phone APKs still have a different certificate. Do not update/overwrite the installed app; use the separate `com.virifixo.mobile.safetytest` package for side-by-side testing. |
 | Play Store release | None | Not produced | No release-signed AAB/APK, Play Console submission, or public listing |
 
-## D. Proposed / not implemented
+## E. Proposed / not implemented
 
 | Item | Status | Buyer-facing treatment |
 |---|---|---|
@@ -46,7 +58,7 @@
 | Subscription, billing, enterprise accounts, SSO | Not implemented | No active commercial purchase flow |
 | YouTube in-page button or official integration | Concept only; requires written platform approval | Do not imply official integration |
 
-## E. Verification gaps before an external acquisition demonstration
+## F. Verification gaps before an external acquisition demonstration
 
 - Recheck the public demo and Render health immediately before the session.
 - Repeat a real video and channel API request and record response time.
@@ -58,7 +70,7 @@
 
 **Do not mark an item PASS merely because a branch exists or CI compiled an APK.**
 
-## F. Additional reconciliation findings
+## G. Additional reconciliation findings
 
 - Public UI at /public/ is version 6.0; its current demo engine and Render API are version 5.5. The repository root README still points to the older root 5.5 page.
 - Current public frontend accepts youtube-nocookie.com but current main/server.js does not. PR #59 proposes an embed-only alignment; its Node.js CI matrix passed on 16 December 2026, but the change remains unmerged and not deployed.
@@ -66,7 +78,7 @@
 - Published public/privacy-policy.html describes in-memory response handling, page-close/reload clearing, a maximum 30-day display period for an open report, and no complete YouTube results download/export. Older privacy drafts are stale.
 - Published public/terms-of-service.html still says it is a general template requiring legal review.
 - Browser Network-panel proof of local media handling, live deployment SHA parity, IP/contributor ownership, dependency license inventory, and a populated controlled data room remain open.
-## G. Correspondence status (checked 16 December 2026)
+## H. Correspondence status (checked 16 December 2026)
 
 - **YouTube API Services review:** the latest received message in the existing review thread is dated 10 December 2026, 17:14 UTC. YouTube said it would conduct the review based on the information provided and notify the owner if further information is needed or when the review is complete. No later YouTube response was found in the mailbox search. This is an acknowledgement, not approval.
 - **Meta acquisition routing:** the owner sent an initial routing inquiry on 6 December and a follow-up on 14 December. No incoming Meta reply was found as of this check.
@@ -158,3 +170,43 @@
 - PRs #57, #63, #64, #65, and #62 remain drafts/unmerged. No public website, Render, Cloudflare, Google Cloud, YouTube API review setting, billing, or release deployment was changed.
 - Full antivirus, device-wide protection, account-compromise detection, universal deepfake detection, and live threat-intelligence coverage remain unimplemented.
 - The next physical-device acceptance step must use the side-by-side package only; do not uninstall or overwrite the existing working app.
+
+
+### Android 1.2.3 + local C2PA candidate — 2 January 2027
+
+- **Authoritative Android C2PA candidate — draft PR #154:** https://github.com/ashrafhanfy1988-svg/virifixo/pull/154, branch `fix/mobile-lockfile-candidate-current-run-2027-01-02`, base `fix/report-user-questions-2027-01-01`; open/draft, not merged. It includes the C2PA app integration, committed npm lockfile, `npm ci` workflow, runtime fixtures and the latest media-report isolation guard. PR #149 was closed as superseded without merging.
+- **Android CI run #1220:** successful. Candidate identity Android 1.2.3 / versionCode 6; APK 8,645,982 bytes; candidate APK SHA-256 `93224f77e7b0a7bb9047504587023fdbdc4ad0a0487f9da4bd6018be65444d5a`. Persistent signing-certificate comparison passed. Internal debug artifact only; artifact ID 18446445568, expires 9 January 2027.
+- **C2PA runtime validation:** four official fixtures (no manifest, valid JPEG integrity, invalid JPEG signature, valid MP4 integrity) returned expected outcomes in the separate browser-runtime workflow. Local SDK/worker/WASM bundle; remote manifest fetch, OCSP and signer-trust checks disabled. This validates selected manifest-integrity cases only; it does not prove publisher identity, scene truth, AI generation, or malware safety.
+- **Physical device:** founder reports 1.2.0 / versionCode 3 completed on Samsung Galaxy A16, including app navigation, report isolation, SafeLink, QR Shield, YouTube and local image/video tests. This is not an independent 1.2.3 device acceptance result.
+- **Still open for 1.2.3:** Galaxy A16 install and performance, C2PA on-device behavior, Arabic/English visual review, PDF save/reopen. Do not claim 1.2.3 is device-accepted or production-ready.
+- **Release boundary:** PR #154 remains draft and unmerged; no production deployment, `main` merge, YouTube API change, or external communication was made.
+
+
+## L. Report and export verification — 2 January 2027
+
+- **Android report regression CI — PR #142:** GitHub Actions run [#1115](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53089634260) completed successfully on commit `ae8d7c3cb32c3d6f4de1da662466984fe147780a`. The workflow log records 50 mobile tests passed and 0 failed. Relevant assertions cover three-category summary cards, honest unknown/unperformed states, report outcome/next action/ID/timestamp, result-driven status colors, gating report actions until a result exists, language-aware RTL/LTR print action, report isolation, and local SafeLink/QR review states. The CI build identity in this run was version 1.2.0 / versionCode 3. These are automated regression assertions, not a completed PDF save/reopen test on the Galaxy A16.
+- **Native PDF export candidate — PR #154:** source inspection confirms a generated Android WebView + PrintManager path, A4 print attributes, and explicit success/failure/cancel handling. The bridge is generated by `mobile/scripts/configure-android-native.mjs` during CI rather than committed as a static Java source file. Latest Android build [#1261](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53258618408) passed 105 Node tests, 11 C2PA tests, compilation, package identity and persistent signing-certificate checks. This is not end-to-end PDF proof: the system print UI, saved PDF contents, file reopening, and Arabic/English pagination still require physical-device acceptance.
+- **Report trust boundary:** current evidence supports honest “not verified / not performed” states for unavailable checks. No full antivirus engine, malware scan of local media, or validated AI-generated/manipulated media detector is evidenced. C2PA checks are provenance-manifest integrity checks only and must not be presented as an AI detector, malware scan, proof of publisher identity, or proof that depicted events are true.
+- **Next acceptance evidence required:** on the Galaxy A16, create separate reports for a local image, local video, YouTube item, SafeLink URL, and QR image; verify each New Check removes unrelated prior results; save a PDF from each applicable report, reopen it from device storage, and inspect Arabic RTL and English LTR output. Capture only pass/fail, app version, APK SHA-256 and signer fingerprint; do not capture private media or credentials.
+- **Release boundary:** PRs #142 and #149 remain draft/unmerged. No production deployment, main-branch change, YouTube API credential change, or external communication was made by this report verification.
+
+- **Test-depth qualification:** PR #142's `mobile/scripts/report-export.test.mjs` uses Node.js assertions against source/HTML patterns (including regex checks for the print button, `window.print()`, and RTL/LTR CSS). The 50-test workflow pass is useful regression evidence for source-level behavior, but it does not instantiate an Android WebView, invoke the Android system PrintManager UI, save a PDF, reopen it, or inspect rendered pages. Consolidated PR #154 calls `window.VIRIFIXOAndroid.printReport(...)` and generates the Android native bridge via `mobile/scripts/configure-android-native.mjs`; its CI compiles and verifies the bridge source, but does not prove on-device printing. Treat PDF export as implementation/CI-checked, not end-to-end validated, until the physical-device save/reopen test is recorded.
+
+
+## M. Candidate report-export implementation and evidence reconciliation — 2 January 2027
+
+- Inspected `mobile/scripts/configure-android-native.mjs` on Android 1.2.3 integration candidate commit `b2179ee1e4be1e3eed890be82c0918eeccfb086f`. It generates the native `VIRIFIXOAndroid.printReport` JavaScript bridge, creates a separate WebView for the report, invokes Android `PrintManager` with A4 attributes, and reports success only when the Android `PrintJob` reports completed; failed/cancelled jobs are reported as unsuccessful. This is source inspection plus successful compilation, not proof that the system Save-as-PDF destination works correctly on the Galaxy A16 or that the saved file can be reopened.
+- The same script's report print path is separate from the text-save SAF flow. The report HTML escapes inserted text and declares the selected language and direction. Physical-device PDF rendering, page breaks, Arabic glyph shaping, long-report pagination, save/reopen and file-content verification remain untested.
+- **Historical pre-correction Android CI run #1222:** [workflow run](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53254271332), source commit `b2179ee1e4be1e3eed890be82c0918eeccfb086f`, Android 1.2.3 / versionCode 6. The job completed 102 Node tests and 9 dedicated C2PA tests with zero failures in both suites, passed EXIF parser checks, package/version checks, APK size checks and persistent signer verification.
+- **Historical run #1222 APK:** 8,647,254 bytes; APK SHA-256 `96e63177adaca9e93491b083b3418b3ae952ccf506c40c807e470b3bb1c04283`. Persistent signer certificate SHA-256 `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1` matched. Internal debug artifact ID `18448440470`; [artifact page](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53254271332/artifacts/18448440470). Uploaded ZIP SHA-256 `7e85b15a74b962a560b3a0a0741af57201bab7ea31e577df89d49e1932f66663`.
+- Runs #1220, #1221 and #1222 produced the same APK size, APK SHA-256 and persistent signer. These are historical pre-video-wording-correction artifacts; use run #1241 or #1242 for the current source and committed lockfile.
+- README reconciliation completed on PR #149 branch: commit `b2179ee1e4be1e3eed890be82c0918eeccfb086f` removes the obsolete five-frame claim, records that frame extraction/sampling/thumbnails are removed from the media flow, and corrects branch identity and test totals. Follow-up README-only commit `9ff7961b59a44954eb0993934e9917a6ff544da6` corrects the candidate provenance sentence to identify source commit `b2179ee1e4be1e3eed890be82c0918eeccfb086f` and verified run #1222. It does not change application source; run #1222 was the verified artifact at that earlier point, and has since been superseded by current-source runs #1237, #1241 and #1242.
+- **Cross-feature asynchronous report isolation — verified in PR #154:** media/C2PA, QR-image hashing, QR-image decoding, YouTube metadata requests and native PDF completion callbacks now capture and validate the active report ID. Changing the selected QR image also invalidates an in-flight scan and clears the prior report; overlapping PDF render/print jobs are rejected. [C2PA runtime run #42](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53259426269) passed all four official C2PA fixtures and five delayed-result browser race scenarios, including media, QR hash, QR decode/selection change, YouTube and PDF callbacks. Android run #1271 passed the corresponding source and regression tests.
+- **Lockfile committed and deterministic build verified — PR #154:** `mobile/package-lock.json` is committed at `f081ef1f1395dff140bdd2dc96350823ec3f2752` (lockfile v3, 128 package entries, 57,372 bytes; blob SHA `7a254d9265e98fdd42ba47e8cea8ba1db730ff91`). Android CI uses the committed file with `npm ci --no-audit --no-fund` only. Final report-scoped PDF candidate [run #1271](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53259783586) passed 106 Node tests and 11 C2PA tests with zero failures, `npm ci`, EXIF checks, dependency audit, APK build, package/version/size checks and persistent signer verification. APK size 8,648,082 bytes; SHA-256 `48ec08555817e172e6fe9f022e6282794a896bc09c1a411a9fc1bc47496fe889`; signer fingerprint matched `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`. [APK artifact #18450776141](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53259783586/artifacts/18450776141) was downloaded and independently hash-checked. [C2PA runtime run #42](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53259426269) passed the four official samples and five cross-feature delayed-result race tests.
+- **Earlier candidate builds — runs #1252/#1253:** these validated the media-report race fix before QR image selection cancellation and the YouTube/QR cross-feature guards. They are retained as historical evidence; run #1261 is the current authoritative candidate.
+- **Earlier repeat committed-lockfile builds — runs #1243/#1244:** both validated the lockfile and reproduced the pre-race-fix APK hash `1c48b5e015d181c1ad645cc4c6b2ed472b19a58fc8c2caa06465deeab205a7dc`. They are retained as historical reproducibility evidence; run #1261 is the authoritative current APK after all cross-feature isolation fixes.
+- **Historical lockfile validation — superseded PR #152:** Android CI run #1228 generated lockfile v3 with 128 package entries and validated `npm ci`; artifact #18448026794 is retained as historical evidence. PR #152 was closed as superseded by PR #154, which committed the lockfile and completed committed-lockfile CI runs #1241 and #1242.
+- **Remaining release gaps:** no physical-device acceptance for Android 1.2.3 or end-to-end PDF Save/reopen is claimed. The 1.2.3 candidate must be installed only as an update to the existing package after verifying the exact signer, and tested on the Galaxy A16. The previous 1.2.0 owner-reported device tests do not certify this candidate.
+- No production deployment, main-branch change, YouTube API credential/configuration change, or external communication was made during this reconciliation.
+
+- **Latest report-focused Android candidate — PR #154, run #1280:** source commit `fdcee0dbc2938eea03a63c820a3cdebc70139534`, Android 1.2.3 / versionCode 6. CI passed 107 Node tests and 12 C2PA tests with zero failures, EXIF checks, dependency audit, package/version/size validation and persistent signer verification. APK size 8,648,262 bytes; SHA-256 `87faf96f7e47a10baf3e3746e743aedaf498a33c460442a9b8bfc52529a15075`; persistent signer SHA-256 `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1` matched. [Artifact #18451047112](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219/artifacts/18451047112) was downloaded and independently hash-checked. Documentation-only repeat build [run #1283](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262744363) produced a byte-identical APK; [artifact #18450454653](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262744363/artifacts/18450454653) was independently extracted and compared byte-for-byte. The first-screen report explicitly presents image/video, AI/deepfake, malware, link/QR/phishing, hacker/intrusion and source states; QR decode-only is distinguished from destination review. No antivirus, AI-forensic or device/account intrusion engine is integrated, and the report must continue to label these as not scanned/not verified/not checked. [C2PA runtime run #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262655977) passed four official fixtures and five browser race tests, plus a real browser first-screen report test for local image, SafeLink, QR decode-only, malware/intrusion states, and Arabic/English rendering; remote manifest, trust and OCSP lookups were disabled. Physical Galaxy A16 acceptance and PDF save/reopen remain outstanding; no production deployment or merge is authorized.
