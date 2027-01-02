@@ -140,10 +140,16 @@ function renderReport(){
    tr("Public business/contact phone: ","رقم هاتف التواصل المنشور علناً: ")+tr("NOT FOUND OR NOT VERIFIED","غير متاح علناً أو لم يتم التحقق منه"),
    tr("Original creator identity: ","هوية صانع المحتوى الأصلي: ")+tr("NOT VERIFIED","لم يتم التحقق منها")
   ].join(" · ");
+  const c2pa=reportData.c2pa;
+  const c2paSource=c2pa?.manifestFound
+   ?{tone:c2pa.status==="INVALID"?"warning":"unknown",state:c2pa.status==="TRUSTED"?tr("C2PA SIGNATURE TRUSTED","توقيع C2PA موثوق"):c2pa.status==="VALID"?tr("C2PA INTEGRITY VALID — SIGNER NOT TRUSTED","سلامة C2PA صحيحة — الناشر غير موثوق"):tr("C2PA MANIFEST INVALID OR INCOMPLETE","بيان C2PA غير صالح أو غير مكتمل"),summary:c2pa.claimGenerator||tr("Content Credentials present","بيانات اعتماد المحتوى موجودة"),detail:tr("C2PA manifest found in the selected image. Validation state: ","تم العثور على بيان C2PA داخل الصورة المحددة. حالة التحقق: ")+c2pa.status+" · "+tr("Claim generator: ","منشئ البيان: ")+(c2pa.claimGenerator||"NOT PROVIDED")+" · "+tr("Signature issuer: ","جهة إصدار التوقيع: ")+(c2pa.signature?.issuer||"NOT PROVIDED")+" · "+tr("Signature time: ","وقت التوقيع: ")+(c2pa.signature?.time||"NOT PROVIDED")+" · "+tr("This verifies only the embedded provenance record according to the SDK result; it does not prove real-world identity or that the visible scene is truthful.","هذا يتحقق من سجل المصدر المضمن وفق نتيجة SDK فقط؛ ولا يثبت الهوية الواقعية أو صحة المشهد الظاهر.")}
+   :null;
   const sourceItem=y
    ?{tone:"unknown",state:tr("PUBLIC PUBLISHER IDENTIFIED","تم تحديد حساب النشر العام"),summary:sourceSummary,detail:(sourceFacts?sourceFacts+" · ":"")+publisherDetails+" · "+sourceCaveat}
-   :hasLocalMedia
-    ?{state:tr("LOCAL FILE — PUBLISHER NOT IDENTIFIED","ملف محلي — لم يتم تحديد الناشر"),detail:tr("Only the selected file metadata was reviewed locally. Publisher name, public Facebook page, public contact phone, and original-source identity were not established.","تمت مراجعة بيانات الملف محلياً فقط. لم يتم تحديد اسم الناشر أو صفحة فيسبوك العامة أو رقم تواصل منشور أو المصدر الأصلي.")+" "+publisherDetails}
+   :c2paSource
+    ?c2paSource
+    :hasLocalMedia
+     ?{state:c2pa?.status==="NO_EMBEDDED_CREDENTIALS"?tr("NO EMBEDDED C2PA CREDENTIALS FOUND","لم يتم العثور على بيانات C2PA مضمنة"):tr("LOCAL FILE — PUBLISHER NOT IDENTIFIED","ملف محلي — لم يتم تحديد الناشر"),detail:tr("Only the selected file metadata and supported embedded provenance were reviewed locally. Publisher identity and original-source identity were not independently established.","تمت مراجعة بيانات الملف وسجل المصدر المضمن المدعوم محلياً فقط. لم يتم إثبات هوية الناشر أو المصدر الأصلي بصورة مستقلة.")+" "+publisherDetails}
     :{state:tr("NOT IDENTIFIED","لم يتم تحديد المصدر"),detail:tr("No public publishing-source details were retrieved for this item.","لم يتم استرجاع بيانات عامة عن مصدر نشر هذا العنصر.")+" "+publisherDetails};
   const items=[
    {key:"audio",label:tr("AUDIO","الصوت"),tone:"unknown",...audioItem},
