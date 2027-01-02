@@ -79,3 +79,13 @@ An October 2026 public benchmark reports that the best open-weights detector in 
 - No candidate above is integrated into VIRIFIXO.
 - AI image, video and audio checks remain NOT_TESTED / NOT_ANALYZED.
 - This research does not change the production site, Android APK, Render, Cloudflare, YouTube API settings or user files.
+
+
+## RAIW smoke-test evidence (2 January 2027)
+- Workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53269790859
+- Package pinned to `raiw-source-classify==0.13.2`; the model bundle was downloaded and its SHA-256 matched the documented value `ea7cae972b4bd300653692a9a2ace5a88e6bd896a473c2424bf70cfdf2d53a77`.
+- Public ChatGPT-generated fixture `chatgpt-1.png`: `synthetic_detected=true`, label `openai`, confidence/probability approximately 0.9938.
+- Public real-photo control `parrots.png`: `synthetic_detected=false`, label `unknown`, synthetic probability approximately 0.0270; classifier abstained on provider attribution.
+- Both inferences ran on a free GitHub Actions CPU runner. No VIRIFIXO user media was uploaded or used.
+- This is a two-image smoke test only. It proves the package and weights can load and return structured results in that CI environment; it does not independently validate the model's claimed accuracy, robustness, Arabic media performance, Android compatibility, or suitability for user-facing production decisions.
+- Artifact (temporary, 7-day retention): https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53269790859
