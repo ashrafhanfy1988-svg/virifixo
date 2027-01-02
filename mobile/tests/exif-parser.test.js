@@ -3,9 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
 const html = fs.readFileSync("mobile/www/index.html", "utf8") + "\n" + fs.readFileSync("mobile/www/app.js", "utf8");
-const match = html.match(/function readJpegExif\(buffer\)\{[\s\S]*?\n\}\nasync function waitForVideoEvent/);
+const match = html.match(/function readJpegExif\(buffer\)\{[\s\S]*?\n\}\nlet selectedMediaFile/);
 assert.ok(match, "EXIF parser function must exist");
-const parserSource = match[0].replace(/\nasync function waitForVideoEvent$/, "");
+const parserSource = match[0].replace(/\nlet selectedMediaFile$/, "");
 const readJpegExif = new Function(parserSource + "; return readJpegExif;")();
 
 function makeJpegWithExif() {
