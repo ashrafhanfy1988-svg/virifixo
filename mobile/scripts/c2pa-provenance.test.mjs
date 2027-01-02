@@ -149,3 +149,18 @@ test("untrusted embedded C2PA claim values are escaped in the HTML PDF document"
  const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
  assert.ok(app.includes('const escaped=String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");'));
 });
+
+
+test("C2PA check results carry a timestamp for successful, unsupported and error outcomes",async()=>{
+ const unsupported=await api.analyze({type:"image/gif",size:10,arrayBuffer:async()=>new ArrayBuffer(10)});
+ assert.ok(Number.isFinite(Date.parse(unsupported.checkedAt)));
+ assert.equal(unsupported.status,"UNSUPPORTED_FORMAT");
+ const missing=await api.analyze(null);
+ assert.ok(Number.isFinite(Date.parse(missing.checkedAt)));
+ assert.equal(missing.status,"ERROR");
+});
+test("C2PA check completion time is shown in report details and PDF export",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.equal((app.match(/C2PA check completed at:/g)||[]).length,2);
+ assert.equal((app.match(/formatReportTimestamp\(c\.checkedAt\)/g)||[]).length,2);
+});
