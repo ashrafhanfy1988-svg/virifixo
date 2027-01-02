@@ -96,3 +96,11 @@ test("About page is positioned for strategic partnership and acquisition, not fu
  assert.ok(!html.toLowerCase().includes("monthly and annual subscriptions"));
  assert.ok(html.includes("VIRIFIXO 6.0 · Current Engineering Preview"));
 });
+
+
+test("Arabic reports translate common media statuses and SafeLink findings",()=>{
+ assert.ok(html.includes("غير مكتمل — تمت مراجعة خصائص الملف والبيانات الوصفية المحلية فقط"));
+ assert.ok(html.includes("لم يتم الاختبار — لم يعمل أي محرك لمكافحة الفيروسات"));
+ assert.ok(html.includes("HTTP_NOT_ENCRYPTED"));
+ assert.ok(html.includes("تم التحليل محلياً على هذا الجهاز"));
+});
