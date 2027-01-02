@@ -6,7 +6,7 @@ const {spawnSync}=require("node:child_process");
 const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 
 test("all inline website scripts parse as JavaScript",()=>{
- const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+ const scripts=html.split("<script>").slice(1).map(part=>part.split("</script>")[0]);
  assert.ok(scripts.length>0);
  scripts.forEach((script,index)=>{
   const result=spawnSync(process.execPath,["--check"],{input:script,encoding:"utf8"});
@@ -18,27 +18,27 @@ test("settings-style navigation exposes independent media, audio, URL and QR tas
  for(const screen of ["start","about","report","youtube","media","audio","safelink","qr"])
   assert.ok(html.includes('data-open-screen="'+screen+'"')||html.includes('name==="'+screen+'"'),"missing "+screen+" navigation");
  for(const id of ["startScreen","reportScreen","workspace","mediaWorkspace","audioWorkspace","safeLinkWorkspace","qrWorkspace"])
-  assert.match(html,new RegExp('id="'+id+'"'));
+  assert.ok(html.includes('id="'+id+'"'),"missing "+id);
 });
 
 test("SafeLink and QR use local analyzers and never echo secret QR payloads",()=>{
- assert.match(html,/<script src="safelink-analyzer\.js"><\/script>/);
- assert.match(html,/<script src="qr-shield\.js"><\/script>/);
- assert.match(html,/VIRIFIXOSafeLinkAnalyzer\.analyze\(input\)/);
- assert.match(html,/VIRIFIXOQrShield\.analyzePayload\(input\)/);
- assert.match(html,/Sensitive QR content is intentionally not reproduced/);
- assert.match(html,/span\.textContent=String\(value/);
+ assert.ok(html.includes('<script src="safelink-analyzer.js"></script>'));
+ assert.ok(html.includes('<script src="qr-shield.js"></script>'));
+ assert.ok(html.includes("VIRIFIXOSafeLinkAnalyzer.analyze(input)"));
+ assert.ok(html.includes("VIRIFIXOQrShield.analyzePayload(input)"));
+ assert.ok(html.includes("Sensitive QR content is intentionally not reproduced"));
+ assert.ok(html.includes("span.textContent=String(value"));
 });
 
 test("each report is copied into one unified report and cleared on a new check",()=>{
  for(const id of ["result","imageResult","videoResult","audioResult","safeLinkResult","qrResult"])
   assert.ok(html.includes('updateReportCenter("'+id+'")'),"report not connected: "+id);
- assert.match(html,/clearReportCenter\(\);/);
- assert.match(html,/Print \/ Save PDF/);
+ assert.ok(html.includes("clearReportCenter();"));
+ assert.ok(html.includes("Print / Save PDF"));
 });
 
 test("website HTML has no duplicate element IDs",()=>{
- const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+ const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
  const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
  assert.deepEqual([...new Set(duplicates)],[]);
 });
