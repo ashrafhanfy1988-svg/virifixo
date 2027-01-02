@@ -133,6 +133,10 @@ try{
     document.getElementById("qrScanImage").click();
     await started;
     const oldReportId=window.VIRIFIXOReportData.meta.id;
+    const replacementTransfer=new DataTransfer();
+    replacementTransfer.items.add(new File([new Uint8Array([9,9,9,9])],"replacement.png",{type:"image/png"}));
+    picker.files=replacementTransfer.files;
+    picker.dispatchEvent(new Event("change",{bubbles:true}));
     window.VIRIFIXOClearReportExcept("youtube");
     window.VIRIFIXOReportData.youtube={type:"channel",title:"New report after QR decode"};
     window.VIRIFIXOReportData.meta={id:"VF-NEW-AFTER-QR-DECODE",scanStartedAt:new Date().toISOString()};
