@@ -35,3 +35,13 @@ This branch retains the 1.2.3 C2PA candidate and adds the evidence-scoped local 
 1. Complete an isolated Android feasibility proof for RAIW local image detection using Chaquopy and ONNX Runtime Android, measuring APK/runtime impact before deciding whether to include it.
 2. If the proof is acceptable, add an opt-in local model download and local-only image inference path.
 3. Continue separate evaluation for video/audio detectors and malware engine.
+
+
+## Follow-up fail-closed correction — 2 January 2027
+- Corrected the Android engine registry so a generic QR web URL result of `REVIEW` is reported as `INCONCLUSIVE`, not `NO_OBVIOUS_FLAGS`. No DNS, reputation, destination, malware or page-content inspection was performed.
+- Unknown QR payload verdicts now remain `INCONCLUSIVE` rather than being silently mapped to a clean-looking state.
+- Private / invalid URL inputs are `NOT_CHECKED` with `URL_INPUT_REJECTED`; unexpected SafeLink analyzer exceptions are `ERROR` with `LOCAL_URL_ANALYZER_ERROR`.
+- Unconnected critical engines now carry machine-readable `ENGINE_NOT_CONNECTED` reason codes.
+- Regression tests cover the generic QR REVIEW case, unsupported QR payload, private URL rejection and injected SafeLink analyzer failure.
+- Android CI on the updated branch has passed JavaScript syntax validation, backend/API integration validation, Android Node regression tests, EXIF parser tests and local C2PA adapter tests. The latest full APK build is still running at the time this note was authored: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53290544094.
+- No production release, merge or physical-device install was performed.
