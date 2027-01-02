@@ -3,7 +3,7 @@
 const screens=[...document.querySelectorAll(".screen")];
 let lang="en",objectUrl=null,lastYoutubeResult=null;
 const tr=(en,ar)=>lang==="ar"?ar:en;
-const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,c2pa:null,safeLink:null,qr:null,qrImage:null,meta:null};
+const reportData=window.VIRIFIXOReportData={youtube:null,youtubeError:null,media:null,mediaKind:null,c2pa:null,aiImage:null,safeLink:null,qr:null,qrImage:null,meta:null};
 const MAX_SHA256_BYTES=64*1024*1024;
 function beginReport(){
  const now=new Date(),iso=now.toISOString(),stamp=iso.replace(/[-:TZ.]/g,"").slice(0,14);
@@ -37,7 +37,7 @@ window.VIRIFIXOHashFile=sha256File;
 // Report snapshots remain in memory only and are cleared when the app page reloads or closes.
 function clearReportExcept(keep){
  const keepKeys=new Set(Array.isArray(keep)?keep:[keep]);
- for(const key of ["youtube","youtubeError","media","mediaKind","c2pa","safeLink","qr","qrImage"]){
+ for(const key of ["youtube","youtubeError","media","mediaKind","c2pa","aiImage","safeLink","qr","qrImage"]){
   if(!keepKeys.has(key))reportData[key]=null;
  }
  reportData.meta=null;
@@ -46,14 +46,14 @@ window.VIRIFIXOClearReportExcept=clearReportExcept;
 function renderReport(){
  const summary=document.getElementById("reportSummary"),details=document.getElementById("reportDetails");
  details.replaceChildren();summary.replaceChildren();
- const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.c2pa||reportData.safeLink||reportData.qr||reportData.qrImage);
+ const hasChecks=!!(reportData.youtube||reportData.youtubeError||reportData.media||reportData.c2pa||reportData.aiImage||reportData.safeLink||reportData.qr||reportData.qrImage);
  if(hasChecks&&reportData.meta&&!reportData.meta.reportCreatedAt)completeReport(reportData.meta.scanCompletedAt||reportData.youtube?.checkedAt||reportData.youtubeError?.checkedAt);
  const verdictLines=window.VIRIFIXOReportVerdicts.collect(reportData.safeLink,reportData.qr);
  const unsupportedQrText=!reportData.safeLink&&Array.isArray(reportData.qr)&&reportData.qr.some(line=>/^Type:\s*UNKNOWN_TEXT$/i.test(String(line)));
  const hasRisk=verdictLines.some(line=>{const value=String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase();return (value==="REVIEW"&&!unsupportedQrText)||value==="HIGH_RISK"||value==="BLOCK"||value==="CAUTION"||value==="SENSITIVE"||value==="INVALID"||value==="REJECTED";});
  const parsedVerdicts=verdictLines.map(line=>String(line).slice(String(line).indexOf(":")+1).trim().toUpperCase());
  const limitedClear=parsedVerdicts.includes("NO_OBVIOUS_FLAGS")||parsedVerdicts.includes("SAFE");
- const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.c2pa&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
+ const onlyError=!!reportData.youtubeError&&!reportData.youtube&&!reportData.media&&!reportData.c2pa&&!reportData.aiImage&&!reportData.safeLink&&!reportData.qr&&!reportData.qrImage;
  const hasUrlReview=!!(reportData.safeLink||reportData.qr);
  let coreResultDetails=[];
  const youtubeOnly=!!reportData.youtube&&!reportData.media&&!hasUrlReview;
@@ -110,14 +110,27 @@ function renderReport(){
     ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not include an audio or video media file.","لم يتضمن هذا الفحص ملفاً صوتياً أو مرئياً.")}
     :{state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("No audio analysis has been performed.","لم يتم إجراء تحليل للصوت.")};
   const imageVideoItem=imageVideoRelevant
-   ?{state:tr("CONTENT NOT ANALYZED","لم يتم تحليل المحتوى المرئي"),detail:localKind==="image"?tr("The selected image was previewed and its supported metadata may have been inspected; its visual content was not analyzed for authenticity or manipulation.","تمت معاينة الصورة المحددة وربما فحص بياناتها الوصفية المدعومة، لكن لم يتم تحليل محتواها المرئي للتحقق من الأصالة أو التلاعب."):tr("The selected video was previewed or sampled only. Its full visual content was not analyzed for authenticity or manipulation.","تمت معاينة الفيديو المحدد أو أخذ عينات منه فقط. لم يتم تحليل محتواه المرئي بالكامل للتحقق من الأصالة أو التلاعب.")}
+   ?localKind==="image"&&reportData.aiImage?.performed
+    ?{state:tr("AI IMAGE SCREENING PERFORMED — FULL AUTHENTICITY NOT ESTABLISHED","تم فحص مؤشرات AI للصورة — لم تثبت الأصالة الكاملة"),detail:tr("Detectra evaluated this still image for AI-generation signals. It does not prove that the image is original, unedited, or factually truthful.","قيّم Detectra هذه الصورة الثابتة بحثاً عن مؤشرات التوليد بالذكاء الاصطناعي. هذا لا يثبت أن الصورة أصلية أو غير معدلة أو أن محتواها صحيح.")}
+    :{state:tr("CONTENT NOT FULLY ANALYZED","لم يتم تحليل المحتوى بالكامل"),detail:localKind==="image"?tr("The selected image was previewed and its supported metadata and embedded C2PA record may have been inspected; complete visual authenticity and manipulation are not established.","تمت معاينة الصورة وربما فحص بياناتها وسجل C2PA المضمن، لكن لم يتم إثبات أصالتها المرئية أو خلوها من التلاعب.") :tr("The selected video was previewed or sampled only. Its full visual content was not analyzed for authenticity or manipulation.","تمت معاينة الفيديو المحدد أو أخذ عينات منه فقط. لم يتم تحليل محتواه المرئي بالكامل للتحقق من الأصالة أو التلاعب.")}
    :!hasLocalMedia?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check reviewed public metadata or a URL/QR payload, not visual media content.","راجع هذا الفحص بيانات عامة أو نص رابط أو QR، وليس محتوى مرئياً.")}
     :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No visual-content authenticity analysis has been performed.","لم يتم إجراء تحليل لأصالة المحتوى المرئي.")};
+  const aiImage=reportData.aiImage;
+  const aiScore=Number.isFinite(aiImage?.probability)?(aiImage.probability*100).toFixed(1)+"%":"";
+  const c2paAiNote=reportData.c2pa?.aiDeclared?tr("C2PA also declares trainedAlgorithmicMedia.","كما يصرح سجل C2PA بأن المحتوى مولد بالذكاء الاصطناعي."):"";
   const aiItem=!imageVideoRelevant
    ?{state:tr("NOT APPLICABLE","لا ينطبق"),detail:tr("This check did not analyze an image, video, or audio media file for AI generation or manipulation.","لم يحلل هذا الفحص ملف صورة أو فيديو أو صوت لاكتشاف التوليد أو التلاعب بالذكاء الاصطناعي.")}
-   :reportData.c2pa?.aiDeclared
-    ?{state:tr("AI ORIGIN DECLARED IN C2PA","تم التصريح بأصل مولد بالذكاء الاصطناعي في C2PA"),detail:tr("The embedded C2PA provenance record declares trainedAlgorithmicMedia. This is a signed provenance claim, not an independent AI-image detector or proof that every edit is disclosed.","يصرح سجل مصدر C2PA المضمن بأن المحتوى مولد بخوارزمية مدربة. هذا تصريح ضمن سجل المصدر، وليس كاشفاً مستقلاً للذكاء الاصطناعي ولا دليلاً على الإفصاح عن كل تعديل.")}
-    :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("C2PA credentials do not independently detect AI content. No validated visual AI/deepfake detector ran; absence of an AI declaration does not prove human origin.","بيانات C2PA لا تكشف المحتوى الاصطناعي بصورة مستقلة. لم يعمل كاشف مرئي معتمد للذكاء الاصطناعي أو التزييف العميق؛ وغياب التصريح لا يثبت أن المحتوى بشري.")};
+   :aiImage?.performed&&aiImage.status==="AI_LIKELY_MODEL_SIGNAL"
+    ?{tone:"warning",state:tr("AI-LIKELY MODEL SIGNAL — ","مؤشر نموذج يرجح AI — ")+aiScore,detail:tr("Detectra v3 returned a model score of ","أعاد Detectra v3 درجة نموذج قدرها ")+aiScore+tr(" at a 0.65 threshold. This is a screening signal, not proof. "," عند عتبة 0.65. هذه إشارة فحص وليست إثباتاً قاطعاً. ")+c2paAiNote}
+    :aiImage?.performed&&aiImage.status==="NO_STRONG_AI_SIGNAL"
+     ?{state:tr("NO STRONG AI SIGNAL — ","لا توجد إشارة AI قوية — ")+aiScore,detail:tr("The model score is below the screening threshold. This does not prove human origin, authenticity, or absence of manipulation. ","درجة النموذج أقل من عتبة الفحص. هذا لا يثبت الأصل البشري أو الأصالة أو غياب التلاعب. ")+c2paAiNote}
+     :aiImage?.performed&&aiImage.status==="INCONCLUSIVE"
+      ?{state:tr("AI SCREENING INCONCLUSIVE — ","فحص AI غير حاسم — ")+aiScore,detail:tr("The model score is between the low-signal and AI-likely bands. Human review or additional evidence is needed. ","درجة النموذج بين نطاق الإشارة المنخفضة ونطاق ترجيح AI. يلزم فحص بشري أو أدلة إضافية. ")+c2paAiNote}
+      :aiImage?.status==="USER_DECLINED_MODEL_DOWNLOAD"
+       ?{state:tr("AI MODEL NOT RUN — DOWNLOAD DECLINED","لم يعمل نموذج AI — تم رفض التنزيل"),detail:tr("The 43.7 MB model download was not approved. No AI image inference was performed.","لم تتم الموافقة على تنزيل النموذج بحجم 43.7 ميجابايت. لم يتم إجراء استدلال AI للصورة.")}
+       :reportData.c2pa?.aiDeclared
+        ?{state:tr("AI ORIGIN DECLARED IN C2PA","تم التصريح بأصل مولد بالذكاء الاصطناعي في C2PA"),detail:tr("The embedded C2PA provenance record declares trainedAlgorithmicMedia. This is a provenance claim, not an independent AI detector.","يصرح سجل مصدر C2PA المضمن بأن المحتوى مولد بالذكاء الاصطناعي. هذا تصريح مصدر وليس كاشفاً مستقلاً.")}
+        :{state:tr("NOT VERIFIED","لم يتم التحقق"),detail:tr("No AI screening result is available. Absence of a C2PA declaration does not prove human origin.","لا تتوفر نتيجة لفحص AI. غياب تصريح C2PA لا يثبت الأصل البشري.")};
   const intrusionItem={state:tr("NOT CHECKED","لم يتم الفحص"),detail:tr("VIRIFIXO did not inspect your device, accounts, sessions, or network for intrusion, and cannot identify a hacker from a YouTube video URL.","لم يفحص VIRIFIXO جهازك أو حساباتك أو جلسات الدخول أو شبكتك لاكتشاف الاختراق، ولا يمكنه تحديد هوية مخترق من رابط فيديو YouTube.")};
   const malwareItem={state:tr("NOT SCANNED","لم يتم الفحص"),detail:mediaOnly?tr("No antivirus or malware engine scanned this selected file.","لم يفحص أي محرك مضاد للفيروسات أو البرمجيات الضارة هذا الملف المحدد."):tr("No antivirus or malware engine scanned this media or destination. A URL-text review is not a virus scan.","لم يفحص هذا المحتوى أو وجهته أي محرك مضاد للفيروسات أو البرمجيات الضارة. مراجعة نص الرابط ليست فحصاً للفيروسات.")};
   const linkItem=hasUrlReview
