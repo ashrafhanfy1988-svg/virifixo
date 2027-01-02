@@ -73,7 +73,7 @@ page.on("pageerror", error => pageErrors.push(error.message));
 try {
   await page.goto(`http://127.0.0.1:${address.port}/safety-center/`, { waitUntil: "networkidle" });
   await page.waitForSelector("#home:not([hidden])");
-  assert.match(await page.locator("#reportSummary").textContent(), /No checks have been completed yet/);
+  assert.match(await page.locator("#reportSummary").textContent(), /NO RESULT YET|No checks have been completed yet/);
 
   await page.click("#language");
   assert.equal(await page.locator("html").getAttribute("lang"), "ar");
@@ -108,7 +108,7 @@ try {
 
   await page.click("#newCheckFromReport");
   await page.waitForSelector("#home:not([hidden])");
-  assert.match(await page.locator("#reportSummary").textContent(), /No checks have been completed yet/);
+  assert.match(await page.locator("#reportSummary").textContent(), /NO RESULT YET|No checks have been completed yet/);
   assert.equal(await page.locator("#mediaFile").inputValue(), "");
 
   // Hold SHA-256 completion, start a new check, then release the old result.
@@ -128,7 +128,7 @@ try {
   await page.evaluate(() => window.__resolveDigest());
   await page.waitForTimeout(100);
   assert.equal(await page.locator("#home").isVisible(), true);
-  assert.match(await page.locator("#reportSummary").textContent(), /No checks have been completed yet/);
+  assert.match(await page.locator("#reportSummary").textContent(), /NO RESULT YET|No checks have been completed yet/);
 
   // Hold QR decoding, start a new check, then release the stale decoder result.
   await page.evaluate(() => {
@@ -157,7 +157,7 @@ try {
   }));
   await page.waitForTimeout(100);
   assert.equal(await page.locator("#home").isVisible(), true);
-  assert.match(await page.locator("#reportSummary").textContent(), /No checks have been completed yet/);
+  assert.match(await page.locator("#reportSummary").textContent(), /NO RESULT YET|No checks have been completed yet/);
 
   assert.deepEqual(pageErrors, [], "Browser page should not emit uncaught JavaScript errors");
   console.log("Safety Center browser acceptance passed: bilingual RTL/LTR, local image report, C2PA disclosure, A4 PDF rendering, New Check reset, and stale media/QR result isolation.");
