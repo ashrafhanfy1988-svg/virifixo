@@ -21,6 +21,9 @@ test("the first result separates the seven user-facing evidence categories", () 
   assert.match(app, /NOT SCANNED/);
   assert.match(app, /NO OBVIOUS FLAGS — LIMITED CHECK/);
   assert.match(app, /QR DECODED — LINK NOT CHECKED/);
+  assert.match(app, /QR DECODED — DESTINATION NOT CHECKED/);
+  assert.match(app, /its destination was not checked\. Run SafeLink review before opening it/);
+  assert.doesNotMatch(html, /samples metadata and frames only/);
   assert.match(app, /label:reportData\.qr\|\|reportData\.qrImage\?tr\("QR CODE \/ LINK \/ PHISHING"/);
 });
 
