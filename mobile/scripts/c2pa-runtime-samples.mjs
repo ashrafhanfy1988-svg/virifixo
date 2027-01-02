@@ -51,7 +51,7 @@ try{
     if(result.evidence?.fileSizeBytes!==inspected.selectedFileSizeBytes)throw new Error("C2PA evidence size does not match the exact fixture bytes for "+sample.name);
   }
   if(failed)throw new Error("One or more real C2PA sample results did not match the expected outcome.");
-  console.log("PASS: all three official C2PA samples returned their expected outcomes using the packaged browser SDK.");
+  console.log("PASS: all four official C2PA samples, including MP4 video, returned their expected outcomes using the packaged browser SDK.");
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
