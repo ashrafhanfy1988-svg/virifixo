@@ -53,13 +53,13 @@ test("Detectra is wired into both website and Android image reports",()=>{
  assert.match(website,/<script src="\/detectra-ai-image\.js" defer><\/script>/);
  assert.match(websiteRuntime,/window\.VIRIFIXODetectraReady/);
  assert.match(website,/AI Model Probability \| احتمال النموذج/);
- assert.match(website,/buildVideoVerificationReport\\(file, aiVideo = null\\)/);
- assert.match(website,/inspectVideo\\(selectedVideoFile/);
- assert.match(website,/window\\.VIRIFIXODetectraVideoResult/);
+ assert.match(website,/buildVideoVerificationReport\(file, aiVideo = null\)/);
+ assert.match(website,/inspectVideo\(selectedVideoFile/);
+ assert.match(website,/window\.VIRIFIXODetectraVideoResult/);
  assert.match(mobileHtml,/<script src="detectra-image-core\.js" defer><\/script>/);
  assert.match(mobileHtml,/<script src="detectra-ai-image\.js" defer><\/script>/);
  assert.match(mobileApp,/window\.VIRIFIXODetectraReady/);
  assert.match(mobileApp,/reportData\.aiImage/);
- assert.match(mobileApp,/inspectVideo\\(file/);
+ assert.match(mobileApp,/inspectVideo\(file/);
  assert.match(mobileApp,/not a dedicated face-deepfake detector/);
 });
