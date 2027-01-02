@@ -32,3 +32,14 @@ test("does not expose full URL paths, query strings, or tokens in report evidenc
 test("returns no results when no analyzer is available",()=>{
  assert.deepEqual(links.analyze("https://example.com",{}),[]);
 });
+
+test("report evidence omits raw description text while preserving URL findings",()=>{
+ const description="PRIVATE FULL DESCRIPTION TEXT https://example.com/login?token=secret-value";
+ const evidence=links.toEvidence(description,safe);
+ assert.equal(evidence.characterCount,description.length);
+ assert.equal(evidence.rawDescriptionIncluded,false);
+ assert.equal(evidence.scope,"LOCAL_URL_TEXT_ONLY");
+ assert.equal(evidence.links[0].host,"example.com");
+ assert.equal(JSON.stringify(evidence).includes("PRIVATE FULL DESCRIPTION TEXT"),false);
+ assert.equal(JSON.stringify(evidence).includes("secret-value"),false);
+});
