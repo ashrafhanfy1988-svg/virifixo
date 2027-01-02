@@ -72,3 +72,11 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 - The workflow initially exposed a malformed test regex; the test was corrected and the subsequent 18-test run passed.
 - Latest tested code commit: `79389cc365f6df566767510c61e01811ca0e73a4`.
 - Browser execution against a real deployed preview, print-to-PDF visual inspection, Android parity, and mobile device performance have not been performed in this step. These changes remain on the engineering branch only.
+
+
+## Cross-platform report status — 2 January 2027
+- Website report branch CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53290354390 passed **18/18 tests**. Coverage includes image/video report contracts, local SHA-256 fail-closed behavior, inline website JavaScript syntax, report isolation and video report print/PDF hooks. No real browser preview or visual PDF inspection was performed.
+- Android 1.2.3 now has a successful APK build after SafeLink unknown-verdict fail-closed mapping. Run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53291162512 passed the configured validation and build steps.
+- Latest Android artifact checksum (independently recomputed after CI artifact download): `485a8ce1e83749b57992ace6b651518673f053920b6f7c3df6e4830ae75f5aa4`.
+- Detailed Android capability and limitation matrices are recorded in `engineering/VERIFICATION-CAPABILITY-MATRIX-2027-01-02.md` and `engineering/KNOWN-LIMITATIONS-AND-VALIDATION-GATES-2027-01-02.md` on the Android engineering branch.
+- Outstanding gates: real browser / print-to-PDF visual inspection, Samsung Galaxy A16 installation and C2PA/QR/SafeLink/PDF acceptance for the newly built 1.2.3 APK, and validated antivirus plus AI image/video/audio engines. No engine has been claimed complete where no actual detector ran.
