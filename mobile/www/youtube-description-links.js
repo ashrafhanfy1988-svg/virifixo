@@ -29,5 +29,9 @@
    }
   });
  }
- return {extract,analyze};
+ function toEvidence(description,analyzer){
+  const links=analyze(description,analyzer);
+  return {characterCount:typeof description==="string"?description.length:0,links,scope:"LOCAL_URL_TEXT_ONLY",rawDescriptionIncluded:false};
+ }
+ return {extract,analyze,toEvidence};
 });
