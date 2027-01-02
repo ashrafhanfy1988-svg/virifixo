@@ -68,3 +68,15 @@ test("unconnected engines carry an explicit machine-readable failure reason",()=
  assert.equal(c.status,"NOT_TESTED");
  assert.equal(c.failureReason,"ENGINE_NOT_CONNECTED");
 });
+
+
+test("unexpected SafeLink engine exceptions are errors rather than silently untested inputs",()=>{
+ const analyzer=require("../www/safelink-analyzer.js");
+ const original=analyzer.analyze;
+ analyzer.analyze=()=>{throw new Error("simulated engine defect");};
+ try{
+  const c=registry.safeLink("https://example.com/");
+  assert.equal(c.status,"ERROR");
+  assert.equal(c.failureReason,"LOCAL_URL_ANALYZER_ERROR");
+ }finally{analyzer.analyze=original;}
+});
