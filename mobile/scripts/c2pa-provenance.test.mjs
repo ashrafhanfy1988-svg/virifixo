@@ -137,3 +137,16 @@ test("C2PA embedded provenance claims appear in both report details and PDF expo
  assert.match(app,/Embedded provenance action \(claim, not independently verified\)/);
  assert.equal((app.match(/lines\.push\(\.\.\.c2paEvidenceLines\(evidence\)\)/g)||[]).length,2);
 });
+
+
+test("C2PA legacy validation_status array is interpreted using the SDK manifest-store shape",()=>{
+ const untrusted=internals.summarizeManifestStore({validation_state:"Valid",manifests:{active:{}},validation_status:[{code:"signingCredential.untrusted"}]});
+ const invalid=internals.summarizeManifestStore({validation_state:"Valid",manifests:{active:{}},validation_status:[{code:"claimSignature.mismatch"}]});
+ assert.equal(untrusted.status,"MANIFEST_PRESENT_UNTRUSTED");
+ assert.equal(invalid.status,"MANIFEST_INVALID");
+});
+test("untrusted embedded C2PA claim values are escaped in the HTML PDF document",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.match(app,/function reportHtmlDocument\(text\)[\s\S]*?replace\(\/&\/g,"&amp;"\)\.replace\(\/</);
+ assert.match(app,/replace\(\/</g,"&lt;"\)\.replace\(\/>\/g,"&gt;"\)/);
+});
