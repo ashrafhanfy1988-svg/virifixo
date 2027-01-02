@@ -9,6 +9,8 @@ on:
       - "terms-of-service.html"
       - "review-guide.html"
       - "scripts/site-candidate-check.mjs"
+      - "scripts/site-report-browser-test.mjs"
+      - "safety-center/**"
       - ".github/workflows/site-candidate-check.yml"
   push:
     branches:
@@ -29,3 +31,9 @@ jobs:
           node-version: 22
       - name: Validate website candidate
         run: node scripts/site-candidate-check.mjs
+      - name: Install temporary Playwright runner
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Safety Center browser acceptance tests
+        run: node scripts/site-report-browser-test.mjs
