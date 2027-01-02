@@ -82,3 +82,13 @@ test("Android build bundles the pinned C2PA SDK, worker and WASM locally",()=>{
  assert.match(workflow,/node scripts\/bundle-c2pa\.mjs/);
  assert.match(workflow,/9437184/);
 });
+
+
+test("late media analysis cannot overwrite or navigate away from a newer report",()=>{
+ const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
+ assert.match(app,/clearReportExcept\("media"\);const mediaReportId=beginReport\(\)\.id;/);
+ assert.match(app,/if\(!reportData\.meta\|\|reportData\.meta\.id!==mediaReportId\)return;/);
+ assert.match(app,/if\(reportData\.meta&&reportData\.meta\.id===mediaReportId\)\{\s*mediaPicker\.disabled=false;/);
+ assert.match(app,/function go\(id\)\{if\(id!=="media"\)/);
+ assert.match(app,/reportData\.c2pa=result;/);
+});
