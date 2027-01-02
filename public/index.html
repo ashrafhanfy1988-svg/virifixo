@@ -1222,6 +1222,7 @@ function buildImageVerificationReport(file, exifReadSucceeded = true, c2pa = nul
 
   renderSecuritySummary("imageSecuritySummary", "image");
   const exif = imageExifData || {};
+  const c = c2pa || {};
   const exifFound = Object.values(exif).some(value => value !== null && value !== "");
   const reportData = {
     "File Name | اسم الملف": file.name,
