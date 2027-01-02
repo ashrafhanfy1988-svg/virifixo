@@ -76,7 +76,7 @@ If QR image decoding is unsupported, record **NOT SUPPORTED** rather than treati
 
 Open the source repository and the draft backend hardening PR:
 - https://github.com/ashrafhanfy1988-svg/virifixo
-- https://github.com/ashrafhanfy1988-svg/virifixo/pull/59
+- https://github.com/ashrafhanfy1988-svg/virifixo/pull/154
 
 Explain which code is on `main`, which code is in a draft PR, and which features are proposals. Do not ask the reviewer to treat an unmerged PR as production behavior.
 
@@ -114,7 +114,8 @@ Never uninstall an existing working app to force an update until the signing cer
 
 ## Android candidate version boundary — 2 January 2027
 
-- The founder reports the installed Samsung Galaxy A16 build **1.2.0 / versionCode 3** has passed the listed device checks: app navigation, report isolation, SafeLink, QR Shield, YouTube and local image/video workflows. Record this as founder-reported acceptance; do not attribute it to another APK.
-- Android **1.2.3 / versionCode 6** is a newer draft candidate in PR #149. CI run #1220 passed build, package identity and persistent signer verification. Candidate APK SHA-256: `93224f77e7b0a7bb9047504587023fdbdc4ad0a0487f9da4bd6018be65444d5a`.
-- The candidate includes an experimental local C2PA manifest-integrity reader. Four official runtime fixtures returned expected outcomes, but remote manifest/OCSP and signer-trust checks are disabled. This is not publisher identity verification, AI detection, or malware scanning.
-- Do not install over the working app until the exact signer is matched against the installed package. 1.2.3 device acceptance, C2PA on-device behavior, PDF save/reopen, Arabic/English visual review and performance remain open.
+- The founder reports the installed Samsung Galaxy A16 build **1.2.0 / versionCode 3** has passed the listed device checks: app navigation, report isolation, SafeLink, QR Shield, YouTube and local image/video workflows. Record this as founder-reported acceptance for 1.2.0 only.
+- The current Android **1.2.3 / versionCode 6** candidate is in draft PR #154, not merged. [CI run #1280](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219) passed 107 Node tests and 12 C2PA tests with zero failures. APK SHA-256: `87faf96f7e47a10baf3e3746e743aedaf498a33c460442a9b8bfc52529a15075`; signer certificate SHA-256: `01efc3a7426f361c7c1e880d26beb98e22e77f627e4e7c05b792c0834c5823d1`.
+- [C2PA runtime run #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262655977) passed four official fixtures and browser tests for image, SafeLink, QR decode-only, malware/intrusion report statuses, Arabic/English rendering, and asynchronous report isolation.
+- The report does not claim that a file or destination is virus-free. SafeLink and QR Shield are local heuristic checks, not antivirus or destination reputation lookups. QR decoding alone does not check its destination. No AI/deepfake detector or device/account intrusion monitor is integrated.
+- Do not claim physical-device acceptance for 1.2.3. Install it only as an update to the existing package after verifying the exact signer. PDF Save as PDF, reopening the saved file, C2PA on-device behavior, Arabic/English visual review, pagination, and performance remain open.
