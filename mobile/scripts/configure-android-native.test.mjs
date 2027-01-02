@@ -1,7 +1,7 @@
 // Regression coverage for native Android PDF pagination and print-job completion.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { patchManifest, patchMainActivity, patchGradle } from "./configure-android-native.mjs";
+import { patchManifest, patchMainActivity, patchGradle, patchRootGradle } from "./configure-android-native.mjs";
 
 const manifest = `<manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application android:allowBackup="true" android:usesCleartextTraffic="true">
@@ -104,4 +104,22 @@ public class MainActivity extends BridgeActivity {}
   assert.match(once, /removeView\(virifixoPdfWebView\)/);
   assert.doesNotMatch(once, /PdfDocument/);
   assert.match(once, /Report saved successfully/);
+});
+
+
+test("Chaquopy and ONNX Runtime Android dependencies are added idempotently", () => {
+  const source = "apply plugin: 'com.android.application'\nandroid { defaultConfig { applicationId \"com.example.app\" } }\ndependencies { implementation \"androidx.core:core:1.0.0\" }";
+  const output = patchGradle(source);
+  assert.match(output, /apply plugin: 'com.chaquo.python'/);
+  assert.match(output, /onnxruntime-android:1\.32\.0/);
+  assert.match(output, /abiFilters "arm64-v8a", "x86_64"/);
+  assert.match(output, /install\("opencv-python"\)/);
+  assert.equal(patchGradle(output), output);
+});
+
+test("root Gradle adds Chaquopy plugin classpath once", () => {
+  const source = 'buildscript { repositories { mavenCentral() } dependencies { classpath "com.android.tools.build:gradle:9.4.1" } }';
+  const output = patchRootGradle(source);
+  assert.match(output, /com\.chaquo\.python:gradle:17\.2\.0/);
+  assert.equal(patchRootGradle(output), output);
 });
