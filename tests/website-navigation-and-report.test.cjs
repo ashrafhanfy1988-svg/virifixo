@@ -114,3 +114,12 @@ test("starting any new task clears prior reports from every other task",()=>{
  for(const helper of ["clearYoutubeReportForNewCheck()","clearLocalMediaReportForNewCheck()","clearAudioReportForNewCheck()","resetStandaloneReport("])
   assert.ok(body.includes(helper),"new-check reset missing "+helper);
 });
+
+
+test("every report begins with a plain-language overall verdict before report metadata",()=>{
+ const helper=html.slice(html.indexOf("function addReportIdentity"),html.indexOf("async function buildImageVerification"));
+ assert.ok(helper.indexOf("Overall result")>=0);
+ assert.ok(helper.indexOf("Overall result")<helper.indexOf("Report ID"));
+ for(const phrase of ["PUBLIC METADATA ONLY — SAFETY NOT VERIFIED","INCOMPLETE — AI generation, manipulation","INCOMPLETE — video/audio AI detection","INCOMPLETE — AI speech","URL TEXT REVIEW ONLY — NOT PROOF OF SAFETY","QR CONTENT REVIEW — DESTINATION NOT OPENED"])
+  assert.ok(html.includes(phrase),"missing first-line verdict "+phrase);
+});
