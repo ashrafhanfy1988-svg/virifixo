@@ -149,6 +149,10 @@ test("website audio review is a separate local-only report with explicit unteste
  for(const phrase of ["AI-generated speech / voice cloning","Audio editing / splicing","Malware / antivirus","Speaker identity / authenticity","Source / provenance / C2PA","NOT TESTED","NOT ESTABLISHED"])
   assert.ok(html.includes(phrase),"missing explicit audio report boundary: "+phrase);
  assert.match(html,/body\.print-audio-report/);
+ const privacy=fs.readFileSync(path.join(__dirname,"../public/privacy-policy.html"),"utf8");
+ assert.match(privacy,/image, video or audio file is previewed/);
+ assert.match(privacy,/do not upload the selected media file to VIRIFIXO servers/);
+ assert.match(privacy,/الكلام الاصطناعي أو استنساخ الصوت/);
 });
 test("website audio selection and report handler never upload audio or invoke C2PA",()=>{
  const fs=require("node:fs"),path=require("node:path");
