@@ -203,6 +203,13 @@ test("first result distinguishes Detectra screening from antivirus and full auth
   assert.match(app, /No antivirus scan or full authenticity check was performed/);
 });
 
+test("video evidence details show Detectra screening when it actually ran", () => {
+  assert.match(app, /const videoAiScreeningSummary=reportData\.aiVideo\?\.performed/);
+  assert.match(app, /Detectra v3 sampled-frame screening:/);
+  assert.match(app, /not a dedicated video deepfake detector/);
+  assert.match(app, /:videoAiScreeningSummary/);
+});
+
 test("video-frame thumbnails and the old five-frame preview panel are absent", () => {
   assert.doesNotMatch(app, /sampleVideoFrames|videoFrames|frameGrid/);
   assert.doesNotMatch(html, /id="videoFrames"|id="frameGrid"|Video frame samples/);
