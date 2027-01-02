@@ -21,6 +21,7 @@ on:
       - fix/android-compact-report-summary-2026-12-30
       - fix/android-result-first-rebased-2026-12-30
       - integration/qr-safelink-code5-2026-12-31
+      - integration/c2pa-android-1.2.3-2027-01-02
     paths:
       - "mobile/**"
       - "server.js"
