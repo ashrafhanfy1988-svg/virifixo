@@ -11,9 +11,9 @@ const internals=globalThis.VIRIFIXOC2PAInternals;
 
 test("C2PA distinguishes absent manifests from verified provenance",()=>{
  const absent=internals.summarizeManifestStore(null);
- assert.equal(absent.status,"NO_MANIFEST_FOUND");
+ assert.equal(absent.status,"NO_EMBEDDED_MANIFEST_FOUND");
  const source=fs.readFileSync(path.join(root,"www/c2pa-provenance.js"),"utf8");
- assert.match(source,/status:"NO_MANIFEST_FOUND"/);
+ assert.match(source,/status:"NO_EMBEDDED_MANIFEST_FOUND"/);
 });
 
 test("valid C2PA signature does not imply trusted signer",()=>{
@@ -87,7 +87,7 @@ test("Android build bundles the pinned C2PA SDK, worker and WASM locally",()=>{
 
 test("empty C2PA store is not misreported as a manifest being present",()=>{
  const result=internals.summarizeManifestStore({});
- assert.equal(result.status,"NO_MANIFEST_FOUND");
+ assert.equal(result.status,"NO_EMBEDDED_MANIFEST_FOUND");
  assert.equal(result.evidence.manifestCount,0);
 });
 
@@ -164,4 +164,12 @@ test("C2PA check completion time is shown in report details and PDF export",()=>
  const app=fs.readFileSync(path.join(root,"www/app.js"),"utf8");
  assert.equal((app.match(/C2PA check completed at:/g)||[]).length,2);
  assert.equal((app.match(/formatReportTimestamp\(c\.checkedAt\)/g)||[]).length,2);
+});
+
+
+test("absence of an embedded C2PA manifest does not imply remote manifests were queried",()=>{
+ const result=internals.summarizeManifestStore(null);
+ assert.equal(result.status,"NO_EMBEDDED_MANIFEST_FOUND");
+ assert.match(result.summary,/remote manifest fetching was disabled/i);
+ assert.match(result.limitations.join(" "),/not proof of authenticity/i);
 });
