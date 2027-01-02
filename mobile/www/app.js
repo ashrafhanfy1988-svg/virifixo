@@ -914,7 +914,8 @@ document.getElementById("copyUnifiedReport").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(text);status.textContent=tr("Unified report copied.","تم نسخ التقرير الموحد.");}
  catch{const area=document.getElementById("checkReportText");area.value=text;area.focus();area.select();status.textContent=tr("Automatic copy is unavailable. The report is selected in the YouTube report panel; use Copy.","النسخ التلقائي غير متاح. تم تحديد التقرير في لوحة YouTube؛ استخدم أمر النسخ.");}
 });
-window.virifixoNativeReportResult=(action,success,message)=>{
+window.virifixoNativeReportResult=(action,success,message,reportId)=>{
+ if(action==="pdf"&&(!reportId||!reportData.meta||reportData.meta.id!==reportId))return;
  if(action==="pdf"&&success&&reportData.meta){
   reportData.meta.pdfExportCompletedAt=new Date().toISOString();
   renderReport();
@@ -967,7 +968,7 @@ document.getElementById("printUnifiedReport").addEventListener("click",()=>{
  meta.pdfExportStartedAt=new Date().toISOString();
  const text=getUnifiedReportText();
  try{
-  window.VIRIFIXOAndroid.printReport(tr("VIRIFIXO Evidence Report","تقرير أدلة VIRIFIXO"),reportHtmlDocument(text));
+  window.VIRIFIXOAndroid.printReport(tr("VIRIFIXO Evidence Report","تقرير أدلة VIRIFIXO"),reportHtmlDocument(text),meta.id);
   status.textContent=tr("Android print screen opened. Choose Save as PDF and select a destination.","تم فتح شاشة الطباعة في Android. اختر حفظ كملف PDF ثم حدد مكان الحفظ.");
  }catch(error){status.textContent=tr("PDF export failed: ","فشل تصدير PDF: ")+(error.message||"");}
 });
