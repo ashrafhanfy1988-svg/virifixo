@@ -108,6 +108,52 @@ window.VIRIFIXODetectraReady=(async()=>{
     const verdict=core.scoreToVerdict(probability);
     return {...verdict,performed:true,engine:"Detectra v3",modelRepository:"TensorFold/detectra-v1",modelCommit:"d8709d3c39aa69ab862748badce0d4a06e90bf4c",modelSha256:core.MODEL_SHA256,modelSha256Verified:true,processing:"ON_DEVICE_WASM",uploadPerformed:false,limitations:"Single-frame image classifier; not proof of authenticity, not a video/audio detector, and may be wrong on unfamiliar edits or domains."};
    }catch(error){return {status:"ANALYSIS_ERROR",performed:false,error:String(error?.message||"AI image screening failed").slice(0,300),engine:"Detectra v3"};}
+  },
+  async inspectVideo(file,{onProgress,confirmDownload,sampleCount=8}={}){
+   if(!file||!String(file.type||"").startsWith("video/"))return {status:"INVALID_VIDEO_INPUT",performed:false};
+   if(!Number.isFinite(file.size)||file.size>500*1024*1024)return {status:"VIDEO_TOO_LARGE",performed:false};
+   const url=URL.createObjectURL(file),video=document.createElement("video"),scores=[];
+   try{
+    video.preload="auto";video.muted=true;video.playsInline=true;video.src=url;
+    await new Promise((resolve,reject)=>{
+     video.addEventListener("loadedmetadata",resolve,{once:true});
+     video.addEventListener("error",()=>reject(new Error("The browser could not decode this video file.")),{once:true});
+     video.load();
+    });
+    if(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth||!video.videoHeight)throw new Error("Video duration or dimensions are unavailable.");
+    const count=Math.max(3,Math.min(8,Math.floor(sampleCount)||8));
+    const canvas=document.createElement("canvas");canvas.width=core.SIZE;canvas.height=core.SIZE;
+    const context=canvas.getContext("2d",{willReadFrequently:true});
+    if(!context)throw new Error("Canvas processing is unavailable.");
+    context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";
+    const scale=440/Math.min(video.videoWidth,video.videoHeight);
+    const cropWidth=core.SIZE/scale,cropHeight=core.SIZE/scale;
+    const sx=(video.videoWidth-cropWidth)/2,sy=(video.videoHeight-cropHeight)/2;
+    for(let i=0;i<count;i++){
+     const target=video.duration*(i+1)/(count+1);
+     await new Promise((resolve,reject)=>{
+      const onSeeked=()=>resolve(),onError=()=>reject(new Error("A sampled video frame could not be decoded."));
+      video.addEventListener("seeked",onSeeked,{once:true});
+      video.addEventListener("error",onError,{once:true});
+      video.currentTime=target;
+     });
+     context.clearRect(0,0,core.SIZE,core.SIZE);
+     context.drawImage(video,sx,sy,cropWidth,cropHeight,0,0,core.SIZE,core.SIZE);
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
+     if(!blob)throw new Error("A local video frame could not be prepared for screening.");
+     const result=await this.inspect(blob,{onProgress,confirmDownload});
+     if(result.status==="USER_DECLINED_MODEL_DOWNLOAD")return {...result,framesSampled:i,processing:"ON_DEVICE_WASM",uploadPerformed:false};
+     if(!result.performed||!Number.isFinite(result.probability))throw new Error(result.error||"Detectra could not screen a sampled video frame.");
+     scores.push(result.probability);
+     onProgress?.({phase:"video-frame",index:i+1,total:count});
+    }
+    if(!scores.length)return {status:"NO_FRAMES_ANALYZED",performed:false};
+    const meanProbability=scores.reduce((sum,value)=>sum+value,0)/scores.length;
+    const verdict=core.scoreToVerdict(meanProbability);
+    const status=verdict.status==="AI_LIKELY_MODEL_SIGNAL"?"VIDEO_FRAMES_AI_SIGNAL":verdict.status==="NO_STRONG_AI_SIGNAL"?"VIDEO_FRAMES_NO_STRONG_SIGNAL":"VIDEO_FRAMES_INCONCLUSIVE";
+    return {...verdict,status,performed:true,engine:"Detectra v3 — sampled video-frame screening",framesSampled:scores.length,framesFlagged:scores.filter(value=>value>=core.THRESHOLD).length,meanProbability,maxProbability:Math.max(...scores),frameScores:scores,processing:"ON_DEVICE_WASM",uploadPerformed:false,limitations:"An image classifier was applied to 8 evenly sampled video frames. Its image thresholds are not validated for video; this is not a dedicated face-swap/deepfake detector, does not analyze audio, and does not establish full video authenticity."};
+   }catch(error){return {status:"ANALYSIS_ERROR",performed:false,error:String(error?.message||"Video frame AI screening failed").slice(0,300),engine:"Detectra v3"};}
+   finally{try{video.pause();video.removeAttribute("src");video.load();}catch{}URL.revokeObjectURL(url);}
   }
  };
 })();
