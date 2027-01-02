@@ -547,7 +547,16 @@ function buildCheckReportText(){
    tr("Video count: ","عدد الفيديوهات: ")+(s.videoCount??tr("NOT RETURNED","لم يتم الإرجاع")),
    tr("Total views: ","إجمالي المشاهدات: ")+(s.totalViews??tr("NOT RETURNED","لم يتم الإرجاع")),
    tr("Channel created: ","تاريخ إنشاء القناة: ")+(s.joinedDate??tr("NOT RETURNED","لم يتم الإرجاع")));
-  if(y.description)lines.push(tr("Description: ","الوصف: ")+y.description);
+  if(y.description){
+   const descriptionLinks=window.VIRIFIXOYouTubeDescriptionLinks?.analyze(y.description)||[];
+   lines.push(tr("Description links: ","روابط وصف الفيديو: ")+(descriptionLinks.length?descriptionLinks.length:tr("NONE FOUND","لم يتم العثور على روابط")));
+   for(const item of descriptionLinks){
+    lines.push(tr("Link host: ","نطاق الرابط: ")+item.host,
+     tr("Local URL indicators: ","مؤشرات الرابط المحلية: ")+item.verdict,
+     ...item.flags.map(flag=>tr("Indicator: ","مؤشر: ")+flag.code+" — "+flag.detail));
+   }
+   if(descriptionLinks.length)lines.push(tr("Description-link scope: URL text only; no DNS, reputation, redirect, page-content, or antivirus check was performed.","نطاق فحص روابط الوصف: نص الرابط فقط؛ لم يتم فحص DNS أو السمعة أو التحويل أو محتوى الصفحة أو مضاد الفيروسات."));
+  }
  }else if(reportData.youtubeError)lines.push(tr("Status: ERROR","الحالة: خطأ"),tr("Error: ","الخطأ: ")+reportData.youtubeError.message,tr("Checked at: ","وقت الفحص: ")+reportData.youtubeError.checkedAt);
  if(reportData.media)lines.push("",tr("LOCAL MEDIA","الوسائط المحلية"),...(Array.isArray(reportData.media)?reportData.media:[String(reportData.media)]).map(localizeEvidenceLine));
  if(reportData.safeLink)lines.push("",tr("SAFELINK","فحص الرابط"),...(Array.isArray(reportData.safeLink)?reportData.safeLink:[String(reportData.safeLink)]).map(localizeEvidenceLine));
