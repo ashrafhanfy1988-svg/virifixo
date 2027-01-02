@@ -287,6 +287,9 @@ function renderReport(){
  const aiScreeningSummary=reportData.aiImage?.performed
   ?tr("Detectra v3 AI image screening: ","فحص Detectra v3 لمؤشرات AI: ")+reportData.aiImage.status+" ("+(Number.isFinite(reportData.aiImage.probability)?(reportData.aiImage.probability*100).toFixed(1)+"%":"score unavailable")+")"
   :tr("AI-generated image detection: NOT ANALYZED.","كشف الصور المولدة بالذكاء الاصطناعي: لم يتم التحليل.");
+ const videoAiScreeningSummary=reportData.aiVideo?.performed
+  ?tr("Detectra v3 sampled-frame screening: ","فحص Detectra v3 للإطارات المختارة: ")+reportData.aiVideo.status+" ("+(Number.isFinite(reportData.aiVideo.meanProbability)?(reportData.aiVideo.meanProbability*100).toFixed(1)+"%":"score unavailable")+") — "+tr("not a dedicated video deepfake detector.","ليس كاشفاً متخصصاً للتزييف العميق في الفيديو.")
+  :videoAiScreeningSummary;
  const notPerformedLines=localImageOnly
   ?[
    tr("Virus / malware scan: NOT PERFORMED.","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ."),
@@ -611,7 +614,7 @@ function buildCheckReportText(){
  const notPerformed=localImageOnly
   ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),aiScreeningSummary,tr("Composite image / visual manipulation analysis: NOT FULLY ANALYZED; Detectra is a single-image AI screening model","تحليل الصور المركبة أو التلاعب البصري: لم يُحلل بالكامل؛ Detectra نموذج فحص AI للصورة الثابتة فقط"),tr("Image authenticity and original authorship: NOT ESTABLISHED","أصالة الصورة وهوية منشئها الأصلي: لم يتم إثباتهما")]
   :localVideoOnly
-   ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("Audio / synthetic speech analysis: NOT PERFORMED","تحليل الصوت أو الكلام الاصطناعي: لم يُنفذ"),tr("AI-generated video / visual manipulation detection: NOT ANALYZED","كشف الفيديو المولد بالذكاء الاصطناعي أو التلاعب البصري: لم يتم التحليل"),tr("Video authenticity and original authorship: NOT ESTABLISHED","أصالة الفيديو وهوية منشئه الأصلي: لم يتم إثباتهما")]
+   ?[tr("Virus / malware scan: NOT PERFORMED","فحص الفيروسات والبرمجيات الضارة: لم يُنفذ"),tr("Audio / synthetic speech analysis: NOT PERFORMED","تحليل الصوت أو الكلام الاصطناعي: لم يُنفذ"),videoAiScreeningSummary,tr("Video authenticity and original authorship: NOT ESTABLISHED","أصالة الفيديو وهوية منشئه الأصلي: لم يتم إثباتهما")]
    :youtubeOnly
     ?!reportData.youtube
      ?[tr("The YouTube request failed; no publisher metadata or security conclusion is available.","فشل طلب YouTube؛ لا تتوفر بيانات ناشر أو نتيجة أمنية.")]
