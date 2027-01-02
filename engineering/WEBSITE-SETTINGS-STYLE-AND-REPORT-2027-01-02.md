@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `966a9990c6d16cbf03ad6da2404efdd57e591dd8`
+- Latest implementation commit: `33d0e4b0ae76f23eb90e8206e1828bab95688a39` (test-only follow-up: `86b2dfebf602c107dbcb1ab25b842b59f885f898`)
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -12,7 +12,7 @@
 - Corrected a SafeLink verdict defect: a detected low-weight URL indicator (for example sensitive wording) previously could be returned as `NO_OBVIOUS_FLAGS`; any non-zero indicator score now returns `REVIEW`.
 - Aligned QR web URL reports with the SafeLink result: the QR decoder's generic `REVIEW` (a URL was found) no longer overrides a more meaningful URL-text verdict. Unsupported QR text is labelled as unsupported, not as a confirmed threat.
 - Added QR Shield input for decoded QR text and progressive local image decoding using the browser `BarcodeDetector` API when supported. The browser never opens the decoded destination or executes QR actions. Wi-Fi credentials are not echoed in the report. If image decoding is unsupported, the UI clearly directs the user to paste decoded text.
-- Starting a new SafeLink or QR check clears the previous report and input; this is in addition to existing image/video/audio/YouTube isolation.
+- Starting any new check (YouTube, image/video, audio, SafeLink or QR) clears the previous report center and resets the prior media inputs/reports, preventing stale cross-module reports.
 - Connected YouTube, image, video, audio, SafeLink and QR reports to one Unified Report center. Starting a new check or editing SafeLink/QR input clears the prior unified report.
 - Standardized report identity and next-action fields across local image, video, audio, SafeLink and QR reports.
 - Fixed a YouTube report synchronization defect: the unified report snapshot is now refreshed only after the newest YouTube report content is rendered, preventing the previous result from being copied into the report center.
@@ -23,8 +23,8 @@
 - Added Arabic equivalents for common local media report statuses and SafeLink findings/limitations; YouTube metadata labels were already bilingual.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53307691433
-- Result: **39 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53308012680
+- Result: **40 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
 ## Explicit limitations / not yet verified
