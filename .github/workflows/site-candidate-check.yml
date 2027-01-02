@@ -8,11 +8,13 @@ on:
       - "privacy-policy.html"
       - "terms-of-service.html"
       - "review-guide.html"
+      - "safety-center/**"
       - "scripts/site-candidate-check.mjs"
       - ".github/workflows/site-candidate-check.yml"
   push:
     branches:
       - site/web-parity-audit-2027-01-01
+      - site/compact-settings-home-2027-01-02
 
 permissions:
   contents: read
