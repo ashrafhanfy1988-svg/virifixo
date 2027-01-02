@@ -32,3 +32,13 @@ This pack deliberately separates:
 - **Proposed work** — concepts such as Evidence Vault, enterprise case management, malware reputation integrations, and advanced forensic detection.
 
 Only functionality labelled current and supported by a reproducible test should be represented as available. CI success is not proof of production deployment or physical-device behavior.
+
+## Current Android report candidate (2 January 2027)
+
+- Consolidated candidate: [draft PR #154](https://github.com/ashrafhanfy1988-svg/virifixo/pull/154), Android 1.2.3 / versionCode 6. Latest source-changing build [run #1280](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262235219) passed 107 Node tests and 12 C2PA tests with zero failures. APK SHA-256: `87faf96f7e47a10baf3e3746e743aedaf498a33c460442a9b8bfc52529a15075`.
+- [C2PA runtime run #49](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53262655977) passed four official fixtures, five report-isolation races, and first-screen report UI tests for local image, SafeLink, QR decode-only, malware/intrusion statuses, and Arabic/English display.
+- The report visibly distinguishes image/video content, AI/deepfake, viruses/malware, link/QR/phishing, hacker/account/device intrusion, and source/publisher checks. A decoded QR without a SafeLink review explicitly says its destination was not checked.
+- No antivirus engine, validated AI/deepfake detector, or device/account intrusion monitor is integrated. These statuses remain NOT SCANNED / NOT VERIFIED / NOT CHECKED. SafeLink and QR are limited local heuristics, not a guarantee of safety.
+- Physical Galaxy A16 acceptance for 1.2.3, C2PA on-device behavior, PDF Save/reopen, and Arabic/English pagination remain outstanding. The owner-reported 1.2.0 tests do not certify 1.2.3.
+
+See the [buyer one-pager draft](BUYER-ONE-PAGER-DRAFT.md) and [recipient matrix draft](OUTREACH-RECIPIENT-MATRIX-DRAFT.md). Both are internal drafts only. No company outreach or file delivery has been authorized or performed.
