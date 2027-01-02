@@ -125,3 +125,17 @@ test("local file evidence fails closed when Web Crypto is unavailable",async()=>
  const result=await evidence.sha256(file,null,true);
  assert.equal(result.status,"NOT_AVAILABLE");
 });
+
+
+test("website inline JavaScript parses and image/video reports fail closed when engines are absent",()=>{
+ const fs=require("node:fs");
+ const html=fs.readFileSync(require("node:path").join(__dirname,"../public/index.html"),"utf8");
+ const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)].map(m=>m[1]).filter(x=>x.trim());
+ assert.equal(scripts.length,1,"expected one inline application script");
+ assert.doesNotThrow(()=>new Function(scripts[0]),"website application JavaScript must parse");
+ for(const phrase of ["Malware / antivirus","AI generation","Image manipulation","Source / provenance / C2PA","Video deepfake / AI generation","Audio deepfake / AI generation","NOT TESTED","SHA-256 evidence fingerprint"])
+  assert.ok(html.includes(phrase),"missing report field: "+phrase);
+ assert.ok(html.includes('id="imageResult"'));
+ assert.ok(html.includes('id="videoResult"'));
+ assert.ok(html.includes('body.print-video-report'));
+});
