@@ -323,10 +323,10 @@ jobs:
           npm ci --prefix mobile --no-audit --no-fund
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- mobile/package-lock.json; then
-            echo "Lockfile already committed; no new commit required."
+          git add -f mobile/package-lock.json
+          if git diff --cached --quiet -- mobile/package-lock.json; then
+            echo "Lockfile already committed and unchanged; no new commit required."
           else
-            git add mobile/package-lock.json
             git commit -m "build(android): commit validated mobile dependency lockfile"
             git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
           fi
