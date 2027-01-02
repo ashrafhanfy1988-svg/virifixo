@@ -1305,7 +1305,7 @@ $("analyzeImage").addEventListener("click", async () => {
     const ok = await analyzeExif(selectedImageFile);
     let c2paResult = {status:"NOT_PERFORMED",performed:false};
     if (["image/jpeg","image/png"].includes(String(selectedImageFile.type || "").toLowerCase())) {
-      button.textContent = "Checking embedded C2PA credentials locally... | جارٍ فحص بيانات C2PA المضمنة محلياً...";
+      button.textContent = "Loading C2PA verifier if needed; image stays on device... | جارٍ تحميل محرك C2PA عند الحاجة؛ الصورة تبقى على الجهاز...";
       try {
         const c2paRuntime = await window.VIRIFIXOC2PAReady;
         c2paResult = await c2paRuntime.inspect(selectedImageFile);
