@@ -86,6 +86,19 @@ def Sobel(src, ddepth, dx, dy, ksize=3, borderType=BORDER_REFLECT_101):
         return sepFilter2D(src, CV_32F, deriv, smooth, borderType)
     return sepFilter2D(src, CV_32F, smooth, deriv, borderType)
 
+def _area_weights(source_size, target_size):
+    scale = float(source_size) / float(target_size)
+    weights = np.zeros((target_size, source_size), dtype=np.float32)
+    for out_index in range(target_size):
+        start = out_index * scale
+        end = (out_index + 1) * scale
+        first = int(np.floor(start))
+        last = min(source_size, int(np.ceil(end)))
+        for in_index in range(first, last):
+            overlap = max(0.0, min(end, in_index + 1.0) - max(start, float(in_index)))
+            weights[out_index, in_index] = overlap / scale
+    return weights
+
 def resize(src, dsize, interpolation=INTER_AREA):
     arr = np.asarray(src)
     width, height = int(dsize[0]), int(dsize[1])
@@ -93,6 +106,12 @@ def resize(src, dsize, interpolation=INTER_AREA):
         raise ValueError("resize target dimensions must be positive.")
     if arr.dtype != np.uint8 or arr.ndim != 3 or arr.shape[2] not in (3, 4):
         raise ValueError("The RAIW resize path expects an RGB/RGBA uint8 image.")
+    if interpolation == INTER_AREA and height <= arr.shape[0] and width <= arr.shape[1]:
+        wy = _area_weights(arr.shape[0], height)
+        wx = _area_weights(arr.shape[1], width)
+        temp = np.einsum("yi,ixc->yxc", wy, arr.astype(np.float32), optimize=True)
+        result = np.einsum("yxc,wx->ywc", temp, wx, optimize=True)
+        return np.clip(np.rint(result), 0, 255).astype(np.uint8)
     image = Image.fromarray(arr)
-    resampling = Image.Resampling.BOX if interpolation == INTER_AREA else Image.Resampling.BILINEAR
+    resampling = Image.Resampling.BILINEAR if interpolation == INTER_AREA else Image.Resampling.BILINEAR
     return np.asarray(image.resize((width, height), resampling))
