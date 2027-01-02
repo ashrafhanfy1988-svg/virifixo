@@ -9,9 +9,10 @@ const www=path.resolve(here,"../www");
 const fixtures=process.env.C2PA_FIXTURES_DIR;
 if(!fixtures)throw new Error("C2PA_FIXTURES_DIR is required.");
 const samples=[
-  {name:"adobe-20220124-A.jpg",expected:"NO_MANIFEST_FOUND",description:"JPEG without Content Credentials"},
-  {name:"adobe-20220124-C.jpg",expected:"MANIFEST_VALID_TRUST_UNCHECKED",description:"JPEG with valid Content Credentials"},
-  {name:"adobe-20220124-E-sig-CA.jpg",expected:"MANIFEST_INVALID",description:"JPEG with invalid signature"}
+  {name:"adobe-20220124-A.jpg",mimeType:"image/jpeg",expected:"NO_MANIFEST_FOUND",description:"JPEG without Content Credentials"},
+  {name:"adobe-20220124-C.jpg",mimeType:"image/jpeg",expected:"MANIFEST_VALID_TRUST_UNCHECKED",description:"JPEG with valid Content Credentials"},
+  {name:"adobe-20220124-E-sig-CA.jpg",mimeType:"image/jpeg",expected:"MANIFEST_INVALID",description:"JPEG with invalid signature"},
+  {name:"truepic-20230212-zoetrope.mp4",mimeType:"video/mp4",expected:"MANIFEST_VALID_TRUST_UNCHECKED",description:"MP4 video with signed C2PA provenance"}
 ];
 for(const sample of samples)if(!fs.existsSync(path.join(fixtures,sample.name)))throw new Error("Missing official C2PA test sample: "+sample.name);
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".wasm":"application/wasm",".css":"text/css; charset=utf-8",".json":"application/json"};
@@ -40,7 +41,8 @@ try{
     const inspected=await page.evaluate(async({name,base64})=>{
       const binary=atob(base64),data=new Uint8Array(binary.length);
       for(let i=0;i<binary.length;i++)data[i]=binary.charCodeAt(i);
-      const file=new File([data],name,{type:"image/jpeg"});
+      const sampleMime=name.toLowerCase().endsWith(".mp4")?"video/mp4":"image/jpeg";
+      const file=new File([data],name,{type:sampleMime});
       return {result:await window.VIRIFIXOC2PA.analyze(file),selectedFileSizeBytes:file.size};
     },{name:sample.name,base64});
     const result=inspected.result;
