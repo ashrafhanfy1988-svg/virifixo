@@ -772,7 +772,7 @@ analyzeButton.addEventListener("click",async()=>{
    const c2paEngine=window.VIRIFIXOC2PA;
    reportData.c2pa=c2paEngine?await c2paEngine.inspect(file):{status:"ENGINE_NOT_LOADED",performed:false};
    const c=reportData.c2pa;
-   c2paEvidence=["C2PA engine: @contentauth/c2pa-web 0.17.5","C2PA status: "+(c.status||"UNKNOWN"),"C2PA scope: local embedded JPEG/PNG manifest only; no file upload; trust lookups disabled."];
+   c2paEvidence=["C2PA engine: @contentauth/c2pa-web 0.17.5","C2PA status: "+(c.status||"UNKNOWN"),"C2PA scope: local embedded JPEG/PNG manifest only; no file upload; remote manifests and trust lookups disabled."];
    if(c.manifestFound){
     c2paEvidence.push("C2PA validation state: "+c.status,"C2PA claim generator: "+(c.claimGenerator||"NOT PROVIDED"),"C2PA signature issuer: "+(c.signature?.issuer||"NOT PROVIDED"),"C2PA signature time: "+(c.signature?.time||"NOT PROVIDED"),"C2PA AI source declaration: "+(c.aiDeclared?"TRAINED_ALGORITHMIC_MEDIA DECLARED":"NO AI SOURCE DECLARATION FOUND — THIS DOES NOT PROVE HUMAN ORIGIN"),"C2PA digital source types: "+(c.digitalSourceTypes||[]).join(", "),"C2PA actions: "+(c.actions||[]).map(a=>a.action).filter(Boolean).join(", "),"C2PA ingredients: "+(c.ingredients||[]).map(i=>i.title).filter(Boolean).join(", "));
     for(const item of c.validationStatus||[])c2paEvidence.push("C2PA validation: "+item.code+" — "+(item.success===false?"FAILED":item.success===true?"PASSED":"STATUS UNKNOWN")+(item.explanation?" — "+item.explanation:""));
