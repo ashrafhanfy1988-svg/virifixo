@@ -42,6 +42,8 @@ test("model runtime fetches only the pinned public model and never uploads the s
   assert.match(runtime,/core\.sha256Hex\(bytes\)/);
   assert.match(runtime,/confirmDownload/);
   assert.match(runtime,/uploadPerformed:false/);
+  assert.match(runtime,/async inspectVideo/);
+  assert.match(runtime,/Video frame AI screening/);
   assert.doesNotMatch(runtime,/FormData|XMLHttpRequest|navigator\.sendBeacon|fetch\(file/);
  }
 });
