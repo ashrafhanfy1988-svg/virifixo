@@ -109,7 +109,7 @@ test("local file evidence SHA-256 matches a known byte fixture",async()=>{
  const result=await evidence.sha256(file,webcrypto,true);
  assert.equal(result.status,"CALCULATED");
  assert.equal(result.algorithm,"SHA-256");
- assert.match(result.value,/^[a-f0-9]{64}$/);
+ assert.equal(result.value,"cef2e3f2c9c7c61ac877bc002d0820904198c7d9245fb7af855dd6ae80083833");
 });
 test("local file evidence refuses oversized files before reading them",async()=>{
  const evidence=require("../public/file-evidence.js");
