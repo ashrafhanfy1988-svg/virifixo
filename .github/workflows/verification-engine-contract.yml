@@ -15,3 +15,10 @@ jobs:
         with:
           node-version: 20
       - run: npm test
+      - name: Package static website for local browser acceptance
+        uses: actions/upload-artifact@v5
+        with:
+          name: virifixo-website-preview
+          path: public/
+          if-no-files-found: error
+          retention-days: 3
