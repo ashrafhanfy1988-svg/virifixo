@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `33d0e4b0ae76f23eb90e8206e1828bab95688a39` (test-only follow-up: `86b2dfebf602c107dbcb1ab25b842b59f885f898`)
+- Latest implementation commit: `236572d589c590da9bbc21d58a2dd483e4570896`
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -23,7 +23,7 @@
 - Added Arabic equivalents for common local media report statuses and SafeLink findings/limitations; YouTube metadata labels were already bilingual.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53308012680
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53308099006
 - Result: **40 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
