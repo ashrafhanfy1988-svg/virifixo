@@ -41,3 +41,9 @@ test("all checks carry evidence contract metadata and missing critical engines p
  assert.equal(r.recommendation,"CHECKS_INCOMPLETE");
  assert.ok(r.checks.every(c=>c.checkedAt&&c.engineName&&c.status&&c.inputScope&&c.coverage));
 });
+
+test("URL query secrets are never copied into local report evidence",()=>{
+ const c=registry.safeLink("https://example.com/login?access_token=do-not-leak");
+ assert.equal(c.privacyMode,"local");
+ assert.doesNotMatch(JSON.stringify(c),/do-not-leak/);
+});
