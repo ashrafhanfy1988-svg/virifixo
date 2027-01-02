@@ -44,6 +44,7 @@ const appJs = readFileSync(resolve(safetyDir, "app.js"), "utf8");
 assert.doesNotMatch(safetyHtml, /id="videoFrames"|frameGrid|Video frame samples|video-frame samples/i);
 assert.doesNotMatch(appJs, /await\s+sampleVideoFrames\(video\)|five local frame samples|five video-frame samples/i);
 assert.match(appJs, /Video frame analysis: NOT PERFORMED/);
+assert.match(appJs, /C2PA source provenance: NOT CHECKED in this web build/);
 assert.match(html, /href="safety-center\/"/);
 assert.match(safetyHtml, /connect-src[^"]*https:\/\/virifixo-1\.onrender\.com/);
 assert.match(safetyHtml, /id="report"/);
