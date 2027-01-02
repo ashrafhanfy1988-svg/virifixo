@@ -776,7 +776,7 @@ mediaPicker.addEventListener("change",()=>{
 });
 analyzeButton.addEventListener("click",async()=>{
  const file=selectedMediaFile;if(!file)return;
- clearReportExcept("media");beginReport();reportData.media=null;reportData.c2pa=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
+ clearReportExcept("media");const mediaReportId=beginReport().id;reportData.media=null;reportData.c2pa=null;reportData.mediaKind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"unsupported";
  analyzeButton.disabled=true;mediaPicker.disabled=true;
  analyzeButton.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";
  const preview=document.getElementById("mediaPreview"),exif=document.getElementById("exifInfo");
@@ -786,15 +786,25 @@ analyzeButton.addEventListener("click",async()=>{
  let shaLine="SHA-256: NOT AVAILABLE";
  try{
   const hashed=await sha256File(file);
+   if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
   shaLine=hashed.ok?"SHA-256: "+hashed.hash:"SHA-256: NOT CALCULATED — "+hashed.reason;
   if(file.type.startsWith("image/")){
    const img=document.createElement("img");img.className="preview";img.src=objectUrl;img.alt="Local image preview";
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Image preview could not be loaded."));});
+    if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
    preview.appendChild(img);
    let exifLines=[];
-   if(file.type==="image/jpeg"){exif.hidden=false;exifLines=readJpegExif(await file.arrayBuffer());exif.textContent="Local EXIF review: "+exifLines.join(" | ");}
+   if(file.type==="image/jpeg"){
+     exif.hidden=false;
+     const imageBytes=await file.arrayBuffer();
+     if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+     exifLines=readJpegExif(imageBytes);exif.textContent="Local EXIF review: "+exifLines.join(" | ");
+    }
    else{exif.hidden=false;exifLines=["EXIF reader currently supports JPEG files only."];exif.textContent="EXIF reader currently supports JPEG files only.";}
+   if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+
    reportData.media=[
+
     "Result: Local file metadata review completed; image content was not analyzed.",
     "Checked at: "+new Date().toISOString(),
     shaLine,
@@ -808,7 +818,10 @@ analyzeButton.addEventListener("click",async()=>{
    mediaInfo.textContent=tr("Image preview and limited local metadata review completed.","اكتملت معاينة الصورة ومراجعة محدودة للبيانات محلياً.");
   }else if(file.type.startsWith("video/")){
    const video=document.createElement("video");video.className="preview";video.controls=true;video.playsInline=true;video.src=objectUrl;preview.appendChild(video);
+   if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+
    reportData.media=[
+
     "Result: Local video preview completed.",
     "Checked at: "+new Date().toISOString(),
     shaLine,
@@ -821,17 +834,23 @@ analyzeButton.addEventListener("click",async()=>{
    ];
    mediaInfo.textContent=tr("Video preview completed. No frame extraction or media upload was performed.","اكتملت معاينة الفيديو. لم يتم استخراج إطارات أو رفع ملف الوسائط.");
   }else{
+   if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+
    reportData.media=["Result: Unsupported file type.","SHA-256: NOT CALCULATED — unsupported file type.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
    mediaInfo.textContent=tr("Unsupported preview type.","نوع الملف غير مدعوم.");
   }
  }catch(err){
+  if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+
   reportData.media=["Result: Analysis incomplete — "+(err.message||"Unable to analyze this file."),"Checked at: "+new Date().toISOString(),shaLine,"Hash scope: exact selected file bytes when available.","Malware scan: NOT PERFORMED.","Authenticity: NOT ESTABLISHED."];
   mediaInfo.textContent=tr("Analysis incomplete: ","التحليل غير مكتمل: ")+(err.message||"Unable to analyze this file.");
  }finally{
-  mediaPicker.disabled=false;analyzeButton.disabled=!selectedMediaFile;
-  analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";
+  if(reportData.meta&&reportData.meta.id===mediaReportId){
+    mediaPicker.disabled=false;analyzeButton.disabled=!selectedMediaFile;
+    analyzeButton.textContent=lang==="ar"?"تحليل الملف المحدد":"Analyze selected media";
+   }
  }
- const c2paReportId=reportData.meta&&reportData.meta.id;
+ if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
  if(file.type.startsWith("image/")||file.type.startsWith("video/")){
   const c2pa=window.VIRIFIXOC2PA;
   mediaInfo.textContent=tr("Running local C2PA provenance validation… the media file is not uploaded.","جارٍ التحقق المحلي من بيانات مصدر C2PA… لا يتم رفع ملف الوسائط.");
@@ -839,15 +858,18 @@ analyzeButton.addEventListener("click",async()=>{
    let result=c2pa&&typeof c2pa.analyze==="function"?await c2pa.analyze(file):{status:"ERROR",summary:"Local C2PA engine is unavailable.",limitations:["No C2PA validation was performed."]};
    const measured=result&&result.evidence&&result.evidence.fileSizeBytes;
    if(Number.isFinite(measured)&&measured!==file.size)result={status:"ERROR",summary:"C2PA evidence size did not match the exact selected file; result withheld.",evidence:{...(result.evidence||{}),selectedFileSizeBytes:file.size,reportedFileSizeBytes:measured},limitations:[...(result.limitations||[]),"The C2PA result was withheld because its file-size evidence did not match the selected file."]};
-   if(reportData.meta&&reportData.meta.id===c2paReportId)reportData.c2pa=result;
+   if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+    reportData.c2pa=result;
    mediaInfo.textContent=tr("Local media review and C2PA provenance check finished. Malware and AI detection remain separate checks.","اكتملت مراجعة الوسائط وفحص مصدر C2PA محلياً. يظل فحص البرمجيات الضارة وكشف الذكاء الاصطناعي فحصين منفصلين.");
   }catch(error){
-   if(reportData.meta&&reportData.meta.id===c2paReportId)reportData.c2pa={status:"ERROR",summary:"C2PA validation could not be completed.",evidence:{error:String(error&&error.message||error).slice(0,200)},limitations:["The local C2PA engine failed; provenance remains unverified.","No media upload was performed."]};
+   if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+    reportData.c2pa={status:"ERROR",summary:"C2PA validation could not be completed.",evidence:{error:String(error&&error.message||error).slice(0,200)},limitations:["The local C2PA engine failed; provenance remains unverified.","No media upload was performed."]};
    mediaInfo.textContent=tr("Local C2PA validation failed; provenance remains unverified.","تعذر التحقق المحلي من C2PA؛ تظل بيانات المصدر غير متحقق منها.");
   }
  }
- completeReport(new Date().toISOString());
- renderReport();go("report");
+ if(!reportData.meta||reportData.meta.id!==mediaReportId)return;
+  completeReport(new Date().toISOString());
+  renderReport();go("report");
 });
 
 window.addEventListener("virifixo:analysis-complete",event=>{
