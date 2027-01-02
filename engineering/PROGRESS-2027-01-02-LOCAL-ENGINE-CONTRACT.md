@@ -80,3 +80,12 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 - Latest Android artifact checksum (independently recomputed after CI artifact download): `485a8ce1e83749b57992ace6b651518673f053920b6f7c3df6e4830ae75f5aa4`.
 - Detailed Android capability and limitation matrices are recorded in `engineering/VERIFICATION-CAPABILITY-MATRIX-2027-01-02.md` and `engineering/KNOWN-LIMITATIONS-AND-VALIDATION-GATES-2027-01-02.md` on the Android engineering branch.
 - Outstanding gates: real browser / print-to-PDF visual inspection, Samsung Galaxy A16 installation and C2PA/QR/SafeLink/PDF acceptance for the newly built 1.2.3 APK, and validated antivirus plus AI image/video/audio engines. No engine has been claimed complete where no actual detector ran.
+
+
+## Independent local audio report — 2 January 2027
+- Added a separate website audio workspace, audio preview, audio-only report and print / Save as PDF actions. It uses the browser's local object URL and the local SHA-256 helper only; the audio workflow does not call fetch, XMLHttpRequest, FormData, sendBeacon or the C2PA module.
+- The audio report explicitly labels AI-generated speech / voice cloning, audio edits / splicing, malware scanning, speaker identity and source / provenance as NOT TESTED / NOT ESTABLISHED. The selected file is not uploaded.
+- Audio report generation, report isolation from image/video/YouTube, PDF print route and privacy-policy wording are covered by the latest website test suite.
+- Latest website CI run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293712847 passed **21/21 tests**. The report contract workflow https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53293712887 also passed.
+- Android 1.2.3 engineering branch now accepts local audio, prepares an audio preview, computes bounded SHA-256 where available, and generates audio-specific NOT TESTED report outcomes. It deliberately does not invoke C2PA for audio. Latest Android build after these changes is running; physical-device acceptance remains outstanding.
+- The website and Android audio additions are preview/reporting capabilities, not AI audio detection engines.
