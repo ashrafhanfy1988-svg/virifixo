@@ -871,6 +871,7 @@ function safeTextReport(fieldsId,label,value){
 function analyzeSafeLinkLocally(){
   resetStandaloneReport("safeLinkResult","safeLinkReportFields","safeLinkReportTime");
   const input=$("safeLinkInput").value.trim();
+  addReportIdentity($("safeLinkReportFields"),"SAFELINK URL TEXT REVIEW | تحليل نص الرابط","Verify the registered domain through an independent trusted source; no destination reputation or antivirus scan ran. | تحقق من النطاق المسجل عبر مصدر موثوق مستقل؛ لم يتم فحص سمعة الوجهة أو الفيروسات.");
   try{
     if(!window.VIRIFIXOSafeLinkAnalyzer)throw new Error("Local URL analyzer is unavailable.");
     const result=window.VIRIFIXOSafeLinkAnalyzer.analyze(input);
@@ -909,6 +910,7 @@ async function decodeQrImageLocally(){
 function analyzeQrLocally(){
   resetStandaloneReport("qrResult","qrReportFields","qrReportTime");
   const input=$("qrPayloadInput").value.trim();
+  addReportIdentity($("qrReportFields"),"QR SHIELD CONTENT REVIEW | فحص محتوى QR","Do not open or execute the QR destination automatically; verify it independently before proceeding. | لا تفتح وجهة QR أو تنفذها تلقائياً؛ تحقق منها بشكل مستقل قبل المتابعة.");
   try{
     if(!window.VIRIFIXOQrShield)throw new Error("Local QR analyzer is unavailable.");
     const result=window.VIRIFIXOQrShield.analyzePayload(input);
@@ -1483,10 +1485,20 @@ function appendReportItem(container, label, value) {
   item.append(strong, span); container.appendChild(item);
 }
 
+function addReportIdentity(container,kind,nextAction){
+  const identity=document.createElement("section");
+  identity.className="report-identity";
+  appendReportItem(identity,"Report ID | معرف التقرير","VF-"+Date.now().toString(36).toUpperCase());
+  appendReportItem(identity,"Check type | نوع الفحص",kind);
+  appendReportItem(identity,"Recommendation | التوصية",nextAction);
+  container.appendChild(identity);
+}
+
 async function buildImageVerificationReport(file) {
   const result = $("imageResult"), preview = $("imageReportPreview"), fields = $("imageReportFields");
   preview.replaceChildren();
   fields.replaceChildren();
+  addReportIdentity(fields,"LOCAL IMAGE REVIEW | فحص صورة محلية","Do not treat this file as safe or original; use validated malware and AI-image analysis before relying on it. | لا تعتبر الملف آمناً أو أصلياً؛ استخدم فحصاً معتمداً للبرمجيات الضارة والصور المولدة بالذكاء الاصطناعي قبل الاعتماد عليه.");
   const image = document.createElement("img");
   image.className = "image-report-preview";
   image.src = currentFileURL || $("imagePreview").src;
@@ -1558,6 +1570,7 @@ $("analyzeVideo").addEventListener("click", async () => {
   const button=$("analyzeVideo"); button.disabled=true; button.textContent="Analyzing local evidence...";
   try {
     const fields=$("videoReportFields"); fields.replaceChildren();
+    addReportIdentity(fields,"LOCAL VIDEO REVIEW | فحص فيديو محلي","Do not treat this file as safe or authentic; a validated video, audio and malware engine is still required. | لا تعتبر الملف آمناً أو أصلياً؛ ما زالت هناك حاجة لمحرك معتمد لفحص الفيديو والصوت والبرمجيات الضارة.");
     appendReportItem(fields,"Overall result | النتيجة العامة","INCOMPLETE — local file evidence only.");
     appendReportItem(fields,"Video deepfake / AI generation","NOT TESTED — no validated video detector ran.");
     appendReportItem(fields,"Audio deepfake / AI generation","NOT TESTED — no validated audio detector ran.");
@@ -1619,6 +1632,7 @@ $("analyzeAudio").addEventListener("click",async()=>{
   const file=selectedAudioFile;if(!file)return;
   const button=$("analyzeAudio");button.disabled=true;button.textContent="Preparing local audio report...";
   const fields=$("audioReportFields");fields.replaceChildren();
+  addReportIdentity(fields,"LOCAL AUDIO REVIEW | فحص صوت محلي","Do not treat this audio as authentic or safe; validated AI-audio and malware analysis has not run. | لا تعتبر الصوت أصلياً أو آمناً؛ لم يعمل تحليل معتمد للصوت الاصطناعي أو البرمجيات الضارة.");
   try{
     appendReportItem(fields,"Overall result | النتيجة العامة","INCOMPLETE — local audio preview and file evidence only.");
     appendReportItem(fields,"AI-generated speech / voice cloning","NOT TESTED — no validated AI-audio detector ran.");
