@@ -2,7 +2,7 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `58a6b90b01a0e082a07ad949072acb4a96d605ef`
+- Latest implementation commit: `4fb300a1bc46f4e4142a2cbad3dbb2a7b27e1367`
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
@@ -20,8 +20,8 @@
 - New report values are rendered with `textContent`, not inserted as HTML.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53306693409
-- Result: **34 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53306793286
+- Result: **35 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
 ## Explicit limitations / not yet verified
@@ -30,4 +30,4 @@
 - AI-generated/manipulated image, video and audio detectors are not connected in the website; these categories remain explicitly NOT TESTED / NOT VERIFIED. Local file hash is evidence fingerprinting, not authenticity proof.
 - YouTube report is limited to public metadata available through the existing approved integration; no private publisher data is collected.
 - No real browser acceptance or hosted Render preview was completed for this latest settings-style branch because the local browser runtime blocked navigation. CI validates static JavaScript and report structure only. The earlier local audio browser test was on a separate prior artifact and is not evidence for this latest branch.
-- Print/PDF visual layout, real HTTPS Web Crypto behavior, BarcodeDetector compatibility, mobile browser responsiveness, and end-to-end report transitions still require hosted preview or device/browser acceptance.
+- Print/PDF visual layout, real HTTPS Web Crypto behavior, BarcodeDetector compatibility, mobile browser responsiveness, and end-to-end report transitions still require hosted preview or device/browser acceptance. The local browser runtime in this work session blocked both localhost and file navigation, so no visual-browser acceptance is claimed.
