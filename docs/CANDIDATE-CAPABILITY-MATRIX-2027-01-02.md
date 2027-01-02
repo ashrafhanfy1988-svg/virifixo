@@ -33,14 +33,14 @@ This document describes the isolated candidate branch `feat/youtube-description-
 
 ## Validation evidence
 
-- GitHub Actions run: [53285687402](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53285687402).
-- CI passed JavaScript syntax checks, API integration checks, URL parser regressions, JPEG EXIF tests, report tests, C2PA tests, Detectra preprocessing/score-band tests, and dependency audit.
+- GitHub Actions run: [53286703883](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53286703883).
+- CI passed JavaScript syntax checks, API integration checks, URL parser regressions, JPEG EXIF tests, report tests, C2PA tests, Detectra preprocessing/score-band tests, local video-frame sampling/aggregation tests, and dependency audit.
 - CI downloaded the pinned Detectra model, verified the expected SHA-256, and completed a real ONNX Runtime Web/WASM inference smoke test using a dummy tensor. This confirms model/runtime compatibility; it does **not** validate classification accuracy on real photographs or videos.
 - APK package: `com.virifixo.mobile.safetytest`, versionCode `6`, versionName `1.2.3`.
 - APK size: `4,926,729` bytes (below the 8 MB compact-build budget).
 - APK SHA-256: `c5124156bd2adc3a14b1c314d9d535441d8d7c3012ce6939026815baca23dfb8`.
 - APK signer matches the repository's configured persistent debug signing certificate. This remains a debug APK, not a release-signed Play Store package.
-- Internal artifact: [virifixo-android-debug.zip](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53285687402/artifacts/18461425853).
+- Internal artifact: [virifixo-android-debug.zip](https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53286703883/artifacts/18461067161).
 - Isolated static preview: https://virifixo-evidence-preview-20270102.onrender.com. The page content was fetched and checked; interactive browser analysis with real media and on-device Galaxy A16 acceptance remain pending.
 - No merge to `main`, production deployment, YouTube API/Google Cloud configuration change, or external company communication was performed.
 
