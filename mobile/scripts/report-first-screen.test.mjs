@@ -131,6 +131,8 @@ test("local image reports list only image-relevant pending checks", () => {
 });
 
 test("local video reports list audio and video-relevant pending checks", () => {
+  assert.match(app, /The selected video was previewed only\. No frame extraction or sampling was performed/);
+  assert.doesNotMatch(app, /The selected video was previewed or sampled only/);
   assert.match(app, /localVideoOnly[\s\S]*?Audio \/ synthetic speech analysis: NOT PERFORMED[\s\S]*?Video authenticity and original authorship: NOT ESTABLISHED/);
 });
 
