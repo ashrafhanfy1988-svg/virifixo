@@ -453,6 +453,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
     <button class="app-menu-card" type="button" data-open-screen="youtube"><span class="menu-icon">▶</span><strong>YouTube Source Check</strong><small>Review public channel and video metadata.</small></button>
     <button class="app-menu-card" type="button" data-open-screen="media"><span class="menu-icon">▧</span><strong>Image &amp; Video Review</strong><small>Inspect local files, supported EXIF and evidence.</small></button>
     <button class="app-menu-card" type="button" data-open-screen="audio"><span class="menu-icon">♫</span><strong>Audio File Review</strong><small>Preview locally and create a separate evidence report.</small></button>
+    <button class="app-menu-card" type="button" data-open-screen="safelink"><span class="menu-icon">↗</span><strong>SafeLink Review</strong><small>Inspect URL text locally for phishing indicators.</small></button>
+    <button class="app-menu-card" type="button" data-open-screen="qr"><span class="menu-icon">▦</span><strong>QR Shield</strong><small>Review pasted QR content without opening it.</small></button>
   </div>
   <p class="screen-footnote">Evidence, not assumptions. Checks that are not connected will remain clearly marked NOT TESTED.</p>
 </section>
@@ -665,6 +667,35 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
   </section>
 </section>
 
+
+<section class="panel app-tool-screen" id="safeLinkWorkspace" hidden>
+  <button type="button" class="secondary screen-back" data-open-screen="start">← Back to Checks</button>
+  <h2>SafeLink Review | فحص الروابط</h2>
+  <p class="muted">The URL is inspected locally. No DNS, reputation, antivirus, certificate, page-content or redirect-following check is performed. Do not treat a low score as proof of safety. | يتم تحليل نص الرابط محلياً دون فحص DNS أو السمعة أو الفيروسات أو الشهادة أو محتوى الصفحة أو تتبع التحويلات. النتيجة المنخفضة لا تثبت الأمان.</p>
+  <label for="safeLinkInput">Paste a URL | الصق الرابط</label>
+  <input id="safeLinkInput" type="url" maxlength="2048" autocomplete="off" placeholder="https://example.com">
+  <button id="analyzeSafeLink" class="primary" type="button">Analyze URL Text | تحليل نص الرابط</button>
+</section>
+<section class="panel result app-report-screen" id="safeLinkResult" hidden>
+  <h2>SafeLink Evidence Report | تقرير فحص الرابط</h2>
+  <div id="safeLinkReportFields"></div>
+  <p class="muted" id="safeLinkReportTime"></p>
+  <div class="actions no-print"><button id="printSafeLinkReport" class="secondary" type="button">Print / Save PDF</button></div>
+</section>
+<section class="panel app-tool-screen" id="qrWorkspace" hidden>
+  <button type="button" class="secondary screen-back" data-open-screen="start">← Back to Checks</button>
+  <h2>QR Shield | درع رمز QR</h2>
+  <p class="muted">Paste the text decoded from a QR code. VIRIFIXO will inspect it locally and will not open the destination or execute actions. This screen does not scan camera images. | الصق النص المستخرج من رمز QR. سيحلله VIRIFIXO محلياً دون فتح الوجهة أو تنفيذ أي إجراء. هذه الشاشة لا تفك صورة الرمز بالكاميرا.</p>
+  <label for="qrPayloadInput">QR content | محتوى رمز QR</label>
+  <textarea id="qrPayloadInput" rows="4" maxlength="4096" placeholder="Paste decoded QR content here"></textarea>
+  <button id="analyzeQrPayload" class="primary" type="button">Analyze QR Content | تحليل محتوى QR</button>
+</section>
+<section class="panel result app-report-screen" id="qrResult" hidden>
+  <h2>QR Shield Evidence Report | تقرير QR Shield</h2>
+  <div id="qrReportFields"></div>
+  <p class="muted" id="qrReportTime"></p>
+  <div class="actions no-print"><button id="printQrReport" class="secondary" type="button">Print / Save PDF</button></div>
+</section>
 <section class="panel app-tool-screen app-audio-screen" id="audioWorkspace" hidden>
   <button type="button" class="secondary screen-back" data-open-screen="start">← Back to Checks</button>
   <h2>🎧 Local Audio File Review | مراجعة ملف صوتي محلي</h2>
@@ -735,6 +766,8 @@ html[dir="ltr"] .revenue th, html[dir="ltr"] .revenue td { text-align:left; }
 </footer>
 </div>
 
+<script src="safelink-analyzer.js"></script>
+<script src="qr-shield.js"></script>
 <script>
 "use strict";
 
