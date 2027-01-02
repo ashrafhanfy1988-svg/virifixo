@@ -59,3 +59,16 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 - A prior intermediate commit failed because the existing private-destination expectation did not match the new error mapping; the input-rejection behavior and test were corrected, then both latest workflows passed.
 - Latest engineering branch commit at time of recording: `a60f9cb3291c5407e8bc2aeed024e25633826684`.
 - No merge, production deployment, external service lookup, user-file upload, paid service, YouTube API change or company communication occurred.
+
+
+## Website report hardening — 2 January 2027
+- Reworked the local image report so its summary explicitly says INCOMPLETE and independently lists malware, AI-generation, manipulation and source/C2PA checks as NOT TESTED / NOT VERIFIED when no corresponding engine ran.
+- Added a browser-local SHA-256 evidence module (`public/file-evidence.js`). It uses Web Crypto, refuses files over 100 MiB before reading them, and returns explicit NOT_AVAILABLE / NOT_CALCULATED / ERROR states rather than implying a digest exists.
+- Added a separate video evidence report with independent video deepfake, audio deepfake, malware and provenance statuses, local SHA-256 where supported, and print / Save as PDF actions. Frame extraction is not represented as deepfake detection.
+- Report data uses DOM text nodes, not HTML injection. User files remain in browser memory; no file upload was added.
+- Added Node tests for the known SHA-256 digest of the byte fixture "VIRIFIXO", size-limit refusal, Web Crypto absence, and website inline JavaScript parsing / report-contract fields.
+- Verification Engine Contract Tests: **18 passed, 0 failed**, Node.js 24, run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53290262216.
+- Verification Report Contract: **success**, run https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53290262214.
+- The workflow initially exposed a malformed test regex; the test was corrected and the subsequent 18-test run passed.
+- Latest tested code commit: `79389cc365f6df566767510c61e01811ca0e73a4`.
+- Browser execution against a real deployed preview, print-to-PDF visual inspection, Android parity, and mobile device performance have not been performed in this step. These changes remain on the engineering branch only.
