@@ -60,6 +60,6 @@ test("YouTube report refreshes the unified report only after its latest fields a
 test("QR image decoding is local and feature-detected",()=>{
  assert.ok(html.includes('new BarcodeDetector({formats:["qr_code"]})'));
  assert.ok(html.includes("createImageBitmap(file)"));
- assert.ok(html.includes("QR IMAGE DECODING NOT SUPPORTED"));
+ assert.ok(html.includes("IMAGE QR DECODING NOT SUPPORTED"));
  assert.ok(html.includes('$("qrPayloadInput").value=codes[0].rawValue'));
 });
