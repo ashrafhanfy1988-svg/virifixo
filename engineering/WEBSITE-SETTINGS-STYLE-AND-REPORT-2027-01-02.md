@@ -2,12 +2,12 @@
 
 ## Branch and safety
 - Branch: `engineering/settings-style-web-2027-01-02`
-- Latest implementation commit: `b0bdb01506c7d10cc023aa887baa6add877a6184`
+- Latest implementation commit: `c3c5d5f46ac971efc207269459f1a025c752b3f3`
 - No merge to `main`, no production deployment, no Render service changes, and no YouTube API / Google Cloud configuration changes.
 
 ## Implemented
 - Added a compact settings-style task hub with independent YouTube, local image/video, local audio, SafeLink and QR Shield workspaces, plus About and Unified Report destinations.
-- Added full-page language direction switching (English LTR / Arabic RTL) for bilingual static labels and content; report field labels and key SafeLink/QR verdicts include Arabic equivalents.
+- Added full-page language direction switching (English LTR / Arabic RTL) for bilingual static labels and content; report field labels and key SafeLink/QR verdicts include Arabic equivalents. The document title and search description also follow the selected language.
 - Added an isolated SafeLink report using the existing local URL-text analyzer. It rejects private/special destinations and embedded credentials, identifies URL-text indicators and nested redirect parameters, and never opens/follows the destination.
 - Corrected a SafeLink verdict defect: a detected low-weight URL indicator (for example sensitive wording) previously could be returned as `NO_OBVIOUS_FLAGS`; any non-zero indicator score now returns `REVIEW`.
 - Aligned QR web URL reports with the SafeLink result: the QR decoder's generic `REVIEW` (a URL was found) no longer overrides a more meaningful URL-text verdict. Unsupported QR text is labelled as unsupported, not as a confirmed threat.
@@ -21,8 +21,8 @@
 - New report values are rendered with `textContent`, not inserted as HTML.
 
 ## Validation
-- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53306998060
-- Result: **36 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
+- CI workflow: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53307140295
+- Result: **37 tests passed, 0 failed**. This includes the existing report-contract tests, inline JavaScript syntax validation, duplicate HTML ID check, navigation/report wiring, local SafeLink and QR analyzer regression cases, private URL rejection, nested redirects, look-alike domains, and Wi-Fi QR password non-disclosure.
 - Earlier failure runs were caused by defects in newly added test assumptions/escaping; the test harness was corrected and the latest branch run above is successful.
 
 ## Explicit limitations / not yet verified
