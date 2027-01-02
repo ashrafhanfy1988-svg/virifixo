@@ -117,6 +117,7 @@ try {
   await page.evaluate(() => {
     const subtle = window.crypto.subtle;
     const original = subtle.digest.bind(subtle);
+    window.__originalDigest = original;
     subtle.digest = (algorithm, data) => new Promise(resolve => {
       window.__resolveDigest = () => original(algorithm, data).then(resolve);
     });
@@ -125,7 +126,7 @@ try {
   await page.waitForFunction(() => typeof window.__resolveDigest === "function");
   await page.click(".report-shortcut");
   await page.click("#newCheckFromReport");
-  await page.evaluate(() => window.__resolveDigest());
+  await page.evaluate(() => { window.__resolveDigest(); window.crypto.subtle.digest = window.__originalDigest; });
   await page.waitForTimeout(100);
   assert.equal(await page.locator("#home").isVisible(), true);
   assert.match(await page.locator("#reportSummary").textContent(), /NO RESULT YET|No checks have been completed yet/);
