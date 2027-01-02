@@ -22,6 +22,7 @@ on:
       - fix/android-result-first-rebased-2026-12-30
       - integration/qr-safelink-code5-2026-12-31
       - integration/c2pa-android-1.2.3-2027-01-02
+      - fix/mobile-lockfile-reproducibility-2027-01-02
     paths:
       - "mobile/**"
       - "server.js"
@@ -84,9 +85,18 @@ jobs:
       - name: Install Android SDK Platform 36
         run: sdkmanager "platform-tools" "platforms;android-36"
 
-      - name: Install pinned Capacitor packages
+      - name: Generate and validate committed-style mobile dependency lockfile
         working-directory: mobile
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+
+      - name: Upload generated mobile package lockfile for review
+        uses: actions/upload-artifact@v5
+        with:
+          name: mobile-package-lock
+          path: mobile/package-lock.json
+          if-no-files-found: error
 
       - name: Bundle local QR decoder
         working-directory: mobile
