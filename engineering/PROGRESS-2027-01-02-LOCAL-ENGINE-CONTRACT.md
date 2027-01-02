@@ -40,3 +40,10 @@ No merge to `main`, no production deployment, no Render/Cloudflare changes, no Y
 3. Continue Android-sandbox antivirus feasibility; do not bundle the previous Termux ClamAV build.
 4. Add EICAR/benign-corpus acceptance only after a compatible engine is built for the actual app sandbox.
 5. Test exact candidate APK and preview builds; device acceptance remains separate from CI build success.
+
+## AI image candidate smoke test added
+- RAIW package 0.13.2 ran locally on a free CI CPU runner against two public fixtures only.
+- The generated ChatGPT fixture was flagged synthetic (OpenAI label, approximately 0.9938 score); a public real-photo control was not flagged (approximately 0.0270).
+- Model weights SHA-256 was verified against the published digest.
+- This is a smoke test, not an accuracy validation or an integrated VIRIFIXO detector. Android/browser runtime integration remains unproven.
+- Run: https://github.com/ashrafhanfy1988-svg/virifixo/actions/runs/53269790859
